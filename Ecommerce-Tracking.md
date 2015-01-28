@@ -49,7 +49,7 @@ owa_cmds.push(['trackTransaction']);
 <!-- End Open Web Analytics Code -->		
 ```
 
-== PHP Example ==
+## PHP Example
 
 ```php
 <?php		
@@ -88,7 +88,8 @@ $owa->trackTransaction();
 ?>
 ```
 
-== Tracking Delayed E-commerce Transactions ==
+## Tracking Delayed E-commerce Transactions
+
 The PHP version of <code>addTransaction</code> method contains two additional arguments that allow you to record transactions that happened in prior sessions. Use the <code>$page_id</code> and <code>$original_session_id</code> parameters when playing e-commerce transactions into OWA that could not be fully authorized during the user's web request. This sometimes happens when a credit card provider has non-real-time card authorization (such as PayPal IPN). 
 
 To record relayed transactions you must store the user's OWA ''session id'' and the full URL of the "success" or "thank you" page that the user saw at the time that they perform the transaction so that they can be passed  into <code>addTransaction</code> at a later time. You can retrieve the user's session_id from their session cookie using PHP:
