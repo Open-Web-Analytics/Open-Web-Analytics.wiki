@@ -1,15 +1,15 @@
 '''Tracker''' is OWA's javascript tracking client. Tracker is responsible for tracking events that happen in the browser and reporting them back to a OWA server instance for analysis and reporting.
 
-== Adding Tracker to Your Web Page==
+## Adding Tracker to Your Web Page
 
 This section discusses the code used to add the tracker to your web page.  OWA will generate a customized version of this code for each site that you add to the site roster. See the ''Administration -> Site Roster'' page within OWA's management interface to get the tracking code for a particular web site and use that code as a starting place for further customizing how you want the tracker to behave.
 
 The javascript code that is used to add OWA tracking to your web site comes in two flavors: ''traditional'' and ''async''. As of OWA v1.4.0 we recommend usng the ''async'' tracking tag, however both will continue to work.
 To add OWA tracking simple cut and past the tracking code into your web pages.
 
-=== Traditional Tracker Code ===
+### Traditional Tracker Code
 
-<syntaxhighlight lang="Javascript">
+```javascript
 <script type="text/javascript">
 //<![CDATA[
 var owa_baseUrl = "http://your.domain.com/path/to/owa/";
@@ -29,7 +29,7 @@ try {
 } catch(err) {}
 //]]>
 </script>
-</syntaxhighlight>
+```
 
 Lets consider each line one by one:
 <syntaxhighlight lang="Javascript">var owa_baseUrl = 'http://standalone-php5-test.openwebanalytics.com/owa/';</syntaxhighlight>
