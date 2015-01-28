@@ -4,6 +4,7 @@ OWA's PHP tracking client can be used within your PHP application to record page
 
 The PHP tracker can added to your application with a few lines of code.
 
+```php
     <?php
         require_once('owa_env.php');
         require_once(OWA_DIR.'owa_php.php');
@@ -13,7 +14,7 @@ The PHP tracker can added to your application with a few lines of code.
         $owa->setPageType('article');
         $owa->trackPageView();
     ?>
-
+```
 
 Let's take a look at this code line by line:
 
