@@ -1,0 +1,9 @@
+There are three ways to integrate OWA with your web site or application:
+
+* [[Tracker|javascript Tracker]]
+* [[PHP Invocation|PHP API]] 
+* REST Web Service
+
+If your application is written in PHP, you will want to take advantage of the [[PHP Invocation|PHP API]] to add OWA tracking to your application as it will avoid an extra http request that must be made by the Javscript tracking method.
+
+However, if your application is written in a programming language other than PHP, the [[Javascript Invocation|Javascript API]] is probably your best bet.
