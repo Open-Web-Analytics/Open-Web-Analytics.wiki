@@ -269,4 +269,4 @@ This section contains any errors encountered during the creation of the result s
 
 ## paginatedResultSet Objects
 
-If you are making requests for result sets via the PHP API, the you will need to manipulate the [http://trac.openwebanalytics.com/browser/trunk/modules/base/classes/paginatedResultSet.php paginatedResultSetObject]. See this object's inline documentation for information about its available methods.
+If you are making requests for result sets via the PHP API, the you will need to manipulate the paginatedResultSetObject. See this object's inline documentation for information about its available methods.
