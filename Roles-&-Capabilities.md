@@ -9,6 +9,6 @@ Logic is as follows:
 * if the user possesses the necessary capability, then all proceeds
 * if not, the user is directed to the login page or an  error page if already authenticated by a plugin
 
-== Roles ==
+## Roles
 
 OWA implements a number of default roles that can be assigned to users. See [[roles]] for more information.
