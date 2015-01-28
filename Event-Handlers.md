@@ -1,0 +1,72 @@
+_Event handlers_ are special classes that allow developers to extend the functionality of OWA by hooking into the various [[events types|events]] that are geenrated by the framework and it's modules. 
+
+Event handlers essentially allow a function or a class within your module to listen for [[events types|events]]. Event handlers are typically used to log information contained in events to OWA's database or to perform actions such as sending email or even generating new events of a different type.
+
+OWA's event handling system utilizes the "observer" design pattern allowing for Events to be handled by more than one handler and handlers to listen for events of more than one type.
+
+## Registering Event Handlers
+
+Event handler are registered by [[modules]] and listen for events of particular types.
+
+To register an event handler use the <code>registerHandler</code> method in the constructor of your module like so:
+
+```php
+$this->registerEventHandler('install_complete', $someobject, 'installCompleteHandler');
+```
+
+This example registers a new handler that will listen for events of type "install_complete". The second function parameter is the object that houses the handler code, while the third parameter is the method name of that object that should be called.
+
+When the installCompleteHandler method is called it will be passed a single <code>owa_event</code> object to operate on.
+
+## Event Dispatching
+
+OWA utilizes the observer pattern to facilitate communicate among it's installed modules.
+
+Classes can generate events and use owa's event dispatch system to " notify" other modules that wish to filter them or perform actions.
+
+### Accessing the event dispatcher
+
+In order to dispatch events you must first retrieve the event dispatcher class. This can be done using the core API method <code>getEventDispatcher</code> like so:
+
+```php
+$dispatcher = owa_coreAPI::getEventDispatch();
+```
+
+## Creating New Events
+
+Sometimes as the result of handling one event you will want to create another. This is accomplished by creating a new <code>owa_event</code> object and setting the event's type and various properties. For example:
+
+```php
+$dispatch = coreAPI::getEventDispatch();
+$event = $dispatch->eventFactory();
+$event->set('name, 'value');
+```
+
+## Dispatching an event
+
+Once an event has been created you can dispatch it in several different ways.
+
+### Notify
+
+The notify method will dispatch the event to all handlers in the order that they were registered. For example:
+
+```php
+$dispatch = coreAPI::getEventDispatch();
+$event = $dispatch->eventFactory();
+$event->setEventType('foo');
+$event->set('name', 'value');
+$dispatch->notify($event);
+```
+
+### Async Notify
+
+Asynchronous notification is possible using the <code>asyncNotify</code> method. This method will dispatch events to an [[Event queueing|asynchronous event queue]] were it will be processed by a separate php process. This mode requires that [[Event queueing]] mode be turned on in OWA's configuration. If event queueing mode is not active this method will fall back to using the <code>notify</code> method instead.
+
+It is highly encouraged that you use this method to dispatch tracking events that require write to the database.
+
+Example:
+
+```php
+$dispatch = coreAPI::getEventDispatch();
+$dispatch->asyncNotify($event_obj);
+```
