@@ -1,5 +1,3 @@
-[[Image:mediawiki-logo.png|400px|right]]
-
 OWA distributions include a Mediawiki Extension that can be used to easily add OWA tracking and analytics to any MediaWiki based web sites.
 
 === Requirements ===
