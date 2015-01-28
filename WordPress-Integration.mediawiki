@@ -25,4 +25,4 @@ OWA distributions come with a '''Wordpress Plugin''' that can be used to easily 
 
 == Installing OWA with WordPress Applications ==
 
-[[ WordPress Installation ]]
+[[ Installation ]]
