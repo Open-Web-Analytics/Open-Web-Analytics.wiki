@@ -26,7 +26,7 @@ Actions can have a numeric value associated with them. This value will display s
 
 ## Tracking Actions via Javascript
 
-See [[tracker|Javascript Tracker]]
+See [[tracker]]
 
 ## Tracking Actions via PHP
 
