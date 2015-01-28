@@ -4,13 +4,13 @@ OWA can track e-commerce transactions that visitors make on your web sit or via 
 
 To track e-commerce transactions you must use OWA's commerce tracking methods as outlined below. These methods exist in both the [[Tracker|javascript Tracker]] and OWA's <code>owa_client</code> PHP class.
 
-1. '''Describe the E-commerce Transaction''' - using the <code>addTransaction</code> method to tell OWA about the overall e-commerce transaction including it's unique order id, the total amount, total tax, and total shipping.
+1. _Describe the E-commerce Transaction_ - using the <code>addTransaction</code> method to tell OWA about the overall e-commerce transaction including it's unique order id, the total amount, total tax, and total shipping.
 
-2. '''Add Line Items to the Transaction''' - using the <code>addTransactionLineItem</code> method, tell OWA about the line items that make up this transaction. A good way to think of line items is as the rows on a paper invoice that describe the products being purchased, their unit prices and the quantities being ordered. Like offline transactions that might occur at a grocery store, a single e-commerce transaction can contain multiple products each of which is represented in OWA as it's own transaction line item. Line items are stored in OWA associated with their parent transaction using the ''order id'' supplied when you described the transaction.
+2. _Add Line Items to the Transaction_ - using the <code>addTransactionLineItem</code> method, tell OWA about the line items that make up this transaction. A good way to think of line items is as the rows on a paper invoice that describe the products being purchased, their unit prices and the quantities being ordered. Like offline transactions that might occur at a grocery store, a single e-commerce transaction can contain multiple products each of which is represented in OWA as it's own transaction line item. Line items are stored in OWA associated with their parent transaction using the ''order id'' supplied when you described the transaction.
 
-3. '''Track the Transaction''' - using the <code>trackTransaction</code> method, will send the transaction and it's line items to OWA for processing.
+3. _Track the Transaction_ - using the <code>trackTransaction</code> method, will send the transaction and it's line items to OWA for processing.
 
-4. '''Turn on E-commerce reporting for your site''' - you need to turn on e-commerce reporting for each site that you want to see the reports and metrics. This is a site setting and can be accessed by visiting  ''Administration -> Tracked Sites -> your site -> settings'' in OWA's interface.
+4. _Turn on E-commerce reporting for your site_ - you need to turn on e-commerce reporting for each site that you want to see the reports and metrics. This is a site setting and can be accessed by visiting  ''Administration -> Tracked Sites -> your site -> settings'' in OWA's interface.
 
 ## Javascript Example
 
