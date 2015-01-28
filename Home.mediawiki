@@ -1,0 +1,93 @@
+= Welcome to Open Web Analytics - the open source web analytics framework =
+
+Open Web Analytics (OWA) is an open source web analytics framework written in PHP. OWA was born out of the need for an open source framework that could be used to easily add web analytics features to web sites and applications. The OWA framework also comes with built-in support for popular web applications such as [http://www.wordpress.org Wordpress] and [http://www.wikimedia.org MediaWiki]. As a generic web analytics framework, OWA can be extended to track and analyze any web application.
+
+== Getting Started with OWA ==
+{| border=0 cellpadding="0" cellspacing ="15" style="width: 700px;" 
+|- VALIGN="top" 
+| style="width: 50%;" |
+* [[Getting Started with OWA| Getting Started]]
+* [[Download]] the code
+* [[Installation]]
+* [[Updating]]
+*[[:Category:Release Notes|Release Notes]]
+| style="width: 50%;" |
+* [[Features]]
+* [[WordPress Integration]]
+* [[MediaWiki Integration]]
+|}
+
+== Tracking Web Sites & Applications ==
+{| border=0 cellpadding="0" cellspacing ="15" style="width: 700px;" 
+|- VALIGN="top"
+| style="width: 50%;" |
+* [[Tracker|Javascript Tracker]]
+* [[Campaign Tracking]]
+* [[Ecommerce Tracking|E-commerce Tracking]]
+* [[Conversion Tracking]]
+* [[Action Tracking]]
+| style="width: 50%;" |
+* [[PHP Invocation| PHP Tracker]]
+
+|}
+
+== The Framework ==
+{| border=0 cellpadding="0" cellspacing ="15" style="width: 700px;" 
+|- VALIGN="top"
+| style="width: 50%;" |
+* [[Technical Requirements]]
+* [[Framework Overview]]
+* [[Tracking Event Pipeline]]
+* [[Event Handlers]]
+| style="width: 50%;" |
+* [[Database Schema]]
+* [[Roles & Capabilities]]
+|}
+
+== Extending OWA ==
+{| border=0 cellpadding="0" cellspacing ="15" style="width: 700px;" 
+|- VALIGN="top"
+| style="width: 50%;" |
+* [[Data Access API]]
+* [[Creating a New Module]]
+* [[Filters| Filter Hooks]]
+* [[Event Types|Event Hooks]]
+* [[Creating a New Report]]
+| style="width: 50%;" |
+* [[Entities]]
+* [[Database Access]]
+* Creating a Database [[Schema Updater]]
+* [[Metrics | Creating a New Metric]]
+* [[Configuration]]
+|}
+
+== Deployment & Management ==
+{| border=0 cellpadding="0" cellspacing ="15" style="width: 700px;" 
+|- VALIGN="top"
+| style="width: 50%;" |
+* [[Deployment]] Scenarios
+* [[Command Line Interface (CLI)]]
+* [[Event processing]]
+| style="width: 50%;" |
+
+|}
+
+== Support/Community ==
+{| border=0 cellpadding="0" cellspacing ="15" style="width: 700px;" 
+|- VALIGN="top"
+| style="width: 50%;" |
+* [[Submitting Bugs]]
+* [[Contributing to OWA]]
+* [[Troubleshooting]]
+| style="width: 50%;" |
+* [[Deployment]] Scenarios
+* Getting [[Support]]
+* Development [[Roadmap]]
+|}
+
+== About OWA ==
+{| border=0 cellpadding="0" cellspacing ="15" style="width: 700px;" 
+|- VALIGN="top"
+| 
+* [[License]]
+|}
