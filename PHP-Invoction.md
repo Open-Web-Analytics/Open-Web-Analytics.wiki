@@ -60,7 +60,6 @@ You cannot use the PHP tracking client to record clicks and DomStreams. However 
 This code with echo <code><script></code>tags into your web page so be sure to place it within the BODY of your HTML document where you want them. Alternatively you can tell <code>placePageTags</code> ''not'' to echo the tag code but instead store it into a variable that you can then pass to some other part of your app/script that handles page output in a more orderly fashion:
 
     <?php
- 
         $owa = & new owa_php;
         $tag_code = $owa->placeHelperPageTags(false);
     ?>
