@@ -18,7 +18,7 @@ To track e-commerce transactions you must use OWA's commerce tracking methods as
 <!-- Start Open Web Analytics Tracker -->
 <script type="text/javascript">
 //<![CDATA[
-var owa_baseUrl = 'http://standalone-php5-test.openwebanalytics.com/owa/';
+var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
 var owa_cmds = owa_cmds || [];
 owa_cmds.push(['setSiteId', '67b3053d792527f6b62e55b20453ad2c']);
 owa_cmds.push(['trackPageView']);
