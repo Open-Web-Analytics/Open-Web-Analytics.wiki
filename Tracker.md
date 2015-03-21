@@ -33,7 +33,7 @@ try {
 
 Lets consider each line one by one:
 ```javascript
-var owa_baseUrl = 'http://standalone-php5-test.openwebanalytics.com/owa/';
+var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
 ```
 This global variable tells all OWA javascript objects (trackers, overlay's etc.) where the OWA server is located.
 
@@ -80,7 +80,7 @@ owa_cmds.push(['trackDomStream']);
 Lets consider each line one by one:
 
 ```javascript
-var owa_baseUrl = 'http://standalone-php5-test.openwebanalytics.com/owa/';
+var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
 ```
 This global variable tells all OWA javascript objects (trackers, overlay's etc.) where the OWA server is located.
 
