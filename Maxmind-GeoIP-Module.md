@@ -10,6 +10,8 @@ Geo Lite City Database Configuration
 
 The Maxmind City Lite databse must be downloaded from the Maxmind web (http://www.maxmind.com/app/geolitecity) and placed in a Maxmind data directory that you create within OWA's data directory (e.g. /pathto/owa/owa-data/maxmind/GeoLiteCity.dat).
 
+**Currently OWA only supports the "legacy DB format provided by MaxMind. To use the Citylite2 format be sure to run the code in master.**
+
 Alternatively, you may specify an alternate location for the Maxmind data directory by defining a path to it using the OWA_MAXMIND_DATA_DIR constant in your owa-config.php. For example:
 
 `define( 'OWA_MAXMIND_DATA_DIR', '/path/to/maxmind/data/dir/');`
