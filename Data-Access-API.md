@@ -7,6 +7,12 @@ The data access API can be be accessed via [[REST requests]] or  the PHP method 
 Example request:
 
 ```php
+
+include_once('owa_env.php');
+require_once(OWA_BASE_DIR.'/owa_php.php');
+
+$owa = owa_php::singleton();
+
 $params = array('do'          => 'getResultSet',
                 'metrics'     => 'visitDuration,bounces,repeatVisitors,newVisitors,visits,pageViews',
                 'dimensions'  => 'date,browserType',
@@ -21,7 +27,7 @@ $params = array('do'          => 'getResultSet',
 $result_set = owa_coreAPI::executeApiCommand($params);
 ````
 
-== Getting a Result Set via REST ==
+## Getting a Result Set via REST
 
 Example request:
 
@@ -266,7 +272,3 @@ This section contains the labels of the metrics and dimensions requested.
 ### Errors
 
 This section contains any errors encountered during the creation of the result set. Request syntax errors appear in this sections. 
-
-## paginatedResultSet Objects
-
-If you are making requests for result sets via the PHP API, the you will need to manipulate the paginatedResultSetObject. See this object's inline documentation for information about its available methods.
