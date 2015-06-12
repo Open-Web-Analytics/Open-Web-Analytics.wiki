@@ -126,9 +126,9 @@ Constraints take the form of:
 Example Operators:
 
 * Operator: _==_
-    Description: equals
-    URL Encoded Form: %3D%3D
-    Example that return results where the city is Brooklyn: constraints=city%3D%3Dbrooklyn
+    * Description: equals
+    * URL Encoded Form: %3D%3D
+    * Example that return results where the city is Brooklyn: constraints=city%3D%3Dbrooklyn
 
 * Operator: !=
 * Description: does not equal
