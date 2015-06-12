@@ -125,51 +125,51 @@ Constraints take the form of:
 
 Example Operators:
 
-* Operator: _==_
+* Operator: **==**
     * Description: equals
     * URL Encoded Form: %3D%3D
     * Example that return results where the city is Brooklyn: `constraints=city%3D%3Dbrooklyn `  
 
-* Operator: _!=_
+* Operator: **!=**
     * Description: does not equal
     * URL Encoded Form: !%3D
     * Example that returns results where the city is not Brooklyn: `constraints=city!%3Dbrooklyn ` 
 
-* Operator: _>_
+* Operator: **>**
     * Description: greater than
     * URL Encoded Form: %3E
 
-* Operator: _<_
+* Operator: **<**
     * Description: less than
     * URL Encoded Form: %3C	
 
-* Operator: _>=_
+* Operator: **>=**
     * Description: greater than or equal to
     * URL Encoded Form: %3E%3D
 
-* Operator: _<=_
+* Operator: **<=**
     * Description: less than or equal to
     * URL Encoded Form: %3C%3D
 
-* Operator: =~
+* Operator: **=~**
     * Description: contains a match for a regular expression
     * URL Encoded Form: %3D~
     * Example that returns results where the city starts with "New": `constraints=city%3D~%5ENew ` (%5E is the URL encoded from of the ^ character that anchors a pattern to the beginning of the string.)
 
-* Operator: _!~_
-* Description: does not contain a match for a regular expression
-* URL Encoded Form: 
-* Example that returns results where the city does not start with "New": `constraints=city!~%5ENew`
+* Operator: **!~**
+    * Description: does not contain a match for a regular expression
+    * URL Encoded Form: 
+    * Example that returns results where the city does not start with "New": `constraints=city!~%5ENew`
 
-* Operator: _=@_
-* Description: contains substring
-* URL Encoded Form: %3D@
-* Example that returns results where the city contains "York": `constraints=city%3D@York`
+* Operator: **=@**
+    * Description: contains substring
+    * URL Encoded Form: %3D@
+    * Example that returns results where the city contains "York": `constraints=city%3D@York`
 
-* Operator: _!@_
-* Description: Does not contain substring
-* URL Encoded Form: 
-* Example that returns results where the city does not contain "York": `constraints=city!@York`
+* Operator: **!@**
+    * Description: Does not contain substring
+    * URL Encoded Form: 
+    * Example that returns results where the city does not contain "York": `constraints=city!@York`
 
 ### Sort
 
