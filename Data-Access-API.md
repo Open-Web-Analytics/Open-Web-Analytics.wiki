@@ -123,67 +123,58 @@ Constraints take the form of:
 * ''operator'' - used to define the type of constraint
 * ''expression'' - value or values that a constraint must evaluate to.
 
-Examples:
+Example Operators:
 
-{| class="wikitable"
-! Operator
-! Description
-! URL Encoded Form
-! Examples
-|-
-| ==
-| Equals
-| %3D%3D
-| Return results where the city is Brooklyn:
-constraints=city%3D%3Dbrooklyn
-|-
-| !=	
-| Does not equal
-| !%3D
-| Return results where the city is Brooklyn:
-constraints=city!%3Dbrooklyn
-|-
-| >	
-| Greater than	
-| %3E	
-| tdb
-|-
-| <	
-| Less than
-| %3C
-| tbd
-|-
-| >=
-| Greater than or equal to	
-| %3E%3D	
-| tbd
-|-
-|<=	
-| Less than or equal to	
-| %3C%3D
-| tbd
-|-
-| =~	
-| Contains a match for the regular expression	
-| %3D~	
-| Return results where the city starts with "New": <code>constraints=city%3D~%5ENew.</code>
-'' (%5E is the URL encoded from of the ^ character that anchors a pattern to the beginning of the string.)'''
-|-
-| !~	
-| Does not match regular expression	
-| none	
-| Return results where the city does not start with "New": <code>constraints=city!~%5ENew</code>
-|-
-| =@
-| Contains substring	
-| %3D@
-| Returns results where the city contains "York": <code>constraints=city%3D@York</code>
-|-
-| !@	
-| Does not contain substring	
-| none
-| Returns results where the city does not contain "York": <code>constraints=city!@York</code>
-|}
+* Operator:
+* Description:
+* URL Encoded Form:
+* Example:
+
+* Operator: ==
+* Description: equals
+* URL Encoded Form: %3D%3D
+* Example that return results where the city is Brooklyn: constraints=city%3D%3Dbrooklyn
+
+* Operator: !=
+* Description: does not equal
+* URL Encoded Form: !%3D
+* Example that returns results where the city is not Brooklyn: constraints=city!%3Dbrooklyn
+
+* Operator: >
+* Description: greater than
+* URL Encoded Form: %3E
+
+* Operator: <
+* Description: less than
+* URL Encoded Form: %3C	
+
+* Operator: >=
+* Description: greater than or equal to
+* URL Encoded Form: %3E%3D
+
+* Operator: <=
+* Description: less than or equal to
+* URL Encoded Form: %3C%3D
+
+* Operator: =~
+* Description: contains a match for a regular expression
+* URL Encoded Form: %3D~
+* Example that returns results where the city starts with "New": `constraints=city%3D~%5ENew ` (%5E is the URL encoded from of the ^ character that anchors a pattern to the beginning of the string.)
+
+* Operator: !~
+* Description: does not contain a match for a regular expression
+* URL Encoded Form: 
+* Example that returns results where the city does not start with "New": `constraints=city!~%5ENew`
+
+* Operator: =@
+* Description: contains substring
+* URL Encoded Form: %3D@
+* Example that returns results where the city contains "York": `constraints=city%3D@York`
+
+* Operator: !@
+* Description: Does not contain substring
+* URL Encoded Form: 
+* Example that returns results where the city does not contain "York": `constraints=city!@York`
 
 ### Sort
 
