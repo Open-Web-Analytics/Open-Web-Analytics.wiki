@@ -128,33 +128,33 @@ Example Operators:
 * Operator: _==_
     * Description: equals
     * URL Encoded Form: %3D%3D
-    * Example that return results where the city is Brooklyn: constraints=city%3D%3Dbrooklyn
+    * Example that return results where the city is Brooklyn: `constraints=city%3D%3Dbrooklyn `  
 
-* Operator: !=
-* Description: does not equal
-* URL Encoded Form: !%3D
-* Example that returns results where the city is not Brooklyn: constraints=city!%3Dbrooklyn
+* Operator: _!=_
+    * Description: does not equal
+    * URL Encoded Form: !%3D
+    * Example that returns results where the city is not Brooklyn: `constraints=city!%3Dbrooklyn ` 
 
 * Operator: _>_
-* Description: greater than
-* URL Encoded Form: %3E
+    * Description: greater than
+    * URL Encoded Form: %3E
 
 * Operator: _<_
-* Description: less than
-* URL Encoded Form: %3C	
+    * Description: less than
+    * URL Encoded Form: %3C	
 
 * Operator: _>=_
-* Description: greater than or equal to
-* URL Encoded Form: %3E%3D
+    * Description: greater than or equal to
+    * URL Encoded Form: %3E%3D
 
 * Operator: _<=_
-* Description: less than or equal to
-* URL Encoded Form: %3C%3D
+    * Description: less than or equal to
+    * URL Encoded Form: %3C%3D
 
 * Operator: =~
-* Description: contains a match for a regular expression
-* URL Encoded Form: %3D~
-* Example that returns results where the city starts with "New": `constraints=city%3D~%5ENew ` (%5E is the URL encoded from of the ^ character that anchors a pattern to the beginning of the string.)
+    * Description: contains a match for a regular expression
+    * URL Encoded Form: %3D~
+    * Example that returns results where the city starts with "New": `constraints=city%3D~%5ENew ` (%5E is the URL encoded from of the ^ character that anchors a pattern to the beginning of the string.)
 
 * Operator: _!~_
 * Description: does not contain a match for a regular expression
