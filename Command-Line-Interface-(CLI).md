@@ -53,6 +53,14 @@ This command is used to add a new tracked site to OWA.
 
 Flushes the persistent object cache. This is important to do after updates. Also more important to do this regularly if you are using OWA's file based object cache.
 
+### build
+
+```bash
+/path/to/php cli.php cmd=build
+```
+
+Builds the concatenated JavaScript packages that are used by the tracker and admin pages. You need to run this if you are modifying the libs that are included in the packages. 
+
 ### processEventQueue
 
 ```bash
