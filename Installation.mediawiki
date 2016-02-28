@@ -30,7 +30,7 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 === Installation Steps  ===
 
-# [[Download]] the latest OWA distribution or [[download|check it out of SVN]].
+# [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or [[download|check it out of SVN]].
 # Place the 'owa' folder somewhere within the document root of your web server. The 'owa' folder must be accessible by web browsers.
 # Start the installation wizard by pointing your web browser at: <code>http://yourdomain/path/to/owa/install.php</code>
 
