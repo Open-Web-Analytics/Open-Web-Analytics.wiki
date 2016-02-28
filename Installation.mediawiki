@@ -30,7 +30,7 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 === Installation Steps  ===
 
-# [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or [[download|check it out of SVN]].
+# [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
 # Place the 'owa' folder somewhere within the document root of your web server. The 'owa' folder must be accessible by web browsers.
 # Start the installation wizard by pointing your web browser at: <code>http://yourdomain/path/to/owa/install.php</code>
 
@@ -38,17 +38,17 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 To install OWA under a single instance of Wordpress, follow these steps:
 
-# [[Download]] the latest OWA distribution or [[download|check it out of SVN]].
+# [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
 # Move the entire 'owa' folder into the WordPress plugins folder which is located at /path/to/wordpress/wp-content/plugins. '''NOTE: the folder must be named 'owa' (without the quotes) to work.'''
-# Login into your WordPress blog and activiate the plugin via the "Plugins" admin screen. This will create all of the required databse tables in the same datbase that wordpress is using. OWA tables will be created with the owa_ prefix by default.
+# Login into your WordPress blog and activate the plugin via the "Plugins" admin screen. This will create all of the required database tables in the same database that WordPress is using. OWA tables will be created with the owa_ prefix by default.
 
-That's it. OWA will immediately start tracking Wordpress generated web pages and feeds. In addition, you can then configure various OWA options in WordPress by visiting the OWA options page which should now appear under the main Options tab in the WordPress admin interface.
+That's it. OWA will immediately start tracking WordPress generated web pages and feeds. In addition, you can then configure various OWA options in WordPress by visiting the OWA options page which should now appear under the main Options tab in the WordPress admin interface.
 
 === Track WordPress site using an existing OWA instance ===
 
 In order to use the OWA WordPress plugin you must have a full separate OWA instance installed as a plugin under WordPress.
 
-You can however have your OWA WordPress instance write to the same database as your other OWA instance so that statistics for your WordPress site are available through your existing instance of OWA. To do so, follow the same Wordpress instructions but create your owa-config.php file manually (using the same database login info as your existing OWA instance) before activating the WordPress plugin. This will ensure that data will be consolidated into the same database.
+You can however have your OWA WordPress instance write to the same database as your other OWA instance so that statistics for your WordPress site are available through your existing instance of OWA. To do so, follow the same WordPress instructions but create your owa-config.php file manually (using the same database login info as your existing OWA instance) before activating the WordPress plugin. This will ensure that data will be consolidated into the same database.
 
 === WordPress Theme Compatibility ===
 
@@ -66,22 +66,13 @@ Most WordPress themes are well formed and come with this Wordpress API call in t
 
 '''NOTE:''' The OWA MediaWiki plugin will disable all of mediawiki's content caching features. This is needed to track mediawiki pages at this time.
 
-# [[Download]] the latest OWA distribution or [[download|check it out of SVN]].
+
+# [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
 # Move the entire OWA folder into MediaWiki's extensions folder.
 # Add the following line of PHP to the bottom of MediaWiki's LocalSettings.php file:<pre>require_once('extensions/owa/mw_plugin.php');</pre>
 # Navigate to MediaWiki's list of Special pages
 # Click on the Open Web Analytics Special page
 # Follow on-screen instructions to install OWA.
-
-== Gallery 2.2 Installation ==
-
-''Currently requires Gallery 2.2.4 or later.''
-
-# [[Download]] the latest OWA distribution or [[download|check it out of SVN]].
-# Move the entire OWA folder into Gallery's modules folder.
-# Add the following code to the footer of whatever Gallery theme you are going to use:<pre>{g->callback type="owa.pagetags"} {$block.owa.pagetags.owaData}</pre>
-# Login to Gallery as an administrator and navigate to the Site Admin -> Plugins page.
-# Scroll down the list of plugins and click on the install link next to Open Web Analytics.
 
 == Re-installing OWA ==
 
