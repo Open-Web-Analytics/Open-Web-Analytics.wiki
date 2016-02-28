@@ -1,4 +1,4 @@
-## # Activating Event Queuing
+## Activating Event Queuing
 
 To activate event queuing define the OWA_QUEUE_EVENTS constant in your owa-config.php file like so:
 
