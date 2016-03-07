@@ -4,7 +4,7 @@ OWA should run fine under both UNIX and most Windows operating systems. However,
 
 == PHP ==
 
-OWA requires PHP 5.2.x or later.
+OWA requires PHP 5.3 or later.
 
 === Required php.ini Directives ===
 Certain PHP configuration settings create problems for OWA installations. The following is a list of INI settings that should be avoided:
