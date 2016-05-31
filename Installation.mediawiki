@@ -52,7 +52,7 @@ You can however have your OWA WordPress instance write to the same database as y
 
 === WordPress Theme Compatibility ===
 
-In order for OWA's WordPress plugin to work, your WordPress theme needs have the following line of php somewhere above the </body> tag in its footer.php template:
+In order for OWA's WordPress plugin to work, your WordPress theme needs have the following line of php somewhere above the <pre></body></pre> tag in its footer.php template:
 
 <pre><?php wp_footer(); ?></pre>
 
