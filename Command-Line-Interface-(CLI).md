@@ -61,6 +61,10 @@ Flushes the persistent object cache. This is important to do after updates. Also
 
 Builds the concatenated JavaScript packages that are used by the tracker and admin pages. You need to run this if you are modifying the libs that are included in the packages. 
 
+#### Arguments
+
+* ''package'' &nbsp; &nbsp; '''optional''' - the name of the build package you want to generate (e.g. owa.tracker)
+
 ### processEventQueue
 
 ```bash
