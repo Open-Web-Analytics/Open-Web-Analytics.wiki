@@ -63,7 +63,7 @@ Builds the concatenated JavaScript packages that are used by the tracker and adm
 
 #### Arguments
 
-* ''package'' &nbsp; &nbsp; '''optional''' - the name of the build package you want to generate (e.g. owa.tracker)
+* **package** &nbsp; &nbsp; (optional) - the name of the build package you want to generate (e.g. owa.tracker)
 
 ### processEventQueue
 
