@@ -1,17 +1,16 @@
-Maxmind GeoIP is a module that will perform geo-location lookups of a visitor's Ip address using the Maxmind GeoLite City database or the Maxmind GeoIP City/Isp/Org Web Service.
+Maxmind GeoIP is a module that will perform geo-location lookups of a visitor's Ip address using the Maxmind GeoLite2 City database or the Maxmind GeoIP City/Isp/Org Web Service.
 
-The module requires explicit activation and when it is filters OWA's Geolocation object to include information from Maxmind.
+The module requires explicit activation in order to include geolocation data in tracking requests.
 
 ## Installation
 
-This module can be activated from either the CLI or Administrative interface. it requires configuration prior to activation.
+This module can be activated from either the CLI or Administrative interface.
 
-Geo Lite City Database Configuration
+GeoLite2 City Database Configuration
 
-The Maxmind City Lite databse must be downloaded from the Maxmind web (http://www.maxmind.com/app/geolitecity) and placed in a Maxmind data directory that you create within OWA's data directory (e.g. /pathto/owa/owa-data/maxmind/GeoLite2-City.mmdb).
+The Maxmind GeoLite2 City databse file must be downloaded from the Maxmind web (https://dev.maxmind.com/geoip/geoip2/geolite2/) and placed in a Maxmind data directory that you create within OWA's data directory (e.g. /pathto/owa/owa-data/maxmind/GeoLite2-City.mmdb).
 
-
-Alternatively, you may specify an alternate location for the Maxmind data directory by defining a path to it using the OWA_MAXMIND_DATA_DIR constant in your owa-config.php. For example:
+Alternatively, if you already have this database installed on your server, you may specify an alternate path for OWA to use by setting the `OWA_MAXMIND_DATA_DIR` constant in your owa-config.php. For example:
 
 `define( 'OWA_MAXMIND_DATA_DIR', '/path/to/maxmind/data/dir/');`
 
