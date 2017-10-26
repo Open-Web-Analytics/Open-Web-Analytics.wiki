@@ -6,12 +6,13 @@ _**This module requires explicit activation in order to include geolocation data
 
 1. Download the Maxmind GeoLite2 City database from the Maxmind website: https://dev.maxmind.com/geoip/geoip2/geolite2/
 1. Place the database file in a directory you create called "maxmind" within OWA's data directory (e.g. /pathto/owa/owa-data/maxmind/GeoLite2-City.mmdb).
+1. Activate the module via the CLI or Modules page in the admin interface.
 
-Alternatively, if you already have this database installed on your server, you may specify an alternate path for OWA to use by setting the `OWA_MAXMIND_DATA_DIR` constant in your owa-config.php. For example:
+Note: if you already have this particular Maxmind database installed on your server, you may specify an alternate path for OWA to use by setting the `OWA_MAXMIND_DATA_DIR` constant in your owa-config.php. For example:
 
 `define( 'OWA_MAXMIND_DATA_DIR', '/path/to/maxmind/data/dir/');`
 
-1. Activate the module via the CLI or Modules page in the admin interface.
+
 
 ## Maxmind GeoIP City/Isp/Org Web Service
 
