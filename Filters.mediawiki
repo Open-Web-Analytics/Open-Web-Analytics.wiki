@@ -104,6 +104,11 @@ The Following is the list of values that can be filtered.
 | The event after it has been processed but before it is sent to handlers.
 |<code>$event</code> - an OWA tracking event object.
 | 1.2.3
+|-
+| tracking_tag_cmds
+| the cmds included when the javascript tracker tag is displayed in the admin interface.
+|
+| 1.2.3
 |}
 
 === Framework ===
