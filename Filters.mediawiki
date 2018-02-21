@@ -104,11 +104,6 @@ The Following is the list of values that can be filtered.
 | The event after it has been processed but before it is sent to handlers.
 |<code>$event</code> - an OWA tracking event object.
 | 1.2.3
-|-
-| tracking_tag_cmds
-| the cmds included when the javascript tracker tag is displayed in the admin interface.
-|
-| 1.2.3
 |}
 
 === Framework ===
@@ -123,4 +118,9 @@ The Following is the list of values that can be filtered.
 |  The authentication status returned by OWA's auth module. Fired after OWA attempts to authenticate the user. Use this filter to add your own authentication logic.
 | <code>$auth_status</code> (boolean)
 | 1.3.0
+|-
+| tracking_tag_cmds
+| the cmds included when the javascript tracker tag is displayed in the admin interface.
+|
+| 1.2.3
 |}
