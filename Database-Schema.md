@@ -2,4 +2,4 @@ OWA utilizes a [http://en.wikipedia.org/wiki/Star_schema star schema] with it's 
 
 
 
-![](/images/Owa_schema_1.2.4.jpg)
+![](images/Owa_schema_1.2.4.jpg)
