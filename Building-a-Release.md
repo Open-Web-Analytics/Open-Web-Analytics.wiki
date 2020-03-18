@@ -1,12 +1,22 @@
 Steps to release a new version of OWA:
 
-1. merge master into the Release Branch
+1. Create new release branch `git checkout -b release-1.x.x`
 
-2. `composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction`
+2. Check out he master branch `git checkout master`
 
-3. Update version in owa_env.php (can this be automated??)
+3. Merge master into the release branch: `git merge release-1.x.x`
 
-3. Create new tag in Github
+4. Check the release branch: 
+
+5. `composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction`
+
+6. Update version in owa_env.php (can this be automated??)
+
+7. Commit changes and vendor/ to release branch: `git add... git commit...`
+
+8. Push local changes: `git push`
+
+9. Create new tag in Github interface using the release branch
 
 
 Steps to build a new owa.tracker:
