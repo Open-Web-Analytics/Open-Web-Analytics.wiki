@@ -105,6 +105,17 @@ This command will install and active a module. If the module has database tables
 
 * ''module'' &nbsp; &nbsp; '''Required'''. This is name of the module that you wish to install.
 
+### change-password
+```bash
+/path/to/php cli.php cmd=change-password
+```
+
+This command is used to change a user's password.
+#### Arguments
+
+* ''user'' ''(required)''' - user id of the user
+* ''password'' ''(required)'' - new password
+
 ## Registering New Commands
 
 Modules can register their own CLI commands by using the <code>registerCliCommand</code> method. This method take a command name as well as a controller module/class string (e.g. base.foo). For example, to register new command add the follwing to your module's constructor:
