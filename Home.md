@@ -4,44 +4,44 @@ Open Web Analytics (OWA) is an open source web analytics framework written in PH
 
 ## Getting Started
 
-- [Installation]
-- [Updating]
-- [WordPress Integration]
-- [MediaWiki Integration]
+- [[Installation]]
+- [[Updating]]
+- [[WordPress Integration]]
+- [[MediaWiki Integration]]
 
 ## Tracking Web Sites & Applications
 
-* [Tracker|Javascript Tracker]
-* [Campaign Tracking]
-* [Ecommerce Tracking|E-commerce Tracking]
-* [Conversion Tracking]
-* [Action Tracking]
-* [PHP Invocation| PHP Tracker]
+* [[Tracker|Javascript Tracker]]
+* [[Campaign Tracking]]
+* [[Ecommerce Tracking|E-commerce Tracking]]
+* [[Conversion Tracking]]
+* [[Action Tracking]]
+* [[PHP Invocation| PHP Tracker]]
 
 ## The Framework
 
-* [Technical Requirements]
-* [Framework Overview]
-* [Tracking Event Pipeline]
-* [Event Handlers]
-* [Database Schema]
-* [Roles & Capabilities]
+* [[Technical Requirements]]
+* [[Framework Overview]]
+* [[Tracking Event Pipeline]]
+* [[Event Handlers]]
+* [[Database Schema]]
+* [[Roles & Capabilities]]
 
 ## Extending OWA
 
-* [Data Access API]
-* [Creating a New Module]
-* [Filters| Filter Hooks]
-* [Event Types|Event Hooks]
-* [Creating a New Report]
-* [Entities]
-* [Database Access]
-* Creating a Database [Schema Updater]
-* [Metrics | Creating a New Metric]
-* [Configuration]
+* [[Data Access API]]
+* [[Creating a New Module]]
+* [[Filters| Filter Hooks]]
+* [[Event Types|Event Hooks]]
+* [[Creating a New Report]]
+* [[Entities]]
+* [[Database Access]]
+* Creating a Database [[Schema Updater]]
+* [[Metrics | Creating a New Metric]]
+* [[Configuration]]
 
 ## Deployment & Management
 
-* [Command Line Interface (CLI)]
-* [Deployment] Scenarios
-* [Event processing]
+* [[Command Line Interface (CLI)]]
+* [[Deployment]] Scenarios
+* [[Event processing]]
