@@ -31,7 +31,7 @@ Open Web Analytics (OWA) is an open source web analytics framework written in PH
 
 * [[Data Access API]]
 * [[Creating a New Module]]
-* [[Filters| Filter Hooks]]
+* [[Filter Hooks|Filters]]
 * [[Event Hooks|Event Types]]
 * [[Creating a New Report]]
 * [[Entities]]
