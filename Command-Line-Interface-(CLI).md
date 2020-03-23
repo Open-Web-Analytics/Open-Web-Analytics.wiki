@@ -107,7 +107,7 @@ This command will install and active a module. If the module has database tables
 
 ### change-password
 ```bash
-/path/to/php cli.php cmd=change-password
+/path/to/php cli.php cmd=change-password user=some_user_id password=yournewpasword
 ```
 
 This command is used to change a user's password.
