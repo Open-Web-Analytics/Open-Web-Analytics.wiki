@@ -11,7 +11,7 @@ Open Web Analytics (OWA) is an open source web analytics framework written in PH
 
 ## Tracking Web Sites & Applications
 
-* [[Tracker|Javascript Tracker]]
+* [[Javascript Tracker|Tracker]]
 * [[Campaign Tracking]]
 * [[E-commerce Tracking |Ecommerce Tracking]]
 * [[Conversion Tracking]]
