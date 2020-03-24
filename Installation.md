@@ -55,7 +55,7 @@ You can however have your OWA WordPress instance write to the same database as y
 
 In order for OWA's WordPress plugin to work, your WordPress theme needs have the following line of php somewhere in your theme's template files:
 
-<pre><?php wp_head(); ?></pre>
+`<?php wp_head(); ?>`
 
 Most WordPress themes are well formed and come with this Wordpress API call in their templates already, so most people will not need to modify their theme to make OWA work. For more information on how to make sure that your themes work with WordPress plugins see: http://codex.wordpress.org/Theme_Development
 
