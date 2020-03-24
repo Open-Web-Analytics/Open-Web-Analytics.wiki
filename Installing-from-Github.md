@@ -8,8 +8,4 @@ You can install OWA directly from a branch on Github. Here are the steps:
 
 # Installing releases from a Binary Distribution
 
-Each release page in Github has binaries for that release which can be downloaded and installed by hand. There are two type of binaries:
-1. Source Code - this is the source code of the release without any 3rd party dependancies. Once you install the source code you must then also run composer (see above) in the OWA directory to fetch necessary dependencies.  
-2. Packaged - this distribution includes all the 3rd party dependancies required by the release. Use this binary if you do not want to deal with composer and just want a fully packaged distribution. 
-
-Note: Releases prior to 1.6.6 did not require packaging so the Source Code binary is the only one available.
+Binary distributions for each release can be found on the [[Releases|https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases]] page. The binary distribution is includes all the 3rd party dependancies required by the release. Use this binary if you do not want to deal with composer and just want a fully packaged distribution.
