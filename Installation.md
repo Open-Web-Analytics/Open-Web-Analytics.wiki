@@ -31,9 +31,9 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 ### Installation Steps
 
-# [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or [[check it out of the Git repository|Installing-from-github]].
-# Place the 'owa' folder somewhere within the document root of your web server. The 'owa' folder must be accessible by web browsers.
-# Start the installation wizard by pointing your web browser at: <code>http://yourdomain/path/to/owa/install.php</code>
+- [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or [[check it out of the Git repository|Installing-from-github]].
+- Place the 'owa' folder somewhere within the document root of your web server. The 'owa' folder must be accessible by web browsers.
+- Start the installation wizard by pointing your web browser at: <code>http://yourdomain/path/to/owa/install.php</code>
 
 ## WordPress Installation
 
