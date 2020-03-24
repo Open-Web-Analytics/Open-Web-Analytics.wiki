@@ -17,13 +17,13 @@ Ensure that OWA's files and directories have the [[required_permissions|proper f
 #### Setup Your Database Connection
 As part of the OWA installation process, you will be asked for database connection information that will be used by OWA to create its tables and begin logging statistics. Prior to starting the install process you will want to either setup a new database for OWA to use (recommended) or choose an existing database. Either way OWA's installer requires a few pieces of database connection info:
 
-* '''Database Host''' - this is the name of the host on which the database can be accessed. This could be a remote host such as ''db.yourdomain.com'' or,  if OWA is running on the same host as your database instance you can use ''localhost''.
+* _Database Host_ - this is the name of the host on which the database can be accessed. This could be a remote host such as `db.yourdomain.com` or,  if OWA is running on the same host as your database instance you can use `localhost`.
 
-* '''Database Name''' - this is the name of the database that OWA should read and write to. This database needs to be created if it does not exist prior to starting the install.
+* _Database Name_ - this is the name of the database that OWA should read and write to. This database needs to be created if it does not exist prior to starting the install.
 
-* '''Database User''' - this is the user account that OWA will use to connect to your database. This database user account must have permission to read and write to the database that you want OWA to use.
+* _Database User_ - this is the user account that OWA will use to connect to your database. This database user account must have permission to read and write to the database that you want OWA to use.
 
-* '''Database Password''' - this is the password of the database user.
+* _Database Password_ - this is the password of the database user.
 
 As part of the installation OWA will write this information to a newly created <code>owa-config.php</code> [[configuration file]] - where it can be changed later if you need to modify the database that OWA read and writes from.
 
@@ -45,7 +45,7 @@ To install OWA under a single instance of Wordpress, follow these steps:
 
 That's it. OWA will immediately start tracking WordPress generated web pages and feeds. In addition, you can then configure various OWA options in WordPress by visiting the OWA options page which should now appear under the main Options tab in the WordPress admin interface.
 
-###Track WordPress site using an existing OWA instance
+### Track WordPress site using an existing OWA instance
 
 In order to use the OWA WordPress plugin you must have a full separate OWA instance installed as a plugin under WordPress.
 
@@ -61,11 +61,11 @@ Most WordPress themes are well formed and come with this Wordpress API call in t
 
 ### Incompatible WordPress Plugins
 
-* '''WP-Cache''' - OWA does not currently work if WP-Cache is active. Specifically it breaks tracking and the geolocation reports due to it's instance on a setting text/html Content-Type HTTP header.
+* **WP-Cache** - OWA does not currently work if WP-Cache is active. Specifically it breaks tracking and the geolocation reports due to it's instance on a setting text/html Content-Type HTTP header.
 
 ## MediaWiki Installation
 
-'''NOTE:''' The OWA MediaWiki plugin will disable all of mediawiki's content caching features. This is needed to track mediawiki pages at this time.
+**NOTE:** The OWA MediaWiki plugin will disable all of mediawiki's content caching features. This is needed to track mediawiki pages at this time.
 
 
 - [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
