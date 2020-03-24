@@ -8,7 +8,7 @@ You can install OWA directly from a branch on Github. Here are the steps:
 
 For more information on installing composer in your environment see: [[Composer install docs|https://getcomposer.org/doc/00-intro.md]]
 
-For more information about how the OWA Git repository is structured see: [[OWA-Git-Github]] 
+For more information about how the OWA Git repository is structured see: [[OWA Git and Github|OWA-Git-Github]] 
 
 # Installing releases from a Binary Distribution
 
