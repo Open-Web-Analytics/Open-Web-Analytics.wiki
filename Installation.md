@@ -1,6 +1,6 @@
 # Before you begin...
 
-* Read the [[Technical_Requirements|technical requirements]] to make sure that OWA can be installed on your system.
+* Read the [[technical requirements|Technical_Requirements]] to make sure that OWA can be installed on your system.
 
 * Read the [[required permissions]] page to understand what file system permissions are required by OWA during install as well as how you can harden your instance after installation is complete.
 
@@ -12,7 +12,7 @@ Before you start the installation there are a few server environment setups that
 
 #### File System Permissions
 
-Ensure that OWA's files and directories have the [[required_permissions|proper file system permissions]].
+Ensure that OWA's files and directories have the [[proper file system permissions|required_permissions]].
 
 #### Setup Your Database Connection
 As part of the OWA installation process, you will be asked for database connection information that will be used by OWA to create its tables and begin logging statistics. Prior to starting the install process you will want to either setup a new database for OWA to use (recommended) or choose an existing database. Either way OWA's installer requires a few pieces of database connection info:
