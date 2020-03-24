@@ -8,6 +8,8 @@ You can install OWA directly from a branch on Github. Here are the steps:
 
 For more information on installing composer in your environment see: [[Composer install docs|https://getcomposer.org/doc/00-intro.md]]
 
+For more information about how the OWA Git repository is structured see: [[OWA-Git-Github]] 
+
 # Installing releases from a Binary Distribution
 
 Binary distributions for each release can be found on the [[Releases|https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases]] page. The binary distribution is includes all the 3rd party dependancies required by the release. Use this binary if you do not want to deal with composer and just want a fully packaged distribution.
