@@ -1,8 +1,8 @@
 # Before you begin...
 
-* Read the [[technical requirements|Technical_Requirements]] to make sure that OWA can be installed on your system.
+1. Read the [[technical requirements|Technical-Requirements]] to make sure that OWA can be installed on your system.
 
-* Read the [[required permissions]] page to understand what file system permissions are required by OWA during install as well as how you can harden your instance after installation is complete.
+1. Read the [[required permissions]] page to understand what file system permissions are required by OWA during install as well as how you can harden your instance after installation is complete.
 
 ## Stand Alone Installation
 
