@@ -6,6 +6,8 @@
 
 ## Stand Alone Installation
 
+These instructions should be used to install OWA as a standalone application (i.e. _not_ as a WordPress or MediaWiki plugin).
+
 ### Pre-Install Steps
 
 Before you start the installation there are a few server environment setups that you'll need to ensure are in place or completed.
