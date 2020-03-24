@@ -16,6 +16,10 @@ Certain PHP configuration settings create problems for OWA installations. The fo
 The PCNTL extension is required only if you plan to utilize OWA's background processing daemon (optional). Since PCNTL comes with the PHP distribution you just have to compile your PHP with the --enable-pcntl directive. See http://www.php.net/manual/en/pcntl.installation.php for more info on how to install the PCNTL extension.
 The appropriate database extensions (mysql, mysqli, etc.) are required so that PHP can access the OWA database.
 
+## Composer
+
+OWA uses [[Composer|https://getcomposer.org]] for dependency management. If you are working [[Installing OWA from Github|Installing-from-github]] then Composer is required.
+
 ## Database
 
 OWA requires MySQL 4.1 or later.
