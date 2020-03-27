@@ -4,7 +4,7 @@ OWA should run fine under both UNIX and most Windows operating systems. However,
 
 ## PHP
 
-We **strongly** recommend that you use PHP 7+. It's faster and safer. OWA v1.6.7 is the last release to support PHP 5.3.x. 
+We **strongly** recommend that you use PHP 7+. It's faster and safer. OWA v1.6.6 requires a minimum of PHP 5.6
 
 ### Required php.ini Directives
 Certain PHP configuration settings create problems for OWA installations. The following is a list of INI settings that should be avoided:
