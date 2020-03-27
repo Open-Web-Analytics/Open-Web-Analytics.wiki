@@ -16,6 +16,10 @@ Certain PHP configuration settings create problems for OWA installations. The fo
 
 * The appropriate database extensions (''mysql'', ''mysqli'', etc.) are required so that PHP can access the OWA database.
 
+## Composer
+
+OWA uses Composer to manage package dependancies. Composer is needed if you plan [[checkout and install from Github|Installing from GitHub]].
+
 ## Database
 
 OWA requires MySQL 4.1 or later.
