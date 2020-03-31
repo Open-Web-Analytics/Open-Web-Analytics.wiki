@@ -116,6 +116,15 @@ This command is used to change a user's password.
 * ''user'' ''(required)''' - user id of the user
 * ''password'' ''(required)'' - new password
 
+### update-referral
+```bash
+/path/to/php cli.php cmd=update-referral
+```
+
+#### Arguments
+
+* ''ref'' ''(optional)''' - owa_referer::id
+
 ## Registering New Commands
 
 Modules can register their own CLI commands by using the <code>registerCliCommand</code> method. This method take a command name as well as a controller module/class string (e.g. base.foo). For example, to register new command add the follwing to your module's constructor:
