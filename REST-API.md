@@ -22,3 +22,8 @@ Here are the methods and their parameters:
 Adds a new tracked website to the sites Roster 
 
 #### Request Params
+
+* `domain` (required)- the fully qualified domain name (including the protocol). e.g. http://some.domain.com
+* `name` - a label for the name of your website
+* `description` - a brief description of the site useful for notes 
+* `site_family` - an arbitrary tag for grouping websites in the UI.
