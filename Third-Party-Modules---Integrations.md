@@ -7,9 +7,14 @@ Simple visitor map to display visitor locations and revenues.
 Developer: [Maains](https://github.com/Maaiins)  
 Repository: https://github.com/Maaiins/Open-Web-Analytics-VisitorMap
 
-## Joomla Plugin
+## Joomla Integration
 
 Plugin to integrate OpenWebAnalytics into a Joomla site.
 
 Developer: [Maains](https://github.com/Maaiins)  
 Repository: https://github.com/Maaiins/Open-Web-Analytics-JoomlaPlugin
+
+## Mantis Bug Tracker 2.x Integration
+
+Developer: [CasN](https://github.com/CasN)  
+Repository: https://github.com/CasN/Open-Web-Analytics-Mantis
