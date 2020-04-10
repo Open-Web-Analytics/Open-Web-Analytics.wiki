@@ -2,7 +2,7 @@ OWA distributions come with a '''Wordpress Plugin''' that can be used to easily 
 
 === Requirements ===
 
-* PHP 5.2.x or later
+* PHP 5.6.x or later
 * Wordpress 2.8 or later (tested up to 3.01)
 
 === Features ===
