@@ -22,11 +22,14 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 4.  If you don't see any JavaScript errors, switch to the inspector's "network" tab and then reload your webpage. If the tracker is workin then you should see one or more requests to log.php on your OWA server. If you don't see a request to log.php that means the tracker is not sending data to OWA on the server and you should double check that the tag is inserted properly and that there are no javascript errors. 
 
-5. If you see the log.php request being made by the browser, note the HTTP response code. If the response code is 200 then all is ell. If it is 500, then OWA is not installed correctly. If it is 404, then the public URL in your tracker tag is pointing ot the wrong place.
+5. If you see the log.php request being made by the browser, note the HTTP response code. 
+  a. If the response code is `200` then all is well. 
+  b. If it is `500`, then OWA is not installed correctly. 
+  c. If it is `404`, then the public URL in your tracker tag is pointing to the wrong place.
 
-6. If log.php requests result in a 200 HTTP response code but you are still not seeing any data, then try clearing your OWA cookies (specifically owa_v and owa_s). These cookies could be present from earlier debugging attempts and might be confusing OWA when it tries to process the tracking requests made by log.php.
+6. If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then try clearing your OWA cookies (specifically `owa_v` and `owa_s`). These cookies could be present from earlier debugging attempts and might be confusing OWA when it tries to process the tracking requests made by log.php.
 
-7.  If log.php requests result in a 200 HTTP response code but you are still not seeing any data, then ensure you are using the correct siteId in your tracking tag, and viewing that siteId in the reporting interface (top left pulldown menu on each report).
+7.  If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then ensure you are using the correct `site ID` in your tracking tag, and viewing that particular site ID in the reporting interface (top left pulldown menu on each report).
 
 ## General Debugging
 
