@@ -26,3 +26,14 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 6. If log.php requests result in a 200 HTTP response code but you are still not seeing any data, then try clearing your OWA cookies (specifically owa_v and owa_s). These cookies could be present from earlier debugging attempts and might be confusing OWA when it tries to process the tracking requests made by log.php.
 
+7.  If log.php requests result in a 200 HTTP response code but you are still not seeing any data, then ensure you are using the correct siteId in your tracking tag, and viewing that siteId in the reporting interface (top left pulldown menu on each report).
+
+## General Debugging
+
+OWA generated a lot of debugging information for ever request it receives. Here's how to access that info:
+
+1. Turn on debugging mode by uncommenting `define('OWA_ERROR_HANDLER', 'development');` in your `owa_config.php` file. Debugging output will beginning on the next tracking or admin request.
+
+2. View the debug output in OWA's error log file located at `/path/to/owa/owa-data/logs/errors_xxxxxxx.txt
+
+3. OWA's error log file will contain a step by step walk-through of exactly what steps OWA is performing for each request. Find the request you re looking for (usually the last one), and see if there are any errors present or exactly where OWA is getting stuck.
