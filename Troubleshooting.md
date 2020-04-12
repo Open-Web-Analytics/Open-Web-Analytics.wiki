@@ -4,7 +4,7 @@ This page outlines ways to troubleshoot OWA installations. Please try these step
 
 The most common causes of problems/errors during installation relate to how your server environment is setup.
 
-1. Read the [Technical Requirements] and make sure that you are running supported version of PHP and MySql.
+1. Read the [[Technical Requirements]] and make sure that you are running supported version of PHP and MySql.
 2. OWA uses cookies for tracking and for logging not the the admin interface. Therefor you must run OWA under a fully qualified domain (FQD) such as `my.domain.com`. Accessing and running OWA under http://localhost or an IP address will create errors.
 3. OWA needs to write out its config file snd certain cache files. Make sure the directory that you are installing OWA into is writable by whatever user your web server is running under. 
 4. OWA needs access to a MySql database. Double check that your MySql database is accessible and that the login that your configure OWA to use has the ability to create and alter tables.
