@@ -14,9 +14,9 @@ The most common causes of problems/errors during installation relate to how your
 
 These steps are helpful for debugging situations where OWA was installed correctly but tracking data is not being recorded or showing up in reporting.
 
-1. The Javascript tracker must be accessible to browsers. Try to load the `owa.tracker-combined.min.js` directly in your browser. 
+1. The Javascript tracker must be accessible to browsers. Try to load the URL to your `owa.tracker-combined.min.js` file directly in your browser. 
 
-2. If the tracker file is reachable then ensure that you are properly including the tracking tag on each page of your web app that you want OWA to track. To tell if the tracking is being includes simply "view Source" of your website and search for "owa". 
+2. If the tracker file is reachable then ensure that you are [[properly including the tracking tag|Tracker]] on each page of your web app that you want OWA to track. To tell if the tracking is being includes simply "view Source" of your website and search for "owa". 
 
 3. If the tag is being inserted properly then open your browser's "inspector" tool and look for any javascript errors that might be occurring.
 
