@@ -32,6 +32,8 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 7.  If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then ensure you are using the correct `site ID` in your tracking tag, and viewing that particular site ID in the reporting interface (top left pulldown menu on each report).
 
+8.  If there's still no requests in the network tab make sure your browser does not send doNotTrack properties.
+
 ## General Debugging
 
 OWA generated a lot of debugging information for ever request it receives. Here's how to access that info:
