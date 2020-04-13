@@ -9,6 +9,7 @@ The most common causes of problems/errors during installation relate to how your
 3. OWA needs to write out its config file snd certain cache files. Make sure the directory that you are installing OWA into is writable by whatever user your web server is running under. 
 4. OWA needs access to a MySql database. Double check that your MySql database is accessible and that the login that your configure OWA to use has the ability to create and alter tables.
 5. Make sure that the public URL you specified in your `owa-config.php` file is correct and uses the correct protocol (http or https).
+6. Make sure you followed all steps to checkout the project from Github if you don´t using an packaged release https://github.com/Open-Web-Analytics/Open-Web-Analytics/wiki/Installing-from-Github (Check if there is an vendor directory)
 
 ## Tracking Issues (javascript tracker)
 
