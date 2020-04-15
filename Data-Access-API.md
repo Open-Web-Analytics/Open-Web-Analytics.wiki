@@ -32,9 +32,11 @@ $result_set = owa_coreAPI::executeApiCommand($params);
 Example request:
 
 ```
-http://yourdomain/owa/api.php
-?owa_apiKey=b6b9c9b9016d2b8b3b9b52e67eba06a3
-&owa_do=getResultSet
+http://yourdomain/owa/api/?
+owa_apiKey=b6b9c9b9016d2b8b3b9b52e67eba06a3
+&owa_module=base
+&owa_version=v1
+&owa_do=reports
 &owa_metrics=visitDuration,bounces,repeatVisitors,newVisitors,visits,pageViews
 &owa_dimensions=date,browserType
 &owa_constraints=browserType%3d%3dFirefox%203.5
