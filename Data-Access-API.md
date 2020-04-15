@@ -1,6 +1,6 @@
 _Data Access API_ provides a way to request and work with your data outside of the OWA reporting interface. The API provides a flexible syntax for describing the exact metrics and dimension that you want included included in a result set as well as any filters/constraints, sorting or formatting desired.
 
-The data access API can be be accessed via [[REST requests]] or  the PHP method <code>getResultSet</code>. 
+The data access API can be be accessed via the [[REST API]] or from within PHP code. 
 
 ## Getting a Result Set via PHP
 
