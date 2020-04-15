@@ -92,7 +92,7 @@ Returns the detail of a single visit.
 
 ##### Request Params
 
-* 'sessionId` - the id of the session.
+* `sessionId` - the id of the session.
 
 #### GET /base/v1/reports/latest_actions (/?module=base&version=v1&do=reports&report_name=latest_actions)
 
@@ -110,7 +110,7 @@ Returns the clickstream of a specific session. The clickstream is a time ordered
 
 ##### Request Params
 
-* 'sessionId` - the id of the session.
+* `sessionId` - the id of the session.
 
 #### GET /base/v1/reports/clicks (/?module=base&version=v1&do=reports&report_name=clicks)
 
