@@ -68,6 +68,55 @@ Deletes an OWA user.
 
 ### Reports
 
-GET /base/v1/reports (/?module=base&version=v1&do=reports)
+#### GET /base/v1/reports (/?module=base&version=v1&do=reports)
 
+Retrieves a custom report.
 
+##### Request Params
+
+See [[Data Access API]] for details on the request params for this route.
+
+#### GET /base/v1/reports/latest_visits (/?module=base&version=v1&do=reports&report_name=latest_visits)
+
+Returns a list of the latest visits.
+
+##### Request Params
+
+* `startDate` - a yyyymmdd data string (e.g. 20200415)
+* `endDate` - a yyyymmdd data string (e.g. 20200415)
+* `siteId` - a id of an existing tracked website
+
+#### GET /base/v1/reports/visit/<sessionId> (/?module=base&version=v1&do=reports&report_name=visit&sessionId=foo)
+
+Returns the detail of a single visit.
+
+##### Request Params
+
+* 'sessionId` - the id of the session.
+
+#### GET /base/v1/reports/latest_actions (/?module=base&version=v1&do=reports&report_name=latest_actions)
+
+Returns a list of the latest [[Actions|Action Tracking]].
+
+##### Request Params
+
+* `startDate` - a yyyymmdd data string (e.g. 20200415)
+* `endDate` - a yyyymmdd data string (e.g. 20200415)
+* `siteId` - a id of an existing tracked website
+
+#### GET /base/v1/reports/clickstream (/?module=base&version=v1&do=reports&report_name=clickstream)
+
+Returns the clickstream of a specific session. The clickstream is a time ordered list of the pages viewed within a given session.
+
+##### Request Params
+
+* 'sessionId` - the id of the session.
+
+#### GET /base/v1/reports/clicks (/?module=base&version=v1&do=reports&report_name=clicks)
+
+Returns the click events for a given page URL or document id. 
+
+##### Request Params
+
+* `pageUrl` - a urlencoded url
+* `document_id` - an id of a document (page)
