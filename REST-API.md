@@ -9,7 +9,8 @@ REST API requests are authenticated using the OWA user's API key. The API key mu
 ## Endpoint
 
 The OWA REST API endpoint is located at: http://some.domain.com/path/to/owa/api/
-## REST Methods 
+
+## Methods 
 
 Here are the REST API routes and their parameters:
 ### Sites
