@@ -1,17 +1,10 @@
 OWA provides a REST API for various functions. 
 
-## Formulating a Request
+# Formulating a Request
 
-## Working with the Response
+## Authentication
 
-The default format of any response is a JSON object that contains the following properties:
-
-* `requestID` - a GUID for the request
-* `error` - an array of any error or validation msgs
-* `data` - the data payload. Will be empty on error
-* `httpResponse` - info about the http request. currently just contains status_code
-
-When working with a response object it's always best to first check if there are any errors populated in the `error` property. If there are no errors, then you can trust the value of `data`.
+REST API requests are authenticated using the OWA user's API key. The API key must be included with each request and may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
 
 ## REST Methods 
 
@@ -120,3 +113,14 @@ Returns the click events for a given page URL or document id.
 
 * `pageUrl` - a urlencoded url
 * `document_id` - an id of a document (page)
+
+# Working with the Response
+
+The default format of any response is a JSON object that contains the following properties:
+
+* `requestID` - a GUID for the request
+* `error` - an array of any error or validation msgs
+* `data` - the data payload. Will be empty on error
+* `httpResponse` - info about the http request. currently just contains status_code
+
+When working with a response object it's always best to first check if there are any errors populated in the `error` property. If there are no errors, then you can trust the value of `data`.
