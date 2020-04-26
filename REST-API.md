@@ -6,15 +6,18 @@ OWA provides a REST API for various functions.
 
 REST API requests are authenticated using the OWA user's API key. The API key must be included with each request and may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
 
+## Endpoint
+
+The OWA REST API endpoint is located at: http://some.domain.com/path/to/owa/api/
 ## REST Methods 
 
 Here are the REST API routes and their parameters:
 ### Sites
-#### GET /base/v1/sites (/?module=base&version=v1&do=sites)
+#### GET /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
 
 Returns the list of tracked websites.
 
-#### POST /base/v1/sites (/?module=base&version=v1&do=sites)
+#### POST /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
 
 Adds a new tracked website to the sites Roster 
 
@@ -25,7 +28,7 @@ Adds a new tracked website to the sites Roster
 * `description` - a brief description of the site useful for notes 
 * `site_family` - an arbitrary tag for grouping websites in the UI.
 
-#### DELETE /base/v1/sites (/?module=base&version=v1&do=sites)
+#### DELETE /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
 
 ##### Request Params
 
@@ -33,11 +36,11 @@ Adds a new tracked website to the sites Roster
 
 ### Users
 
-#### GET /base/v1/users (/?module=base&version=v1&do=sites)
+#### GET /api/base/v1/users (/api/?module=base&version=v1&do=sites)
 
 Returns a list of OWA users and their roles.
  
-#### POST /base/v1/users (/?module=base&version=v1&do=sites)
+#### POST /api/base/v1/users (/api/?module=base&version=v1&do=sites)
 
 ##### Request Params
 
@@ -46,13 +49,13 @@ Returns a list of OWA users and their roles.
 * `real_name` - string
 * `role` - a role string (admin, analyst, viewer, etc.)
 
-#### DELETE /base/v1/users/<user_id> (/?module=base&version=v1&do=sites&user_id=foo)
+#### DELETE /api/base/v1/users/<user_id> (/api/?module=base&version=v1&do=sites&user_id=foo)
 
 Deletes an OWA user.
 
 ### Site Users
 
-#### POST /base/v1/siteUsers (/?module=base&version=v1&do=siteUsers)
+#### POST /api/base/v1/siteUsers (/api/?module=base&version=v1&do=siteUsers)
 
 ##### Request Params
 
@@ -61,7 +64,7 @@ Deletes an OWA user.
 
 ### Reports
 
-#### GET /base/v1/reports (/?module=base&version=v1&do=reports)
+#### GET /api/base/v1/reports (/api/?module=base&version=v1&do=reports)
 
 Retrieves a custom report.
 
@@ -69,7 +72,7 @@ Retrieves a custom report.
 
 See [[Data Access API]] for details on the request params for this route.
 
-#### GET /base/v1/reports/latest_visits (/?module=base&version=v1&do=reports&report_name=latest_visits)
+#### GET /api/base/v1/reports/latest_visits (/api/?module=base&version=v1&do=reports&report_name=latest_visits)
 
 Returns a list of the latest visits.
 
@@ -79,7 +82,7 @@ Returns a list of the latest visits.
 * `endDate` - a yyyymmdd data string (e.g. 20200415)
 * `siteId` - a id of an existing tracked website
 
-#### GET /base/v1/reports/visit/<sessionId> (/?module=base&version=v1&do=reports&report_name=visit&sessionId=foo)
+#### GET /api/base/v1/reports/visit/<sessionId> (/api/?module=base&version=v1&do=reports&report_name=visit&sessionId=foo)
 
 Returns the detail of a single visit.
 
@@ -87,7 +90,7 @@ Returns the detail of a single visit.
 
 * `sessionId` - the id of the session.
 
-#### GET /base/v1/reports/latest_actions (/?module=base&version=v1&do=reports&report_name=latest_actions)
+#### GET /api/base/v1/reports/latest_actions (/api/?module=base&version=v1&do=reports&report_name=latest_actions)
 
 Returns a list of the latest [[Actions|Action Tracking]].
 
@@ -97,7 +100,7 @@ Returns a list of the latest [[Actions|Action Tracking]].
 * `endDate` - a yyyymmdd data string (e.g. 20200415)
 * `siteId` - a id of an existing tracked website
 
-#### GET /base/v1/reports/clickstream (/?module=base&version=v1&do=reports&report_name=clickstream)
+#### GET /api/base/v1/reports/clickstream (/api/?module=base&version=v1&do=reports&report_name=clickstream)
 
 Returns the clickstream of a specific session. The clickstream is a time ordered list of the pages viewed within a given session.
 
@@ -105,7 +108,7 @@ Returns the clickstream of a specific session. The clickstream is a time ordered
 
 * `sessionId` - the id of the session.
 
-#### GET /base/v1/reports/clicks (/?module=base&version=v1&do=reports&report_name=clicks)
+#### GET /api/base/v1/reports/clicks (/api/?module=base&version=v1&do=reports&report_name=clicks)
 
 Returns the click events for a given page URL or document id. 
 
