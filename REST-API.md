@@ -2,13 +2,13 @@ OWA provides a REST API for various functions.
 
 # Formulating a Request
 
-## Authentication
-
-REST API requests are authenticated using the OWA user's API key. The API key must be included with each request and may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
-
 ## Endpoint
 
 The OWA REST API endpoint is located at: http://some.domain.com/path/to/owa/api/
+
+## Authentication
+
+REST API requests are authenticated using the OWA user's API key. The API key must be included with each request and may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
 
 ## Methods 
 
