@@ -8,7 +8,7 @@ The OWA REST API endpoint is located at: http://some.domain.com/path/to/owa/api/
 
 ## Authentication
 
-REST API requests are authenticated using the OWA user's API key. The API key must be included with each request and may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
+REST API requests are authenticated using OWA login cookies or via the OWA user's API key. The cookies or API key must be included with each request. API key may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
 
 ## Methods 
 
