@@ -334,3 +334,37 @@ This configuration method should be called before all tracking methods.
 ## Tracker Development
 
 The tracker code is contained in the <CODE>owa.tracker.js</CODE> file. Tracker relies on some other javascript files and functions which are all concatenated and minimized into a single file called owa.tracker-combined-min.js during the OWA [[Building OWA| build process]].
+
+
+
+### Hooks
+
+Developers can hook into the tracker using custom filter and action functions. A filter function should be used when you want to inspect and change a value (i.e. changing event properties). An action function should be used when you want to perform an action at a particular point in the tracker's execution (i.e. during initialization or after an event is logged, etc.)
+
+#### Available Hooks
+
+##### Filters
+- `tracker.log_event_properties` - the full set of event properties right before they are sent to OWA for logging.
+
+##### Actions
+
+#### Registering a filter function
+
+Registering a hook function is similar to issuing a tracking command. 
+
+The following will register an anonymous filter function for the `tracker.log_event_properties` filter hook:
+
+```javascript
+owa_cmds.push( ['OWA.addFilter', 'tracker.log_event_properties', function(value) { console.log('hello world'); return value;}, 10 ] );
+```
+
+Alternatively you could register an existing method or function:
+
+```javascript
+function helloWorld( value ) {
+    console.log('hello world'); 
+    return value;
+}
+
+owa_cmds.push( ['OWA.addFilter', 'tracker.log_event_properties', helloWorld, 10 ] );
+```
