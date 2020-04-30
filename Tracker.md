@@ -145,11 +145,12 @@ Often time you web site will contain specific "actions" that your users can perf
 It is possible to track an unlimited number of custom actions using the `trackAction` method. This method takes four parameters.
 
 ### Parameters
-
-* `action_group` (string) - This is the name by which you will later be able to "group" actions in your reporting (i.e. "Cooking"). _required_
-* `action_name` (string) - This is the name of the action. Unique names will count as unique actions (i.e. "Recipe Print"). _required_
-* `action_label` (string) - This is an optional text label that can be used to further describe the action (i.e. "Best Chicken Parmesan Recipe"). _optional_
-* `numeric_value` (int) - This is a number that you can store along with each event. This value will be summarized in reporting. _optional_
+|Param            |Type   |Description     |
+|-----------------|-------|----------------|
+|`action_group`   |string | **Required.** This is the name by which you will later be able to "group" actions in your reporting (i.e. "Cooking"). |
+|`action_name`    |string | **Required.** This is the name of the action. Unique names will count as unique actions (i.e. "Recipe Print"). |
+|`action_label`   |string | **Optional.** This is an optional text label that can be used to further describe the action (i.e. "Best Chicken Parmesan Recipe"). |
+|`numeric_value`  |integer| **Optional.** This is a number that you can store along with each event. This value will be summarized in reporting.|
 
 #### Example
 ```javascript
@@ -173,17 +174,19 @@ addTransaction( order_id, order_source, total, tax, shipping, gateway, city, sta
 
 Creates an e-commerce transaction object with the values passed.
 
-### Paramaters
+### Parameters
 
-* `order_id` (string) - The unique ID assigned to the transaction by your e-commerce shopping cart application. _required_
-* `order_source` (string) - The store name or partner channel associated with the transaction. _optional_
-* `total` (string) - The total amount of the transaction. _required_
-* `tax`(string) - The amount of tax associated with the transaction. _optional_
-* `shipping` (string) - The cost of shipping associated with the transaction. _optional_
-* `gateway` (string) - The name of the transaction gateway or shopping cart application associated with the transaction. _optional_
-* `city` (string) - The city associated with the transaction. _optional_
-* `state` (string) - The state associated with the transaction. _optional_
-* `country` (string) - The country associated with the transaction. _optional_
+|Param            |Type   |Description     |
+|-----------------|-------|----------------|
+|`order_id`       |string | **Required.** The unique ID assigned to the transaction by your e-commerce shopping cart application. |
+|`order_source`   |string | **Optional.** The store name or partner channel associated with the transaction. |
+|`total`          |string | **Required.**  The total amount of the transaction. |
+|`tax`            |string | **Optional.** The amount of tax associated with the transaction. |
+|`shipping`       |string | **Optional.** The cost of shipping associated with the transaction. |
+|`gateway`        |string | **Optional.** The name of the transaction gateway or shopping cart application associated with the transaction. |
+|`city`           |string | **Optional.** The city associated with the transaction. |
+|`state`          |string | **Optional.** The state associated with the transaction. |
+|`country`        |string | **Optional.** The country associated with the transaction. |
 
 ## addTransactionLineItem()
 
@@ -197,12 +200,14 @@ Adds a product line item containing information about the product and the quanti
 
 ### Paramaters
 
-* `order_id` (string) - The unique ID assigned to the transaction by your e-commerce shopping cart application. Should be the same as the value used in the `addTransaction`. _required_ 
-* `SKU` (string) - The SKU of the product associated with the line item. _optional_
-* `product_name` (string) - The name of the product associated with the line item. _required_
-* `category` (string) - The category of the product associated with the line item. _optional_
-* `unit_price` (string) - The unit price of the product associated with the line item. _required_
-* `quantity` (string) - The quantity of the product purchased associated with the line item. _required_
+|Param            |Type   |Description     |
+|-----------------|-------|----------------|
+| `order_id`      |string | **Required.** The unique ID assigned to the transaction by your e-commerce shopping cart application. Should be the same as the value used in the `addTransaction`. | 
+| `SKU`           |string | **Optional.** The SKU of the product associated with the line item. |
+| `product_name`  |string | **Required.** The name of the product associated with the line item. |
+| `category`      |string | **Optional.** The category of the product associated with the line item. |
+| `unit_price`    |string | **Required.** The unit price of the product associated with the line item. |
+| `quantity`      |string | **Required.** The quantity of the product purchased associated with the line item. |
 
 ## trackTransaction()
 
@@ -318,10 +323,12 @@ Sets a [[Custom Variables | custom variable]] that will be recorded with each tr
 
 ### Parameters
 
-* `slot` (int)  - The variable slot to set. Currently OWA supports 1-5. _required_ 
-* `name` (string) - The name portion of the variable. _required_
-* `value` (string) - The value portion of the variable. _required_
-* `scope` (string) - The scope of the variable. Allowed values include: page|session|visitor. _required_
+|Param            |Type   |Description     |
+|-----------------|-------|----------------|
+| `slot`          |integer| **Required.** The variable slot to set. Currently OWA supports 1-5. | 
+| `name`          |string | **Required.** The name portion of the variable. |
+| `value`         |string | **Required.** The value portion of the variable. |
+| `scope`         |string | **Required.** The scope of the variable. Allowed values include: page|session|visitor.|
 
 # Adding Search Engines
 
@@ -354,9 +361,11 @@ Developers can hook into the tracker using custom filter and action functions. A
 
 Registering a filter hook function requires three params:
 
-- `the filter name` - this is the name of the filter hook that you want your function to run against.
-- `callback` - this is the callback function to be run. The function can be anaanonymous function or a function/method signature. Either way, the callback must accept a single argument for the value to be filters and must return the value or else the filter chain will break.
-- `priority` - this is an optional number used to set the order that the callback will run in case there are multiple filter callback registered for the same hook. A lower number denotes a higher priority. The default is 10.
+|Param            |Type   |Description     |
+|-----------------|-------|----------------|
+| `filter name`   |string | **Required.** This is the name of the filter hook that you want your function to run against. |
+| `callback`      |function| **Required.** This is the callback function to be run. The function can be anaanonymous function or a function/method signature. Either way, the callback must accept a single argument for the value to be filters and must return the value or else the filter chain will break. |
+| `priority`      |integer| **Optional.** This is an optional number used to set the order that the callback will run in case there are multiple filter callback registered for the same hook. A lower number denotes a higher priority. The default is 10. |
 
 Registering a hook function is similar to issuing a tracking command. 
 
