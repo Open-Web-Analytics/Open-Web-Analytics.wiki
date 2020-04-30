@@ -345,8 +345,10 @@ Developers can hook into the tracker using custom filter and action functions. A
 
 ##### Filters
 - `tracker.log_event_properties` - the full set of event properties right before they are sent to OWA for logging.
+- `tracker.default_options - the full set of default configuration options.
 
 ##### Actions
+- `tracker.init` - fires once the tracker is loaded.
 
 #### Registering a filter function
 
