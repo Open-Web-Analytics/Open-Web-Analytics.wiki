@@ -169,7 +169,7 @@ These methods do not perform any calculations, such as quantity,revenue, or curr
 ## addTransaction()
 
 ```javascript
-addTransaction( order_id, order_source, total, tax, shipping, gateway, city, state, country )
+OWATracker.addTransaction( order_id, order_source, total, tax, shipping, gateway, city, state, country )
 ```
 
 Creates an e-commerce transaction object with the values passed.
@@ -191,12 +191,12 @@ Creates an e-commerce transaction object with the values passed.
 ## addTransactionLineItem()
 
 ```javascript
-addTransactionLineItem( order_id, sku, product_name, category, unit_price, quantity )
+OWATracker.addTransactionLineItem( order_id, sku, product_name, category, unit_price, quantity )
 ```
 
 Adds a product line item containing information about the product and the quantity that was purchased as part of the transaction. You can call this method repeatedly to add multiple unique product line items to the transaction, however only add a single line item for each unique product that is part of the transaction.
 
-<code>AddTransaction</code> must be called prior to using this method.
+The `AddTransaction` method must be called prior to using this method.
 
 ### Paramaters
 
@@ -211,7 +211,11 @@ Adds a product line item containing information about the product and the quanti
 
 ## trackTransaction()
 
-This method send the e-commerce transaction and any associated product line items to the server.
+This method sends the e-commerce transaction and any associated product line items to the server.
+
+```javascript
+OWATracker.trackTransaction();
+```
 
 # Using Multiple Trackers on the Same Web Page
 
