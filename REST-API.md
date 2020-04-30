@@ -4,7 +4,7 @@ OWA provides a REST API for various functions.
 
 ## Endpoint
 
-The OWA REST API endpoint is located at: http://some.domain.com/path/to/owa/api/
+The OWA REST API endpoint is located at: `http://some.domain.com/path/to/owa/api/`
 
 ## Authentication
 
