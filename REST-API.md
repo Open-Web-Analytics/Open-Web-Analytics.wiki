@@ -60,6 +60,10 @@ Returns a list of OWA users and their roles.
 
 Deletes an OWA user.
 
+|Param           | Description     |
+|----------------|-----------------|
+| `user_id`      | **Required.** A unique user_id string. |
+
 ### Site Users
 
 #### POST /api/base/v1/siteUsers (/api/?module=base&version=v1&do=siteUsers)
