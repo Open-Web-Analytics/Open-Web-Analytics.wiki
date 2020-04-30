@@ -26,7 +26,7 @@ Adds a new tracked website to the sites Roster
 
 |Param           | Description     |
 |----------------|-----------------|
-| `domain`       | **Required. The fully qualified domain name (including the protocol). e.g. http://some.domain.com |
+| `domain`       | **Required.** The fully qualified domain name (including the protocol). e.g. `http://some.domain.com` |
 | `name`         | A label for the name of your website. |
 | `description`  | A brief description of the site useful for notes. |
 | `site_family`  | An arbitrary tag for grouping websites in the UI. |
