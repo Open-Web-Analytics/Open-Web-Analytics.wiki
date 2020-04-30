@@ -1,13 +1,13 @@
 **Tracker** is OWA's JavaScript tracking client. Tracker is responsible for tracking events that happen in the browser and reporting them back to an OWA server instance for analysis and reporting.
 
-## Adding Tracker to Your Web Page
+# Adding Tracker to Your Web Page
 
 This section discusses the code used to add the tracker to your web page.  OWA will generate a customized version of this code for each site that you add to the site roster. See the ''Administration -> Site Roster'' page within OWA's management interface to get the tracking code for a particular web site and use that code as a starting place for further customizing how you want the tracker to behave.
 
 The javascript code that is used to add OWA tracking to your web site comes in two flavors: ''traditional'' and ''async''. As of OWA v1.4.0 we recommend usng the ''async'' tracking tag, however both will continue to work.
 To add OWA tracking simple cut and past the tracking code into your web pages.
 
-### Traditional Tracker Code
+## Traditional Tracker Code
 
 ```javascript
 <script type="text/javascript">
@@ -52,9 +52,9 @@ OWATracker.trackPageView();
 ```
 This line tells the tracker to track the page view and send the event to the server. If you want to pass custom event attributes (like page type, or title, etc.) be sure to set those before <code> trackPageView</code>method is called or else they will not make it into the event before it is sent to the server.
 
-### Async Tracker Code (v1.4.0 or later)
+## Async Tracker Code
 
-The async tracker code take advantage of modern browser's ability to download ad execute javascript without holding up the page from loading.
+The async tracker code take advantage of modern browser's ability to download ad execute JavaScript without holding up the page from loading.
 
 ```javascript
 
@@ -92,7 +92,7 @@ The <code>owa_cmds</code> is a global variable that houses the queue of commands
 ```javascript
 owa_cmds.push(['setSiteId', 'your_site_id']);
 ```
-This line adds a command to execute the <code>setSiteId</code> method after the tracker is downloaded and becomes available. Commands take the from of a javascript array whose first value is the method that you wish to execute followed by values that will be passed to the method as arguments. In this case, we are going to pass the value ''your_site_id'' to the <code>setSiteId</code> method.
+This line adds a command to execute the `setSiteId` method after the tracker is downloaded and becomes available. Commands take the from of a javascript array whose first value is the method that you wish to execute followed by values that will be passed to the method as arguments. In this case, we are going to pass the value ''your_site_id'' to the <code>setSiteId</code> method.
 
 ```javascript
 
@@ -102,47 +102,49 @@ This line adds a command to execute the <code>setSiteId</code> method after the 
 	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
 }());
 ```
-This is an anonymous function that will insert a <code><script></code> tag into your web page  that will download the tracker library from the server.
+This is an anonymous function that will insert a `<script>` tag into your web page  that will download the tracker library from the server.
   
-## Click Tracking
+# Click Tracking
 
-Tracker can be configured to track any clicks that occur on any DOM element of your web pages. This includes links, buttons, images, form elements as well as all HTML elements such as <code>span, div, p</code>. Tracker will report these click events back to the server as they happen via <code><img></code> tag requests.
+Tracker can be configured to track any clicks that occur on any DOM element of your web pages. This includes links, buttons, images, form elements as well as all HTML elements such as `span, div, p`. Tracker will report these click events back to the server as they happen via `<img>` tag requests.
 
-### trackClicks()
+## trackClicks()
 
-To tell Tracker to track clicks just call the <code>trackClicks()</code> method on your Tracker object like so:
+To tell the Tracker to track clicks just call the `trackClicks()` method on your Tracker object like so:
 
 ```javascript
 OWATracker.trackClicks();
 ```
 
-## DomStream Tracking
+# DomStream Tracking
 
-Tracker can be configured to the stream of mouse oriented events (movement, click, focus, etc.) that a user generated while they interact with your web page and send the "dom stream" to the server as a single event. This mode is used by OWA record domstreams that can be played back by OWA's javascrpt domstream player.
+Tracker can be configured to record the mouse oriented DOM events (movement, click, focus, etc.) that a user generates while they interact with your web page. The Tracker will record this "Dom Stream" and periodically send it to the server as a single event.
+
+NOTE: The Domstream module must be activated in your OWA instance to record and playback Dom Streams.
 
 ### trackDomStream()
 
-To track the domstream of users call the <code>trackDomStream()</code> method on your Tracker object like so:
+To track the Dom Stream of users call the `trackDomStream()` method on your Tracker object like so:
 
 ```javascript
 OWATracker.trackDomStream();
 ```
 
-You can adjust the percentage of time that Domstreams are recorded by setting the <code>logDomStreamPercentage</code> option by calling the <code>setOption()</code> method on your Tracker object like so:
+You can adjust the percentage of time that Domstreams are recorded by setting the `logDomStreamPercentage` option by calling the `setOption()` method on your Tracker object like so:
 
 ```javascript
-OWATracker.setOption('logDomStreamPercentag', 10)
+OWATracker.setOption('logDomStreamPercentage', 10)
 ```
 The numeric value will be interpreted as a percentage.
 
-## Action Tracking
+# Action Tracking
 
 Often time you web site will contain specific "actions" that your users can perform that need to be tracked separately of page views. This could be the submission of a web form, or the click on a particular link or element on a web page. 
 
-### trackAction()
-It is possible to track an unlimited number of custom actions using the <code>trackAction</code> method. This method takes four parameters.
+## trackAction()
+It is possible to track an unlimited number of custom actions using the `trackAction` method. This method takes four parameters.
 
-#### Parameters
+### Parameters
 
 * ''string'' &nbsp; &nbsp; ''action_group'' &nbsp; '''required'''. This is the name by which you will later be able to "group" actions in your reporting (i.e. "Cooking").
 * ''string   &nbsp; &nbsp;   action_name'' &nbsp;    '''required'''. This is the name of the action. Unique names will count as unique actions (i.e. "Recipe Print").
@@ -154,7 +156,7 @@ It is possible to track an unlimited number of custom actions using the <code>tr
 OWATracker.trackAction('Cooking', 'Recipe Print',  'Best Chicken Parmesan Recipe', 10);
 ```
 
-## E-commerce Tracking
+# E-commerce Tracking
 The tracker contains methods for tracking e-commerce transactions the products that are purchased as part of that transaction. See [[ecommerce tracking]] for more info on how these methods work.
 
 These methods do not perform any calculations, such as quantity,revenue, or currency calculations. Keep the following in mind when using these methods:
@@ -163,7 +165,7 @@ These methods do not perform any calculations, such as quantity,revenue, or curr
 * Ensure that each product you add has its own unique name and SKU.
 * A refund can be represented by creating a new transaction with a with negative total and negative quantities in its associated line items.
 
-### addTransaction()
+## addTransaction()
 
 ```javascript
 addTransaction( order_id, order_source, total, tax, shipping, gateway, city, state, country )
@@ -171,7 +173,7 @@ addTransaction( order_id, order_source, total, tax, shipping, gateway, city, sta
 
 Creates an e-commerce transaction object with the values passed.
 
-#### Paramaters
+### Paramaters
 
 * ''string'' &nbsp; &nbsp; ''order_id'' &nbsp; '''required'''. The unique ID assigned to the transaction by your e-commerce shopping cart application.
 * ''string'' &nbsp; &nbsp; ''order_source'' &nbsp; ''optional''. The store name or partner channel associated with the transaction.
@@ -183,7 +185,7 @@ Creates an e-commerce transaction object with the values passed.
 * ''string'' &nbsp; &nbsp; ''state'' &nbsp; ''optional''. The state associated with the transaction.
 * ''string'' &nbsp; &nbsp; ''country'' &nbsp; ''optional''. The country associated with the transaction.
 
-### addTransactionLineItem()
+## addTransactionLineItem()
 
 ```javascript
 addTransactionLineItem( order_id, sku, product_name, category, unit_price, quantity )
@@ -193,7 +195,7 @@ Adds a product line item containing information about the product and the quanti
 
 <code>AddTransaction</code> must be called prior to using this method.
 
-#### Paramaters
+### Paramaters
 
 * ''string'' &nbsp; &nbsp; ''order_id'' &nbsp; '''required'''. The unique ID assigned to the transaction by your e-commerce shopping cart application. Should be the same as the value used in the <code>addTransaction</code>. 
 * ''string'' &nbsp; &nbsp; ''SKU'' &nbsp; ''optional''. The SKU of the product associated with the line item.
@@ -202,11 +204,11 @@ Adds a product line item containing information about the product and the quanti
 * ''string'' &nbsp; &nbsp; ''unit_price'' &nbsp; '''required'''. The unit price of the product associated with the line item.
 * ''string'' &nbsp; &nbsp; ''quantity'' &nbsp; '''required'''. The quantity purchased of the product associated with the line item.
 
-### trackTransaction()
+## trackTransaction()
 
 This method send the e-commerce transaction and any associated product line items to the server.
 
-## Using Multiple Trackers on the Same Web Page
+# Using Multiple Trackers on the Same Web Page
 
 You can create and configure more than one tracker. To do so just store each tracker in a different global javascript variable like so:
 
@@ -222,7 +224,7 @@ owa_cmds.push(['trackPageView']); // refers to the default tracker object called
 owa_cmds.push(['OWATracker2.trackPageView']); // this will create the OWATracker2 object if it doesn't already exist and then call this trackpageView method.
 ```
 
-## Custom Event Tracking
+# Custom Event Tracking
 
 You can use the Tracker to track custom event types that you define. Custom events should only be used when you need to track complex events and control the processing of that event on the server. If you only need ot track simple "actions" then use the Action Tracking methods instead.
 
@@ -237,11 +239,11 @@ OWATracker.trackEvent(myEvent)
 
 This event will be sent to the server for processing. You can create an [[Event Handler|event handler]] to listen for this event  and an [[entity]] if you want to log it to a new database table.
 
-## Cross Domain Tracking
+# Cross Domain Tracking
 
 Sometimes it is necessary to track the same visitor across two different web domains without that them appearing as a separate visitors on each of the domains. To accomplish this, you can tell OWA to share the contents of the visitor's OWA's cookies with the other web site that is also being tracked by OWA. There are three OWA tracker methods that enable you to do this.
 
-### shareStateByLink( url )
+## shareStateByLink( url )
 
 This method is used to pass a visitor's OWA state via a text link to another instance of OWA running on another web domain. The method takes the full URL of the link as an argument and is typically called as an "onclick" handler. For example:
 
@@ -249,7 +251,7 @@ This method is used to pass a visitor's OWA state via a text link to another ins
 <a href="/some_page.html" onclick="OWATracker.shareStateByLink(this.href); return false;">Test Link</a>
 ```
 
-### shareStateByPost( form )
+## shareStateByPost( form )
 
 This method is used to pass a visitor's OWA state to another web domain via a http POST operation such as a form submit. This method take the form object as an argument and is typically used as an "onsubmit" handler. For example:
 
@@ -260,7 +262,7 @@ This method is used to pass a visitor's OWA state to another web domain via a ht
 </form>
 ```
 
-### checkForLinkedState
+## checkForLinkedState
 
 This method should be added to the OWA tracker that is running under the web domain you want to share the visitor's state with. This method will look for the shared state on the URL and then use store that shared state in cookies instead of creating new state for the visitor. This has the effect of making the visitor's session appear to be in progress" to the tracker which now use the shared visitor ID, session ID etc. 
 
@@ -286,13 +288,13 @@ owa_cmds.push(['trackDomStream']);
 </script>
 ```
 
-## Cookie Domain and Sub Domain Tracking
+# Cookie Domain and Sub Domain Tracking
 
 When the tracker is included on a web page that is part of a sub domain (i.e. not 'www') it will automatically use the full sub domain for setting its cookies. You can alter that behavior and set an alternative higher level domain by calling the <code>setCookieDomain</code> method. 
 
 When tracking pages under a domain that begins with "www" (i.e. "www.yourdomain.com"), OWA will automatically strip the "www" and use a higher level domain for setting it's cookies (i.e. "yourdomain.com"). You can stop this from happening by calling <code>setCookieDomain</code> and passing the domain that you want to use.
 
-### setCookieDomain()
+## setCookieDomain()
 
 ```javascript
 setCookieDomain( domain )
@@ -300,13 +302,13 @@ setCookieDomain( domain )
 
 Alters the domain name used when setting cookies. A leading "." will be added to all domains.
 
-#### Parameters
+### Parameters
 
 * ''string'' &nbsp; &nbsp; ''domain'' &nbsp; '''required'''. The full domain name to be used.
 
-## Custom Variables
+# Custom Variables
 
-### setCustomVar()
+## setCustomVar()
 
 ```javascript
 setCustomVar( slot, name, value, scope )
@@ -314,14 +316,14 @@ setCustomVar( slot, name, value, scope )
 
 Sets a [[Custom Variables | custom variable]] that will be recorded with each tracking event. Variables can set for a single page or persisted and set on all requests made in the current and/or future visits.
 
-#### Parameters
+### Parameters
 
 * ''int'' &nbsp; &nbsp; ''slot'' &nbsp; '''required'''. The variable slot to set. Currently OWA supports 1-5.
 * ''string'' &nbsp; &nbsp; ''name'' &nbsp; '''required'''. The name portion of the variable.
 * ''string'' &nbsp; &nbsp; ''value'' &nbsp; '''required'''. The value portion of the variable.
 * ''string'' &nbsp; &nbsp; ''scope'' &nbsp; '''required'''. The scope of the variable. Allowed values include: page|session|visitor.
 
-## Adding Search Engines
+# Adding Search Engines
 
 You can add to list of domains that the tracker will recognize as an organic search engine source of traffic. The addOrganicSearchEngine method take a domain name (e.g. search.foo.com) as well as the url parameter that the tracker should look at in order to retrieve the query terms used in the search.
 
@@ -331,26 +333,30 @@ owa_cmds.push(['addOrganicSearchEngine', 'somedomain.com', 'somequerystringparam
 
 This configuration method should be called before all tracking methods.
 
-## Tracker Development
+# Tracker Development
 
 The tracker code is contained in the <CODE>owa.tracker.js</CODE> file. Tracker relies on some other javascript files and functions which are all concatenated and minimized into a single file called owa.tracker-combined-min.js during the OWA [[Building OWA| build process]].
 
-
-
-### Hooks
+## Hooks
 
 Developers can hook into the tracker using custom filter and action functions. A filter function should be used when you want to inspect and change a value (i.e. changing event properties). An action function should be used when you want to perform an action at a particular point in the tracker's execution (i.e. during initialization or after an event is logged, etc.)
 
-#### Available Hooks
+### Available Hooks
 
-##### Filters
+#### Filters
 - `tracker.log_event_properties` - the full set of event properties right before they are sent to OWA for logging.
 - `tracker.default_options - the full set of default configuration options.
 
-##### Actions
+#### Actions
 - `tracker.init` - fires once the tracker is loaded.
 
-#### Registering a filter function
+### Registering a filter function
+
+Registering a filter hook function requires three params:
+
+- `the filter name` - this is the name of the filter hook that you want your function to run against.
+- `callback` - this is the callback function to be run. The function can be anaanonymous function or a function/method signature. Either way, the callback must accept a single argument for the value to be filters and must return the value or else the filter chain will break.
+- `priority` - this is an optional number used to set the order that the callback will run in case there are multiple filter callback registered for the same hook. A lower number denotes a higher priority. The default is 10.
 
 Registering a hook function is similar to issuing a tracking command. 
 
