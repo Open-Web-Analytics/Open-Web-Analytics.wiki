@@ -1,4 +1,4 @@
-'''Tracker''' is OWA's javascript tracking client. Tracker is responsible for tracking events that happen in the browser and reporting them back to a OWA server instance for analysis and reporting.
+**Tracker** is OWA's JavaScript tracking client. Tracker is responsible for tracking events that happen in the browser and reporting them back to an OWA server instance for analysis and reporting.
 
 ## Adding Tracker to Your Web Page
 
