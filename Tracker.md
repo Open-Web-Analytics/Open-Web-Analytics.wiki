@@ -146,10 +146,10 @@ It is possible to track an unlimited number of custom actions using the `trackAc
 
 ### Parameters
 
-* ''string'' &nbsp; &nbsp; ''action_group'' &nbsp; '''required'''. This is the name by which you will later be able to "group" actions in your reporting (i.e. "Cooking").
-* ''string   &nbsp; &nbsp;   action_name'' &nbsp;    '''required'''. This is the name of the action. Unique names will count as unique actions (i.e. "Recipe Print").
-* ''string   &nbsp; &nbsp;   action_label'' &nbsp;     ''optional''. This is an optional text label that can be used to further describe the action (i.e. "Best Chicken Parmesan Recipe").
-* ''integer &nbsp; &nbsp;   numeric_value'' &nbsp; ''optional''. This is an number that you can store along with each event. This value will be summarized in reporting.
+* `action_group` (string) - This is the name by which you will later be able to "group" actions in your reporting (i.e. "Cooking"). _required_
+* `action_name` (string) - This is the name of the action. Unique names will count as unique actions (i.e. "Recipe Print"). _required_
+* `action_label` (string) - This is an optional text label that can be used to further describe the action (i.e. "Best Chicken Parmesan Recipe"). _optional_
+* `numeric_value` (int) - This is a number that you can store along with each event. This value will be summarized in reporting. _optional_
 
 #### Example
 ```javascript
@@ -175,15 +175,15 @@ Creates an e-commerce transaction object with the values passed.
 
 ### Paramaters
 
-* ''string'' &nbsp; &nbsp; ''order_id'' &nbsp; '''required'''. The unique ID assigned to the transaction by your e-commerce shopping cart application.
-* ''string'' &nbsp; &nbsp; ''order_source'' &nbsp; ''optional''. The store name or partner channel associated with the transaction.
-* ''string'' &nbsp; &nbsp; ''total'' &nbsp; '''required'''. The total amount of the transaction.
-* ''string'' &nbsp; &nbsp; ''tax'' &nbsp; ''optional''. The amount of tax associated with the transaction.
-* ''string'' &nbsp; &nbsp; ''shipping'' &nbsp; ''optional''. The cost of shipping associated with the transaction.
-* ''string'' &nbsp; &nbsp; ''gateway'' &nbsp; ''optional''. The name of the transaction gateway or shopping cart application associated with the transaction.
-* ''string'' &nbsp; &nbsp; ''city'' &nbsp; ''optional''. The city associated with the transaction.
-* ''string'' &nbsp; &nbsp; ''state'' &nbsp; ''optional''. The state associated with the transaction.
-* ''string'' &nbsp; &nbsp; ''country'' &nbsp; ''optional''. The country associated with the transaction.
+* `order_id` (string) - The unique ID assigned to the transaction by your e-commerce shopping cart application. _required_
+* `order_source` (string) - The store name or partner channel associated with the transaction. _optional_
+* `total` (string) - The total amount of the transaction. _required_
+* `tax`(string) - The amount of tax associated with the transaction. _optional_
+* `shipping` (string) - The cost of shipping associated with the transaction. _optional_
+* `gateway` (string) - The name of the transaction gateway or shopping cart application associated with the transaction. _optional_
+* `city` (string) - The city associated with the transaction. _optional_
+* `state` (string) - The state associated with the transaction. _optional_
+* `country` (string) - The country associated with the transaction. _optional_
 
 ## addTransactionLineItem()
 
@@ -197,12 +197,12 @@ Adds a product line item containing information about the product and the quanti
 
 ### Paramaters
 
-* ''string'' &nbsp; &nbsp; ''order_id'' &nbsp; '''required'''. The unique ID assigned to the transaction by your e-commerce shopping cart application. Should be the same as the value used in the <code>addTransaction</code>. 
-* ''string'' &nbsp; &nbsp; ''SKU'' &nbsp; ''optional''. The SKU of the product associated with the line item.
-* ''string'' &nbsp; &nbsp; ''product_name'' &nbsp; '''required'''. The name of the product associated with the line item.
-* ''string'' &nbsp; &nbsp; ''category'' &nbsp; ''optional''. The category of the product associated with the line item.
-* ''string'' &nbsp; &nbsp; ''unit_price'' &nbsp; '''required'''. The unit price of the product associated with the line item.
-* ''string'' &nbsp; &nbsp; ''quantity'' &nbsp; '''required'''. The quantity purchased of the product associated with the line item.
+* `order_id` (string) - The unique ID assigned to the transaction by your e-commerce shopping cart application. Should be the same as the value used in the `addTransaction`. _required_ 
+* `SKU` (string) - The SKU of the product associated with the line item. _optional_
+* `product_name` (string) - The name of the product associated with the line item. _required_
+* `category` (string) - The category of the product associated with the line item. _optional_
+* `unit_price` (string) - The unit price of the product associated with the line item. _required_
+* `quantity` (string) - The quantity of the product purchased associated with the line item. _required_
 
 ## trackTransaction()
 
@@ -304,7 +304,7 @@ Alters the domain name used when setting cookies. A leading "." will be added to
 
 ### Parameters
 
-* ''string'' &nbsp; &nbsp; ''domain'' &nbsp; '''required'''. The full domain name to be used.
+* `domain` (string) - The full domain name to be used.
 
 # Custom Variables
 
@@ -318,10 +318,10 @@ Sets a [[Custom Variables | custom variable]] that will be recorded with each tr
 
 ### Parameters
 
-* ''int'' &nbsp; &nbsp; ''slot'' &nbsp; '''required'''. The variable slot to set. Currently OWA supports 1-5.
-* ''string'' &nbsp; &nbsp; ''name'' &nbsp; '''required'''. The name portion of the variable.
-* ''string'' &nbsp; &nbsp; ''value'' &nbsp; '''required'''. The value portion of the variable.
-* ''string'' &nbsp; &nbsp; ''scope'' &nbsp; '''required'''. The scope of the variable. Allowed values include: page|session|visitor.
+* `slot` (int)  - The variable slot to set. Currently OWA supports 1-5. _required_ 
+* `name` (string) - The name portion of the variable. _required_
+* `value` (string) - The value portion of the variable. _required_
+* `scope` (string) - The scope of the variable. Allowed values include: page|session|visitor. _required_
 
 # Adding Search Engines
 
@@ -345,7 +345,7 @@ Developers can hook into the tracker using custom filter and action functions. A
 
 #### Filters
 - `tracker.log_event_properties` - the full set of event properties right before they are sent to OWA for logging.
-- `tracker.default_options - the full set of default configuration options.
+- `tracker.default_options` - the full set of default configuration options.
 
 #### Actions
 - `tracker.init` - fires once the tracker is loaded.
