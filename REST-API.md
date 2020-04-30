@@ -24,16 +24,20 @@ Adds a new tracked website to the sites Roster
 
 ##### Request Params
 
-* `domain` (required) - the fully qualified domain name (including the protocol). e.g. http://some.domain.com
-* `name` - a label for the name of your website
-* `description` - a brief description of the site useful for notes 
-* `site_family` - an arbitrary tag for grouping websites in the UI.
+|Param           | Description     |
+|----------------|-----------------|
+| `domain`       | **Required. The fully qualified domain name (including the protocol). e.g. http://some.domain.com |
+| `name`         | A label for the name of your website. |
+| `description`  | A brief description of the site useful for notes. |
+| `site_family`  | An arbitrary tag for grouping websites in the UI. |
 
 #### DELETE /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
 
 ##### Request Params
 
-* `siteId` (required) - the id of the website to delete.
+|Param           | Description     |
+|----------------|-----------------|
+| `siteId`       | **Required.** The id of the website to delete. |
 
 ### Users
 
@@ -45,10 +49,12 @@ Returns a list of OWA users and their roles.
 
 ##### Request Params
 
-* `user_id` (required) - a unique user_id string
-* `email_address` - properly formed email address
-* `real_name` - string
-* `role` - a role string (admin, analyst, viewer, etc.)
+|Param           | Description     |
+|----------------|-----------------|
+| `user_id`      | **Required.** A unique user_id string. |
+| `email_address`| A properly formed email address. |
+| `real_name`    | The real name of the user |
+| `role`         | **Required.** The role of the user. Possible values include `admin|analyst|viewer`. |
 
 #### DELETE /api/base/v1/users/<user_id> (/api/?module=base&version=v1&do=sites&user_id=foo)
 
@@ -60,8 +66,10 @@ Deletes an OWA user.
 
 ##### Request Params
 
-* `user_id` (required) - a user_id of an existing user
-* `siteId` (required) - a siteId of an existing tracked website
+|Param           | Description     |
+|----------------|-----------------|
+| `user_id`      | **Required.** The user_id of an existing user. |
+| `siteId`       | **Required.** The siteId of an existing tracked website. |
 
 ### Reports
 
@@ -83,13 +91,14 @@ Returns a list of the latest visits.
 * `endDate` - a yyyymmdd data string (e.g. 20200415)
 * `siteId` - a id of an existing tracked website
 
-#### GET /api/base/v1/reports/visit/<sessionId> (/api/?module=base&version=v1&do=reports&report_name=visit&sessionId=foo)
+#### GET /api/base/v1/reports/visit/ (/api/?module=base&version=v1&do=reports&report_name=visit&sessionId=foo)
 
 Returns the detail of a single visit.
-
 ##### Request Params
 
-* `sessionId` - the id of the session.
+|Param           | Description     |
+|----------------|-----------------|
+|`sessionId`     | the ID of an existing session.|
 
 #### GET /api/base/v1/reports/latest_actions (/api/?module=base&version=v1&do=reports&report_name=latest_actions)
 
@@ -97,9 +106,11 @@ Returns a list of the latest [[Actions|Action Tracking]].
 
 ##### Request Params
 
-* `startDate` - a yyyymmdd data string (e.g. 20200415)
-* `endDate` - a yyyymmdd data string (e.g. 20200415)
-* `siteId` - a id of an existing tracked website
+|Param           | Description     |
+|----------------|-----------------|
+| `startDate`    | a yyyymmdd data string (e.g. 20200415). |
+| `endDate`      | a yyyymmdd data string (e.g. 20200415). |
+| `siteId`       | The id of an existing tracked website. |
 
 #### GET /api/base/v1/reports/clickstream (/api/?module=base&version=v1&do=reports&report_name=clickstream)
 
@@ -107,7 +118,10 @@ Returns the clickstream of a specific session. The clickstream is a time ordered
 
 ##### Request Params
 
-* `sessionId` - the id of the session.
+|Param           | Description     |
+|----------------|-----------------|
+|`sessionId`     | the ID of an existing session.|
+
 
 #### GET /api/base/v1/reports/clicks (/api/?module=base&version=v1&do=reports&report_name=clicks)
 
@@ -115,8 +129,10 @@ Returns the click events for a given page URL or document id.
 
 ##### Request Params
 
-* `pageUrl` - a urlencoded url
-* `document_id` - an id of a document (page)
+|Param           | Description     |
+|----------------|-----------------|
+| `pageUrl`      | A urlencoded url. |
+| `document_id`  | The id of a document (webpage). |
 
 # Working with the Response
 
