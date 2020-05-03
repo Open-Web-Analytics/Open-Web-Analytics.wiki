@@ -37,14 +37,14 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`transactions`    |            | |
 |`transactionsRevenue`|         | |
 |`taxRevenue`      |            | |
-|shippingRevenue` |            | |
-|revenuePerTransaction`|       | |
-|revenuePerVisit` |            | |
-|ecommerceConversionRate`|     | |
-|uniqueLineItems` |            | |
-|lineItemRevenue` |            | |
-|lineItemQuantity`|            | |
-|domClicks`       |            | |
+|`shippingRevenue` |            | |
+|`revenuePerTransaction`|       | |
+|`revenuePerVisit` |            | |
+|`ecommerceConversionRate`|     | |
+|`uniqueLineItems` |            | |
+|`lineItemRevenue` |            | |
+|`lineItemQuantity`|            | |
+|`domClicks`       |            | |
 
 ## Dimensions 
 
