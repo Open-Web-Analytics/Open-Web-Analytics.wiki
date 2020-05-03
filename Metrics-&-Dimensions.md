@@ -10,7 +10,7 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |Name            | Description                                                                 | Group           |
 |----------------|-----------------------------------------------------------------------------|-----------------|
 |pageViews       |The number of times a page (an analyst-definable unit of content) was viewed.|   |
-|visits|         |A visit is an interaction, by an individual user, with consisting of one or more requests for an analyst-definable unit of content (i.e. "page view"). Also commonly referred to as a "Session".| | 
+|visits          |A visit is an interaction, by an individual user, with consisting of one or more requests for an analyst-definable unit of content (i.e. "page view"). Also commonly referred to as a "Session".| | 
 |uniqueVisitors  |The number of unique individual people with one or more visits.              | | 
 |visitors|       |The number of unique individual people with one or more visits.              | | 
 |newVisitors     |The number of Unique Visitors with activity including a first-ever Visit.    | |
