@@ -13,15 +13,18 @@ require_once(OWA_BASE_DIR.'/owa_php.php');
 
 $owa = owa_php::singleton();
 
-$params = array('do'          => 'getResultSet',
-                'metrics'     => 'visitDuration,bounces,repeatVisitors,newVisitors,visits,pageViews',
-                'dimensions'  => 'date,browserType',
-                'constraints' => 'browserType=Firefox 3.5',
-                'startDate'   => '20100312',
-                'endDate'     => '20100331',
-                'sort'        => 'date-,browserType',
-                'limit'       => 10,
-                'siteId'      => 'yoursiteid'
+$params = array('request_method => 'GET',
+                'module'        => 'base',
+                'version'       => 'v1',
+                'do'            => 'reports',
+                'metrics'       => 'visitDuration,bounces,repeatVisitors,newVisitors,visits,pageViews',
+                'dimensions'    => 'date,browserType',
+                'constraints'   => 'browserType=Firefox 3.5',
+                'startDate'     => '20100312',
+                'endDate'       => '20100331',
+                'sort'          => 'date-,browserType',
+                'limit'         => 10,
+                'siteId'        => 'yoursiteid'
                );
 
 $result_set = owa_coreAPI::executeApiCommand($params);
@@ -31,8 +34,8 @@ $result_set = owa_coreAPI::executeApiCommand($params);
 
 Example request:
 
-```
-http://yourdomain/owa/api/?
+```http
+GET http://yourdomain/owa/api/?
 owa_apiKey=b6b9c9b9016d2b8b3b9b52e67eba06a3
 &owa_module=base
 &owa_version=v1
