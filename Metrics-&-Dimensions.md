@@ -9,42 +9,42 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 
 |Name            | Description                                                                 | Group           |
 |----------------|-----------------------------------------------------------------------------|-----------------|
-|pageViews       |The number of times a page (an analyst-definable unit of content) was viewed.|   |
-|visits          |A visit is an interaction, by an individual user, with consisting of one or more requests for an analyst-definable unit of content (i.e. "page view"). Also commonly referred to as a "Session".| | 
-|uniqueVisitors  |The number of unique individual people with one or more visits.              | | 
-|visitors        |The number of unique individual people with one or more visits.              | | 
-|newVisitors     |The number of Unique Visitors with activity including a first-ever Visit.    | |
-|repeatVisitors  |The number of Unique Visitors with activity consisting of two or more Visits | |
-|bounces         |Visits that consist of one page view.                                        | |
-|bounceRate      |Single page view visits divided by entry pages.                              | |
-|visitDuration   |The length of time in a visit/session as measured by the first and last timestamps of pageViews occurring during a visit.                                                                      | |
-|uniquePageViews |            | |               
-|pagesPerVisit   |            | |
-|actions         |            | |
-|uniqueActions   |            | |
-|actionsValue    |            | |
-|feedRequests    |            | |
-|feedreaders     |            | |
-|feedSubscriptions|           | |
-|goal{x}Completions|          | |
-|goal{x}Starts   |            | |
-|goal{x}Value    |            | |
-|goalCompletionsAll|          | |
-|goalStartsAll   |            | |
-|goalValueAll    |            | |
-|goalConversionRateAll|       | |
-|goalAbandonRateAll|          | |
-|transactions    |            | |
-|transactionsRevenue|         | |
-|taxRevenue      |            | |
-|shippingRevenue |            | |
-|revenuePerTransaction|       | |
-|revenuePerVisit |            | |
-|ecommerceConversionRate|     | |
-|uniqueLineItems |            | |
-|lineItemRevenue |            | |
-|lineItemQuantity|            | |
-|domClicks       |            | |
+|`pageViews`       |The number of times a page (an analyst-definable unit of content) was rendered and supposedly viewed by a user.                                                                              |   |
+|`visits`          |A visit is an interaction, by an individual user, with consisting of one or more requests for an analyst-definable unit of content (i.e. "page view"). Also commonly referred to as a "Session".| | 
+|`uniqueVisitors`  |The number of unique individual people with one or more visits.              | | 
+|`visitors`        |The number of unique individual people with one or more visits.              | | 
+|`newVisitors`     |The number of Unique Visitors with activity including a first-ever Visit.    | |
+|`repeatVisitors`  |The number of Unique Visitors with activity consisting of two or more Visits | |
+|`bounces`         |Visits that consist of one page view.                                        | |
+|`bounceRate`      |Single page view visits divided by entry pages.                              | |
+|`visitDuration`   |The length of time in a visit/session as measured by the first and last timestamps of pageViews occurring during a visit.                                                                      | |
+|`uniquePageViews` |            | |               
+|`pagesPerVisit`   |            | |
+|`actions`         |            | |
+|`uniqueActions`   |            | |
+|`actionsValue`    |            | |
+|`feedRequests`    |            | |
+|`feedreaders`     |            | |
+|`feedSubscriptions`|           | |
+|`goal{x}Completions`|          | |
+|`goal{x}Starts`   |            | |
+|`goal{x}Value`    |            | |
+|`goalCompletionsAll`|          | |
+|`goalStartsAll`   |            | |
+|`goalValueAll`    |            | |
+|`goalConversionRateAll`|       | |
+|`goalAbandonRateAll`|          | |
+|`transactions`    |            | |
+|`transactionsRevenue`|         | |
+|`taxRevenue`      |            | |
+|shippingRevenue` |            | |
+|revenuePerTransaction`|       | |
+|revenuePerVisit` |            | |
+|ecommerceConversionRate`|     | |
+|uniqueLineItems` |            | |
+|lineItemRevenue` |            | |
+|lineItemQuantity`|            | |
+|domClicks`       |            | |
 
 ## Dimensions 
 
