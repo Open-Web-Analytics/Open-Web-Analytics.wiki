@@ -139,3 +139,8 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`feedType`       | |feeds|
 |`customVarName{1-10}`       | |all facts|
 |`customVarValue{1-10}`       | |all facts|
+
+## Combinations
+
+## Notes
+
