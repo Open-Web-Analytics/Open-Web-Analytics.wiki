@@ -54,29 +54,30 @@ This is where dimensions come into play. Dimensions are data properties that are
 
 |Name            | Description                                                                 | Group           |
 |----------------|-----------------------------------------------------------------------------|-----------------|
-|`date`          |                                                                             |                 |
-|`day`           | ||
-|`month`         | ||
-|`year`          | ||
-|`dayofweek`     | ||
-|`dayofyear`     | ||
-|`siteId`        | ||
-|`siteDomain`    | ||
-|`siteName`      | ||
-|`visitorId`     | ||
-|`userName`      | ||
-|`userEmail`     | ||
-|`isRepeatVisitor` | ||
-|`isNewVisitor`  | ||
-|`sessionId`     | ||
-|`entryPageurl`  | ||
-|`entryPagePath` | ||
-|`entryPageTitle`| ||
-|`entryPageType` | ||
-|`exitPageurl`   | ||
-|`exitPagePath`  | ||
-|`exitPageTitle` | ||
-|`exitPageType`  | ||
+|`date`          |A date string in YYYYMMDD format (e.g. 20200415)   |                 |
+|`day`           |The day of the month (1-31) ||
+|`month`         |The month of the year (1-12) ||
+|`year`          |The year (e.g. 2020) ||
+|`dayofweek`     |The day of the week (1-7) ||
+|`dayofyear`     |The day of the year (1-365) ||
+|`weekoftheyear` |The week of the year (1-52) ||
+|`siteId`        |The id of the tracked website. ||
+|`siteDomain`    |The domain of the tracked website. ||
+|`siteName`      |The real name of the tracked website. ||
+|`visitorId`     |The id of the visitor. ||
+|`userName`      |A generic string used to store the user name of the visitor. ||
+|`userEmail`     |A generic string used ot store the the email address of the visitor. ||
+|`isRepeatVisitor` |A boolean indicating if the visitors has had to two or more visits. ||
+|`isNewVisitor`  |A boolean indicating if the visitor has only had one visit. ||
+|`sessionId`     |The id of the visit/session. ||
+|`entryPageurl`  |The url of the page first viewed during a visit. ||
+|`entryPagePath` |The path portion of the URL of the page first viewed during a visit. ||
+|`entryPageTitle`|The title of the page first viewed during a visit. ||
+|`entryPageType` |The page type of the page first viewed during a visit. ||
+|`exitPageurl`   |The url of the page last viewed during a visit. ||
+|`exitPagePath`  |The path of the page last viewed during a visit. ||
+|`exitPageTitle` |The title of the page last viewed during a visit. ||
+|`exitPageType`  |The page type of the page last viewed during a visit. ||
 |`timeSinceLastVisit` | |session|
 |`daysSinceFirstVisit` | | all fact|
 |`priorVisitCount` | | all fact|
