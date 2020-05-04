@@ -35,15 +35,15 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`goalConversionRateAll`| The rate that all goals are completed as calculated by all completions divided by all starts.     | |
 |`goalAbandonRateAll`|The rate that all goals are abandoned.          | |
 |`transactions`    |            | |
-|`transactionsRevenue`|         | |
-|`taxRevenue`      |            | |
-|`shippingRevenue` |            | |
-|`revenuePerTransaction`|       | |
-|`revenuePerVisit` |            | |
+|`transactionsRevenue`|The total revenue associated with all e-commerce transactions.         | |
+|`taxRevenue`      |The total tax revenue associated with all e-commerce transactions.            | |
+|`shippingRevenue` |The shipping revenue associated with all e-commerce transactions.            | |
+|`revenuePerTransaction`|The average revenue per transaction.       | |
+|`revenuePerVisit` |The average revenue per visit.           | |
 |`ecommerceConversionRate`|     | |
-|`uniqueLineItems` |            | |
-|`lineItemRevenue` |            | |
-|`lineItemQuantity`|            | |
+|`uniqueLineItems` |The total number of unique product line items associated with all transactions.            | |
+|`lineItemRevenue` |The total revenue for all product line items in all transactions.            | |
+|`lineItemQuantity`|The total quantity of product line items in all transactions            | |
 |`domClicks`       |A dom click is a the act of "clicking" or touching a dom element on a web page or 
 interface.                      | |
 
