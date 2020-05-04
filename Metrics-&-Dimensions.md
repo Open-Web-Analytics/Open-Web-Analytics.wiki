@@ -44,8 +44,7 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`uniqueLineItems` |The total number of unique product line items associated with all transactions.            |trasaction, session |
 |`lineItemRevenue` |The total revenue for all product line items in all transactions.            |transaction, session  |
 |`lineItemQuantity`|The total quantity of product line items in all transactions            |transaction, session  |
-|`domClicks`       |A dom click is a the act of "clicking" or touching a dom element on a web page or 
-interface.                      |clicks |
+|`domClicks`       |A dom click is a the act of "clicking" or touching a dom element on a web page or interface.                      |clicks |
 
 ## Dimensions 
 
