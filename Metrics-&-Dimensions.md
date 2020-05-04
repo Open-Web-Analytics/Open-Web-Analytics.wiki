@@ -17,10 +17,10 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`repeatVisitors`  |The number of Unique Visitors with activity consisting of two or more Visits | |
 |`bounces`         |Visits that consist of one page view.                                        | |
 |`bounceRate`      |Single page view visits divided by entry pages.                              | |
-|`visitDuration`   |The length of time in a visit/session as measured by the first and last timestamps of pageViews occurring during a visit.                                                                      | |
+|`visitDuration`   |The length of time spent between the start and end of a visit. Calculated using the first and last timestamps of pageViews occurring during a visit window.                                                                      | |
 |`uniquePageViews` |            | |               
-|`pagesPerVisit`   |            | |
-|`actions`         |            | |
+|`pagesPerVisit`   |Page Views divided by Visits.                                                 | |
+|`actions`         |A generic analyst-defined event performed by a user.                          | |
 |`uniqueActions`   |            | |
 |`actionsValue`    |            | |
 |`feedRequests`    |            | |
@@ -44,7 +44,8 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`uniqueLineItems` |            | |
 |`lineItemRevenue` |            | |
 |`lineItemQuantity`|            | |
-|`domClicks`       |            | |
+|`domClicks`       |A dom click is a the act of "clicking" or touching a dom element on a web page or 
+interface.                      | |
 
 ## Dimensions 
 
@@ -54,4 +55,87 @@ This is where dimensions come into play. Dimensions are data properties that are
 
 |Name            | Description                                                                 | Group           |
 |----------------|-----------------------------------------------------------------------------|-----------------|
-|                |                                                                             |                 |
+|`date`          |                                                                             |                 |
+|`day`           | ||
+|`month`         | ||
+|`year`          | ||
+|`dayofweek`     | ||
+|`dayofyear`     | ||
+|`siteId`        | ||
+|`siteDomain`    | ||
+|`siteName`      | ||
+|`visitorId`     | ||
+|`userName`      | ||
+|`userEmail`     | ||
+|`isRepeatVisitor` | ||
+|`isNewVisitor`  | ||
+|`sessionId`     | ||
+|`entryPageurl`  | ||
+|`entryPagePath` | ||
+|`entryPageTitle`| ||
+|`entryPageType` | ||
+|`exitPageurl`   | ||
+|`exitPagePath`  | ||
+|`exitPageTitle` | ||
+|`exitPageType`  | ||
+|`timeSinceLastVisit` | |session|
+|`daysSinceFirstVisit` | | all fact|
+|`priorVisitCount` | | all fact|
+|`pagesViewsInVisit` ||
+|`revenueInVisit` | |session|
+|`itemRevenueInVisit` | |session|
+|`shippingRevenueInVisit` | |session|
+|`taxRevenueInVisit` | | session|
+|`transactionsInVisit` | |session|
+|`itemQuantityInVisit` | |session|
+|`distinctItemsInVisit`| |session|
+|`goalsInVisit`| |session|
+|`goalStartsInVisit`|session|
+|`goalValueInVisit` |session|
+|`browserVersion` | ||
+|`browserType`    | ||
+|`osType`         | ||
+|`language`       | ||
+|`city`           | ||
+|`country`        | ||
+|`latitude`       | ||
+|`longitude`      | ||
+|`countryCode`    | ||
+|`stateRegion`    | ||
+|`ipAddress`      | ||
+|`medium`       | ||
+|`source`       | ||
+|`campaign`       | ||
+|`ad`       | ||
+|`adType`       | ||
+|`referralPageUrl`       | ||
+|`referralPageTitle`       | ||
+|`referralSearchTerms`       | ||
+|`referralLinkText`       | ||
+|`isSearchEngine`       | ||
+|`referralWebSite`       | ||
+|`latestAttributions`       | ||
+|`priorPageUrl`       | ||
+|`priorPageType`       | ||
+|`pageUrl`       | ||
+|`pagePath`       | ||
+|`pageTitle`       | ||
+|`actionName`       | ||
+|`actionGroup`       | ||
+|`actionLabel`       | ||
+|`productName`       | ||
+|`productSku`       | ||
+|`productCategory`       | ||
+|`transactionOriginator`       | ||
+|`transactionId`       | ||
+|`transactionGateway`       | ||
+|`daysToTransaction`       | ||
+|`visitsToTransaction`       | ||
+|`timestamp`       | |transaction|
+|`domElementId`       | |click|
+|`domElementName`       | |click|
+|`domElementTag`       | |click|
+|`dom_element_class`       | |click|
+|`feedType`       | |feeds|
+|`customVarName{1-10}`       | |all facts|
+|`customVarValue{1-10}`       | |all facts|
