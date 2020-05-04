@@ -34,7 +34,7 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`goalValueAll`    |The total value of all goals.            |session |
 |`goalConversionRateAll`| The rate that all goals are completed as calculated by all completions divided by all starts.     |session |
 |`goalAbandonRateAll`|The rate that all goals are abandoned.          |session |
-|`transactions`    |            |transaction, session |
+|`transactions`    |The total number of e-commerce transactions.            |transaction, session |
 |`transactionsRevenue`|The total revenue associated with all e-commerce transactions.         |transaction, session |
 |`taxRevenue`      |The total tax revenue associated with all e-commerce transactions.            |transaction, session  |
 |`shippingRevenue` |The shipping revenue associated with all e-commerce transactions.            |transaction, session  |
