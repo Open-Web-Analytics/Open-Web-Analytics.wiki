@@ -13,39 +13,39 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`visits`          |A visit is an interaction, by an individual user, with consisting of one or more requests for an analyst-definable unit of content (i.e. "page view"). Also commonly referred to as a "Session".|request, session | 
 |`uniqueVisitors`  |The number of unique individual people with one or more visits.              |all facts | 
 |`visitors`        |The number of unique individual people with one or more visits.              |request, session | 
-|`newVisitors`     |The number of Unique Visitors with activity including a first-ever Visit.    | |
-|`repeatVisitors`  |The number of Unique Visitors with activity consisting of two or more Visits | |
-|`bounces`         |Visits that consist of one page view.                                        | |
-|`bounceRate`      |Single page view visits divided by entry pages.                              | |
-|`visitDuration`   |The length of time spent between the start and end of a visit. Calculated using the first and last timestamps of pageViews occurring during a visit window.                                                                      | |
-|`uniquePageViews` |            | |               
-|`pagesPerVisit`   |Page Views divided by Visits.                                                 | |
-|`actions`         |A generic analyst-defined event performed by a user.                          | |
-|`uniqueActions`   |The number of unique action types performed.            | |
-|`actionsValue`    |The total value of all actions.           | |
-|`feedRequests`    |            | |
-|`feedreaders`     |            | |
-|`feedSubscriptions`|           | |
-|`goal{1-10}Completions`|The number of times a particular goal was completed.          | |
-|`goal{1-10}Starts`   |The number of times a particular goal was started.          | |
-|`goal{1-10}Value`    |The total value of a particular goal.            | |
-|`goalCompletionsAll` |The number of times all goals were completed.          | |
-|`goalStartsAll`   |The number of times all goals were started.           | |
-|`goalValueAll`    |The total value of all goals.            | |
-|`goalConversionRateAll`| The rate that all goals are completed as calculated by all completions divided by all starts.     | |
-|`goalAbandonRateAll`|The rate that all goals are abandoned.          | |
-|`transactions`    |            | |
-|`transactionsRevenue`|The total revenue associated with all e-commerce transactions.         | |
-|`taxRevenue`      |The total tax revenue associated with all e-commerce transactions.            | |
-|`shippingRevenue` |The shipping revenue associated with all e-commerce transactions.            | |
-|`revenuePerTransaction`|The average revenue per transaction.       | |
-|`revenuePerVisit` |The average revenue per visit.           | |
-|`ecommerceConversionRate`|     | |
-|`uniqueLineItems` |The total number of unique product line items associated with all transactions.            | |
-|`lineItemRevenue` |The total revenue for all product line items in all transactions.            | |
-|`lineItemQuantity`|The total quantity of product line items in all transactions            | |
+|`newVisitors`     |The number of Unique Visitors with activity including a first-ever Visit.    |session |
+|`repeatVisitors`  |The number of Unique Visitors with activity consisting of two or more Visits |session |
+|`bounces`         |Visits that consist of one page view.                                        |session |
+|`bounceRate`      |Single page view visits divided by entry pages.                              |session |
+|`visitDuration`   |The length of time spent between the start and end of a visit. Calculated using the first and last timestamps of pageViews occurring during a visit window.                                                                      |session |
+|`uniquePageViews` |The number of distinct pages viewed during a visit.            |request|               
+|`pagesPerVisit`   |Page Views divided by Visits.                                                 |request, session |
+|`actions`         |A generic analyst-defined event performed by a user.                          |action |
+|`uniqueActions`   |The number of unique action types performed.            |action |
+|`actionsValue`    |The total value of all actions.           |action |
+|`feedRequests`    |            |feed_request |
+|`feedreaders`     |            |feed_request |
+|`feedSubscriptions`|           |feed_request |
+|`goal{1-10}Completions`|The number of times a particular goal was completed.          |session |
+|`goal{1-10}Starts`   |The number of times a particular goal was started.          |session |
+|`goal{1-10}Value`    |The total value of a particular goal.            |session |
+|`goalCompletionsAll` |The number of times all goals were completed.          |session |
+|`goalStartsAll`   |The number of times all goals were started.           |session |
+|`goalValueAll`    |The total value of all goals.            |session |
+|`goalConversionRateAll`| The rate that all goals are completed as calculated by all completions divided by all starts.     |session |
+|`goalAbandonRateAll`|The rate that all goals are abandoned.          |session |
+|`transactions`    |            |transaction, session |
+|`transactionsRevenue`|The total revenue associated with all e-commerce transactions.         |transaction, session |
+|`taxRevenue`      |The total tax revenue associated with all e-commerce transactions.            |transaction, session  |
+|`shippingRevenue` |The shipping revenue associated with all e-commerce transactions.            |transaction, session  |
+|`revenuePerTransaction`|The average revenue per transaction.       |transaction, session  |
+|`revenuePerVisit` |The average revenue per visit.           |transaction, session  |
+|`ecommerceConversionRate`|     |transaction, session  |
+|`uniqueLineItems` |The total number of unique product line items associated with all transactions.            |trasaction, session |
+|`lineItemRevenue` |The total revenue for all product line items in all transactions.            |transaction, session  |
+|`lineItemQuantity`|The total quantity of product line items in all transactions            |transaction, session  |
 |`domClicks`       |A dom click is a the act of "clicking" or touching a dom element on a web page or 
-interface.                      | |
+interface.                      |clicks |
 
 ## Dimensions 
 
