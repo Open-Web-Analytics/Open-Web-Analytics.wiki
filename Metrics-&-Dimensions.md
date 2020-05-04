@@ -21,19 +21,19 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`uniquePageViews` |            | |               
 |`pagesPerVisit`   |Page Views divided by Visits.                                                 | |
 |`actions`         |A generic analyst-defined event performed by a user.                          | |
-|`uniqueActions`   |            | |
-|`actionsValue`    |            | |
+|`uniqueActions`   |The number of unique action types performed.            | |
+|`actionsValue`    |The total value of all actions.           | |
 |`feedRequests`    |            | |
 |`feedreaders`     |            | |
 |`feedSubscriptions`|           | |
-|`goal{x}Completions`|          | |
-|`goal{x}Starts`   |            | |
-|`goal{x}Value`    |            | |
-|`goalCompletionsAll`|          | |
-|`goalStartsAll`   |            | |
-|`goalValueAll`    |            | |
-|`goalConversionRateAll`|       | |
-|`goalAbandonRateAll`|          | |
+|`goal{1-10}Completions`|The number of times a particular goal was completed.          | |
+|`goal{1-10}Starts`   |The number of times a particular goal was started.          | |
+|`goal{1-10}Value`    |The total value of a particular goal.            | |
+|`goalCompletionsAll` |The number of times all goals were completed.          | |
+|`goalStartsAll`   |The number of times all goals were started.           | |
+|`goalValueAll`    |The total value of all goals.            | |
+|`goalConversionRateAll`| The rate that all goals are completed as calculated by all completions divided by all starts.     | |
+|`goalAbandonRateAll`|The rate that all goals are abandoned.          | |
 |`transactions`    |            | |
 |`transactionsRevenue`|         | |
 |`taxRevenue`      |            | |
