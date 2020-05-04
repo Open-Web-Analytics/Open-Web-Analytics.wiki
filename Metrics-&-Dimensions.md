@@ -40,7 +40,7 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`shippingRevenue` |The shipping revenue associated with all e-commerce transactions.            |transaction, session  |
 |`revenuePerTransaction`|The average revenue per transaction.       |transaction, session  |
 |`revenuePerVisit` |The average revenue per visit.           |transaction, session  |
-|`ecommerceConversionRate`|     |transaction, session  |
+|`ecommerceConversionRate`|The rate that visits result in an e-commerce transaction.     |transaction, session  |
 |`uniqueLineItems` |The total number of unique product line items associated with all transactions.            |trasaction, session |
 |`lineItemRevenue` |The total revenue for all product line items in all transactions.            |transaction, session  |
 |`lineItemQuantity`|The total quantity of product line items in all transactions            |transaction, session  |
