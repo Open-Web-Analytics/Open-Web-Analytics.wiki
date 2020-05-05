@@ -117,20 +117,20 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`latestAttributions`       | |traffic|
 |`priorPageUrl`       | ||
 |`priorPageType`       | ||
-|`pageUrl`       | ||
-|`pagePath`       | ||
-|`pageTitle`       | ||
+|`pageUrl`       | |content|
+|`pagePath`       | |content|
+|`pageTitle`       | |content|
 |`actionName`       | |action|
 |`actionGroup`       | |action|
 |`actionLabel`       | |action|
-|`productName`       | |e-commerce|
-|`productSku`       | |e-commerce|
-|`productCategory`       | |e-commerce|
-|`transactionOriginator`       | |e-commerce|
-|`transactionId`       | |e-commerce|
-|`transactionGateway`       | |e-commerce|
-|`daysToTransaction`       | |e-commerce|
-|`visitsToTransaction`       | |e-commerce|
+|`productName`       | |ecommerce|
+|`productSku`       | |ecommerce|
+|`productCategory`       | |ecommerce|
+|`transactionOriginator`       | |ecommerce|
+|`transactionId`       | |ecommerce|
+|`transactionGateway`       | |ecommerce|
+|`daysToTransaction`       | |ecommerce|
+|`visitsToTransaction`       | |ecommerce|
 |`timestamp`       | |transaction|
 |`domElementId`       | |click|
 |`domElementName`       | |click|
@@ -144,13 +144,13 @@ This is where dimensions come into play. Dimensions are data properties that are
 
 |Metric Group |Dimension Groups                           |
 |-------------|-------------------------------------------|
-|`request`    |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `content` |
-|`session`    |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `visit`|
-|`action`     |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `action`|
-|`e-commerce` |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `e-commerce`|
-|`click`      |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `click`|
-|`domstream`  |`time` `site` `visitor` `technology` `geography` `traffic` `custom`|
-|`feeds`      |`time` `site` `visitor` `technology` `geography` `traffic` `feeds`|
+|`request`    |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `content`,  `custom` |
+|`session`    |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `custom`, `visit`|
+|`action`     |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `content`,  `custom`, `action`|
+|`ecommerce`  |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `custom`, `e-commerce`|
+|`click`      |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `content`, `custom`, `click`|
+|`domstream`  |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`,  `content`, `custom`|
+|`feeds`      |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `feeds`|
 
 
 ## Notes
