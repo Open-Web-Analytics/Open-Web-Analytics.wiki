@@ -11,7 +11,7 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |----------------|-----------------------------------------------------------------------------|-----------------|
 |`pageViews`       |The number of times a page (an analyst-definable unit of content) was rendered and supposedly viewed by a user.                                                                              | request, session |
 |`visits`          |A visit is an interaction, by an individual user, with consisting of one or more requests for an analyst-definable unit of content (i.e. "page view"). Also commonly referred to as a "Session".|request, session | 
-|`uniqueVisitors`  |The number of unique individual people with one or more visits.              |all facts | 
+|`uniqueVisitors`  |The number of unique individual people with one or more visits.              |request, session, action, click, domstream, transaction | 
 |`visitors`        |The number of unique individual people with one or more visits.              |request, session | 
 |`newVisitors`     |The number of Unique Visitors with activity including a first-ever Visit.    |session |
 |`repeatVisitors`  |The number of Unique Visitors with activity consisting of two or more Visits |session |
