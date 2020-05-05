@@ -94,38 +94,38 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`goalValueInVisit`|The value of all goals completed during a visit. |visit|
 |`browserType`    |The type of web browser used by visitors. |technology|
 |`browserVersion` |The web browser version used by visitors. |technology|
-|`osType`         | |technology|
-|`language`       | |technology|
-|`ipAddress`      | |technology|
-|`city`           | |geography|
-|`country`        | |geography|
-|`latitude`       | |geography|
-|`longitude`      | |geography|
-|`countryCode`    | |geography|
-|`stateRegion`    | |geography|
-|`medium`       | |traffic|
-|`source`       | |traffic|
-|`campaign`       | |traffic|
-|`ad`       | |traffic|
-|`adType`       | |traffic|
-|`referralPageUrl`       | |traffic|
-|`referralPageTitle`       | |traffic|
-|`referralSearchTerms`       | |traffic|
-|`referralLinkText`       | |traffic|
-|`isSearchEngine`       | |traffic|
-|`referralWebSite`       | |traffic|
-|`latestAttributions`       | |traffic|
+|`osType`         |The type of computer operating system used by visitors. |technology|
+|`language`       |The web browser language setting of visitors.   |technology|
+|`ipAddress`      |The IP address of visitors. |technology|
+|`city`           |The inferred city location of visitors. |geography|
+|`country`        |The inferred country location of visitors. |geography|
+|`latitude`       |The inferred latitude location of visitors. |geography|
+|`longitude`      |The inferred longitude location of visitors. |geography|
+|`countryCode`    |The country code for the inferred country location of visitors. |geography|
+|`stateRegion`    |The inferred state or region location of visitors. |geography|
+|`medium`         |The medium to which traffic was generated. Possible values are: Direct, organic-search, etc. |traffic|
+|`source`         |The origin of traffic. Possible values are the domain of referring websites (foo.com) or app search engines (Google), etc. |traffic|
+|`campaign`       |The name of a marketing campaign. |traffic|
+|`ad`             |The name of an advertisement. |traffic|
+|`adType`         |The type of an advertisement. |traffic|
+|`referralPageUrl`    |The url that referred visitors to the tracked website. |traffic|
+|`referralPageTitle`  |The page title of the url that referred visitors to the tracked website. |traffic|
+|`referralWebSite`    |The domain of the referring URL. |traffic|
+|`referralSearchTerms`|The search term that led visitors to the tracked website.  |traffic|
+|`referralLinkText`   |The anchor text of the link that referred visitors to the tracked website. |traffic|
+|`isSearchEngine`     |A boolean indicating if the referring url is a search engine. |traffic|
+|`latestAttributions` |A string of the latest OWA campaign attributions. |traffic|
 |`priorPageUrl`       | ||
-|`priorPageType`       | ||
-|`pageUrl`       | |content|
-|`pagePath`       | |content|
-|`pageTitle`       | |content|
-|`actionName`       | |action|
-|`actionGroup`       | |action|
-|`actionLabel`       | |action|
-|`productName`       | |ecommerce|
-|`productSku`       | |ecommerce|
-|`productCategory`       | |ecommerce|
+|`priorPageType`      | ||
+|`pageUrl`            | |content|
+|`pagePath`           | |content|
+|`pageTitle`          | |content|
+|`actionName`         | |action|
+|`actionGroup`        | |action|
+|`actionLabel`        | |action|
+|`productName`        | |ecommerce|
+|`productSku`         | |ecommerce|
+|`productCategory`    | |ecommerce|
 |`transactionOriginator`       | |ecommerce|
 |`transactionId`       | |ecommerce|
 |`transactionGateway`       | |ecommerce|
@@ -141,6 +141,8 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`customVarValue{1-10}`       | |custom|
 
 ## Combinations
+
+Following are the allowable metric and dimension group combinations. Metrics groups may **not** be combined with each other. 
 
 |Metric Group |Dimension Groups                           |
 |-------------|-------------------------------------------|
