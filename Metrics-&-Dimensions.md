@@ -54,55 +54,56 @@ This is where dimensions come into play. Dimensions are data properties that are
 
 |Name            | Description                                                                 | Group           |
 |----------------|-----------------------------------------------------------------------------|-----------------|
-|`date`          |A date string in YYYYMMDD format (e.g. 20200415)   |                 |
-|`day`           |The day of the month (1-31) ||
-|`month`         |The month of the year (1-12) ||
-|`year`          |The year (e.g. 2020) ||
-|`dayofweek`     |The day of the week (1-7) ||
-|`dayofyear`     |The day of the year (1-365) ||
-|`weekoftheyear` |The week of the year (1-52) ||
-|`siteId`        |The id of the tracked website. ||
-|`siteDomain`    |The domain of the tracked website. ||
-|`siteName`      |The real name of the tracked website. ||
-|`visitorId`     |The id of the visitor. ||
-|`userName`      |A generic string used to store the user name of the visitor. ||
-|`userEmail`     |A generic string used ot store the the email address of the visitor. ||
-|`isRepeatVisitor` |A boolean indicating if the visitors has had to two or more visits. ||
-|`isNewVisitor`  |A boolean indicating if the visitor has only had one visit. ||
-|`sessionId`     |The id of the visit/session. ||
-|`entryPageurl`  |The url of the page first viewed during a visit. ||
-|`entryPagePath` |The path portion of the URL of the page first viewed during a visit. ||
-|`entryPageTitle`|The title of the page first viewed during a visit. ||
-|`entryPageType` |The page type of the page first viewed during a visit. ||
-|`exitPageurl`   |The url of the page last viewed during a visit. ||
-|`exitPagePath`  |The path of the page last viewed during a visit. ||
-|`exitPageTitle` |The title of the page last viewed during a visit. ||
-|`exitPageType`  |The page type of the page last viewed during a visit. ||
-|`timeSinceLastVisit` | |session|
-|`daysSinceFirstVisit` | | all fact|
-|`priorVisitCount` | | all fact|
-|`pagesViewsInVisit` ||
-|`revenueInVisit` | |session|
-|`itemRevenueInVisit` | |session|
-|`shippingRevenueInVisit` | |session|
-|`taxRevenueInVisit` | | session|
-|`transactionsInVisit` | |session|
-|`itemQuantityInVisit` | |session|
-|`distinctItemsInVisit`| |session|
-|`goalsInVisit`| |session|
-|`goalStartsInVisit`|session|
-|`goalValueInVisit` |session|
-|`browserVersion` | ||
-|`browserType`    | ||
-|`osType`         | ||
-|`language`       | ||
-|`city`           | ||
-|`country`        | ||
-|`latitude`       | ||
-|`longitude`      | ||
-|`countryCode`    | ||
-|`stateRegion`    | ||
-|`ipAddress`      | ||
+|`date`          |A date string in YYYYMMDD format (e.g. 20200415)   |time|
+|`day`           |The day of the month (1-31) |time|
+|`month`         |The month of the year (1-12) |time|
+|`year`          |The year (e.g. 2020) |time|
+|`dayofweek`     |The day of the week (1-7) |time|
+|`dayofyear`     |The day of the year (1-365) |time|
+|`weekoftheyear` |The week of the year (1-52) |time|
+|`siteId`        |The id of the tracked website. |site|
+|`siteDomain`    |The domain of the tracked website. |site|
+|`siteName`      |The real name of the tracked website. |site|
+|`visitorId`     |The id of the visitor. |visitor|
+|`userName`      |A generic string used to store the user name of the visitor. |visitor|
+|`userEmail`     |A generic string used ot store the the email address of the visitor. |visitor|
+|`isRepeatVisitor` |A boolean indicating if the visitors has had to two or more visits. |visitor|
+|`isNewVisitor`  |A boolean indicating if the visitor has only had one visit. |visitor|
+|`sessionId`     |The id of the visit/session. |visit|
+|`entryPageurl`  |The url of the page first viewed during a visit. |visit|
+|`entryPagePath` |The path portion of the URL of the page first viewed during a visit. |visit|
+|`entryPageTitle`|The title of the page first viewed during a visit. |visit|
+|`entryPageType` |The page type of the page first viewed during a visit. |visit|
+|`exitPageurl`   |The url of the page last viewed during a visit. |visit|
+|`exitPagePath`  |The path of the page last viewed during a visit. |visit|
+|`exitPageTitle` |The title of the page last viewed during a visit. |visit|
+|`exitPageType`  |The page type of the page last viewed during a visit. |visit|
+|`timeSinceLastVisit` | |visitor|
+|`daysSinceFirstVisit` | |visitor|
+|`priorVisitCount` | |visitor|
+|`pagesViewsInVisit`|The number of pages viewed during a visit |visit|
+|`revenueInVisit` |Revenue generate from e-commerce transactions during a visit. |visit|
+|`itemRevenueInVisit` |Product revenue generated from e-commerce transactions during a visit. |visit|
+|`shippingRevenueInVisit`|Shipping generate from e-commerce transactions during a visit. |visit|
+|`taxRevenueInVisit` |Tax revenue generate from e-commerce transactions during a visit. |visit|
+|`transactionsInVisit` |Number of transactions that occurred during a visit. |visit|
+|`itemQuantityInVisit` |Number of products purchased during a visit. |visit|
+|`distinctItemsInVisit`|Distinct number of items purchased during a visit. |visit|
+|`goalsInVisit`|The numbest of goals completed during a visit.|visit|
+|`goalStartsInVisit`|The number of goals started during a visit. |visit|
+|`goalValueInVisit`|The value of all goals completed during a visit. |visit|
+|`browserType`    |The type of web browser used by visitors. |technology|
+|`browserVersion` |The web browser version used by visitors. |technology|
+|`osType`         | |technology|
+|`language`       | |technology|
+|`ipAddress`      | |technology|
+|`city`           | |geography|
+|`country`        | |geography|
+|`latitude`       | |geography|
+|`longitude`      | |geography|
+|`countryCode`    | |geography|
+|`stateRegion`    | |geography|
+
 |`medium`       | ||
 |`source`       | ||
 |`campaign`       | ||
