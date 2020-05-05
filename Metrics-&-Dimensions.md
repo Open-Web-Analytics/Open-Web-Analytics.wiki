@@ -144,7 +144,14 @@ This is where dimensions come into play. Dimensions are data properties that are
 
 |Metric Group |Dimension Groups                           |
 |-------------|-------------------------------------------|
-|
+|`request`    |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `content` |
+|`session`    |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `visit`|
+|`action`     |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `action`|
+|`e-commerce` |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `e-commerce`|
+|`click`      |`time` `site` `visitor` `technology` `geography` `traffic` `custom` `click`|
+|`domstream`  |`time` `site` `visitor` `technology` `geography` `traffic` `custom`|
+|`feeds`      |`time` `site` `visitor` `technology` `geography` `traffic` `feeds`|
+
 
 ## Notes
 
