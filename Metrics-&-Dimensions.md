@@ -115,30 +115,30 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`referralLinkText`   |The anchor text of the link that referred visitors to the tracked website. |traffic|
 |`isSearchEngine`     |A boolean indicating if the referring url is a search engine. |traffic|
 |`latestAttributions` |A string of the latest OWA campaign attributions. |traffic|
-|`priorPageUrl`       | ||
-|`priorPageType`      | ||
-|`pageUrl`            | |content|
-|`pagePath`           | |content|
-|`pageTitle`          | |content|
-|`actionName`         | |action|
-|`actionGroup`        | |action|
-|`actionLabel`        | |action|
-|`productName`        | |ecommerce|
-|`productSku`         | |ecommerce|
-|`productCategory`    | |ecommerce|
-|`transactionOriginator`       | |ecommerce|
-|`transactionId`       | |ecommerce|
-|`transactionGateway`       | |ecommerce|
-|`daysToTransaction`       | |ecommerce|
-|`visitsToTransaction`       | |ecommerce|
-|`timestamp`       | |transaction|
-|`domElementId`       | |click|
-|`domElementName`       | |click|
-|`domElementTag`       | |click|
-|`dom_element_class`       | |click|
-|`feedType`       | |feeds|
-|`customVarName{1-10}`       | |custom|
-|`customVarValue{1-10}`       | |custom|
+|`priorPageUrl`       |The url of the page viewed before the current page view. ||
+|`priorPageType`      |The type of page viewed before the current page view. ||
+|`pageUrl`            |The url of the page viewed. |content|
+|`pagePath`           |The path of the page viewed. |content|
+|`pageTitle`          |The title of the page viewed. |content|
+|`actionName`         |The name of the action. |action|
+|`actionGroup`        |The group associated with the action. |action|
+|`actionLabel`        |A text label associated with the action. |action|
+|`productName`        |The name of the product. |ecommerce|
+|`productSku`         |The SKU of the product. |ecommerce|
+|`productCategory`    |The category of the product. |ecommerce|
+|`transactionOriginator`       |The originator of the sale. |ecommerce|
+|`transactionId`       |The unique id of the transaction. |ecommerce|
+|`transactionGateway`       |The payment gateway used for the transaction. |ecommerce|
+|`daysToTransaction`       |The number of days between the first visit and the transaction. |ecommerce|
+|`visitsToTransaction`       |The number of visits that occurred prior to the transaction. |ecommerce|
+|`timestamp`       |The timestamp of the transaction. |transaction|
+|`domElementId`         |The id of the dom element clicked on.|click|
+|`domElementName`       |The name of the dom element clicked on. |click|
+|`domElementTag`        |The html tag of the dom element clicked on. |click|
+|`dom_element_class`    |The css class of the dom element clicked on. |click|
+|`feedType`       |The type of syndication feed (RSS, ATOM etc.) |feeds|
+|`customVarName{1-10}`        |The name of a custom variable associated with the tracking event. _Note:_ the name of they dimension is dynamic depending on which of the 10 custom variables you want to retrieve (e.g. customVarName1, customVarName5, etc.)|custom|
+|`customVarValue{1-10}`       |The value of a custom variable associated with the tracking event. _Note:_ the name of they dimension is dynamic depending on which of the 10 custom variables you want to retrieve (e.g. customVarName1, customVarName5, etc.)|custom|
 
 ## Combinations
 
