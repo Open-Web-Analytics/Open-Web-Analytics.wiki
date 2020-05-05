@@ -103,45 +103,48 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`longitude`      | |geography|
 |`countryCode`    | |geography|
 |`stateRegion`    | |geography|
-
-|`medium`       | ||
-|`source`       | ||
-|`campaign`       | ||
-|`ad`       | ||
-|`adType`       | ||
-|`referralPageUrl`       | ||
-|`referralPageTitle`       | ||
-|`referralSearchTerms`       | ||
-|`referralLinkText`       | ||
-|`isSearchEngine`       | ||
-|`referralWebSite`       | ||
-|`latestAttributions`       | ||
+|`medium`       | |traffic|
+|`source`       | |traffic|
+|`campaign`       | |traffic|
+|`ad`       | |traffic|
+|`adType`       | |traffic|
+|`referralPageUrl`       | |traffic|
+|`referralPageTitle`       | |traffic|
+|`referralSearchTerms`       | |traffic|
+|`referralLinkText`       | |traffic|
+|`isSearchEngine`       | |traffic|
+|`referralWebSite`       | |traffic|
+|`latestAttributions`       | |traffic|
 |`priorPageUrl`       | ||
 |`priorPageType`       | ||
 |`pageUrl`       | ||
 |`pagePath`       | ||
 |`pageTitle`       | ||
-|`actionName`       | ||
-|`actionGroup`       | ||
-|`actionLabel`       | ||
-|`productName`       | ||
-|`productSku`       | ||
-|`productCategory`       | ||
-|`transactionOriginator`       | ||
-|`transactionId`       | ||
-|`transactionGateway`       | ||
-|`daysToTransaction`       | ||
-|`visitsToTransaction`       | ||
+|`actionName`       | |action|
+|`actionGroup`       | |action|
+|`actionLabel`       | |action|
+|`productName`       | |e-commerce|
+|`productSku`       | |e-commerce|
+|`productCategory`       | |e-commerce|
+|`transactionOriginator`       | |e-commerce|
+|`transactionId`       | |e-commerce|
+|`transactionGateway`       | |e-commerce|
+|`daysToTransaction`       | |e-commerce|
+|`visitsToTransaction`       | |e-commerce|
 |`timestamp`       | |transaction|
 |`domElementId`       | |click|
 |`domElementName`       | |click|
 |`domElementTag`       | |click|
 |`dom_element_class`       | |click|
 |`feedType`       | |feeds|
-|`customVarName{1-10}`       | |all facts|
-|`customVarValue{1-10}`       | |all facts|
+|`customVarName{1-10}`       | |custom|
+|`customVarValue{1-10}`       | |custom|
 
 ## Combinations
+
+|Metric Group |Dimension Groups                           |
+|-------------|-------------------------------------------|
+|
 
 ## Notes
 
