@@ -78,9 +78,9 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`exitPagePath`  |The path of the page last viewed during a visit. |visit|
 |`exitPageTitle` |The title of the page last viewed during a visit. |visit|
 |`exitPageType`  |The page type of the page last viewed during a visit. |visit|
-|`timeSinceLastVisit` | |visitor|
-|`daysSinceFirstVisit` | |visitor|
-|`priorVisitCount` | |visitor|
+|`timeSinceLastVisit` |The time in seconds since the last visit. |visitor|
+|`daysSinceFirstVisit` |The number of days since the last visit. |visitor|
+|`priorVisitCount` |The total number of visits that occurred prior to the current visit. |visitor|
 |`pagesViewsInVisit`|The number of pages viewed during a visit |visit|
 |`revenueInVisit` |Revenue generate from e-commerce transactions during a visit. |visit|
 |`itemRevenueInVisit` |Product revenue generated from e-commerce transactions during a visit. |visit|
@@ -103,8 +103,8 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`longitude`      |The inferred longitude location of visitors. |geography|
 |`countryCode`    |The country code for the inferred country location of visitors. |geography|
 |`stateRegion`    |The inferred state or region location of visitors. |geography|
-|`medium`         |The medium to which traffic was generated. Possible values are: Direct, organic-search, etc. |traffic|
 |`source`         |The origin of traffic. Possible values are the domain of referring websites (foo.com) or app search engines (Google), etc. |traffic|
+|`medium`         |A high-level classification of the traffic source through which a visitor arrives at a website. Possible values are: Direct, organic-search, etc. |traffic|
 |`campaign`       |The name of a marketing campaign. |traffic|
 |`ad`             |The name of an advertisement. |traffic|
 |`adType`         |The type of an advertisement. |traffic|
