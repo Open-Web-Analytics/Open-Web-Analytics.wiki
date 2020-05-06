@@ -191,5 +191,17 @@ When performing analysis using this metric, be mindful that a summation using th
 
 To reduce confusion when web analytics and audience measurement tools are used together, some web analytics providers have renamed the Unique Visitors metric to “Unique Browsers.”
 
+### Search Term
 
+This dimension is often used in two contexts: “Traffic Sources” and “Site Searches” (internal searches that happen mid-session on the website).
+
+In the context of traffic sources, this dimension is used to determine which search terms are driving browsers to visit the website from organic or paid search sources. When two or more searches drive the user back to the same website within the same visit/session, the last search term is typically attributed to the session. However, this varies by the traffic attribution model configured for use by the tracker code.
+
+Analysts also use this dimension to identify high performing search terms that might be candidates to purchase as part of paid search programs.
+
+Site Search terms are terms within the particular domain. For instance, a visitor on amazon.com performs a site search when they enter a term like “electric blankets” in the search box.
+
+When analyzing Site Searches, this dimension is used to analyze what people are searching for within a website.
+ 
+Google and other search engines have stopped including the search term in their referring URLs when the search takes place under https protocol. In this case OWA will display the `(not provided)` label for the search term value.  
 
