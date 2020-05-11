@@ -21,7 +21,7 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 3. If the tag is being inserted properly then open your browser's "inspector" tool and look for any javascript errors that might be occurring.
 
-4.  If you don't see any JavaScript errors, switch to the inspector's "network" tab and then reload your webpage. If the tracker is workin then you should see one or more requests to log.php on your OWA server. If you don't see a request to log.php that means the tracker is not sending data to OWA on the server and you should double check that the tag is inserted properly and that there are no javascript errors. 
+4.  If you don't see any JavaScript errors, switch to the inspector's "network" tab and then reload your webpage. If the tracker is working then you should see one or more requests to log.php in the network inspector. If you don't see a request to log.php that means the tracker is not sending data to OWA on the server and you should double check that the tag is inserted properly and that there are no javascript errors. 
 
 5. If you see the log.php request being made by the browser, note the HTTP response code. 
     * If the response code is `200` then all is well. 
