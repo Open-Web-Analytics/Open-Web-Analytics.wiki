@@ -44,9 +44,9 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 To install OWA under a single instance of Wordpress, follow these steps:
 
 - [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
-- Move the entire 'owa' folder into the WordPress plugins folder which is located at /path/to/wordpress/wp-content/plugins. '''NOTE: the folder must be named 'owa' (without the quotes) to work.'''
+- Move the entire `owa` folder into the WordPress plugins folder which is located at /path/to/wordpress/wp-content/plugins. **NOTE:** the folder must be named `owa` to work.
 - Navigate to OWA's installer http://your.domain.com/wp-content/plugins/owa and complete the standalone install instructions above.
-- Login into the admin interface of your WordPress blog and activate the plugin via the `Plugins` page.
+- Login into the admin interface of your WordPress blog and activate the OWA WordPress plugin via the `Plugins` admin page.
 - OWA's analytics may be accessed under the `OWA > Analytics` admin menu (look for the pie chart icon). Optionally, you may access your OWA instance directly at http://your.domain.com/wp-content/plugins/owa
 
 Once installation is complete OWA will immediately start tracking WordPress generated web pages. In addition, you can also configure various tracking option by visiting the plugin's `OWA > Tracking Settings` admin page.
