@@ -22,13 +22,16 @@ The CLI can be used to perform multiple tasks using the commands outlines below.
 /path/to/php5 cli.php cmd=update
 ```
 
-This command is used to apply the latest database schema updates to OWA when you move from one version of the code to another. The command offers fine grained control of which updates to apply using it's optional arguments.
+This command is used to apply the latest database schema updates to OWA when you move from one version of the code to another. Running the command with no arguments will apply any pending updates that have not already been applied. However several additional arguments are available that provide fine grain control over which updates to apply.
 
 #### Arguments ####
 
-* ''listpending'' &nbsp; &nbsp; ''optional'' - lists the updates that needot be applied but does ''not'' apply them.
-* ''apply''  &nbsp; &nbsp; ''optional'' - takes a concatenated string consisting of a module name and sequence number of the update that you want to apply (e.g. apply=base.006)
-* ''rollback''  &nbsp; &nbsp; ''optional'' - takes a concatenated string consisting of a module name and sequence number of the update that you want to rolback (e.g. rollback=base.006)
+|Argument          | Description |
+|------------------|-------------|
+|`listpending`     | Lists the updates that need to be applied but does ''not'' apply them.|
+|`apply`           | Applies a specific update package. Takes a concatenated string consisting of a module name and sequence number of the update that you want to apply (e.g. `apply=base.006`).|
+|`rollback`        | Un-applies a specific update package. Takes a concatenated string consisting of a module name and sequence number of the update that you want to rolback (e.g. `rollback=base.006`).|
+|`--force`         | Optional. This optional flag will force OWA to apply the update even if it thinks i's already applied.|
 
 ### add-site
 
@@ -40,10 +43,12 @@ This command is used to add a new tracked site to OWA.
 
 #### Arguments
 
-* ''domain'' &nbsp; &nbsp; '''required''' - the domain of the web site that you want to track. Best practice is to include the protocol (e.g. http://www.domain.com)
-* ''name'' &nbsp; &nbsp; ''optional'' - the name that you want to see the site listed as in the site roster.
-* ''description'' &nbsp; &nbsp; ''optional'' - a short description of the site.
-* ''site_family'' &nbsp; &nbsp; ''optional'' - the name of the site family/group that this site should be included in.
+|Argument          | Description |
+|------------------|-------------|
+| `domain`       | **Required.** The fully qualified domain name (including the protocol). e.g. `http://some.domain.com` |
+| `name`         | A label for the name of your website. |
+| `description`  | A brief description of the site useful for notes. |
+| `site_family`  | An arbitrary tag for grouping websites in the UI. |
 
 ### flush-cache
 
@@ -63,7 +68,9 @@ Builds the concatenated JavaScript packages that are used by the tracker and adm
 
 #### Arguments
 
-* **package** &nbsp; &nbsp; (optional) - the name of the build package you want to generate (e.g. owa.tracker)
+|Argument          | Description |
+|------------------|-------------|
+|`package`         | Optional. The name of the build package you want to generate (e.g. owa.tracker)|
 
 ### processEventQueue
 
@@ -75,10 +82,12 @@ This command is used to process OWA's event queue. See [[Event processing]] for 
 
 #### Arguments
 
-* ''source'' &nbsp; &nbsp; ''optional'' - the type of event queue to read from. Supported values are: ''file'' , ''database''
-* ''destination'' &nbsp; &nbsp; ''optional'' - the type of event queue to place any new events that are created as a result of processing the source queue. Supported values are: ''file'' , ''database''
+|Argument          | Description |
+|------------------|-------------|
+|`source`          | Optional. The type of event queue to read from. Supported values are: `file`, `database`|
+|`destination`     | Optional. The type of event queue to place any new events that are created as a result of processing the source queue. Supported values are: `file` , `database`|
 
-The ''source'' and ''destination'' arguments are typically used in situations where there are multiple OWA servers logging events that need to process events from a local queue but deposit second order events in a shared queue on another machine. See [[Deployment]] and [[Event processing]] for more info.  
+The `source` and `destination` arguments are typically used in situations where there are multiple OWA servers logging events that need to process events from a local queue but deposit second order events in a shared queue on another machine. See [[Deployment]] and [[Event processing]] for more info.  
 
 ### install
 
@@ -90,9 +99,10 @@ This command will install OWA by applying the database schema, creating the admi
 
 #### Arguments
 
-* ''domain'' &nbsp; &nbsp; '''Required'''. This is the domain of the first web site that you want to track. 
-* ''email_address'' &nbsp; &nbsp; '''Required'''. This is the email address of the admin user. This is used in password recovery.
-
+|Argument          | Description |
+|------------------|-------------|
+|`domain`          | Required. This is the domain of the first web site that you want to track.|
+|`email_address`   | Required. This is the email address of the admin user. This is used in password recovery.|
 
 ### install-module
 
@@ -103,7 +113,9 @@ This command will install OWA by applying the database schema, creating the admi
 This command will install and active a module. If the module has database tables those will be created if they do not already exist.
 #### Arguments
 
-* ''module'' &nbsp; &nbsp; '''Required'''. This is name of the module that you wish to install.
+|Argument          | Description |
+|------------------|-------------|
+|`module`          | Required. This is name of the module that you wish to install. |
 
 ### change-password
 ```bash
@@ -113,17 +125,24 @@ This command will install and active a module. If the module has database tables
 This command is used to change a user's password.
 #### Arguments
 
-* ''user'' ''(required)''' - user id of the user
-* ''password'' ''(required)'' - new password
+|Argument          | Description |
+|------------------|-------------|
+|`user`            | Required. The user id of the user whose password needs to be changed.|
+|`password`        | Required. The new password.|
 
 ### update-referral
+
 ```bash
 /path/to/php cli.php cmd=update-referral
 ```
 
+This command will redrawn all of the referring URL tracked by OWA in order ot update there title and snippet attributes. Note. This could be a lot of URLs so be sure not to run this too frequently.
+
 #### Arguments
 
-* ''ref'' ''(optional)''' - owa_referer::id
+|Argument          | Description |
+|------------------|-------------|
+|`ref`             |Optional. The owa_referer::id that needs updating.
 
 ## Registering New Commands
 
