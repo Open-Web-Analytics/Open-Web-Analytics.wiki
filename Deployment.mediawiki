@@ -26,4 +26,4 @@ See OWA's different [[event queueing]] modes for more information.
 = Hosting Companies with "one-click" OWA deploys =
 
 * Dreamhost
-* Render (https://render.com/docs/deploy-open-web-analytics)
+* Render ([https://render.com/docs/deploy-open-web-analytics])
