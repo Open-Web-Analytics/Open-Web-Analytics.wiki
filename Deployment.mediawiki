@@ -22,3 +22,8 @@ This scenario provides for maximum scalability of event recording and queuing ac
 == Related Documentation ==
 
 See OWA's different [[event queueing]] modes for more information.
+
+= Hosting Companies with "one-click" OWA deploys =
+
+- Dreamhost
+- Render (https://render.com/docs/deploy-open-web-analytics)
