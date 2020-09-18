@@ -73,7 +73,7 @@ $config->save();
 
 ## Enabling an Alternative SMTP Gateway 
 
-OWA makes use of the popular [PHPMailer](https://github.com/PHPMailer/PHPMailer) library to send mail. PHPmailer will use the default Mail transfer Agent (MTA) defined in your php.ini file unless you specify an alternate. You can tell phphmailer to use a different MTA by adding the following config values can be added to owa-config.php file. 
+OWA makes use of the popular [PHPMailer](https://github.com/PHPMailer/PHPMailer) library to send mail. PHPmailer will use the default Mail transfer Agent (MTA) defined in your php.ini file unless you specify an alternate. You can tell phphmailer to use a different MTA by adding the following config values to owa-config.php file. 
 
 ```php
 $this->set( 'base', 'mailer-host', 'your host');   
