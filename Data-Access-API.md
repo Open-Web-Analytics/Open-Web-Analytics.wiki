@@ -47,7 +47,6 @@ owa_apiKey=b6b9c9b9016d2b8b3b9b52e67eba06a3
 &owa_endDate=20100331
 &owa_limit=10
 &owa_siteId=your_site_id
-&owa_format=xml
 ```
 
 See the [[REST API]] page for more info on how to construct the request.
@@ -188,33 +187,7 @@ Specify the dimensions you wish to sort by. Sorting occurs in the order specifie
 
 ### Format
 
-_REST:_ <code>owa_format=json</code>
-
-_Optional._
-
-The format that you want the result set returned in. Supported formats include:
-
-{| border="1" cellpadding="10" cellspacing="0"
-! Format
-! Notes
-|-
-| <code>json</code>
-| Full result set returned as a JSON object. includes both aggregate and dimensional results.
-|-
-| <code>XML</code>
-| Full result set returned as XML. includes both aggregate and dimensional results.
-|-
-| <code>PHP</code>
-| Full result set returned as a serialized <code>paginatedResultSet</code> object. includes both aggregate and dimensional results.
-|-
-| <code>HTML</code>
-| Dimensional result set returned as an HTML table. includes only dimensional results.
-|-
-| <code>debug</code>
-| Full result set returned as a formatted PHP var dump.
-|-
-|}
-
+The REST API returns results in standard JSON format.
 
 ### Segment
 
