@@ -12,10 +12,9 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 - [[MediaWiki Integration]]
 - [[Third Party Modules or Integrations]]
 
-## Tracking Web Sites & Applications
+## Tracking Websites & Applications
 
-* [[Javascript Tracker]]
-* [[PHP Tracker|PHP Tracker]]
+* [[Javascript Tracker] | Adding the Tracker to your web pages]
 * [[Campaign Tracking]]
 * [[E-commerce Tracking |Ecommerce Tracking]]
 * [[Conversion Tracking]]
