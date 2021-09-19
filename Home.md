@@ -1,4 +1,4 @@
-This is the documentation for _Open Web Analytics Server_ and the _Javascript Tracker_. 
+This is the documentation for **Open Web Analytics Server** and the **Javascript Tracker**. 
 
 - For documentation on how to add OWA tracking to a _WordPress_ based website see [this repository](https://github.com/Open-Web-Analytics/owa-wordpress-plugin). 
 - For documentation on how to add OWA tracking to a _PHP application_ see the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) repository.
