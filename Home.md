@@ -1,4 +1,7 @@
-Open Web Analytics (OWA) is an open source web analytics framework written in PHP. OWA was born out of the need for an open source framework that could be used to easily add web analytics features to web sites and applications. The OWA framework comes with built-in support for popular web applications such as WordPress and MediaWiki. As a generic web analytics framework, OWA can be extended to track and analyze any web application.
+Below is the odcuemtnation for Open Web Analytics Server and the Javascript Tracker. 
+
+- For documentation on how to add OWA tracking to a WordPress based website see [this repository](https://github.com/Open-Web-Analytics/owa-wordpress-plugin). 
+- For documentation on how to add OWA tracking to a PHP application see the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) repository.
 
 ## Getting Started
 
