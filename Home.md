@@ -14,7 +14,7 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 
 ## Tracking Web Sites & Applications
 
-* [[Javascript Tracker|Tracker]]
+* [[Javascript Tracker]]
 * [[PHP Tracker|PHP Tracker]]
 * [[Campaign Tracking]]
 * [[E-commerce Tracking |Ecommerce Tracking]]
