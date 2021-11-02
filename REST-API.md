@@ -8,7 +8,57 @@ The OWA REST API endpoint is located at: `http://some.domain.com/path/to/owa/api
 
 ## Authentication
 
+### Version 1.7.2 or earlier
+
 REST API requests are authenticated using OWA login cookies or via the OWA user's API key. The cookies or API key must be included with each request. API key may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
+
+### Version 1.7.3 or later 
+
+REST API requests are authenticated using OWA login cookies or via a properly signed API request. 
+
+#### Creating a Signed API request
+
+The steps to create a properly signed API request are as follows:
+
+1. Create a canonical request url.
+1. Use the canonical request url and additional metadata to create a string for signing.
+1. Use your secret OWA_AUTH_KEY (in your owa-config.php file) and the string from the previous step, to create a signature.
+1. Add the resulting signature and your API key to the HTTP request in a header or as a query string parameter.
+
+The resulting signed URL would look like so:
+
+```http://my.domain.com/api?
+   &owa_version=v1
+   &owa_module=base
+   &owa_do=users
+   &owa_apiKey=__YOUR_API_KEY__
+   &owa_signature=__COMPUTED_STRING__ ```
+
+##### Step 1: Generate the canonical URL
+
+The canonical request URL is the protocol + host name + URI + any query string required by the REST endpoint. For example:
+
+``` http://my.domain.com/api/base/v1/users```
+
+NOTE: any query string values should be url encoded.
+
+##### Step 2: Generate the signing string
+
+Create a string that will be used to compute the signature. The string should be a concatenation of the following values in this exact order:
+
+1. the text: OWASIGNATURE
+2. your apiKey
+3. the canonical request url
+4. the date in "Ymd" format (e.g. 20210630)
+5. your secret OWA_AUTH_KEY
+
+##### Step 3: Create the signature value
+
+Once the signing string is created, use it to make a hash-based message authentication code (HMAC) by using the SHA256 algorithm. The resulting signature value must then be base-64 encoded.
+
+##### Step 4
+
+Add the signature to the request url by using either the ```owa_signature``` query string param or as the ```HTTP_X_SIGNATURE``` HTTP header of the request.
 
 ## Methods 
 
