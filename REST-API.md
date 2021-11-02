@@ -42,7 +42,7 @@ The canonical request URL is the protocol + host name + URI + any query string r
 
 ``` http://my.domain.com/api/base/v1/users```
 
-NOTE: any query string values should be url encoded.
+**NOTES:** the canonical URL should NOT include your API Key. Also, all query string values should be url encoded.
 
 ##### Step 2: Generate the signing string
 
