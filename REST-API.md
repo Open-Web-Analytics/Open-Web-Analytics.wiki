@@ -54,6 +54,12 @@ Create a string that will be used to compute the signature. The string should be
 4. the date in "Ymd" format (e.g. 20210630)
 5. your secret OWA_AUTH_KEY
 
+Using PHP this would would be constructed as follows;
+
+```php
+$signing_string = "OWASIGNATURE" . $apiKey . $requestUrl .  date( 'Ymd' ) . $owa_auth_key; 
+```
+
 ##### Step 3: Create the signature value
 
 Once the signing string is created, use it to make a hash-based message authentication code (HMAC) by using the SHA256 algorithm. The resulting signature value must then be base-64 encoded.
