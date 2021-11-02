@@ -25,9 +25,10 @@ The steps to create a properly signed API request are as follows:
 1. Use your secret OWA_AUTH_KEY (in your owa-config.php file) and the string from the previous step, to create a signature.
 1. Add the resulting signature and your API key to the HTTP request in a header or as a query string parameter.
 
-The resulting signed URL would look like so:
+The resulting signed API request URL would look as follows:
 
-```http://my.domain.com/api?
+```
+GET http://my.domain.com/api?
    &owa_version=v1
    &owa_module=base
    &owa_do=users
