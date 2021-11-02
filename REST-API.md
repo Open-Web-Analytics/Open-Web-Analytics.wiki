@@ -32,7 +32,8 @@ The resulting signed URL would look like so:
    &owa_module=base
    &owa_do=users
    &owa_apiKey=__YOUR_API_KEY__
-   &owa_signature=__COMPUTED_STRING__ ```
+   &owa_signature=__COMPUTED_STRING__
+```
 
 ##### Step 1: Generate the canonical URL
 
