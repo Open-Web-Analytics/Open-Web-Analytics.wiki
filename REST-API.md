@@ -38,9 +38,13 @@ GET http://my.domain.com/api?
 
 ##### Step 1: Generate the canonical URL
 
-The canonical request URL is the protocol + host name + URI + any query string required by the REST endpoint. For example:
+The canonical request URL is the protocol + endpoint + URI + any query string required. For example:
 
-``` http://my.domain.com/api/base/v1/users```
+``` http://my.domain.com/api/base/v1/users ```
+
+or 
+
+``` http://my.domain.com/api/?owa_module=base&owa_version=v1&owa_do=users ```
 
 **NOTES:** the canonical URL should NOT include your API Key. Also, all query string values should be url encoded.
 
