@@ -111,6 +111,7 @@ This command will install OWA by applying the database schema, creating the admi
 ```
 
 This command will install and active a module. If the module has database tables those will be created if they do not already exist.
+
 #### Arguments
 
 |Argument          | Description |
@@ -143,6 +144,13 @@ This command will redrawn all of the referring URL tracked by OWA in order ot up
 |Argument          | Description |
 |------------------|-------------|
 |`ref`             |Optional. The owa_referer::id that needs updating.
+
+### reset-secrets
+```bash
+/path/to/php cli.php cmd=reset-secrets
+```
+
+This command will regenerate the strings for the secrets contained in your config file (e.g. OWA_AUTH_KEY, OWA_AUTH_SALT, etc.)
 
 ## Registering New Commands
 
