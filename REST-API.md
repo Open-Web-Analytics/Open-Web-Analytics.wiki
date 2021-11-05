@@ -10,7 +10,7 @@ The OWA REST API endpoint is located at: `http://some.domain.com/path/to/owa/api
 
 ### Version 1.7.2 or earlier
 
-REST API requests are authenticated using OWA login cookies or via the OWA user's API key. The cookies or API key must be included with each request. API key may be passed using either the `x-api-key` http header or as the `owa_apiKey` parameter.
+REST API requests are authenticated using OWA login cookies or via the OWA user's API key. The cookies or API key must be included with each request. API key may be passed using either the `X-API-KEY` http header or as the `owa_apiKey` query string parameter.
 
 ### Version 1.7.3 or later 
 
@@ -70,7 +70,7 @@ Once the signing string is created, use it to make a hash-based message authenti
 
 ##### Step 4
 
-Add the signature to the request url by using either the ```owa_signature``` query string param or as the ```HTTP_X_SIGNATURE``` HTTP header of the request.
+Add the signature to the request url by using either the ```owa_signature``` query string param or as the ```X-SIGNATURE``` HTTP header of the request.
 
 ## Methods 
 
