@@ -55,7 +55,7 @@ Create a string that will be used to compute the signature. The string should be
 1. the text: OWASIGNATURE
 2. your apiKey
 3. the canonical request url
-4. the date in "Ymd" format (e.g. 20210630)
+4. the date in "Ymd" format (e.g. 20210630). Must be UTC time.
 5. your secret OWA_AUTH_KEY
 
 Using PHP this would would be constructed as follows;
