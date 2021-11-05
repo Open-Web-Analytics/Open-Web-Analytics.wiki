@@ -23,7 +23,7 @@ The steps to create a properly signed API request are as follows:
 1. Create a canonical request url.
 1. Use the canonical request url and additional metadata to create a string for signing.
 1. Use your secret OWA_AUTH_KEY (in your owa-config.php file) and the string from the previous step, to create a signature.
-1. Add the resulting signature and your API key to the HTTP request in a header or as a query string parameter.
+1. Add the resulting signature and your API key to the HTTP request as either http headers or as query string parameters.
 
 The resulting signed API request URL would look as follows:
 
@@ -70,7 +70,7 @@ Once the signing string is created, use it to make a hash-based message authenti
 
 ##### Step 4
 
-Add the signature to the request url by using either the ```owa_signature``` query string param or as the ```X-SIGNATURE``` HTTP header of the request.
+Add the signature  and your API key to the request url by using either 1) the ```owa_apiKey``` and ```owa_signature``` query string parameters OR 2) the ```X-API-KEY``` and ```X-SIGNATURE``` HTTP headers of the request.
 
 ## Methods 
 
