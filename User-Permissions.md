@@ -29,7 +29,7 @@ Default capabilities are stored in the bases modules default settings array and 
 
 ## Altering Roles and Capabilities
 
-Several methods exist to change the capabilities assigned to a role.
+Several settings methods exist to change the capabilities assigned to a role.
 
 ```php
 // allow analysts to add/edit sites
