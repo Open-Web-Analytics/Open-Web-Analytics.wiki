@@ -1,6 +1,6 @@
 OWA user permissions are determined by a their role they are assigned. 
 
-== Roles ==
+## Roles
 
 The default roles are as follows:
 
@@ -9,11 +9,11 @@ The default roles are as follows:
 - viewer
 - everyone
 
-== Capabilities ==
+## Capabilities
 
 Roles are made up of "capabilities". Controllers specifies a required capability in order to make sure users have enough permissions to perform the controller's action. 
 
-=== Role/Capability Matrix ===
+### Role/Capability Matrix
 
 Default capabilities are stored in the bases modules default settings array and are as follows:
 
@@ -27,7 +27,7 @@ Default capabilities are stored in the bases modules default settings array and 
 |edit_users|x| | | |
 |edit_modules|x| | | |
 
-== Altering Roles and Capabilities ==
+## Altering Roles and Capabilities
 
 Several methods exist to change the capabilities assigned to a role.
 
