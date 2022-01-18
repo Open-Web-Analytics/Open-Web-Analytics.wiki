@@ -16,8 +16,7 @@ All third party PHP dependancies are managed via Composer. Each module can speci
 
 ## Javascript
 
-- JavaScript builds are now managed using npm/webpack.
-- All new Javascript code should be created using ES6 modules. 
+JavaScript builds are managed using npm/webpack and all new Javascript code should be written using ES6 style modules.
 
 ### npm
 
