@@ -48,7 +48,7 @@ The default values for the base module's configuration settings are located in t
 
 ## Settings Management Screen
 
-Alternatively, modules may implement their own settings admin interface pages These screens can be accessed from within the OWA user interface and take precedence over any similar values defined in your config file.
+Alternatively, modules may implement their own settings admin interface pages. These admin pages can be accessed from within the OWA admin interface and configuration values set using them take precedence over any similar values defined in your config file.
 
 ## Changing Settings from within PHP Code
 
