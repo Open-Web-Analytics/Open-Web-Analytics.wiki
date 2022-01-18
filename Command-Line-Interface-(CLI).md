@@ -64,7 +64,7 @@ Flushes the persistent object cache. This is important to do after updates. Also
 /path/to/php cli.php cmd=build
 ```
 
-Builds the concatenated JavaScript packages (< v1.7.3) that are used by the tracker and admin pages. You need to run this if you are modifying the libs that are included in the packages. See 
+Builds the concatenated JavaScript packages (< v1.7.3) that are used by the tracker and admin pages. You need to run this if you are modifying the libs that are included in the packages. See the [[Development]] documentation for info on the new npm based build system.
 
 #### Arguments
 
