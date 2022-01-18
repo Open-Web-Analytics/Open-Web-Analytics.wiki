@@ -32,21 +32,21 @@ To run a production build:
 We are using Webpack 5 for all Javascript bundling. The configuration is stored in `webpack.conf.js`.
 
 #### Src & Dest Paths
-- Javascript source files will be reorganized into `modules/base/js/src`
-- Webpack will now create packaged bundles in `modules/base/dist/js`
+- Javascript source files will be reorganized into `modules/base/src`
+- Webpack will now create packaged bundles in `modules/base/dist`
 
  **--> _IMPORTANT NOTE_ about the JS tracker location!!!**
 
-The location and name of the JS tracker is moving! New location will be `modules/base/dist/js/owa.tracker.js`
+The location and name of the JS tracker is moving! New location will be `modules/base/dist/owa.tracker.js`
 However, in order to not break existing installs webpack will make a copy of the tracker and place in in the old location(modules/js/owa.tracker-combined-min.js`) to preserve backwards compatibility with old tracker code.
 
 #### Bundles
 
 Webpack will be configured to create a few different bundles:
 
-- **owa.tracker.js**: this is a new ES6 version of the entire tracker code base. Source files are now in `js/src/tracker`
--   **owa.vendors.js**: this is a bundle of all the npm managed vendor files imported by ES6 code.
-- **owa.heatmap.js & owa.player.js**: these are dynamic import chunks that have been separated out o the tracker bundle because they are only needed for reporting users.
+- **owa.tracker.js**: this is a new ES6 version of the entire tracker code base. Source files are now in `src/tracker`
+-   **owa.vendors.js**: this is a bundle of all the npm managed vendor files imported by ES6 modules/classes.
+- **owa.heatmap.js & owa.player.js**: these are dynamic import chunks that have been separated out from the tracker bundle because they are only needed for reporting users.
 
-- **owa.reporting-combined-min.js**: this is the legacy  reporting bundle with all the old jQuery plugins etc. Source files are now in `js/src/reporting/v1`. Because this bundle does NOT use ES6 modules we have configured webpack to just do a simple concatenation and minimization of the files. This entire bundle will be replaced with a new v2 bundle that uses ES6 and React.
+- **owa.reporting-combined-min.js**: this is the legacy  reporting bundle with all the old jQuery plugins etc. Source files are now in `src/reporting/v1`. Because this bundle does NOT use ES6 modules we have configured webpack to just do a simple concatenation and minimization of the files. This entire bundle will be replaced with a new v2 bundle that uses ES6 and React.
 
