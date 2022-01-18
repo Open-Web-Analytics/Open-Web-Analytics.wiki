@@ -16,15 +16,15 @@ This page contains information pertaining the development of OWA.
 
 Node Package Manager (npm) is used to manage OWA's Javascript dependancies and builds.The npm configuration is stored in `package.json`. 
 
-To install the necessary node modules for the project:
+- To install the necessary node modules for the project:
 
 `npm install`
 
-To run a development build with live watching of files:
+- To run a development build with live watching of files:
 
 `npm start`
 
-To run a production build:
+- To run a production build:
 
 `npm run build`
 
