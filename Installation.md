@@ -6,19 +6,18 @@
 
 1. Read the [[required permissions]] page to understand what file system permissions are required by OWA during install as well as how you can harden your instance after installation is complete.
 
-## Stand Alone Installation
 
 These instructions should be used to install OWA as a standalone application (i.e. _not_ as a WordPress or MediaWiki plugin).
 
-### Pre-Install Steps
+## Pre-Install Steps
 
 Before you start the installation there are a few server environment setups that you'll need to ensure are in place or completed.
 
-#### File System Permissions
+### File System Permissions
 
 Ensure that OWA's files and directories have the [[proper file system permissions|Required-permissions]].
 
-#### Setup Your Database Connection
+### Setup Your Database Connection
 As part of the OWA installation process, you will be asked for database connection information that will be used by OWA to create its tables and begin logging statistics. Prior to starting the install process you will want to either setup a new database for OWA to use (recommended) or choose an existing database. Either way OWA's installer requires a few pieces of database connection info:
 
 * _Database Host_ - this is the name of the host on which the database can be accessed. This could be a remote host such as `db.yourdomain.com` or,  if OWA is running on the same host as your database instance you can use `localhost`.
@@ -33,33 +32,19 @@ As part of the installation OWA will write this information to a newly created <
 
 The OWA installer will create all the tables that it needs using the owa_ table prefix.
 
-### Installation Steps
+## Installation Steps
 
 - [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or [[check it out of the Git repository|Installing-from-github]] and run `composer install`.
 - Place the 'owa' folder somewhere within the document root of your web server. The 'owa' folder must be accessible by web browsers.
 - Start the installation wizard by pointing your web browser at: <code>http://yourdomain/path/to/owa/install.php</code>
 
-## WordPress Installation
-
-To install OWA under a single instance of Wordpress, follow these steps:
-
-- [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
-- Move the entire `owa` folder into the WordPress plugins folder which is located at /path/to/wordpress/wp-content/plugins. **NOTE:** the folder must be named `owa` to work.
-- Navigate to OWA's installer http://your.domain.com/wp-content/plugins/owa and complete the standalone install instructions above.
-- Login into the admin interface of your WordPress blog and activate the OWA WordPress plugin via the `Plugins` admin page.
-- OWA's analytics may be accessed under the `OWA > Analytics` admin menu (look for the pie chart icon). Optionally, you may access your OWA instance directly at http://your.domain.com/wp-content/plugins/owa
-
-Once installation is complete OWA will immediately start tracking WordPress generated web pages. In addition, you can also configure various tracking option by visiting the plugin's `OWA > Tracking Settings` admin page.
-
-### Tracking a WordPress based website
+## WordPress Integration
 
 Download and install the official [OWA WordPress integration plugin](https://wordpress.org/plugins/open-web-analytics/) from the WordPress's plugin repository. Documentation and instructions can be found in the [plugin's Github repository](https://github.com/Open-Web-Analytics/owa-wordpress-plugin/).
 
-
-## MediaWiki Installation
+## MediaWiki Integration
 
 **NOTE:** The OWA MediaWiki plugin will disable all of mediawiki's content caching features. This is needed to track mediawiki pages at this time.
-
 
 - [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
 - Move the entire OWA folder into MediaWiki's extensions folder.
