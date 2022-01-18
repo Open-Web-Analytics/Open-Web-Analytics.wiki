@@ -1,8 +1,8 @@
 == Invocation ==
 
-* '''PHP API''' - invoke OWA from within your PHP application. This allows for an easy way to build web analytics right into your application logic.
-* '''Javascript Tag''' - invoke OWA from Javascript. This allows for remote logging and integration with non PHP based applications .
-* '''WordPress v2.x plugin''' - full featured WordPress plugin seemlessly integrates OWA with the WordPress publishing platform and administration interface
+* '''PHP Tracker''' - invoke OWA from within your PHP application. This allows for an easy way to build web analytics right into your application logic.
+* '''Javascript Tracker''' - invoke OWA from Javascript. This allows for remote logging and integration with non PHP based applications .
+
 * '''MediaWiki plugin''' - provides tracking of MediaWiki articles and special pages.
 
 == Tracking/Reporting ==
