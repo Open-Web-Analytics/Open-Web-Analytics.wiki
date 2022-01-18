@@ -1,4 +1,4 @@
-# Before you begin...
+## Before you begin...
 
 1. Read the [[technical requirements|Technical-Requirements]] to make sure that OWA can be installed on your system.
 
@@ -6,54 +6,45 @@
 
 ## Install Steps
 
-### 1. Setup Your Database Connection
-As part of the OWA installation process, you will be asked for database connection information that will be used by OWA to create its tables and begin logging statistics. Prior to starting the install process you will want to either setup a new database for OWA to use (recommended) or choose an existing database. Either way OWA's installer requires a few pieces of database connection info:
+### 1. Setup Your Database & Connection Info
 
-* _Database Host_ - this is the name of the host on which the database can be accessed. This could be a remote host such as `db.yourdomain.com` or,  if OWA is running on the same host as your database instance you can use `localhost`.
+OWA requires connection info for a database where it can install its schema and store data. It's best create a new database for OWA and to have this info ready before proceeding further.
 
-* _Database Name_ - this is the name of the database that OWA should read and write to. This database needs to be created if it does not exist prior to starting the install.
+| Connection Param | Description |
+|------------------|-------------|
+| Host             | This is the hostname where your database can be accessed. This could be a remote host such as `db.yourdomain.com` or,  if OWA is running on the same host as your database instance you can use `localhost`. |
+| Database Name    | This is the name of the database that OWA should read and write to. This database needs to be created if it does not exist prior to starting the install. |
+| User             | This is the user name that OWA will use to connect to your database server. This database user name must have permission to read and write to the database that you want OWA to use. |
+| Password         | This is the password of the database user. |
 
-* _Database User_ - this is the user account that OWA will use to connect to your database. This database user account must have permission to read and write to the database that you want OWA to use.
-
-* _Database Password_ - this is the password of the database user.
-
-As part of the installation OWA will write this information to a newly created <code>owa-config.php</code> [[configuration file]] - where it can be changed later if you need to modify the database that OWA read and writes from.
+OWA will write this information to a newly created <code>owa-config.php</code> [[configuration file]] - where it can be changed later if you need to modify the database that OWA read and writes from.
 
 The OWA installer will create all the tables that it needs using the owa_ table prefix.
 
 ### 2. Get the latest OWA release 
 
 - Install OWA by [[Downloading| https://github.com/padams/Open-Web-Analytics/releases]] the latest release package.
-- Place the 'owa' folder somewhere within the document root of your web server. The 'owa' folder must be accessible by web browsers.
+- Decompress the release package file
+- Move the decompressed `owa` folder somewhere within the document root of your web server. The `owa` folder must be accessible by web browsers.
 
-(alternatively you can also [[install OWA from Github|Installing-from-github]].)
+(Alternatively you can also [[install OWA from Github|Installing-from-github]].)
 
 ### 3. Run the install Wizard
 
 - Start the installation wizard by pointing your web browser at: `http://yourdomain/path/to/owa/install.php`
 
-## WordPress Integration
+### 4. Integration Plugins
 
-Download and install the official [OWA WordPress integration plugin](https://wordpress.org/plugins/open-web-analytics/) from the WordPress's plugin repository. Documentation and instructions can be found in the [plugin's Github repository](https://github.com/Open-Web-Analytics/owa-wordpress-plugin/).
+If you are using OWA in connection with a CMS system such as WordPress or Mediawiki, install one of the official [[Integration Plugins]].
 
-## MediaWiki Integration
+## Re-install
 
-**NOTE:** The OWA MediaWiki plugin will disable all of mediawiki's content caching features. This is needed to track mediawiki pages at this time.
+Use the following steps to perform a clean re-install of OWA:
 
-- [[Download| https://github.com/padams/Open-Web-Analytics/releases]] the latest OWA distribution or check it out of the Git repository.
-- Move the entire OWA folder into MediaWiki's extensions folder.
-- Add the following line of PHP to the bottom of MediaWiki's LocalSettings.php file:<pre>require_once('extensions/owa/mw_plugin.php');</pre>
-- Navigate to MediaWiki's list of Special pages
-- Click on the Open Web Analytics Special page
-- Follow on-screen instructions to install OWA.
+- Drop all owa_ tables from your database
+- Remove any cache sub directories (usually: /path/to/owa/owa-data/caches/1)
+- Re-run the install wizard which will now be accessible
 
-## Re-installing OWA
-
-A clean re-install of OWA requires the following:
-
-* drop all owa_ tables from your database
-* remove the cache directory for your configuration (usually: /path/to/owa/owa-data/caches/1)
-
-## Updating an existing OWA Instance
+## Updating
 
 See the [[Updating]] page for details on how to update your existing OWA instance.
