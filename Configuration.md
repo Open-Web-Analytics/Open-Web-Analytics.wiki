@@ -62,11 +62,11 @@ $this->set( 'base', 'mailer-password', 'your password');
 
 The default values for the base module's configuration settings are located in the following file: `modules/base/classes/settings.php`
 
-## Settings Management Screen
+## Settings Management Admin Pages
 
 Alternatively, modules may implement their own settings admin interface pages. These admin pages can be accessed from within the OWA admin interface and configuration values set using them take precedence over any similar values defined in your config file.
 
-## Changing Settings from within PHP Code
+## Programatic Access to Configuration Settings
 
 All of OWA's settings can be accessed and changed using the API methods <code>owa_coreAPI::getSetting()</code> and <code>owa_coreAPI::setSetting()</code> methods.
 ```php
