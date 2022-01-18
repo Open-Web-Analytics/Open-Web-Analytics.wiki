@@ -2,15 +2,17 @@ This page contains information pertaining the development of OWA.
 
 ## PHP
 
+All third party PHP dependancies are managed via Composer.
+
 ### Composer
 
-All third party PHP dependancies are managed via Composer. Each module can specify its dependancies graph in its own `composer.json` file. The composer.json file for each module is automatically merged to create a single top level dependency graph.
+Each module can specify its dependancies graph in its own `composer.json` file. The composer.json file for each module is automatically merged to create a single top level dependency graph.
 
-- To install php dependancies:
+- To install php dependancies run the following from the top level:
 
 `composer install`
 
-- To update php dependancies:
+- To update php dependancies run:
 
 `composer update`
 
