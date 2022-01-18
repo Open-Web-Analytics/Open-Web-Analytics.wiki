@@ -8,21 +8,18 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 - [[Installation]]
 - [[Updating]]
 - [[Troubleshooting]]
-- [[WordPress Integration]]
-- [[MediaWiki Integration]]
-- [[Third Party Modules or Integrations]]
 
 ## Tracking Websites & Applications
 
-* [[Javascript Tracker]]
-* [[Campaign Tracking]]
-* [[E-commerce Tracking |Ecommerce Tracking]]
-* [[Conversion Tracking]]
-* [[Action Tracking]]
+- [[Javascript Tracker]]
+- [[Campaign Tracking]]
+- [[E-commerce Tracking]]
+- [[Conversion Tracking]]
+- [[Action Tracking]]
 
-## The Framework
+## Development
 
-* [[Technical Requirements]]
+- [[Development]]
 * [[Framework Overview]]
 * [[Tracking Event Pipeline]]
 * [[Event Handlers]]
