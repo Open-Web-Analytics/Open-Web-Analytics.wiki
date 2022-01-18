@@ -51,23 +51,10 @@ To install OWA under a single instance of Wordpress, follow these steps:
 
 Once installation is complete OWA will immediately start tracking WordPress generated web pages. In addition, you can also configure various tracking option by visiting the plugin's `OWA > Tracking Settings` admin page.
 
-### Track WordPress site using an existing OWA instance
+### Tracking a WordPress based website
 
-In order to use the OWA WordPress plugin you must have a full separate OWA instance installed as a plugin under WordPress.
+Download and install the official [OWA WordPress integration plugin](https://wordpress.org/plugins/open-web-analytics/) from the WordPress's plugin repository. Documentation and instructions can be found in the [plugin's Github repository](https://github.com/Open-Web-Analytics/owa-wordpress-plugin/).
 
-You can however have your OWA WordPress instance write to the same database as your other OWA instance so that statistics for your WordPress site are available through your existing instance of OWA. To do so, follow the same WordPress instructions but create your owa-config.php file manually (using the same database login info as your existing OWA instance) before activating the WordPress plugin. This will ensure that data will be consolidated into the same database.
-
-### WordPress Theme Compatibility
-
-In order for OWA's WordPress plugin to work, your WordPress theme needs have the following line of php somewhere in your theme's template files:
-
-`<?php wp_head(); ?>`
-
-Most WordPress themes are well formed and come with this Wordpress API call in their templates already, so most people will not need to modify their theme to make OWA work. For more information on how to make sure that your themes work with WordPress plugins see: http://codex.wordpress.org/Theme_Development
-
-### Incompatible WordPress Plugins
-
-* **WP-Cache** - OWA does not currently work if WP-Cache is active. Specifically it breaks tracking and the geolocation reports due to it's instance on a setting text/html Content-Type HTTP header.
 
 ## MediaWiki Installation
 
