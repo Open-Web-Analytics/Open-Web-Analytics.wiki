@@ -1,0 +1,52 @@
+This page contains information pertaining the development of OWA.
+
+## PHP
+
+### Composer
+
+- All third party dependancies are managed via Composer. 
+- Each module can specify its dependancies graph in its own `composer.json` file. The composer.json file for each module will be merged to create a single top level dependency graph whenever you run `composer install` or `composer update` from the top level.
+
+## Javascript
+
+All new Javascript should be created using ES6 modules. 
+
+### npm
+
+- npm is used to manage Javascript dependancies and builds.
+
+The npm configuration is stored in `package.json`. To install the necessary node modules for the project:
+
+`npm install`
+
+To run a development build with live watching of files:
+
+`npm start`
+
+To run a production build:
+
+`npm run build`
+
+### Webpack
+
+We are using Webpack 5 for all Javascript bundling. The configuration is stored in `webpack.conf.js`.
+
+#### Src & Dest Paths
+- Javascript source files will be reorganized into `modules/js/src`
+- Webpack will now create packaged bundles in `modules/base/dist/js`
+
+ **--> _IMPORTANT NOTE_ about the JS tracker location!!!**
+
+The location and name of the JS tracker is moving! New location will be `modules/base/dist/js/owa.tracker.js`
+However, in order to not break existing installs webpack will make a copy of the tracker and place in in the old location(modules/js/owa.tracker-combined-min.js`) to preserve backwards compatibility with old tracker code.
+
+#### Bundles
+
+Webpack will be configured to create a few different bundles:
+
+- **owa.tracker.js**: this is a new ES6 version of the entire tracker code base. Source files are now in `js/src/tracker`
+-   **owa.vendors.js**: this is a bundle of all the npm managed vendor files imported by ES6 code.
+- **owa.heatmap.js & owa.player.js**: these are dynamic import chunks that have been separated out o the tracker bundle because they are only needed for reporting users.
+
+- **owa.reporting-combined-min.js**: this is the legacy  reporting bundle with all the old jQuery plugins etc. Source files are now in `js/src/reporting/v1`. Because this bundle does NOT use ES6 modules we have configured webpack to just do a simple concatenation and minimization of the files. This entire bundle will be replaced with a new v2 bundle that uses ES6 and React.
+
