@@ -9,13 +9,14 @@ This page contains information pertaining the development of OWA.
 
 ## Javascript
 
-All new Javascript should be created using ES6 modules. 
+- JavaScript builds are now managed using npm/webpack.
+- All new Javascript code should be created using ES6 modules. 
 
 ### npm
 
-- npm is used to manage Javascript dependancies and builds.
+Node Package Manager (npm) is used to manage OWA's Javascript dependancies and builds.The npm configuration is stored in `package.json`. 
 
-The npm configuration is stored in `package.json`. To install the necessary node modules for the project:
+To install the necessary node modules for the project:
 
 `npm install`
 
@@ -37,7 +38,7 @@ We are using Webpack 5 for all Javascript bundling. The configuration is stored 
 
  **--> _IMPORTANT NOTE_ about the JS tracker location!!!**
 
-The location and name of the JS tracker is moving! New location will be `modules/base/dist/owa.tracker.js`
+As of v1.7.4... The location and name of the JS tracker is moving! New location will be `modules/base/dist/owa.tracker.js`
 However, in order to not break existing installs webpack will make a copy of the tracker and place in in the old location(modules/js/owa.tracker-combined-min.js`) to preserve backwards compatibility with old tracker code.
 
 #### Bundles
