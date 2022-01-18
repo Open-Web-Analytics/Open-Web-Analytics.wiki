@@ -30,12 +30,4 @@ At this time, OWA requires that MySQL's "strict mode" be disabled.
 
 ## Web Browsers
 
-OWA supports all major versions of most web browsers including Opera, Safari, Firefox, Chrome and Internet Explorer. Certain OWA visualizations require Firefox 3.5 or later.
-
-## WordPress
-
-OWA's WordPress plugin requires WordPress version 2.8 or later.
-
-## MediaWiki
-
-OWA's MediaWiki plugin requires MediaWiki v1.15.x or later.
+OWA supports all major versions of most web browsers including Opera, Safari, Firefox, and Chrome.
