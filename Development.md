@@ -32,7 +32,7 @@ To run a production build:
 We are using Webpack 5 for all Javascript bundling. The configuration is stored in `webpack.conf.js`.
 
 #### Src & Dest Paths
-- Javascript source files will be reorganized into `modules/js/src`
+- Javascript source files will be reorganized into `modules/base/js/src`
 - Webpack will now create packaged bundles in `modules/base/dist/js`
 
  **--> _IMPORTANT NOTE_ about the JS tracker location!!!**
