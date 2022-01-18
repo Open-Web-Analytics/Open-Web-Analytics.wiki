@@ -6,4 +6,4 @@ OWA uses git for source code control and Github to manage the overall project.
 
 - **release-x.x.x branches** - these branches are point in time working branches created during the release process. There are few release specific changes in these branches. These branches will not be updated after a release is pushed.
 
-**NOTE:** When checking out a branch you will need to run `composer install` to fetch any required dependencies.
+**NOTE:** When checking out a branch you will need follow the [GitHub install instructions](Installing-from-Github) in order to fetch any required dependencies and build asset packages.
