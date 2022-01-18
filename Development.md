@@ -34,7 +34,7 @@ We are using Webpack 5 for all Javascript bundling. The configuration is stored 
 
 #### Src & Dist Paths
 - Javascript source files are stored in `modules/base/src`.
-- Webpack creates packaged bundles in `modules/base/dist`. NOTE: The dist directory contains build artifacts and therefor should never be checked into Git.
+- Webpack creates packaged bundles in `modules/base/dist`. NOTE: The `dist/` directory contains build artifacts and therefor should never be checked into Git.
 
  **--> _IMPORTANT NOTE_ about the JS tracker location!!!**
 
