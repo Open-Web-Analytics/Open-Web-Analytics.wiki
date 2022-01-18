@@ -20,24 +20,24 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 ## Development
 
 - [[Development]]
-* [[Framework Overview]]
-* [[Tracking Event Pipeline]]
-* [[Event Handlers]]
-* [[Database Schema]]
-* [[Roles and Capabilities]]
+- [[Framework Overview]]
+- [[Tracking Event Pipeline]]
+- [[Event Handlers]]
+- [[Database Schema]]
+- [[Roles and Capabilities]]
 
 ## Extending OWA
 
-* [[Data Access API]]
-* [[Creating a New Module]]
-* [[Filter Hooks|Filters]]
-* [[Event Hooks|Event Types]]
-* [[Creating a New Report]]
-* [[Entities]]
-* [[Database Access]]
-* Creating a Database [[Schema Updater]]
-* [[Creating a New Metric|Metrics]]
-* [[Configuration]]
+- [[Data Access API]]
+- [[Creating a New Module]]
+- [[Filter Hooks|Filters]]
+- [[Event Hooks|Event Types]]
+- [[Creating a New Report]]
+- [[Entities]]
+- [[Database Access]]
+- Creating a [[Schema Updater]]
+- [[Creating a New Metric|Metrics]]
+- [[Configuration]]
 
 ## Deployment & Management
 
