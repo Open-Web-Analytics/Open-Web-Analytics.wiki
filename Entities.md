@@ -44,7 +44,7 @@ Alternately you can change an entity's property by setting a new using the
 
 ```php 
 $entity->set('name', 'value');
-``
+```
 
 ## Saving Entity to the Database
 
