@@ -9,7 +9,7 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 - [[Updating]]
 - [[Troubleshooting]]
 
-## Tracking Websites & Applications
+## Tracking
 
 - [[Javascript Tracker]]
 - [[Campaign Tracking]]
