@@ -2,6 +2,10 @@
 
 OWA should run fine under both UNIX and most Windows operating systems. However, more extensive testing has been done on UNIX operating systems.
 
+## Web Server
+
+Apache 2.x is supported. OWA can run under nginix, however you may need to convert the rules contained in OWA's `.htaccess` file into nginx location config rules.
+
 ## PHP
 
 We **strongly** recommend that you use PHP 7.2 or later. OWA v1.7.3 requires a minimum of PHP 7.2.
