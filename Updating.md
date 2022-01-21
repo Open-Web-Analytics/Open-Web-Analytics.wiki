@@ -10,7 +10,7 @@ It is possible to update an existing OWA instance in just a few steps, however y
 Follow these steps to update your instance:
 
 - Download the [fully packaged release tarball](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases)
-- Unpack the tarball and replace your current OWA files with the new ones. 
+- Unpack the tarball and replace all of your current OWA files with the new ones. 
 - Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. 
 - If database updates are required OWA will prompt you to do apply those updates via the browser or tell you to run the update command using OWA's [command line interface (CLI)](Command-Line-Interface-(CLI)).
 
