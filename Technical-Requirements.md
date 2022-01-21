@@ -18,14 +18,6 @@ Certain PHP configuration settings create problems for OWA installations. The fo
 
 * The appropriate database extensions (''mysql'', ''mysqli'', etc.) are required so that PHP can access the OWA database.
 
-## Composer
-
-OWA uses Composer to manage package dependancies. Composer is needed if you plan [[checkout and install from Github|Installing from GitHub]].
-
-## npm / webpack
-
-Node package manager (npm) and the webpack package is used to package OWA's JavaScript libraries. This is only required if you plan on doing JavaScript development.
-
 ## Database
 
 OWA requires MySQL 4.1 or later.
@@ -35,3 +27,15 @@ At this time, OWA requires that MySQL's "strict mode" be disabled.
 ## Web Browsers
 
 OWA supports all major versions of most web browsers including Opera, Safari, Firefox, and Chrome.
+
+## Development Requirements 
+
+The following requirements are only necessary if you plan to [[checkout and install OWA from Github|Installing from GitHub]].
+
+### Composer
+
+OWA uses Composer to manage package dependancies.
+
+### npm / webpack
+
+Node package manager (npm) and the webpack package (>5.0.0) is used to package OWA's JavaScript libraries.
