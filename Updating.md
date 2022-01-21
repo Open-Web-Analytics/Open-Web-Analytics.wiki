@@ -3,16 +3,16 @@ It is possible to update an existing OWA instance in just a few steps, however y
 ##  Pre-Update Steps
 
 - Take a snapshot/backup of your database just in case the update fails and you need to roll back to your prior version.
-- Delete your <code>/path/to/owa/owa-data/caches</code> directory.
+- Delete your `/path/to/owa/owa-data/caches/1 directory if it exists.
 
 ## Updating From a Release Tarball
 
 Follow these steps to update your instance:
 
-- Download the [fully packaged release tarball](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases)
+- Download the latest [fully packaged release tarball](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases)
 - Unpack the tarball and replace all of your current OWA files with the new ones. 
 - Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. 
-- If database updates are required OWA will prompt you to do apply those updates via the browser or tell you to run the update command using OWA's [command line interface (CLI)](Command-Line-Interface-(CLI)).
+- If database updates are required OWA will prompt you to do apply those updates via the browser or tell you to run the update command using OWA's [[Command Line Interface (CLI)]].
 
 ## Updating from Github
 
@@ -23,7 +23,7 @@ If you installed OWA using Git, you can easily keep our installation up to date 
 - `composer update` - this updates any php dependancies
 - `npm update` - this updates any node dependancies
 - `npm run build` - this rebuilds the Javascript and asset packages
-- Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. If database updates are required, OWA will prompt you to do apply those updates or tell you to run the `update` command using OWA's [Command Line Interface (CLI)].
+- Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. If database updates are required, OWA will prompt you to do apply those updates or tell you to run the `update` command using OWA's [[Command Line Interface (CLI)]].
 
 == Applying Database Updates from the Command Line Interface ==
 
@@ -37,4 +37,4 @@ To apply database updates via the CLI, run the following in the command shell on
 /path/to/php5 /path/to/owa/cli.php cmd=update
 </PRE>
 
-See the documentation for the [[Command Line Interface (CLI)|update command]] for more options.
+See the documentation for the [[Command Line Interface (CLI)]] update command.
