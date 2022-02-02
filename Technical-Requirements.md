@@ -18,11 +18,11 @@ Certain PHP configuration settings create problems for OWA installations. The fo
 
 * `mysqli` for database access.
 
-## Database
+## Databases
 
-**MySQL 4.1 or later** is supported. OWA should run fine under any MySQL compatible storage engine such as Maria DB or AWS Aurora.
+* **MySQL 4.1 or later** is supported. OWA should run fine under any MySQL compatible storage engine such as Maria DB or AWS Aurora.
 
-At this time, OWA requires that MySQL's "strict mode" be disabled.
+At this time, OWA requires that MySQL's `strict mode` be disabled.
 
 ## Web Browsers
 
