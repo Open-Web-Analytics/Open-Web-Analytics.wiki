@@ -16,7 +16,7 @@ Certain PHP configuration settings create problems for OWA installations. The fo
 
 ### Required PHP Extensions
 
-* The appropriate database extensions (`mysqli`, etc.) are required so that PHP can access the OWA database.
+* `mysqli` for database access.
 
 ## Database
 
