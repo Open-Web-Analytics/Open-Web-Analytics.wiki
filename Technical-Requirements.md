@@ -12,7 +12,7 @@ OWA should run fine under both UNIX and most Windows operating systems. However,
 
 ### Required php.ini Directives
 Certain PHP configuration settings create problems for OWA installations. The following is a list of INI settings that should be avoided:
-* ''safe mode'' directive must be set to "off'.
+* `safe mode` directive must be set to `off`.
 
 ### Required PHP Extensions
 
