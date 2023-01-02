@@ -36,7 +36,8 @@ Example request:
 
 ```http
 GET http://yourdomain/owa/api/?
-owa_apiKey=b6b9c9b9016d2b8b3b9b52e67eba06a3
+owa_apiKey=b6b9c9b9016d2bsr3b9b52e22eba06a3
+&owa_signature=ds78f7fd9gfs9g67a7987gd89g7sd89f7d8s9g7d89g7d89g7da89g6ds89g7sd89gfd89ga798g7ds89g68df9sg76dfg6asdfsfg
 &owa_module=base
 &owa_version=v1
 &owa_do=reports
