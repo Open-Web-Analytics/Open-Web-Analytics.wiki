@@ -18,6 +18,18 @@ To enable http event queuing you must activate the "Remote Queue" module via the
 
 `$this->setSetting( 'remoteQueue', 'endpoint', 'http://domain/path/to/owa/queue.php');`
 
+## Setting up a Remote Queue Endpoint Instance
+
+The queue.php endpoint is disabled by default and must be activated if you want an instance of OWA to act as a remote event queue endpoint. This can be done be explicitly resetting the disabled endpoints in your config file:
+
+`$this->setSetting( 'disabledEndpoints', []);`
+
+You must explicitly set the event types that you want your queue to process. This can be done in your config file like so:
+
+`$this->setSetting( 'allowed_queued_event_types', ['base.page_request', ...]);`
+
+These steps will be simplified in a future release.
+
 ## The Processing Queue
 
 OWA uses a second event queue called "processing" for persisting secondary events that need to be retried at a later time. This queue is used typical needed in cases where there are multiple OWA logging instances setup to write to the same database. In this case it is likely that tracking events for a angle user session could be recorded across multiple servers and processed out of order. OWA processing assumes eventual consistency and the Processing stores is used to store out of order events so they can be retried at a later date.
