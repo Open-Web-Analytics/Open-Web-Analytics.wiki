@@ -36,8 +36,9 @@ These steps will be simplified by a module in a future release.
 
 ## The Processing Queue
 
-OWA uses a second event queue called "processing" for persisting secondary events that need to be retried at a later time. This queue is typically used in cases where there are multiple OWA logging instances setup to write to the same database. In this case it is likely that tracking events for a single user session could be recorded across multiple servers and processed out of order. OWA processing assumes eventual consistency and the Processing stores is used to store out of order events so they can be retried at a later date.
-Processing the Queues
+OWA uses a second event queue called "processing" for persisting secondary events that need to be retried at a later time. This queue is typically used in cases where there are multiple OWA logging instances setup to write to the same database. In this case it is likely that tracking events for a single user session could be recorded across multiple servers and processed out of order. OWA event processing assumes eventual consistency and the Processing queue is used to store out of order events so they can be retried at a later date.
+
+### Processing the Queues
 
 The event queue can be processed by invoking OWA's comand line interface like so:
 
