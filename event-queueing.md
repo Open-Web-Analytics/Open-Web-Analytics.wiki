@@ -7,30 +7,32 @@ To activate event queuing define the OWA_QUEUE_EVENTS constant in your owa-confi
 ## Incoming Tracking Event Queue
 
 New tracking events recorded by log.php will be written to an events.txt file in the owa-data/logs/ directory.
-Queue Types
 
-The Incoming Tracking Event Queue implementation is plug-able. There are currently two implementations of this event queue: file (which is the default) and http. The file implementation is a simple log file, while the http implementation will post the event to the queue.php of another instance of OWA running on a remote host.
-Remote (http) Event Queuing
+### Queue Types
 
-It is sometimes preferable to offload the logging of events to a different server or even a different PHP process on the same server in order to avoid slowing down the main user initiated php process that is serving your pages. When enabled OWA will POST all incoming tracking events to another remote instance of OWA running on a different host.
+The Incoming Tracking Event Queue implementation is plug-able. There are currently two implementations for this event queue: `file` (which is the default) and `http`. The file implementation is a simple log file, while the http implementation will post the event to a remote OWA instance that has been setup as a remote queing endpoint (see below).
 
-To enable http event queuing you must activate the "Remote Queue" module via the Admin > Settings > Modules screen and define an endpoint in your owa-config.php file like so:
+##Remote (http) Event Queuing
+
+It is sometimes preferable to offload the logging of events to a different server in order to avoid slowing down the main user initiated php process. When Remote Event Queuing is enabled, your OWA logging instance will send its pre-processed tracking events to another instance of OWA that has been setup as a Remote Queuing Endpoint.
+
+To enable remote http event queuing you must activate the "Remote Queue" module via the Admin > Settings > Modules screen and specify the URL of the endpoint in your owa-config.php file like so:
 
 `$this->setSetting( 'remoteQueue', 'endpoint', 'http://domain/path/to/owa/queue.php');`
 
 ## Setting up a Remote Queue Endpoint Instance
 
-The queue.php endpoint is disabled by default and must be activated if you want an instance of OWA to act as a remote event queue endpoint. This can be done be explicitly resetting the disabled endpoints in your config file:
+The queue.php endpoint is disabled by default and must be activated if you want an OWA instance to act as a remote event queue. This can be done be explicitly resetting the disabled endpoints in remote instance's config file:
 
 `$this->setSetting( 'disabledEndpoints', []);`
 
 NOTE: Even though it's possible, it's not a good idea to queue over the public Internet. Remote queuing endpoints should be secured on a private subnet and only made accessible to the logging instances within your network. 
 
-You must explicitly set the event types that you want your queue to process. This can be done in your config file like so:
+Next, you must explicitly set the event types that you want your remote event queue to process. This can be done in your config file like so:
 
 `$this->setSetting( 'allowed_queued_event_types', ['base.page_request', ...]);`
 
-These steps will be simplified in a future release.
+These steps will be simplified by a module in a future release.
 
 ## The Processing Queue
 
