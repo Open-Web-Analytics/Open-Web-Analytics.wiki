@@ -24,7 +24,7 @@ The queue.php endpoint is disabled by default and must be activated if you want 
 
 `$this->setSetting( 'disabledEndpoints', []);`
 
-NOTE: Even though it's possible, it's not a good idea to queue over the public Internet. Remote queuing endpoints should be secured on a private subnet and only made accessible to other OWA instances within your network. 
+NOTE: Even though it's possible, it's not a good idea to queue over the public Internet. Remote queuing endpoints should be secured on a private subnet and only made accessible to the logging instances within your network. 
 
 You must explicitly set the event types that you want your queue to process. This can be done in your config file like so:
 
@@ -34,7 +34,7 @@ These steps will be simplified in a future release.
 
 ## The Processing Queue
 
-OWA uses a second event queue called "processing" for persisting secondary events that need to be retried at a later time. This queue is used typical needed in cases where there are multiple OWA logging instances setup to write to the same database. In this case it is likely that tracking events for a angle user session could be recorded across multiple servers and processed out of order. OWA processing assumes eventual consistency and the Processing stores is used to store out of order events so they can be retried at a later date.
+OWA uses a second event queue called "processing" for persisting secondary events that need to be retried at a later time. This queue is typically used in cases where there are multiple OWA logging instances setup to write to the same database. In this case it is likely that tracking events for a single user session could be recorded across multiple servers and processed out of order. OWA processing assumes eventual consistency and the Processing stores is used to store out of order events so they can be retried at a later date.
 Processing the Queues
 
 The event queue can be processed by invoking OWA's comand line interface like so:
