@@ -12,7 +12,7 @@ New tracking events recorded by log.php will be written to an events.txt file in
 
 The Incoming Tracking Event Queue implementation is plug-able. There are currently two implementations for this event queue: `file` (which is the default) and `http`. The file implementation is a simple log file, while the http implementation will post the event to a remote OWA instance that has been setup as a remote queing endpoint (see below).
 
-##Remote (http) Event Queuing
+### Remote (http) Event Queuing
 
 It is sometimes preferable to offload the logging of events to a different server in order to avoid slowing down the main user initiated php process. When Remote Event Queuing is enabled, your OWA logging instance will send its pre-processed tracking events to another instance of OWA that has been setup as a Remote Queuing Endpoint.
 
@@ -20,7 +20,7 @@ To enable remote http event queuing you must activate the "Remote Queue" module 
 
 `$this->setSetting( 'remoteQueue', 'endpoint', 'http://domain/path/to/owa/queue.php');`
 
-## Setting up a Remote Queue Endpoint Instance
+### Setting up a Remote Queue Endpoint Instance
 
 The queue.php endpoint is disabled by default and must be activated if you want an OWA instance to act as a remote event queue. This can be done be explicitly resetting the disabled endpoints in remote instance's config file:
 
