@@ -24,6 +24,8 @@ The queue.php endpoint is disabled by default and must be activated if you want 
 
 `$this->setSetting( 'disabledEndpoints', []);`
 
+NOTE: Even though it's possible, it's not a good idea to queue over the public Internet. Remote queuing endpoints should be secured on a private subnet and only made accessible to other OWA instances within your network. 
+
 You must explicitly set the event types that you want your queue to process. This can be done in your config file like so:
 
 `$this->setSetting( 'allowed_queued_event_types', ['base.page_request', ...]);`
