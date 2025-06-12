@@ -43,4 +43,4 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 
 * [[Command Line Interface (CLI)]]
 * [[Deployment]] Scenarios
-* [[Event processing]]
+* [[Event Queuing & Processing|Event Queueing]]
