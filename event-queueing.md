@@ -41,10 +41,12 @@ These steps will be simplified by a module in a future release.
 
 OWA uses a secondary event queue called "processing" for persisting secondary events that need to be retried at a later time. This queue is implemented as a database table and is used in cases where there are multiple OWA logging instances setup to all write to the same database. In this case it is possible for the tracking events from a user's web browsing session could be recorded across multiple servers and therefor be processed out of order. The OWA event processing model assumes eventual consistency and the Processing queue is used to store out of order events so they can be retried at a later date.
 
-## How to processing the Event Queues
+## How to process the Event Queues
 
-The event queue can be processed by invoking OWA's comand line interface like so:
+Event queues are processed via a single command using the command line interface on the instance of OWA where event processing needs to occur. If you are using the file implementation for the Incoming Tracking Event Queue, then processing needs to occur on each of your logging instances. If you are using the http implementation then processing only needs to occur on your Remote Event Queue Instance.
+
+To process all event queues on an OWA instance, run:
 
 ` /path/to/php5 cli.php cmd=processEventQueue`
 
-You will want to use cron to call this as often as you need to in order to avoid the event queue getting too large. See Event processing for more details. 
+You will want to use cron to call this as often as you need to in order to avoid the event queue getting too large. See Event processing for more details.
