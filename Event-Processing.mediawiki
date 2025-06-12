@@ -1,12 +1,8 @@
-OWA supports two modes of event processing: synchronous and asynchronous.
+OWA defaults to synchronous event processing. This means that all events that need to write to the database will be processed as part of OWA's main PHP process. This means that OWA will block until it is able to persist all data to the database. This mode is the easiest to manage but has the side effect of making your application (and the user) wait until OWA is done.
 
-== Synchronous ==
+## Asynchronous Event Processing
 
-The Synchronus event processing mode means that OWA logging events are processed as part of your application. This means that OWA will block untill it is able to persist all data to the database. This mode is the easiest to manage but has the side effect of making your application (and the user) wait untill OWA is done.
-
-== Asynchronous ==
-
-The asychronous event processing mode means that OWA will execute it's preprocessing steps but instead will log incoming tracking events to a log file  for processing later by another php process. This mode has the advantage of making your application wait for OWA to persist data to the database, but it requires that you setup a secondary php process to process the log files periodically.
+Asychronous event processing mode means that OWA will execute its preprocessing steps but instead will log incoming tracking events to a log file or another php process for full processing later. This mode has the advantage of not making your application wait for OWA to persist data to the database, but it requires that you setup a secondary php process to process the log files periodically. See Event Queuing.
 
 This asynchronous processing mode is very handy for situations where you want to maximize performance of your application. This procesing mode can also be used if you want to process events on a different server. 
 
