@@ -47,6 +47,8 @@ Event queues are processed via a single command using the command line interface
 
 To process all event queues on an OWA instance, run:
 
-` /path/to/php5 cli.php cmd=processEventQueue`
+` /path/to/php cli.php cmd=processEventQueue`
 
-You will want to use cron to call this as often as you need to in order to avoid the event queue getting too large. See Event processing for more details.
+You will want to use cron to call this as often as you need to in order to avoid the event queue getting too large, like so:
+
+`0,5,10,15,20,25,30,35,40,45,50,55 * * * * php /full/path/to/owa/cli.php cmd=processEventQueue`
