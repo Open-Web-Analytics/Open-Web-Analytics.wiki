@@ -2,7 +2,7 @@ OWA can track e-commerce transactions that visitors make on your web sit or via 
 
 ## Overview
 
-To track e-commerce transactions you must use OWA's commerce tracking methods as outlined below. These methods exist in both the [[Tracker|javascript Tracker]] and OWA's <code>owa_client</code> PHP class.
+To track e-commerce transactions you must use OWA's commerce tracking methods as outlined below. These methods are available in the [[Tracker|javascript Tracker]]. If you need to track transactions from server-side PHP code (for example, when the order is finalized outside of the browser request), use the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk), which constructs and sends the same events to OWA's `log.php` logging endpoint.
 
 1. _Describe the E-commerce Transaction_ - using the <code>addTransaction</code> method to tell OWA about the overall e-commerce transaction including it's unique order id, the total amount, total tax, and total shipping.
 
@@ -50,25 +50,13 @@ owa_cmds.push(['trackTransaction']);
 ```
 
 
-## Tracking Delayed E-commerce Transactions
+## Tracking E-commerce Transactions via the log.php REST Interface
 
-The PHP version of <code>addTransaction</code> method contains two additional arguments that allow you to record transactions that happened in prior sessions. Use the <code>$page_id</code> and <code>$original_session_id</code> parameters when playing e-commerce transactions into OWA that could not be fully authorized during the user's web request. This sometimes happens when a credit card provider has non-real-time card authorization (such as PayPal IPN). 
+In addition to the Javascript Tracker, OWA can record e-commerce transactions server-side by posting them to its REST based logging endpoint, <code>log.php</code>. This is the mechanism used to track transactions from PHP or any other server-side language.
 
-To record relayed transactions you must store the user's OWA ''session id'' and the full URL of the "success" or "thank you" page that the user saw at the time that they perform the transaction so that they can be passed  into <code>addTransaction</code> at a later time. You can retrieve the user's session_id from their session cookie using PHP:
+Rather than assembling this request by hand, the recommended way to send a transaction from PHP is the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk), which builds the correct name/value pairs and posts them to <code>log.php</code> for you.
 
-```php
-$session_id = owa_coreAPI::getStateParam('s', 'sid');
-```
-
-or using the OWA javascript method <code>getState</code> like so:
-
-```javascript
-var session_id = OWA.util.getState('s', 'sid');
-```
-
-## Tracking E-commerce Event via the log.php REST Interface
-
-You can use OWA's REST based logging interface to record ecommerce transactions by posting them to <code>log.php</code>. The following example shows the name value pairs necessary to use that interface for tracking an ecommerce transaction and a single line item:
+The following example shows the name/value pairs that make up the request for a single transaction with one line item:
 
 ```
 http://domain/path/to/owa/log.php?
@@ -86,6 +74,29 @@ http://domain/path/to/owa/log.php?
 		owa_ct_line_items[0][li_category]=foo&
 		owa_ct_line_items[0][li_unit_price]=10.34&
 		owa_ct_line_items[0][li_quantity]=10&
-		owa_original_session_id=some_session_id&
-                owa_siteId=yoursiteid
+		owa_siteId=yoursiteid
 ```
+
+## Tracking Delayed E-commerce Transactions
+
+Some transactions cannot be fully authorized during the user's web request. This is common when a payment provider authorizes cards out of band (for example, PayPal IPN), so the order is only confirmed after the visitor has left your site. In these cases you can record the transaction later by posting it to <code>log.php</code> and telling OWA which of the visitor's earlier sessions it belongs to.
+
+To associate a delayed transaction with the session in which it originated, add the <code>owa_original_session_id</code> parameter to the request. When this parameter is present, OWA loads the original session and merges its dimensions (visitor, location, referer, etc.) into the transaction so it is attributed correctly:
+
+```
+http://domain/path/to/owa/log.php?
+		owa_event_type=ecommerce.transaction&
+		owa_ct_order_id=foo&
+		owa_ct_total=100.23&
+		...
+		owa_original_session_id=some_session_id&
+		owa_siteId=yoursiteid
+```
+
+To do this, capture and store the visitor's OWA ''session id'' at the time of the transaction so it is available when you send the delayed request later. You can read the current session id from the OWA session cookie using the Javascript Tracker:
+
+```javascript
+var session_id = OWA.util.getState('s', 'sid');
+```
+
+As with real-time transactions, the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) is the recommended way to construct and send the delayed request from server-side PHP.
