@@ -24,18 +24,18 @@ Some metrics are calculated utilizing other metrics. These “Calculated Metrics
 |`uniqueActions`   |The number of unique action types performed.            |action |
 |`actionsValue`    |The total value of all actions.           |action |
 |`feedRequests`    |            |feed_request |
-|`feedreaders`     |            |feed_request |
+|`feedReaders`     |            |feed_request |
 |`feedSubscriptions`|           |feed_request |
-|`goal{1-10}Completions`|The number of times a particular goal was completed.          |session |
-|`goal{1-10}Starts`   |The number of times a particular goal was started.          |session |
-|`goal{1-10}Value`    |The total value of a particular goal.            |session |
+|`goal{1-15}Completions`|The number of times a particular goal was completed.          |session |
+|`goal{1-15}Starts`   |The number of times a particular goal was started.          |session |
+|`goal{1-15}Value`    |The total value of a particular goal.            |session |
 |`goalCompletionsAll` |The number of times all goals were completed.          |session |
 |`goalStartsAll`   |The number of times all goals were started.           |session |
 |`goalValueAll`    |The total value of all goals.            |session |
 |`goalConversionRateAll`| The rate that all goals are completed as calculated by all completions divided by all starts.     |session |
 |`goalAbandonRateAll`|The rate that all goals are abandoned.          |session |
 |`transactions`    |The total number of e-commerce transactions.            |transaction, session |
-|`transactionsRevenue`|The total revenue associated with all e-commerce transactions.         |transaction, session |
+|`transactionRevenue`|The total revenue associated with all e-commerce transactions.         |transaction, session |
 |`taxRevenue`      |The total tax revenue associated with all e-commerce transactions.            |transaction, session  |
 |`shippingRevenue` |The shipping revenue associated with all e-commerce transactions.            |transaction, session  |
 |`revenuePerTransaction`|The average revenue per transaction.       |transaction, session  |
@@ -60,7 +60,7 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`year`          |The year (e.g. 2020) |time|
 |`dayofweek`     |The day of the week (1-7) |time|
 |`dayofyear`     |The day of the year (1-365) |time|
-|`weekoftheyear` |The week of the year (1-52) |time|
+|`weekofyear`    |The week of the year (1-52) |time|
 |`siteId`        |The id of the tracked website. |site|
 |`siteDomain`    |The domain of the tracked website. |site|
 |`siteName`      |The real name of the tracked website. |site|
@@ -70,16 +70,17 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`isRepeatVisitor` |A boolean indicating if the visitors has had to two or more visits. |visitor|
 |`isNewVisitor`  |A boolean indicating if the visitor has only had one visit. |visitor|
 |`sessionId`     |The id of the visit/session. |visit|
-|`entryPageurl`  |The url of the page first viewed during a visit. |visit|
+|`entryPageUrl`  |The url of the page first viewed during a visit. |visit|
 |`entryPagePath` |The path portion of the URL of the page first viewed during a visit. |visit|
 |`entryPageTitle`|The title of the page first viewed during a visit. |visit|
 |`entryPageType` |The page type of the page first viewed during a visit. |visit|
-|`exitPageurl`   |The url of the page last viewed during a visit. |visit|
+|`exitPageUrl`   |The url of the page last viewed during a visit. |visit|
 |`exitPagePath`  |The path of the page last viewed during a visit. |visit|
 |`exitPageTitle` |The title of the page last viewed during a visit. |visit|
 |`exitPageType`  |The page type of the page last viewed during a visit. |visit|
 |`timeSinceLastVisit` |The time in seconds since the last visit. |visitor|
-|`daysSinceFirstVisit` |The number of days since the last visit. |visitor|
+|`daysSinceFirstVisit` |The number of days since the visitor's first visit. |visitor|
+|`daysSinceLastVisit` |The number of days since the visitor's last visit. |visitor|
 |`priorVisitCount` |The total number of visits that occurred prior to the current visit. |visitor|
 |`pagesViewsInVisit`|The number of pages viewed during a visit |visit|
 |`revenueInVisit` |Revenue generate from e-commerce transactions during a visit. |visit|
@@ -135,10 +136,10 @@ This is where dimensions come into play. Dimensions are data properties that are
 |`domElementId`         |The id of the dom element clicked on.|click|
 |`domElementName`       |The name of the dom element clicked on. |click|
 |`domElementTag`        |The html tag of the dom element clicked on. |click|
-|`dom_element_class`    |The css class of the dom element clicked on. |click|
+|`domElementClass`    |The css class of the dom element clicked on. |click|
 |`feedType`       |The type of syndication feed (RSS, ATOM etc.) |feeds|
-|`customVarName{1-10}`        |The name of a custom variable associated with the tracking event. _Note:_ the name of they dimension is dynamic depending on which of the 10 custom variables you want to retrieve (e.g. customVarName1, customVarName5, etc.)|custom|
-|`customVarValue{1-10}`       |The value of a custom variable associated with the tracking event. _Note:_ the name of they dimension is dynamic depending on which of the 10 custom variables you want to retrieve (e.g. customVarName1, customVarName5, etc.)|custom|
+|`customVarName{1-5}`        |The name of a custom variable associated with the tracking event. _Note:_ the name of the dimension is dynamic depending on which of the 5 custom variables you want to retrieve (e.g. customVarName1, customVarName5, etc.)|custom|
+|`customVarValue{1-5}`       |The value of a custom variable associated with the tracking event. _Note:_ the name of the dimension is dynamic depending on which of the 5 custom variables you want to retrieve (e.g. customVarValue1, customVarValue5, etc.)|custom|
 
 ## Combinations
 

@@ -8,11 +8,7 @@ OWA should run fine under both UNIX and most Windows operating systems. However,
 
 ## PHP
 
-**PHP 7.2 or later** is supported. OWA v1.7.3 requires a minimum of PHP 7.2.
-
-### Required php.ini Directives
-Certain PHP configuration settings create problems for OWA installations. The following is a list of INI settings that should be avoided:
-* `safe mode` directive must be set to `off`.
+**PHP 8.2 or later** is required. OWA is tested against PHP 8.2, 8.3, and 8.4.
 
 ### Required PHP Extensions
 
@@ -20,7 +16,7 @@ Certain PHP configuration settings create problems for OWA installations. The fo
 
 ## Databases
 
-* **MySQL 4.1 or later** is supported. OWA should run fine under any MySQL compatible storage engine such as Maria DB or AWS Aurora.
+* **MySQL 5.7 or later** is supported. OWA should run fine under any MySQL compatible storage engine such as MariaDB or AWS Aurora.
 
 At this time, OWA requires that MySQL's `strict mode` be disabled.
 

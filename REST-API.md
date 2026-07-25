@@ -103,11 +103,11 @@ Adds a new tracked website to the sites Roster
 
 ### Users
 
-#### GET /api/base/v1/users (/api/?module=base&version=v1&do=sites)
+#### GET /api/base/v1/users (/api/?module=base&version=v1&do=users)
 
 Returns a list of OWA users and their roles.
  
-#### POST /api/base/v1/users (/api/?module=base&version=v1&do=sites)
+#### POST /api/base/v1/users (/api/?module=base&version=v1&do=users)
 
 ##### Request Params
 
@@ -118,7 +118,7 @@ Returns a list of OWA users and their roles.
 | `real_name`    | The real name of the user |
 | `role`         | **Required.** The role of the user. Possible values include `admin|analyst|viewer`. |
 
-#### DELETE /api/base/v1/users/<user_id> (/api/?module=base&version=v1&do=sites&user_id=foo)
+#### DELETE /api/base/v1/users/<user_id> (/api/?module=base&version=v1&do=users&user_id=foo)
 
 Deletes an OWA user.
 

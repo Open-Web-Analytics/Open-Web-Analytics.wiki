@@ -19,6 +19,7 @@ Default capabilities are stored in the bases modules default settings array and 
 
 |Capability | admin | analyst | Viewer | Everyone | 
 |-----------|-------|---------|--------|----------|
+|install_schema|x|x|x|x|
 |view_site_list|x|x|x| |
 |view_reports|x|x|x| |
 |view_reports_ecommerce|x|x| | |

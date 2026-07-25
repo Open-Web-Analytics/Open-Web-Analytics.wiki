@@ -3,7 +3,7 @@ It is possible to update an existing OWA instance in just a few steps, however y
 ##  Pre-Update Steps
 
 - Take a snapshot/backup of your database just in case the update fails and you need to roll back to your prior version.
-- Delete your `/path/to/owa/owa-data/caches/1 directory if it exists.
+- Delete your `/path/to/owa/owa-data/caches/1` directory if it exists.
 
 ## Updating From a Release Tarball
 
@@ -25,7 +25,7 @@ If you installed OWA using Git, you can easily keep our installation up to date 
 - `npm run build` - this rebuilds the Javascript and asset packages
 - Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. If database updates are required, OWA will prompt you to do apply those updates or tell you to run the `update` command using OWA's [[Command Line Interface (CLI)]].
 
-== Applying Database Updates from the Command Line Interface ==
+## Applying Database Updates from the Command Line Interface
 
 When updating OWA (or any third party modules) from a prior version, the update may require changes be made to OWA's database schema. Because the time to apply updates to database tables vary by the size of the database, it is sometimes not possible to perform these updates via the browser interface.
 
@@ -33,8 +33,8 @@ Instead, all database updates can be applied via OWA's command line interface (C
 
 To apply database updates via the CLI, run the following in the command shell on your server:
 
-<PRE>
-/path/to/php5 /path/to/owa/cli.php cmd=update
-</PRE>
+```bash
+/path/to/php /path/to/owa/cli.php cmd=update
+```
 
 See the documentation for the [[Command Line Interface (CLI)]] update command.

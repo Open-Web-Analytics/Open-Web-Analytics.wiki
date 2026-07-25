@@ -23,7 +23,7 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 ### 2. Get the latest OWA release 
 
-- Install OWA by [[Downloading| https://github.com/padams/Open-Web-Analytics/releases]] the latest release package.
+- Install OWA by [downloading](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases) the latest release package.
 - Decompress the release package file
 - Move the decompressed `owa` folder somewhere within the document root of your web server. The `owa` folder must be accessible by web browsers.
 

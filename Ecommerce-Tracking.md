@@ -41,7 +41,7 @@ owa_cmds.push(['trackTransaction']);
 
 (function() {
 	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'modules/base/js/owa.tracker-combined-min.js';
+	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
 	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
 }());
 //]]>
@@ -57,7 +57,7 @@ The PHP version of <code>addTransaction</code> method contains two additional ar
 To record relayed transactions you must store the user's OWA ''session id'' and the full URL of the "success" or "thank you" page that the user saw at the time that they perform the transaction so that they can be passed  into <code>addTransaction</code> at a later time. You can retrieve the user's session_id from their session cookie using PHP:
 
 ```php
-$session_id = owa_coreAPI::getStateParam('s', sid');
+$session_id = owa_coreAPI::getStateParam('s', 'sid');
 ```
 
 or using the OWA javascript method <code>getState</code> like so:
@@ -66,7 +66,7 @@ or using the OWA javascript method <code>getState</code> like so:
 var session_id = OWA.util.getState('s', 'sid');
 ```
 
-== Tracking E-commerce Event via the log.php REST Interface ==
+## Tracking E-commerce Event via the log.php REST Interface
 
 You can use OWA's REST based logging interface to record ecommerce transactions by posting them to <code>log.php</code>. The following example shows the name value pairs necessary to use that interface for tracking an ecommerce transaction and a single line item:
 

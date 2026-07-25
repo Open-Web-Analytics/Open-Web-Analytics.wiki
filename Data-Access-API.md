@@ -8,27 +8,28 @@ Example request:
 
 ```php
 
-include_once('owa_env.php');
-require_once(OWA_BASE_DIR.'/owa_php.php');
+require_once('owa_env.php');
+require_once(OWA_DIR.'owa.php');
 
-$owa = owa_php::singleton();
+// boot the framework
+$owa = owa::singleton();
 
-$params = array('request_method => 'GET',
-                'module'        => 'base',
-                'version'       => 'v1',
-                'do'            => 'reports',
-                'metrics'       => 'visitDuration,bounces,repeatVisitors,newVisitors,visits,pageViews',
-                'dimensions'    => 'date,browserType',
-                'constraints'   => 'browserType=Firefox 3.5',
-                'startDate'     => '20100312',
-                'endDate'       => '20100331',
-                'sort'          => 'date-,browserType',
-                'limit'         => 10,
-                'siteId'        => 'yoursiteid'
+$params = array('request_method' => 'GET',
+                'module'         => 'base',
+                'version'        => 'v1',
+                'do'             => 'reports',
+                'metrics'        => 'visitDuration,bounces,repeatVisitors,newVisitors,visits,pageViews',
+                'dimensions'     => 'date,browserType',
+                'constraints'    => 'browserType=Firefox 3.5',
+                'startDate'      => '20100312',
+                'endDate'        => '20100331',
+                'sort'           => 'date-,browserType',
+                'limit'          => 10,
+                'siteId'         => 'yoursiteid'
                );
 
 $result_set = owa_coreAPI::executeApiCommand($params);
-````
+```
 
 ## Getting a Result Set via REST
 

@@ -13,7 +13,7 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 
 - [[Javascript Tracker]]
 - [[Campaign Tracking]]
-- [[E-commerce Tracking]]
+- [[E-commerce Tracking|Ecommerce-Tracking]]
 - [[Conversion Tracking]]
 - [[Action Tracking]]
 
@@ -27,7 +27,6 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 - [[Roles and Capabilities]]
 - [[Creating a New Module]]
 - [[Database Access]]
-- [[Creating a New Report]]
 - [[Entities]]
 - Creating a [[Schema Updater]]
 - [[Creating a New Metric|Metrics]]

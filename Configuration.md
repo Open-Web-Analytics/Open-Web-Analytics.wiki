@@ -40,7 +40,7 @@ You can alter the configuration settings of any module from within the `owa-conf
 For example:
 
 ```php
-$this->set('base, 'mailer-from', 'owa@myinstance.com');
+$this->set('base', 'mailer-from', 'owa@myinstance.com');
 ```
 
 #### Enabling an Alternative SMTP Gateway

@@ -6,10 +6,10 @@ The CLI interface relies on the security of your filesystem for access control s
 
 ## Invoking the CLI
 
-The CLI is invoked as a PHP5 script on the command line. Arguments are passed name/value pairs. The argument <code>cmd</code> must be present and contain a valid command name.
+The CLI is invoked as a PHP script on the command line. Arguments are passed name/value pairs. The argument <code>cmd</code> must be present and contain a valid command name.
 
 ```bash
-/path/to/php5 /path/to/owa/cli.php cmd=command_name arg1=bar
+/path/to/php /path/to/owa/cli.php cmd=command_name arg1=bar
 ```
 
 ## Commands
@@ -19,7 +19,7 @@ The CLI can be used to perform multiple tasks using the commands outlines below.
 ### update
 
 ```bash
-/path/to/php5 cli.php cmd=update
+/path/to/php cli.php cmd=update
 ```
 
 This command is used to apply the latest database schema updates to OWA when you move from one version of the code to another. Running the command with no arguments will apply any pending updates that have not already been applied. However several additional arguments are available that provide fine grain control over which updates to apply.
@@ -36,7 +36,7 @@ This command is used to apply the latest database schema updates to OWA when you
 ### add-site
 
 ```bash
-/path/to/php5 cli.php cmd=add-site
+/path/to/php cli.php cmd=add-site
 ```
 
 This command is used to add a new tracked site to OWA.
@@ -53,29 +53,15 @@ This command is used to add a new tracked site to OWA.
 ### flush-cache
 
 ```bash
-/path/to/php5 cli.php cmd=flush-cache
+/path/to/php cli.php cmd=flush-cache
 ```
 
 Flushes the persistent object cache. This is important to do after updates. Also more important to do this regularly if you are using OWA's file based object cache.
 
-### build
-
-```bash
-/path/to/php cli.php cmd=build
-```
-
-Builds the concatenated JavaScript packages (< v1.7.3) that are used by the tracker and admin pages. You need to run this if you are modifying the libs that are included in the packages. See the [[Development]] documentation for info on the new npm based build system.
-
-#### Arguments
-
-|Argument          | Description |
-|------------------|-------------|
-|`package`         | Optional. The name of the build package you want to generate (e.g. owa.tracker)|
-
 ### processEventQueue
 
 ```bash
-/path/to/php5 cli.php cmd=processEventQueue
+/path/to/php cli.php cmd=processEventQueue
 ```
 
 This command is used to process OWA's event queue. See [[Event processing]] for more info on why one would need to use this.
@@ -89,10 +75,33 @@ This command is used to process OWA's event queue. See [[Event processing]] for 
 
 The `source` and `destination` arguments are typically used in situations where there are multiple OWA servers logging events that need to process events from a local queue but deposit second order events in a shared queue on another machine. See [[Deployment]] and [[Event processing]] for more info.  
 
+### flush-processed-events
+
+```bash
+/path/to/php cli.php cmd=flush-processed-events
+```
+
+Removes events that have already been processed from the event queue.
+
+### prune-event-queue-archives
+
+```bash
+/path/to/php cli.php cmd=prune-event-queue-archives
+```
+
+Prunes archived event queue files/records older than a given interval.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`queues`          | Optional. A comma separated list of queues to prune. Defaults to all queues registered by modules.|
+|`interval`        | Optional. The age interval beyond which archives should be pruned.|
+
 ### install
 
 ```bash
-/path/to/php5 cli.php cmd=install
+/path/to/php cli.php cmd=install
 ```
 
 This command will install OWA by applying the database schema, creating the admin user, and adding a tracked web site to the site roster. You must create OWA's [[configuration]] file manually before running this command. This command will create an admin user with the user name ''admin'' and a password that is equal to the database password that you define in your configuration file.  
@@ -107,7 +116,7 @@ This command will install OWA by applying the database schema, creating the admi
 ### install-module
 
 ```bash
-/path/to/php5 cli.php cmd=install-module
+/path/to/php cli.php cmd=install-module
 ```
 
 This command will install and active a module. If the module has database tables those will be created if they do not already exist.
@@ -117,6 +126,34 @@ This command will install and active a module. If the module has database tables
 |Argument          | Description |
 |------------------|-------------|
 |`module`          | Required. This is name of the module that you wish to install. |
+
+### activate
+
+```bash
+/path/to/php cli.php cmd=activate module=some_module
+```
+
+Activates an installed module.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`module`          | Required. The name of the module to activate. |
+
+### deactivate
+
+```bash
+/path/to/php cli.php cmd=deactivate module=some_module
+```
+
+Deactivates an active module.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`module`          | Required. The name of the module to deactivate. |
 
 ### change-password
 ```bash
@@ -144,6 +181,20 @@ This command will redrawn all of the referring URL tracked by OWA in order ot up
 |Argument          | Description |
 |------------------|-------------|
 |`ref`             |Optional. The owa_referer::id that needs updating.
+
+### update-document
+
+```bash
+/path/to/php cli.php cmd=update-document
+```
+
+Re-crawls tracked document (page) URLs to refresh their title and snippet attributes. As with `update-referral`, this can touch a large number of URLs, so avoid running it too frequently.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`doc`             |Optional. The id of the specific document that needs updating.|
 
 ### reset-secrets
 ```bash

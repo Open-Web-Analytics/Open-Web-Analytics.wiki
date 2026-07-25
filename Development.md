@@ -38,16 +38,15 @@ Node Package Manager (npm) is used to manage OWA's Javascript dependancies and b
 
 ### Webpack
 
-We are using Webpack 5 for all Javascript bundling. The configuration is stored in `webpack.conf.js`.
+We are using Webpack 5 for all Javascript bundling. The configuration is stored in `webpack.config.js`.
 
 #### Src & Dist Paths
 - Javascript source files are stored in `modules/base/src`.
-- Webpack creates packaged bundles in `modules/base/dist`. NOTE: The `dist/` directory contains build artifacts and therefor should never be checked into Git.
+- Webpack emits packaged bundles into the web-facing `public/base/dist` directory (each module's `outputDir` is declared in its `package.json`). NOTE: The `dist/` directory contains build artifacts and therefor should never be checked into Git.
 
  **--> _IMPORTANT NOTE_ about the JS tracker location!!!**
 
-As of v1.7.4... The location and name of the JS tracker is moving! New location will be `modules/base/dist/owa.tracker.js`
-However, in order to not break existing installs webpack will make a copy of the tracker and place in in the old location(modules/js/owa.tracker-combined-min.js`) to preserve backwards compatibility with old tracker code.
+The JS tracker is now served from `public/base/dist/owa.tracker.js`. The old location (`modules/base/js/owa.tracker-combined-min.js`) is no longer written; requests to it are handled by a 301 redirect to the new path so existing tracker tags keep working.
 
 #### Bundles
 

@@ -4,16 +4,19 @@
 
 This section discusses the code used to add the tracker to your web page.  OWA will generate a customized version of this code for each site that you add to the site roster. See the ''Administration -> Site Roster'' page within OWA's management interface to get the tracking code for a particular web site and use that code as a starting place for further customizing how you want the tracker to behave.
 
-The javascript code that is used to add OWA tracking to your web site comes in two flavors: ''traditional'' and ''async''. As of OWA v1.4.0 we recommend usng the ''async'' tracking tag, however both will continue to work.
-To add OWA tracking simple cut and past the tracking code into your web pages.
+The javascript code that is used to add OWA tracking to your web site comes in two flavors: ''traditional'' and ''async''. **Use the async tag** (below) — it is the recommended and current form.
 
-## Traditional Tracker Code
+> **Note:** The ''traditional'' synchronous tag documented in the next section is **no longer supported.** The modern tracker bundle only executes commands pushed onto the `owa_cmds` queue and does not expose the global `OWA` / `OWATracker` objects that the traditional tag relied on. It is retained here for historical reference only; use the async tag for all new installs.
+
+To add OWA tracking simply cut and paste the async tracking code into your web pages.
+
+## Traditional Tracker Code (deprecated — no longer functional)
 
 ```javascript
 <script type="text/javascript">
 //<![CDATA[
 var owa_baseUrl = "http://your.domain.com/path/to/owa/";
-document.write(unescape("<script src='" + owa_baseUrl + "modules/base/js/owa.tracker-combined-min.js' type='text/javascript'> </script>"));
+document.write(unescape("<script src='" + owa_baseUrl + "public/base/dist/owa.tracker.js' type='text/javascript'> </script>"));
 //]]>
 </script>
 
@@ -69,7 +72,7 @@ owa_cmds.push(['trackDomStream']);
 
 (function() {
 	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'modules/base/js/owa.tracker-combined-min.js';
+	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
 	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
 }());
 //]]>
@@ -98,7 +101,7 @@ This line adds a command to execute the `setSiteId` method after the tracker is 
 
 (function() {
 	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'modules/base/js/owa.tracker-combined-min.js';
+	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
 	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
 }());
 ```
@@ -290,7 +293,7 @@ owa_cmds.push(['trackDomStream']);
 
 (function() {
 	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'modules/base/js/owa.tracker-combined-min.js';
+	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
 	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
 }());
 //]]>
@@ -336,17 +339,11 @@ Sets a [[Custom Variables | custom variable]] that will be recorded with each tr
 
 # Adding Search Engines
 
-You can add to list of domains that the tracker will recognize as an organic search engine source of traffic. The addOrganicSearchEngine method take a domain name (e.g. search.foo.com) as well as the url parameter that the tracker should look at in order to retrieve the query terms used in the search.
-
-```javascript
-owa_cmds.push(['addOrganicSearchEngine', 'somedomain.com', 'somequerystringparam']);
-```
-
-This configuration method should be called before all tracking methods.
+> **Note:** `addOrganicSearchEngine()` is deprecated and is now a no-op in the tracker — organic search engine detection has moved to the server side. Calling it has no effect. This section is retained for historical reference.
 
 # Tracker Development
 
-The tracker code is contained in the <CODE>owa.tracker.js</CODE> file. Tracker relies on some other javascript files and functions which are all concatenated and minimized into a single file called owa.tracker-combined-min.js during the OWA [[Building OWA| build process]].
+The tracker source lives under `modules/base/src/tracker` and is bundled by webpack into `public/base/dist/owa.tracker.js` during the OWA build process (see the [Development](Development) page).
 
 ## Hooks
 
