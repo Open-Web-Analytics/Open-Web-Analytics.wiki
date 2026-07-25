@@ -1,1 +1,0 @@
-To use OWA with WordPress see the repository for the official [OWA WordPress plugin](https://github.com/Open-Web-Analytics/owa-wordpress-plugin).

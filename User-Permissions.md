@@ -1,4 +1,15 @@
-OWA user permissions are determined by a their role they are assigned. 
+OWA user permissions are determined by the role they are assigned. OWA provides a built-in permission and authentication framework: every user is assigned a role, a role provides a collection of capabilities, and capabilities are mapped to controllers.
+
+## How Authorization Works
+
+Authorization is evaluated on every request as follows:
+
+- A user makes a request to "do" something.
+- OWA evaluates the `do` param and creates the corresponding controller.
+- OWA checks the capability required by that controller.
+- OWA checks the role of the user to see if it has the required capability.
+- If the user possesses the necessary capability, the request proceeds.
+- If not, the user is directed to the login page, or to an error page if they are already authenticated.
 
 ## Roles
 

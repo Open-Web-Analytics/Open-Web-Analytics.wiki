@@ -24,7 +24,7 @@ This is the documentation for **Open Web Analytics Server** and the **Javascript
 - [[Tracking Event Pipeline]]
 - [[Event Handlers]]
 - [[Database Schema]]
-- [[Roles and Capabilities]]
+- [[User Permissions]]
 - [[Creating a New Module]]
 - [[Database Access]]
 - [[Entities]]

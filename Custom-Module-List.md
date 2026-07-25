@@ -1,1 +1,0 @@
-Visitor Map - https://github.com/Maaiins/Open-Web-Analytics-VisitorMap

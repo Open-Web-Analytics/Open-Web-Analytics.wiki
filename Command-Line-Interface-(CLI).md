@@ -2,7 +2,7 @@ OWA has a command line interface (CLI) that allows administrators to perform cer
 
 ## A Note About Security
 
-The CLI interface relies on the security of your filesystem for access control so be sure that only authorized system users have access to read, write and execute this file. See [[Required permissions]] for more info on how to secure your OWA installation.
+The CLI interface relies on the security of your filesystem for access control so be sure that only authorized system users have access to read, write and execute this file. See [[File System Permissions|File-System-Permissions]] for more info on how to secure your OWA installation.
 
 ## Invoking the CLI
 
