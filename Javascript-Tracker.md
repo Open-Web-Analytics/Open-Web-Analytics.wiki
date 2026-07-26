@@ -397,6 +397,51 @@ Sets a [custom variable](#custom-variables) that will be recorded with each trac
 | `value`         |string | **Required.** The value portion of the variable. |
 | `scope`         |string | **Required.** The scope of the variable. Allowed values include: page|session|visitor.|
 
+### Scope
+
+The `scope` decides how long the variable stays attached to the visitor:
+
+| Scope     | Persistence |
+|-----------|-------------|
+| `page`    | Attached only to events sent from the current page load. It is not stored, so it is gone once the visitor navigates away. |
+| `session` | Stored in the session cookie and attached to every event for the rest of the current visit. |
+| `visitor` | Stored in the long-lived visitor cookie and attached to every event on this and future visits. |
+
+Slots are independent, but a single slot holds one value at a time. Re-setting a slot at a **broader** scope promotes it: setting a slot at `visitor` scope stores the value in the visitor cookie and removes any `session`-scoped copy of the same slot, so the visitor value is the one that is reported. (Prefer `deleteCustomVar()` and a fresh `setCustomVar()` if you want to narrow a slot's scope.)
+
+### Size limit
+
+The combined `name=value` string must be **65 characters or fewer**. A slot whose `name` + `=` + `value` exceeds this is silently dropped (nothing is stored or sent).
+
+### Example
+
+```javascript
+// Tag every event this page sends with a page-scoped variable.
+owa_cmds.push( ['setCustomVar', 1, 'article_section', 'sports', 'page'] );
+
+// Remember the visitor's membership tier for the rest of this visit.
+owa_cmds.push( ['setCustomVar', 2, 'tier', 'gold', 'session'] );
+
+// Remember an account type across visits.
+owa_cmds.push( ['setCustomVar', 3, 'account', 'business', 'visitor'] );
+```
+
+## getCustomVar()
+
+```javascript
+getCustomVar( slot )
+```
+
+Returns the current `name=value` string for a slot, or an empty value if the slot is unset. Scopes are checked in order — page, then session, then visitor — and the first one found is returned. This means a `page`-scoped value set on the current page will shadow a stored `session` or `visitor` value for the same slot.
+
+## deleteCustomVar()
+
+```javascript
+deleteCustomVar( slot )
+```
+
+Clears a slot from all three scopes at once (page, session, and visitor), removing its stored cookie values as well as any value set on the current page.
+
 # Adding Search Engines
 
 > **Note:** `addOrganicSearchEngine()` is deprecated and is now a no-op in the tracker — organic search engine detection has moved to the server side. Calling it has no effect. This section is retained for historical reference.
