@@ -64,7 +64,7 @@ Flushes the persistent object cache. This is important to do after updates. Also
 /path/to/php cli.php cmd=processEventQueue
 ```
 
-This command is used to process OWA's event queue. See [[Event processing]] for more info on why one would need to use this.
+This command is used to process OWA's event queue. See [[Event processing|Event-Queueing]] for more info on why one would need to use this.
 
 #### Arguments
 
@@ -73,7 +73,7 @@ This command is used to process OWA's event queue. See [[Event processing]] for 
 |`source`          | Optional. The type of event queue to read from. Supported values are: `file`, `database`|
 |`destination`     | Optional. The type of event queue to place any new events that are created as a result of processing the source queue. Supported values are: `file` , `database`|
 
-The `source` and `destination` arguments are typically used in situations where there are multiple OWA servers logging events that need to process events from a local queue but deposit second order events in a shared queue on another machine. See [[Deployment]] and [[Event processing]] for more info.  
+The `source` and `destination` arguments are typically used in situations where there are multiple OWA servers logging events that need to process events from a local queue but deposit second order events in a shared queue on another machine. See [[Deployment]] and [[Event processing|Event-Queueing]] for more info.  
 
 ### flush-processed-events
 

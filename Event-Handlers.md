@@ -1,6 +1,6 @@
-_Event handlers_ are special classes that allow developers to extend the functionality of OWA by hooking into the various [[events types|events]] that are geenrated by the framework and it's modules. 
+_Event handlers_ are special classes that allow developers to extend the functionality of OWA by hooking into the various [[events|Event Types]] that are geenrated by the framework and it's modules. 
 
-Event handlers essentially allow a function or a class within your module to listen for [[events types|events]]. Event handlers are typically used to log information contained in events to OWA's database or to perform actions such as sending email or even generating new events of a different type.
+Event handlers essentially allow a function or a class within your module to listen for [[events|Event Types]]. Event handlers are typically used to log information contained in events to OWA's database or to perform actions such as sending email or even generating new events of a different type.
 
 OWA's event handling system utilizes the "observer" design pattern allowing for Events to be handled by more than one handler and handlers to listen for events of more than one type.
 
@@ -60,7 +60,7 @@ $dispatch->notify($event);
 
 ### Async Notify
 
-Asynchronous notification is possible using the <code>asyncNotify</code> method. This method will dispatch events to an [[Event queueing|asynchronous event queue]] were it will be processed by a separate php process. This mode requires that [[Event queueing]] mode be turned on in OWA's configuration. If event queueing mode is not active this method will fall back to using the <code>notify</code> method instead.
+Asynchronous notification is possible using the <code>asyncNotify</code> method. This method will dispatch events to an [[asynchronous event queue|Event-Queueing]] where it will be processed by a separate php process. This mode requires that [[Event Queueing]] mode be turned on in OWA's configuration. If event queueing mode is not active this method will fall back to using the <code>notify</code> method instead.
 
 It is highly encouraged that you use this method to dispatch tracking events that require write to the database.
 

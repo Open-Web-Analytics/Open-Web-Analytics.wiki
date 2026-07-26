@@ -161,7 +161,7 @@ OWATracker.trackAction('Cooking', 'Recipe Print',  'Best Chicken Parmesan Recipe
 ```
 
 # E-commerce Tracking
-The tracker contains methods for tracking e-commerce transactions the products that are purchased as part of that transaction. See [[ecommerce tracking]] for more info on how these methods work.
+The tracker contains methods for tracking e-commerce transactions the products that are purchased as part of that transaction. See [[E-commerce Tracking|Ecommerce-Tracking]] for more info on how these methods work.
 
 These methods do not perform any calculations, such as quantity,revenue, or currency calculations. Keep the following in mind when using these methods:
 
@@ -249,7 +249,7 @@ myEvent.set("somename", "somevalue");
 OWATracker.trackEvent(myEvent)
 ```
 
-This event will be sent to the server for processing. You can create an [[Event Handler|event handler]] to listen for this event  and an [[entity]] if you want to log it to a new database table.
+This event will be sent to the server for processing. You can create an [[event handler|Event-Handlers]] to listen for this event and an [[entity|Entities]] if you want to log it to a new database table.
 
 # Cross Domain Tracking
 

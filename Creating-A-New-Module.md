@@ -13,22 +13,22 @@ The high level sets involved in creating a module are:
 
 A module and it's associated files are stored in its own directory within OWA's module folder. The directory layout of a module is as follows:
 
-'''/path/to/owa/modules/your_module'''
+**`/path/to/owa/modules/your_module`**
 This is the base directory for your module.
 
-'''/path/to/owa/modules/your_module/classes'''
-This is where you should store helper classes. These classes can be loaded by using owa_coreAPI::supportClassFactory method.
+**`/path/to/owa/modules/your_module/classes`**
+This is where you should store helper classes. These classes can be loaded by using the `owa_coreAPI::supportClassFactory` method.
 
-'''/path/to/owa/modules/your_module/entities'''
-This is where [[entities|entity]] classes should be stored. Controllers can access these entities using the owa_coreAPI::entitiyFactory method. 
+**`/path/to/owa/modules/your_module/entities`**
+This is where [[entity|Entities]] classes should be stored. Controllers can access these entities using the `owa_coreAPI::entityFactory` method.
 
-'''/path/to/owa/modules/your_module/handlers'''
-This is where [[events|event handler]] classes are stored.
+**`/path/to/owa/modules/your_module/handlers`**
+This is where [[event handler|Event-Handlers]] classes are stored.
 
-'''/path/to/owa/modules/your_module/metrics'''
+**`/path/to/owa/modules/your_module/metrics`**
 This is where [[metrics]] classes are stored.
 
-'''/path/to/owa/modules/your_module/updates'''
+**`/path/to/owa/modules/your_module/updates`**
 This is where database [[schema updater]] classes are stored.
 
 ## Module.php

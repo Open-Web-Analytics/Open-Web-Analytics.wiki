@@ -17,7 +17,7 @@ OWA requires connection info for a database where it can install its schema and 
 | User             | This is the user name that OWA will use to connect to your database server. This database user name must have permission to read and write to the database that you want OWA to use. |
 | Password         | This is the password of the database user. |
 
-OWA will write this information to a newly created <code>owa-config.php</code> [[configuration file]] - where it can be changed later if you need to modify the database that OWA read and writes from.
+OWA will write this information to a newly created <code>owa-config.php</code> [[configuration file|Configuration]] - where it can be changed later if you need to modify the database that OWA read and writes from.
 
 The OWA installer will create all the tables that it needs using the owa_ table prefix.
 

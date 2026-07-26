@@ -1,4 +1,3 @@
-OWA utilizes a [http://en.wikipedia.org/wiki/Star_schema star schema] with it's fact tables in the middle surrounded by related dimension tables.
+OWA utilizes a [star schema](https://en.wikipedia.org/wiki/Star_schema) with its fact tables in the middle surrounded by related dimension tables.
 
-
-[[/images/owa_schema_1.2.4.jpg|DB Schema]]
+![DB Schema](images/owa_schema_1.2.4.jpg)

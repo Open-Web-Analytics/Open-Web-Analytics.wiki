@@ -1,6 +1,6 @@
 _Action Tracking_ provides a way to track actions that users perform on your web site. An action could anything ranging from the completion of a web form to clicking on a particular link or UI control.
 
-Action tracking can be triggered from OWA's javascript tracker or from your php instance of OWA. Actions are reported separately from pages views and have their own [[metrics & dimensions]].
+Action tracking can be triggered from OWA's javascript tracker or from your php instance of OWA. Actions are reported separately from page views and have their own [[metrics & dimensions|Metrics-&-Dimensions]].
 
 ## Properties
 
@@ -26,7 +26,7 @@ Actions can have a numeric value associated with them. This value will display s
 
 ## Tracking Actions via Javascript
 
-See [[tracker]]
+See the [[Javascript Tracker]].
 
 ## Tracking Actions via PHP
 

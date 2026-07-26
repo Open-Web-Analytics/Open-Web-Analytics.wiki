@@ -79,7 +79,7 @@ _PHP:_ <code>'dimensions' => 'date,browserType'</code>
 
 _Optional._
 
-[[Dimensions]] are data elements that describe some aspect of user activity your web site or application. Dimensions are useful in result sets because they allow you to segment or breakdown aggregate metrics into more detail. For example instead of asking for the total number of visitors to your site, adding a dimension like 'country' would allow you to retrieve the page view metric for each city that your visitors arrived from.
+[[Dimensions|Metrics & Dimensions]] are data elements that describe some aspect of user activity on your web site or application. Dimensions are useful in result sets because they allow you to segment or breakdown aggregate metrics into more detail. For example instead of asking for the total number of visitors to your site, adding a dimension like 'country' would allow you to retrieve the page view metric for each city that your visitors arrived from.
 
 You can add more that one dimension to a request by separating the dimension names with commas.
 
