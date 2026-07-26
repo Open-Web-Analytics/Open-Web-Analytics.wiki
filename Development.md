@@ -1,5 +1,9 @@
 This page contains information pertaining the development of OWA.
 
+## Testing
+
+OWA has PHP (PHPUnit), JavaScript (Jest), and end-to-end (Playwright) test suites, plus static analysis and lint, all wired into GitHub Actions CI. See the [Testing](Testing) page for what each suite covers, how to run them manually, and how they run in CI.
+
 ## PHP
 
 All third party PHP dependancies are managed via Composer.
