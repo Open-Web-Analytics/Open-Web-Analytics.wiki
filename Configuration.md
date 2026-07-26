@@ -18,8 +18,8 @@ The following convenience constants are included in your config file and should 
 | OWA_DB_PASSWORD         | This is the password of the database user. |
 | OWA_DB_PORT         | This is the port of the database server. |
 | OWA_PUBLIC_URL | This is the web URL of OWA's base directory. This value must always end with a "/" (e.g. http://yourdomain/path/to/owa/). |
-| OWA_ERROR_HANDLER | This setting controls which of OWA's [[error handlers]] should be used. This value defaults to "production". Set this to "development" if you are trying to [[Debugging|debug]] OWA. |
-| OWA_LOG_PHP_ERRORS | This will log all of PHP's errors/notices to OWA's debug log file. This is handy for [[Debugging|debugging OWA]]. |
+| OWA_ERROR_HANDLER | This setting controls which of OWA's error handlers should be used. This value defaults to "production". Set this to "development" if you are trying to [[debug|Troubleshooting]] OWA. |
+| OWA_LOG_PHP_ERRORS | This will log all of PHP's errors/notices to OWA's debug log file. This is handy for [[debugging OWA|Troubleshooting]]. |
 | OWA_CACHE_OBJECTS | This settings turns on and off OWA's object caching system. |
 
 ### Authentication Keys & Salt

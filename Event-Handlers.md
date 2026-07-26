@@ -6,7 +6,7 @@ OWA's event handling system utilizes the "observer" design pattern allowing for 
 
 ## Registering Event Handlers
 
-Event handler are registered by [[modules]] and listen for events of particular types.
+Event handlers are registered by [[modules|Creating-A-New-Module]] and listen for events of particular types.
 
 To register an event handler use the <code>registerEventHandler</code> method in the constructor of your module like so:
 

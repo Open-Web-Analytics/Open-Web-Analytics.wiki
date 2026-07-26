@@ -18,7 +18,7 @@ This is a <code>owa_serviceUser</code> object for the user that has initiated th
 
 ### Modules
 
-Modules are discreet collections of features or functionality that can be developed separately from the OWA core. The service layer houses an array of all active modules. See [[Modules]] for more detail on how to build your own module.
+Modules are discreet collections of features or functionality that can be developed separately from the OWA core. The service layer houses an array of all active modules. See [[Modules|Creating-A-New-Module]] for more detail on how to build your own module.
 
 ## CoreAPI
 
@@ -28,7 +28,7 @@ Modules are discreet collections of features or functionality that can be develo
 OWA has a number of other global objects or singletons all of which can be accessed via the coreAPI.
 
 ### Settings
-<code>owa_settings</code> is the global configuration object that houses all settings for all modules. This object can be accessed via <code>owa_coreAPI::configSingleton()</code>. See [[Settings]] for more information about how to access individual settings values from within your classes.
+<code>owa_settings</code> is the global configuration object that houses all settings for all modules. This object can be accessed via <code>owa_coreAPI::configSingleton()</code>. See [[Settings|Configuration]] for more information about how to access individual settings values from within your classes.
 
 ### Configuration File
 The OWA framework looks for certain global configuration settings it's configuration file - <code>owa-config.php</code>. This file is created during install and is not part of the OWA distribution so it can be maintained without fear of it ever being overwritten as you upgrade. See [[Configuration File|Configuration]] for more info on the settings you can control in <code>owa-config.php</code>.
@@ -37,7 +37,7 @@ The OWA framework looks for certain global configuration settings it's configura
 OWA accesses its database via a global access object. This object can be retrieved by caling <code>owa_coreAPI::dbSingleton()</code>.
 
 ### Error
-<code>owa_error</code> is the global error handling and logging object. It can be retrieved by calling <code>owa_coreAPI::errorSingleton()</code>. See [[Debuging OWA]] for more information on how to log errors and debug information.
+<code>owa_error</code> is the global error handling and logging object. It can be retrieved by calling <code>owa_coreAPI::errorSingleton()</code>. See [[Debugging OWA|Troubleshooting]] for more information on how to log errors and debug information.
 
 ## Plugins
 

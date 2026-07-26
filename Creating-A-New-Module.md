@@ -6,7 +6,7 @@ The high level sets involved in creating a module are:
 
 * create a new directory for your module
 * create a module.php file for your module
-* create [[event handlers]], [[controllers]], and [[views]]
+* create [[event handlers|Event-Handlers]], controllers, and views
 * create [[entities]] and database tables
 
 ## Module Directory Structure

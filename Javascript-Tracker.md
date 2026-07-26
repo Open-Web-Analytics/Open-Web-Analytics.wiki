@@ -326,7 +326,7 @@ Alters the domain name used when setting cookies. A leading "." will be added to
 setCustomVar( slot, name, value, scope )
 ```
 
-Sets a [[Custom Variables | custom variable]] that will be recorded with each tracking event. Variables can set for a single page or persisted and set on all requests made in the current and/or future visits.
+Sets a [custom variable](#custom-variables) that will be recorded with each tracking event. Variables can set for a single page or persisted and set on all requests made in the current and/or future visits.
 
 ### Parameters
 

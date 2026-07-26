@@ -6,19 +6,19 @@ The OWA framework can be deployed in a number of configurations that allow for t
 
 This is OWA's simplest deployment mode, as only a single instance of OWA is deployed on a single server.
 
-_(Diagram to be added.)_
+In this configuration a single OWA instance performs all three functions — recording incoming tracking events, queuing them, and processing them into the storage engine — and reads and writes to a single local database. This is the default setup and is appropriate for most sites.
 
 ### Distributed Event Recording, Centralized Queuing and Processing
 
 This scenario allows for a fan-out of event recording across multiple servers.
 
-_(Diagram to be added.)_
+Multiple front-end OWA instances (for example, behind a load balancer) each record incoming tracking events and write them to a single shared, centralized queue. A separate central instance then reads that shared queue and processes the events into the storage engine. This spreads the load of accepting tracking requests across many servers while keeping queuing and processing in one place.
 
 ### Distributed Event Recording and Queuing, Centralized Processing
 
 This scenario provides for maximum scalability of event recording and queuing across multiple servers.
 
-_(Diagram to be added.)_
+Each front-end OWA instance both records events and writes them to its own local queue, avoiding any shared write contention at capture time. A central processing instance then pulls from each of the distributed queues and processes the events into the storage engine. This is the most scalable configuration and is used when event volume is high enough that even a shared queue would become a bottleneck.
 
 ## Related Documentation
 
