@@ -343,9 +343,16 @@ owa_cmds.push(['trackDomStream']);
 
 # Cookie Domain and Sub Domain Tracking
 
-When the tracker is included on a web page that is part of a sub domain (i.e. not 'www') it will automatically use the full sub domain for setting its cookies. You can alter that behavior and set an alternative higher level domain by calling the <code>setCookieDomain</code> method. 
+The domain the tracker sets its cookies on determines whether a visitor is recognized as the same person across a site's hosts, or counted as a new visitor on each one. The tracker chooses this domain automatically, and you can override it with `setCookieDomain()`.
 
-When tracking pages under a domain that begins with "www" (i.e. "www.yourdomain.com"), OWA will automatically strip the "www" and use a higher level domain for setting it's cookies (i.e. "yourdomain.com"). You can stop this from happening by calling <code>setCookieDomain</code> and passing the domain that you want to use.
+## Automatic behavior
+
+On the **first** tracked event, unless you have already called `setCookieDomain()`, the tracker derives the cookie domain from the page's own hostname (`document.domain`) with one adjustment:
+
+* A leading **`www.`** is stripped, so `www.example.com` and `example.com` share the same cookies and a visitor is not double-counted between them. For example, a page served on `www.example.com` gets a cookie domain of `.example.com`.
+* **Any other subdomain is kept as-is.** A page served on `shop.example.com` gets a cookie domain of `.shop.example.com` — its visitors are scoped to that host and are *not* automatically shared with `www.example.com` or other subdomains. Only the `www.` prefix is treated specially.
+
+If you want visitors recognized across *all* of your subdomains (e.g. `www`, `shop`, and `blog` under `example.com`), set a higher-level domain explicitly with `setCookieDomain()`.
 
 ## setCookieDomain()
 
@@ -353,11 +360,23 @@ When tracking pages under a domain that begins with "www" (i.e. "www.yourdomain.
 setCookieDomain( domain )
 ```
 
-Alters the domain name used when setting cookies. A leading "." will be added to all domains.
+Pins the domain used when setting cookies, overriding the automatic behavior above. Call it before your first tracking command (in the async queue, push it ahead of `trackPageView`).
+
+```javascript
+owa_cmds.push(['setSiteId', 'your_site_id']);
+owa_cmds.push(['setCookieDomain', 'example.com']); // share cookies across *.example.com
+owa_cmds.push(['trackPageView']);
+```
+
+Notes on how the value is handled:
+
+* A leading `.` is added if you don't supply one, so `example.com` and `.example.com` are equivalent. This is the form a browser needs to scope a cookie to a domain and all of its subdomains.
+* An explicit value is used **verbatim** — the automatic `www.` stripping does *not* apply. If you pass `www.example.com`, cookies are scoped to `.www.example.com`. Pass the apex (`example.com`) if you want them shared across subdomains.
+* Calling `setCookieDomain()` also stops the automatic first-event resolution from overriding your choice.
 
 ### Parameters
 
-* `domain` (string) - The full domain name to be used.
+* `domain` (string) — The domain name to use, with or without a leading dot. Passing no value re-runs the automatic resolution described above.
 
 # Custom Variables
 
