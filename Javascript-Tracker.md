@@ -106,7 +106,18 @@ This line adds a command to execute the `setSiteId` method after the tracker is 
 }());
 ```
 This is an anonymous function that will insert a `<script>` tag into your web page  that will download the tracker library from the server.
-  
+
+# Respecting the "Do Not Track" Signal
+
+The tracker honors the browser's [Do Not Track](https://en.wikipedia.org/wiki/Do_Not_Track) (DNT) preference automatically. When a visitor's browser advertises DNT, the tracker does **nothing**: none of the commands you queue onto `owa_cmds` are run and no events are sent to the server. You do not need to configure or opt in to this behavior — it is on by default.
+
+The check happens on the client, before any command in the queue executes:
+
+* If `navigator.doNotTrack` (or the legacy `navigator.msDoNotTrack` used by older browsers) is the string `"1"`, the visitor has opted out and the tracker's command queue is never started. The queued commands are left untouched and no tracker object is even created.
+* Any other value — the signal being unset, `"0"`, or a non-committal value such as `"unspecified"` — leaves the visitor trackable, and the command queue runs as normal.
+
+Because the opt-out is an all-or-nothing gate at load time, there is nothing further to do in your tracking code: a DNT visitor simply generates no tracking traffic.
+
 # Click Tracking
 
 Tracker can be configured to track any clicks that occur on any DOM element of your web pages. This includes links, buttons, images, form elements as well as all HTML elements such as `span, div, p`. Tracker will report these click events back to the server as they happen via `<img>` tag requests.
@@ -235,6 +246,36 @@ Using the async code you simply have to refer to the variable names when adding 
 owa_cmds.push(['trackPageView']); // refers to the default tracker object called OWATracker
 owa_cmds.push(['OWATracker2.trackPageView']); // this will create the OWATracker2 object if it doesn't already exist and then call this trackpageView method.
 ```
+
+# Pausing and Resuming Tracking
+
+The command queue understands two special commands — `pause-owa` and `unpause-owa` — that let you temporarily stop and later resume tracking without tearing down or reconfiguring the tracker. These are useful when a stretch of page activity should not be recorded (for example, an authenticated admin session, a preview mode, or a region of a single-page app where events would be noise).
+
+## pause-owa
+
+Pushing `pause-owa` onto the queue stops the tracker from acting on any subsequent commands:
+
+```javascript
+owa_cmds.push(['pause-owa']);
+```
+
+While paused:
+
+* Any command you push is **dropped, not buffered** — it is discarded immediately and will **not** be replayed later when you resume. If a page view or action needs to be recorded, push it *before* pausing or *after* resuming.
+* No tracker object is created as a side effect. If `pause-owa` is the very first command on the page, the tracker stays entirely inert and sends nothing.
+
+## unpause-owa
+
+Pushing `unpause-owa` resumes tracking. Commands pushed after it are dispatched normally again:
+
+```javascript
+owa_cmds.push(['pause-owa']);
+owa_cmds.push(['trackAction', 'Admin', 'Edit Post']); // dropped while paused
+owa_cmds.push(['unpause-owa']);
+owa_cmds.push(['trackPageView']);                      // recorded normally
+```
+
+> **Note:** Pausing applies to the whole command queue, not to an individual named tracker. Because the pause is matched on the command's method name, a dotted form such as `['OWATracker2.pause-owa']` pauses **all** tracking on the page, not just `OWATracker2`.
 
 # Custom Event Tracking
 

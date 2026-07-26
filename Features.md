@@ -21,6 +21,7 @@
 - View visits by user agent
 - Track entry and exit pages
 - Track pages by custom page types
+- **Do Not Track support** — the Javascript tracker automatically honors the visitor's browser "Do Not Track" preference and records nothing for opted-out visitors
 
 ## Development
 
