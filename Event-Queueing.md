@@ -10,6 +10,35 @@ To activate event queuing define the OWA_QUEUE_EVENTS constant in your owa-confi
 
 This event queue is used to store incoming events created by OWA trackers. These new tracking events (recorded by log.php) will be written to an events.txt file in the owa-data/logs/ directory.
 
+When this queue is active, accepting a beacon at `log.php` does no fact-table writes at all — the event is serialized and appended to the file queue, and the fact tables are only written when the queue is later drained (see [How to process the Event Queues](#how-to-process-the-event-queues)). This is what keeps `log.php` cheap on a high-volume node: the expensive ingestion work is deferred to the drain process.
+
+### Eliminating database access on a logging node
+
+Even with the file queue on, an ordinary OWA process still makes two database queries **at boot**, before it ever looks at the event:
+
+1. a connection handshake (`SET SESSION sql_mode=''`), and
+2. a read of your saved settings from the `owa_configuration` table.
+
+These are really one cause: OWA opens the database connection in order to load your saved settings, and opening the connection is what issues the handshake. So a node dedicated to nothing but queuing incoming events to a file is still opening a DB connection on every beacon it accepts.
+
+You can suppress both by telling that node to run on **static configuration only** — its built-in defaults plus whatever its `owa-config.php` defines — and skip the boot-time read of saved settings from the database:
+
+```php
+define('OWA_USE_STATIC_CONFIG_ONLY', true);
+```
+
+With this set, a file-queue logging node accepts and queues tracking events with **zero** database access. The database is only touched later, on the instance that drains the queue.
+
+**This is only appropriate for a dedicated logging node.** Because saved settings are no longer read from the database, everything such a node relies on must be pinned in its `owa-config.php`:
+
+- the database connection constants (still needed so the *drain* — or a co-located reporting instance — can reach the DB),
+- `define('OWA_QUEUE_EVENTS', true);` to turn queuing on,
+- and any non-default base-module setting the node needs, set with `$this->set('base', '<key>', <value>);` (for example the tracked sites, the queue type, or `async_log_dir`).
+
+Do **not** set `OWA_USE_STATIC_CONFIG_ONLY` on the instance that serves reports or the admin UI. Those read their configuration (and everything you change through the admin Settings screens) from the `owa_configuration` table, and would silently fall back to defaults with it on.
+
+> **Why a config-file `define` and not an admin setting or a caller override?** The switch has to be in effect *before* OWA decides whether to read settings from the database, which happens very early in boot. A config-file `define` is read in time; an admin setting lives in the very table the switch is meant to avoid reading, and a value passed to `new owa([...])` is applied too late to prevent the read. The config file is the only place it works.
+
 ### Remote Event Queuing
 
 The Incoming Tracking Event Queue implementation is plug-able and as such you can swap the simple file mechanism for a `http` implementation that will post new tracking events to a remote OWA instance that has been setup as a remote queuing endpoint.

@@ -21,6 +21,7 @@ The following convenience constants are included in your config file and should 
 | OWA_ERROR_HANDLER | This setting controls which of OWA's error handlers should be used. This value defaults to "production". Set this to "development" if you are trying to [[debug|Troubleshooting]] OWA. |
 | OWA_LOG_PHP_ERRORS | This will log all of PHP's errors/notices to OWA's debug log file. This is handy for [[debugging OWA|Troubleshooting]]. |
 | OWA_CACHE_OBJECTS | This settings turns on and off OWA's object caching system. |
+| OWA_USE_STATIC_CONFIG_ONLY | When `true`, OWA runs on its built-in defaults plus this config file only, and does **not** read your saved settings from the `owa_configuration` database table at boot. This removes the DB connection OWA otherwise opens on every request. Intended only for a dedicated event-queue logging node — see [[Event Queueing|Event-Queueing#eliminating-database-access-on-a-logging-node]]. Do not set it on a reporting/admin instance. |
 
 ### Authentication Keys & Salt
 
