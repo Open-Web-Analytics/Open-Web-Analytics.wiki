@@ -160,8 +160,6 @@ Setup: `composer install` → `npm ci` → `npm run build` (specs load the built
 
 On failure the Playwright HTML report is uploaded as an artifact (`playwright-report`, retained 7 days).
 
-**Why `php -S` and not Docker for the e2e runner:** it's less operationally fragile (no daemon/image/compose) and covers the app-behavior majority. The one thing it can't do is honor `.htaccess` — which is exactly why the `@server-config` hardening spec is excluded from it and only runs against real Apache.
-
 ---
 
 See also: [Development](Development), [Installation](Installation), [Command Line Interface (CLI)](Command-Line-Interface-(CLI)), [Tracking Event Pipeline](Tracking-Event-Pipeline).
