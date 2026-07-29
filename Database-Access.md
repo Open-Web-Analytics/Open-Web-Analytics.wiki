@@ -1,5 +1,28 @@
 OWA provides access to the database through the use of `owa_db` — a specialized database access layer that implements platform-specific database connection and SQL query construction. Use of `owa_db` ensures that your database queries will execute properly no matter what database platform is in use (MySQL, PostgreSQL, etc.).
 
+## Adding a Database Driver
+
+OWA can be extended to support additional database platforms without patching core. This is done through a pluggable driver seam:
+
+1. Create a class named `owa_db_<type>` that extends `owa_db`, where `<type>` is the identifier you will use for the `db_type` configuration setting (e.g. `owa_db_postgresql` for `db_type` = `postgresql`).
+2. Place the class in a file at `plugins/db/owa_db_<type>.php` inside your OWA installation directory.
+3. Set the `db_type` configuration setting to `<type>`.
+
+```php
+<?php
+// plugins/db/owa_db_postgresql.php
+class owa_db_postgresql extends owa_db {
+    // implement the platform-specific connection + SQL construction methods
+}
+```
+
+When OWA initializes its storage engine, `owa_coreAPI::setupStorageEngine()` looks for `owa_db_<type>` and, if it is not already loaded, `require`s it from `plugins/db/`. The driver is loaded by file path, so it does not need to be registered with Composer's autoloader.
+
+**Notes for driver authors:**
+
+- The `plugins/` directory is **not** shipped with OWA. Create it yourself in your installation. Because the directory and your driver file are not tracked by OWA's git repository, they are **not** removed when you upgrade OWA with `git pull`. (A `git clone`, tarball re-deploy, or `git clean` will not preserve them — back up custom drivers before those.)
+- OWA's bundled drivers (such as MySQL) live in the `OWA\Core\Db` namespace and are autoloaded; the `plugins/db/` path is the extension point reserved for third-party drivers.
+
 ## Database Access Object
 
 All access to the database is done via OWA's data access object (DAO). You can fetch the DAO via coreAPI by calling the `dbSingleton` method.
