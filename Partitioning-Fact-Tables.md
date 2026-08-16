@@ -39,7 +39,9 @@ A range-partitioned table ends in a catch-all partition that has no upper bound.
 
 The catch-all itself is never dropped by retention. Proving that a partition holds only data older than a cutoff is impossible when the partition extends to infinity and is receiving writes right now.
 
-That does **not** make its contents unreclaimable — it defers reclaiming them. While rows sit in the catch-all no cutoff can touch them, but the next `partition-rotate` splits the catch-all into the bounded periods those rows belong to, and then drops whichever of those periods fall outside `keep`, in the same run. So a missed maintenance window costs you disk space temporarily, not permanently.
+That does **not** make its contents unreclaimable — it defers reclaiming them. While rows sit in the catch-all no cutoff can touch them, but the next `partition-rotate` splits the catch-all into the bounded periods those rows belong to, and then drops whichever of those periods fall outside `keep`, in the same run.
+
+So the consequence of a missed maintenance window is deferred disk reclamation and a longer catch-up run — not lost data, broken reports, or rejected writes. See [If the job stops running](#if-the-job-stops-running) for what that actually costs.
 
 That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters: writes always land in a real bounded partition, and the periodic top-up splits an *empty* catch-all, which moves no rows.
 
@@ -55,13 +57,26 @@ This applies to every partitioned installation, including one that was partition
 
 ### If the job stops running
 
-Nothing is lost, and reporting is unaffected — but retention silently stops reclaiming anything.
+**Nothing breaks, and nothing is lost.** This is worth stating plainly, because a partition filling up sounds alarming and mostly is not.
 
-Once the twelve-month lead runs out, new data lands in the catch-all. It is still fully queryable and appears in reports as normal; it simply cannot be pruned while it sits there.
+Once the twelve-month lead runs out, new data lands in the catch-all. It is written normally, queried normally, and appears in reports normally. Queries do not even get slow in the way you might expect: the bounded partitions still exist and still prune, so a report for a recent period reads the catch-all alone rather than the whole table. Measured on a 37,000-row table with 36 months of history, a "last 30 days" query took:
 
-The next `partition-rotate` recovers automatically and in one run: it splits the catch-all into the periods that should have existed, MySQL redistributes every stranded row into the correct partition, and the drop step then removes any of those periods that are older than `keep`. Data you expected to have been deleted months ago is deleted then — it was retained longer than your policy intended, but it does come back as free space.
+|Table state | Query |
+|------------|-------|
+|Never partitioned | 1.05 ms |
+|Partitioned, catch-all filled with 8 months | 0.74 ms |
+|Partitioned and maintained | 0.71 ms |
 
-The cost is what changes. A monthly run splits an empty catch-all in milliseconds. A run after a long gap rewrites everything that piled up, with writes blocked for the duration, so treat a long-neglected installation's first rotate as a maintenance-window job.
+A neglected installation is still faster than one that was never partitioned, and it degrades toward that floor rather than past it.
+
+What you actually lose is not speed:
+
+* **Disk is not reclaimed.** Retention cannot drop the catch-all, so the tablespace keeps growing at full rate for the whole gap. If you enabled retention because of disk, this is the failure that matters — and it is silent, because the reports look perfectly healthy.
+* **Data outlives the retention policy.** If `keep=24` exists because of a deletion obligation rather than housekeeping, holding an extra eight months is a compliance gap, not a performance characteristic. Nothing surfaces it.
+
+Both are recovered by the next run. `partition-rotate` splits the catch-all into the periods that should have existed, MySQL redistributes every stranded row into the correct partition, and the drop step then removes any of those periods older than `keep` — in the same run.
+
+**The one real cost is that this run takes much longer.** A maintenance job on schedule splits an *empty* catch-all, which moves no rows and takes milliseconds. After a long gap it rewrites everything that piled up, and MySQL blocks writes on that table for the duration. So the practical advice is not "or else" — it is that keeping the job running turns a maintenance window into an unnoticed few milliseconds a month.
 
 ## Commands
 
