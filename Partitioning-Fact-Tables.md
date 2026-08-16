@@ -188,18 +188,50 @@ owa_request: kept p20260101 (20260101 to 20260201) -- it also holds data on or
 
 ## The partition count guard
 
-Every partition is a file, and MySQL caps how many table files it keeps open at once through `innodb_open_files`, a limit shared with every other table on the server. Where that limit can be read, OWA derives a budget from what is actually left and refuses a plan that would exceed it, naming its arithmetic:
+Every partition is a file, and MySQL caps how many table files it keeps open at once through `innodb_open_files` — a limit shared with every other table on the server, not a per-table allowance. OWA works out a budget from what is actually left rather than guessing, and refuses a plan that exceeds it.
+
+**How the budget is calculated.** OWA reads the server's own numbers:
+
+```sql
+SELECT @@innodb_open_files,
+       (SELECT COUNT(*) FROM information_schema.TABLES
+        WHERE TABLE_TYPE = 'BASE TABLE') AS tables_present;
+```
+
+and then:
 
 ```
-owa_session: refusing to create 500 partitions (limit 180 -- 2900 spare
-open-file slots on this server, half of them shared across 8 table(s)).
+spare  = innodb_open_files - tables_present
+budget = spare / OWA_PARTITION_BUDGET_RESERVE / number_of_fact_tables
+         (never below OWA_PARTITION_MIN_LIMIT)
+```
+
+Worked through, on a server reporting 4,000 open files with 1,000 tables already present and seven fact tables to partition:
+
+```
+spare  = 4000 - 1000            = 3000
+budget = 3000 / 2 / 7           = 214 partitions per fact table
+```
+
+The division by `OWA_PARTITION_BUDGET_RESERVE` (2 by default) is why only *half* the spare capacity is claimed: the reading is a snapshot of a shared resource, every other table draws on the same cap, and schemas grow. Taking all of it would be planning for a server that no longer exists by the time the partitions do.
+
+Dividing by the number of fact tables is because they are partitioned together — a budget one table could afford alone is not one seven of them can.
+
+Two ways this does not apply. If the driver cannot report `innodb_open_files`, a fixed default is used instead and the message says so. If `OWA_PARTITION_MAX_PARTITIONS` is set, that number is used verbatim and none of the above runs.
+
+**When a plan exceeds it**, the command refuses and shows its arithmetic:
+
+```
+owa_session: refusing to create 500 partitions (limit 214 -- 3000 spare
+open-file slots on this server, 1/2 of them shared across 7 table(s)).
 Each partition is a file, and past the budget MySQL closes and reopens
-tablespaces under load, which slows everything on the instance. Narrow it
-with from/to, choose a coarser granularity, or re-run with force=1 if you
-have done the arithmetic.
+tablespaces under load, which slows everything on the instance. Lower
+OWA_PARTITION_DETAIL_MONTHS so less history is kept at full granularity,
+choose a coarser granularity, or set OWA_PARTITION_MAX_PARTITIONS if you
+have checked innodb_open_files yourself.
 ```
 
-Narrow the job with `from`/`to`, choose a coarser granularity, or pass `force=1` if you have checked `innodb_open_files` yourself. Exceeding the limit does not lose data — MySQL closes and reopens table files as needed — but it degrades performance for everything on the server, not just OWA.
+Exceeding the limit does not lose data — MySQL closes and reopens table files as needed — but it degrades performance for everything on the server, not just OWA. That is why the guard exists at all, and why it can be overridden by someone who has checked the number themselves.
 
 ## Configuration
 
