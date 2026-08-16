@@ -37,7 +37,9 @@ Add `dry-run=1` first to see what it would do.
 
 A range-partitioned table ends in a catch-all partition that has no upper bound. It exists because MySQL **rejects** a row that falls into no partition — without it, tracking would stop dead the day the defined range ran out.
 
-The catch-all can never be dropped by retention. Proving that a partition holds only data older than a cutoff is impossible when the partition extends to infinity and is receiving writes right now. So anything that accumulates in the catch-all is data retention cannot reclaim.
+The catch-all itself is never dropped by retention. Proving that a partition holds only data older than a cutoff is impossible when the partition extends to infinity and is receiving writes right now.
+
+That does **not** make its contents unreclaimable — it defers reclaiming them. While rows sit in the catch-all no cutoff can touch them, but the next `partition-rotate` splits the catch-all into the bounded periods those rows belong to, and then drops whichever of those periods fall outside `keep`, in the same run. So a missed maintenance window costs you disk space temporarily, not permanently.
 
 That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters: writes always land in a real bounded partition, and the periodic top-up splits an *empty* catch-all, which moves no rows.
 
@@ -55,7 +57,9 @@ This applies to every partitioned installation, including one that was partition
 
 Nothing is lost, and reporting is unaffected — but retention silently stops reclaiming anything.
 
-Once the twelve-month lead runs out, new data lands in the catch-all. It is still fully queryable and appears in reports as normal; it simply cannot be pruned. The next `partition-rotate` recovers automatically: it splits the catch-all into the periods that should have existed, MySQL redistributes every stranded row into the correct partition, and those periods become droppable again.
+Once the twelve-month lead runs out, new data lands in the catch-all. It is still fully queryable and appears in reports as normal; it simply cannot be pruned while it sits there.
+
+The next `partition-rotate` recovers automatically and in one run: it splits the catch-all into the periods that should have existed, MySQL redistributes every stranded row into the correct partition, and the drop step then removes any of those periods that are older than `keep`. Data you expected to have been deleted months ago is deleted then — it was retained longer than your policy intended, but it does come back as free space.
 
 The cost is what changes. A monthly run splits an empty catch-all in milliseconds. A run after a long gap rewrites everything that piled up, with writes blocked for the duration, so treat a long-neglected installation's first rotate as a maintenance-window job.
 
