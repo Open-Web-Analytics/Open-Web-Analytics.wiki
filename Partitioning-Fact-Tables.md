@@ -1,6 +1,8 @@
-OWA can partition its fact tables by date, which turns "delete data older than N months" from a `DELETE` over millions of rows into a metadata operation that completes in milliseconds and actually returns the space to the tablespace. It also lets report queries read only the partitions covering the reporting period instead of scanning the whole table.
+OWA's fact tables are partitioned by date. All seven of them — `owa_request`, `owa_session`, `owa_click`, `owa_domstream`, `owa_action_fact`, `owa_commerce_transaction_fact` and `owa_commerce_line_item_fact` — are split into periods on their `yyyymmdd` column.
 
-**On MySQL, new installations are partitioned automatically — there is no setting to turn it off, and nothing to enable.** What is optional is *converting an existing installation*, which never happens on its own.
+That turns "delete data older than N months" from a `DELETE` over millions of rows into a metadata operation that completes in milliseconds and actually returns the space to the tablespace. It also lets report queries read only the partitions covering the reporting period instead of scanning the whole table.
+
+**On MySQL this is how new installations are built — there is no setting to turn it off, and nothing to enable.** What is optional is *converting an existing installation*, which never happens on its own.
 
 Either way, partitioning needs a scheduled maintenance job. If you have a new installation and assume this page does not apply because you never switched anything on, see [the catch-all section](#the-catch-all-and-why-a-scheduled-job-is-required) — it applies to you first.
 
