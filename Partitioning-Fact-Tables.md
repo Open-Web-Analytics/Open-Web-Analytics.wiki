@@ -33,6 +33,8 @@ Run it in a maintenance window. It rewrites each fact table twice — once to wi
 
 Add `dry-run=1` first to see what it would do.
 
+The layout it creates is **tiered**: whole calendar years over old history, and the table's own granularity over recent history and the lead. A long-running installation would otherwise ask for one partition per month of history — over three hundred on a twenty-five year table — which no open-file budget accommodates. How much recent history stays finely partitioned is `OWA_PARTITION_DETAIL_MONTHS`, 36 by default.
+
 ## The catch-all, and why a scheduled job is required
 
 A range-partitioned table ends in a catch-all partition that has no upper bound. It exists because MySQL **rejects** a row that falls into no partition — without it, tracking would stop dead the day the defined range ran out.
@@ -54,6 +56,14 @@ This applies to every partitioned installation, including one that was partition
 ```
 
 `partition-rotate` does both halves of the policy — it adds the periods ahead and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
+
+**To retain everything, omit `keep`:**
+
+```bash
+0 4 1 * *  /path/to/php /path/to/owa/cli.php cmd=partition-rotate
+```
+
+Nothing is deleted. The lead is maintained, and old periods are merged into coarser ones — years, and runs of years if necessary — so the partition count stays within the server's budget without discarding data. Partition count stops being a reason to delete history.
 
 ### If the job stops running
 
@@ -93,10 +103,11 @@ Keeps a fixed window of data: adds the periods ahead, then drops the ones behind
 
 |Argument | Description |
 |---------|-------------|
-|`keep` | **Required.** Months of data to retain. There is no default — a parameter that discards data has to be stated. Omitting it does nothing at all. |
+|`keep` | Optional. Months of data to retain. **Omit it to retain everything** — old periods are then merged rather than dropped. There is no default: a parameter that discards data has to be stated, so nothing is deleted unless you ask. An unreadable value is refused rather than treated as absent, since the two mean opposite things. |
 |`months-ahead` | Optional, defaults to `12`. How far ahead to maintain partitions. Values below 1 are floored to 1; the lead can be shortened but not removed. |
 |`granularity` | Optional. By default each table keeps whatever granularity it already uses. |
 |`force` | Optional. Overrides the partition-count guard. |
+|`dry-run` | Optional. Reports what would be added, merged and dropped, and changes nothing. |
 
 The lead is added **before** anything is dropped. Extending is the safe half, so a run that fails partway has gained coverage rather than having discarded history and then failed to create anywhere for new data to go.
 
@@ -189,6 +200,37 @@ have done the arithmetic.
 ```
 
 Narrow the job with `from`/`to`, choose a coarser granularity, or pass `force=1` if you have checked `innodb_open_files` yourself. Exceeding the limit does not lose data — MySQL closes and reopens table files as needed — but it degrades performance for everything on the server, not just OWA.
+
+## Configuration
+
+Partitioning is shaped by constants in `owa-config.php`. These describe an installation rather than the intent of a single command, so they are not command arguments:
+
+```php
+define('OWA_PARTITION_DETAIL_MONTHS', 24);
+```
+
+|Constant | Default | Controls |
+|---------|---------|----------|
+|`OWA_PARTITION_DETAIL_MONTHS` | 36 | How much recent history keeps fine granularity. Older periods may be merged into whole years. Lower it if a table cannot fit its budget. |
+|`OWA_PARTITION_BUDGET_RESERVE` | 2 | Fraction of the server's spare open-file slots partitioning may claim, as a divisor: 2 means half. The cap is shared with every other table on the instance. |
+|`OWA_PARTITION_MIN_LIMIT` | 24 | Fewest partitions a table may be limited to, whatever the arithmetic says. |
+|`OWA_PARTITION_MAX_YEARS_PER_BLOCK` | 5 | Largest run of years that may be merged into one partition. A cap: without it, an unreachable budget would drive all of history into a single partition, which fits no better and means the whole past ages out at once. |
+|`OWA_PARTITION_MAX_PARTITIONS` | 0 | Set a per-table budget outright instead of deriving it from `innodb_open_files`. `0` derives it. |
+
+## Merging: keeping history without keeping a file per month
+
+Old periods are **merged**, never silently dropped, to stay within the budget. A table can hold decades within a modest open-file allowance:
+
+```
+p20010101   2001 .. 2002        whole years, oldest and coarsest
+p20020101   2002 .. 2003
+   ...
+p20240801   monthly, through the detail window and the lead
+```
+
+Merging is what lets partition count and retention be independent decisions. Without it, the only way back under an open-file limit is to delete history — which turns a resource constraint into a data-loss decision.
+
+If a table still exceeds its budget after everything outside the detail window has been merged, the command says so and names the remedy: lower `OWA_PARTITION_DETAIL_MONTHS`. It will not collapse all of history into one partition chasing a budget it cannot reach.
 
 ## Checking the current state
 
