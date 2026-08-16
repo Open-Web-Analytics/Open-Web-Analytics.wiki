@@ -208,6 +208,24 @@ Re-crawls tracked document (page) URLs to refresh their title and snippet attrib
 |------------------|-------------|
 |`doc`             |Optional. The id of the specific document that needs updating.|
 
+### partition-status
+
+```bash
+/path/to/php cli.php cmd=partition-status
+```
+
+Reports the partitioning state of every fact table and changes nothing: the range covered, the partition count against the open-file budget, the layout as tiers, what is in the catch-all, and how much lead is left before a rotate is due. It ends with the one thing to act on.
+
+Run it before any of the other partition commands, and again afterwards to check the result.
+
+Full detail is on [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`table`           | Optional. Report on one fact table instead of all of them.|
+
 ### partition-rotate
 
 ```bash
@@ -235,13 +253,15 @@ Full detail, including why a scheduled run matters, is on [[Partitioning Fact Ta
 /path/to/php cli.php cmd=partition-init
 ```
 
-Partitions an installation that predates the feature, and on later runs tops the lead back up. Safe to re-run. The first run rewrites every fact table, so run it in a maintenance window.
+A one-time conversion for an installation that predates the feature. It rewrites every fact table, so run it in a maintenance window.
+
+Safe to re-run, because a second run does nothing: a table that is already partitioned is reported and skipped. Maintaining it afterwards — extending the lead, merging old periods, pruning — is `partition-rotate`; changing its granularity is `partition-reorganize`.
 
 #### Arguments
 
 |Argument          | Description |
 |------------------|-------------|
-|`granularity`     | Optional. `monthly` (default), `half-month` or `quarter-month`.|
+|`granularity`     | Optional. `monthly` (default), `half-month` or `quarter-month`. Applies only to tables this run converts.|
 |`months-ahead`    | Optional, defaults to 12.|
 |`table`           | Optional. Act on one fact table instead of all of them.|
 |`--dry-run`       | Switch. Reports the plan and changes nothing.|
@@ -270,7 +290,7 @@ An ad-hoc prune. Only whole partitions are dropped, so the boundary actually rea
 /path/to/php cli.php cmd=partition-reorganize granularity=half-month
 ```
 
-Changes the granularity of existing partitions. `partition-init` and `partition-rotate` then maintain whatever they find.
+Changes the granularity of existing partitions. `partition-rotate` then maintains whatever it finds.
 
 #### Arguments
 
