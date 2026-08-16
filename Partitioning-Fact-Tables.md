@@ -31,7 +31,7 @@ To convert:
 
 Run it in a maintenance window. It rewrites each fact table twice — once to widen the primary key, once to apply the partitioning — and MySQL blocks writes for the duration. Budget roughly five seconds per million rows, per table.
 
-Add `dry-run=1` first to see what it would do.
+Add `--dry-run` first to see what it would do.
 
 The layout it creates is **tiered**: whole calendar years over old history, and the table's own granularity over recent history and the lead. A long-running installation would otherwise ask for one partition per month of history — over three hundred on a twenty-five year table — which no open-file budget accommodates. How much recent history stays finely partitioned is `OWA_PARTITION_DETAIL_MONTHS`, 36 by default.
 
@@ -91,7 +91,9 @@ So the reason to keep the job scheduled is not that something breaks if you do n
 
 ## Commands
 
-All commands accept `dry-run=1`, which reports the plan and changes nothing, and `table=owa_request` to act on a single fact table instead of all of them.
+All commands accept `--dry-run`, which reports the plan and changes nothing, and `table=owa_request` to act on a single fact table instead of all of them.
+
+Boolean arguments are switches: `--dry-run` means on, and leaving it off means off. Values still use `key=value`.
 
 ### partition-rotate
 
@@ -106,8 +108,8 @@ Keeps a fixed window of data: adds the periods ahead, then drops the ones behind
 |`keep` | Optional. Months of data to retain. **Omit it to retain everything** — old periods are then merged rather than dropped. There is no default: a parameter that discards data has to be stated, so nothing is deleted unless you ask. An unreadable value is refused rather than treated as absent, since the two mean opposite things. |
 |`months-ahead` | Optional, defaults to `12`. How far ahead to maintain partitions. Values below 1 are floored to 1; the lead can be shortened but not removed. |
 |`granularity` | Optional. By default each table keeps whatever granularity it already uses. |
-|`force` | Optional. Overrides the partition-count guard. |
-|`dry-run` | Optional. Reports what would be added, merged and dropped, and changes nothing. |
+|`--force` | Optional. Overrides the partition-count guard. |
+|`--dry-run` | Optional. Reports what would be added, merged and dropped, and changes nothing. |
 
 The lead is added **before** anything is dropped. Extending is the safe half, so a run that fails partway has gained coverage rather than having discarded history and then failed to create anywhere for new data to go.
 
@@ -123,7 +125,7 @@ Converts an unpartitioned installation, and on later runs tops the lead back up.
 |---------|-------------|
 |`granularity` | Optional. `monthly` (default for a new table), `half-month`, or `quarter-month`. Left unset, each table keeps the granularity it is already using. |
 |`months-ahead` | Optional, defaults to `12`. |
-|`force` | Optional. Overrides the partition-count guard. |
+|`--force` | Optional. Overrides the partition-count guard. |
 
 ### partition-drop
 
@@ -138,7 +140,7 @@ Prefer the period form in anything scheduled: a fixed date stops pruning the mom
 |Argument | Description |
 |---------|-------------|
 |`older-than` | **Required.** A date or a period back from today. |
-|`force` | Optional. Required to drop every historical partition at once, which is usually a mistyped cutoff. |
+|`--force` | Optional. Required to drop every historical partition at once, which is usually a mistyped cutoff. |
 
 ### partition-reorganize
 
@@ -184,7 +186,7 @@ owa_request: kept p20260101 (20260101 to 20260201) -- it also holds data on or
 
 **A cutoff later than today is treated as today.** Every bounded partition precedes such a date, so taken literally it would discard the period being written to right now. A future date is a mistyped year, not a request to throw away today's data, and the command says so rather than acting on it.
 
-**Dropping every historical partition requires `force=1`.** Collection continues either way — the current period and the catch-all always remain — but a cutoff that removes all history is more often a typo than an intent.
+**Dropping every historical partition requires `--force`.** Collection continues either way — the current period and the catch-all always remain — but a cutoff that removes all history is more often a typo than an intent.
 
 ## The partition count guard
 
