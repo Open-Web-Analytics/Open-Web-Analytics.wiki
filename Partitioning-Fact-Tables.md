@@ -1,0 +1,186 @@
+OWA can partition its fact tables by date, which turns "delete data older than N months" from a `DELETE` over millions of rows into a metadata operation that completes in milliseconds and actually returns the space to the tablespace. It also lets report queries read only the partitions covering the reporting period instead of scanning the whole table.
+
+This is optional. An installation that never enables it behaves exactly as it always has.
+
+## Requirements
+
+* MySQL. Partitioning syntax is expressed per driver; a driver that cannot partition simply leaves the feature absent, and the commands say so rather than failing.
+* The fact tables are partitioned on `yyyymmdd`, so **the primary key must contain that column**. On an existing installation the `partition-init` command widens the key from `(id)` to `(id, yyyymmdd)` for you.
+
+Partitioning does not change what OWA can read. Every row remains visible to every report regardless of which partition holds it.
+
+## New installations
+
+Fact tables are created already partitioned, covering the current month plus twelve months ahead. Nothing needs to be run and nothing needs to be configured.
+
+## Existing installations
+
+Existing installations are **not** converted automatically. There is deliberately no schema update for this: converting rewrites every fact table, which on a busy installation is minutes of I/O with writes blocked, and that should be something an administrator schedules rather than something that fires during an upgrade.
+
+To convert:
+
+```bash
+/path/to/php cli.php cmd=partition-init
+```
+
+Run it in a maintenance window. It rewrites each fact table twice — once to widen the primary key, once to apply the partitioning — and MySQL blocks writes for the duration. Budget roughly five seconds per million rows, per table.
+
+Add `dry-run=1` first to see what it would do.
+
+## The catch-all, and why a scheduled job is required
+
+A range-partitioned table ends in a catch-all partition that has no upper bound. It exists because MySQL **rejects** a row that falls into no partition — without it, tracking would stop dead the day the defined range ran out.
+
+The catch-all can never be dropped by retention. Proving that a partition holds only data older than a cutoff is impossible when the partition extends to infinity and is receiving writes right now. So anything that accumulates in the catch-all is data retention cannot reclaim.
+
+That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters: writes always land in a real bounded partition, and the periodic top-up splits an *empty* catch-all, which moves no rows.
+
+**Schedule this:**
+
+```bash
+0 4 1 * *  /path/to/php /path/to/owa/cli.php cmd=partition-rotate keep=24
+```
+
+`partition-rotate` does both halves of the policy — it adds the periods ahead and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
+
+### If the job stops running
+
+Nothing is lost, and reporting is unaffected — but retention silently stops reclaiming anything.
+
+Once the twelve-month lead runs out, new data lands in the catch-all. It is still fully queryable and appears in reports as normal; it simply cannot be pruned. The next `partition-rotate` recovers automatically: it splits the catch-all into the periods that should have existed, MySQL redistributes every stranded row into the correct partition, and those periods become droppable again.
+
+The cost is what changes. A monthly run splits an empty catch-all in milliseconds. A run after a long gap rewrites everything that piled up, with writes blocked for the duration, so treat a long-neglected installation's first rotate as a maintenance-window job.
+
+## Commands
+
+All commands accept `dry-run=1`, which reports the plan and changes nothing, and `table=owa_request` to act on a single fact table instead of all of them.
+
+### partition-rotate
+
+```bash
+/path/to/php cli.php cmd=partition-rotate keep=24
+```
+
+Keeps a fixed window of data: adds the periods ahead, then drops the ones behind. This is the command to schedule.
+
+|Argument | Description |
+|---------|-------------|
+|`keep` | **Required.** Months of data to retain. There is no default — a parameter that discards data has to be stated. Omitting it does nothing at all. |
+|`months-ahead` | Optional, defaults to `12`. How far ahead to maintain partitions. Values below 1 are floored to 1; the lead can be shortened but not removed. |
+|`granularity` | Optional. By default each table keeps whatever granularity it already uses. |
+|`force` | Optional. Overrides the partition-count guard. |
+
+The lead is added **before** anything is dropped. Extending is the safe half, so a run that fails partway has gained coverage rather than having discarded history and then failed to create anywhere for new data to go.
+
+### partition-init
+
+```bash
+/path/to/php cli.php cmd=partition-init
+```
+
+Converts an unpartitioned installation, and on later runs tops the lead back up. Safe to re-run: it does nothing if the lead is already covered.
+
+|Argument | Description |
+|---------|-------------|
+|`granularity` | Optional. `monthly` (default for a new table), `half-month`, or `quarter-month`. Left unset, each table keeps the granularity it is already using. |
+|`months-ahead` | Optional, defaults to `12`. |
+|`force` | Optional. Overrides the partition-count guard. |
+
+### partition-drop
+
+```bash
+/path/to/php cli.php cmd=partition-drop older-than=24months
+```
+
+An ad-hoc prune. `older-than` accepts a date as `yyyymmdd`, or a period back from today such as `12months`, `18m`, `2years`, `90days`.
+
+Prefer the period form in anything scheduled: a fixed date stops pruning the moment it is passed, and does so silently.
+
+|Argument | Description |
+|---------|-------------|
+|`older-than` | **Required.** A date or a period back from today. |
+|`force` | Optional. Required to drop every historical partition at once, which is usually a mistyped cutoff. |
+
+### partition-reorganize
+
+```bash
+/path/to/php cli.php cmd=partition-reorganize granularity=half-month
+```
+
+Changes granularity. `partition-reorganize` **sets** granularity; `partition-init` and `partition-rotate` then **maintain** whatever they find, so a converted table keeps its choice rather than reverting on the next scheduled run.
+
+|Argument | Description |
+|---------|-------------|
+|`granularity` | **Required.** `monthly`, `half-month`, or `quarter-month`. |
+|`from`, `to` | Optional `yyyymmdd` bounds. Converts only the periods the range touches, which is how one table can be coarse over old data and finer over recent data. |
+
+Because no partition ever crosses a month boundary, changing granularity rewrites one month at a time rather than the whole table in a single unresumable statement.
+
+## Choosing a granularity
+
+|Granularity | Cuts on | Parts per month |
+|------------|---------|-----------------|
+|`monthly` | 1st | 1 |
+|`half-month` | 1st, 16th | 2 |
+|`quarter-month` | 1st, 8th, 15th, 22nd | 4 |
+
+Granularities are named for how many parts a month is divided into, never for a duration. Months are 28 to 31 days, so any name carrying a day count would be wrong in some month — there is deliberately no `weekly`.
+
+A finer granularity buys more precise retention: you can only drop whole partitions, so `monthly` means the boundary you actually reach can be up to a month earlier than the date you asked for.
+
+It costs on the write path, though. Some lookups name a record's id rather than a date, and those cannot be pruned to a partition — they visit every one. That cost grows with the number of partitions, so a fine granularity held over years of history is measurably slower per insert than `monthly`. **`monthly` is the right default**; choose finer only if retention precision matters more than write latency.
+
+`daily` is not offered. A partition per day is a file per day, and the `yyyymmdd` index already selects rows within a period, so it bought precision at a real cost in open files.
+
+## Retention behaviour
+
+**Only whole partitions are dropped.** A partition straddling the cutoff is kept, because dropping it would remove data on or after the date you asked for. The command reports the boundary actually reached, which is usually earlier than the one requested:
+
+```
+Retention cutoff: 20260115 (from "12months").
+owa_request: dropped 2 partition(s). Data before 20260101 no longer exists.
+owa_request: kept p20260101 (20260101 to 20260201) -- it also holds data on or
+             after 20260115, so the boundary reached is 20260101.
+```
+
+**A cutoff later than today is treated as today.** Every bounded partition precedes such a date, so taken literally it would discard the period being written to right now. A future date is a mistyped year, not a request to throw away today's data, and the command says so rather than acting on it.
+
+**Dropping every historical partition requires `force=1`.** Collection continues either way — the current period and the catch-all always remain — but a cutoff that removes all history is more often a typo than an intent.
+
+## The partition count guard
+
+Every partition is a file, and MySQL caps how many table files it keeps open at once through `innodb_open_files`, a limit shared with every other table on the server. Where that limit can be read, OWA derives a budget from what is actually left and refuses a plan that would exceed it, naming its arithmetic:
+
+```
+owa_session: refusing to create 500 partitions (limit 180 -- 2900 spare
+open-file slots on this server, half of them shared across 8 table(s)).
+Each partition is a file, and past the budget MySQL closes and reopens
+tablespaces under load, which slows everything on the instance. Narrow it
+with from/to, choose a coarser granularity, or re-run with force=1 if you
+have done the arithmetic.
+```
+
+Narrow the job with `from`/`to`, choose a coarser granularity, or pass `force=1` if you have checked `innodb_open_files` yourself. Exceeding the limit does not lose data — MySQL closes and reopens table files as needed — but it degrades performance for everything on the server, not just OWA.
+
+## Checking the current state
+
+```sql
+SELECT TABLE_NAME, COUNT(*) AS partitions,
+       MIN(PARTITION_DESCRIPTION) AS oldest_boundary,
+       MAX(PARTITION_ORDINAL_POSITION) AS last
+FROM information_schema.PARTITIONS
+WHERE TABLE_SCHEMA = DATABASE() AND PARTITION_NAME IS NOT NULL
+GROUP BY TABLE_NAME;
+```
+
+To see whether the lead is healthy, check how much data is sitting in the catch-all. In normal operation it should be empty:
+
+```sql
+SELECT COUNT(*) FROM owa_request PARTITION (pmax);
+```
+
+A non-zero count means the lead has run out and retention can no longer reach recent data. Run `partition-rotate` to recover.
+
+## A note for developers
+
+Fact rows are sometimes fetched by id rather than by date, and such a query cannot prune to a partition. Do **not** "optimise" one by adding the current event's date to the `WHERE` clause: a session keeps the date it was created on for its whole life, so a session running past midnight would be looked for in the wrong partition, not found, and duplicated. Where a bound is available it must come from the row's own stored date, and the query must fall back to an unbounded lookup if the bounded one finds nothing.
