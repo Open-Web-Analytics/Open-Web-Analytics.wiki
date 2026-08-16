@@ -6,11 +6,23 @@ The CLI interface relies on the security of your filesystem for access control s
 
 ## Invoking the CLI
 
-The CLI is invoked as a PHP script on the command line. Arguments are passed name/value pairs. The argument <code>cmd</code> must be present and contain a valid command name.
+The CLI is invoked as a PHP script on the command line. The argument <code>cmd</code> must be present and contain a valid command name.
 
 ```bash
 /path/to/php /path/to/owa/cli.php cmd=command_name arg1=bar
 ```
+
+### Argument syntax
+
+Arguments that take a **value** are written `key=value`. A leading `--` is optional, so `--keep=24` and `keep=24` are the same.
+
+Arguments that are **switches** are written `--switch`, and mean "on" by being present. There is no need to write `--dry-run=0`; leave the switch off instead.
+
+```bash
+cli.php cmd=partition-rotate keep=24 --dry-run
+```
+
+An argument that is neither — a bare word with no `=` and no leading `--` — is rejected, since it is almost always a value whose key was forgotten.
 
 ## Commands
 
@@ -28,10 +40,10 @@ This command is used to apply the latest database schema updates to OWA when you
 
 |Argument          | Description |
 |------------------|-------------|
-|`listpending`     | Lists the updates that need to be applied but does ''not'' apply them.|
+|`--listpending`   | Switch. Lists the updates that need to be applied but does *not* apply them.|
 |`apply`           | Applies a specific update package. Takes a concatenated string consisting of a module name and sequence number of the update that you want to apply (e.g. `apply=base.006`).|
-|`rollback`        | Un-applies a specific update package. Takes a concatenated string consisting of a module name and sequence number of the update that you want to rolback (e.g. `rollback=base.006`).|
-|`--force`         | Optional. This optional flag will force OWA to apply the update even if it thinks i's already applied.|
+|`rollback`        | Un-applies a specific update package. Takes a concatenated string consisting of a module name and sequence number of the update that you want to roll back (e.g. `rollback=base.006`).|
+|`--force`         | Switch. Applies the update even if OWA believes it has already been applied. Use with `apply`.|
 
 ### add-site
 
@@ -195,6 +207,80 @@ Re-crawls tracked document (page) URLs to refresh their title and snippet attrib
 |Argument          | Description |
 |------------------|-------------|
 |`doc`             |Optional. The id of the specific document that needs updating.|
+
+### partition-rotate
+
+```bash
+/path/to/php cli.php cmd=partition-rotate keep=24
+```
+
+Maintains the fact tables' date partitioning: creates the periods ahead, merges old ones to stay within the server's open-file budget, and — if `keep` is given — drops periods outside the retention window. This is the command to schedule; the others are for one-off work.
+
+Full detail, including why a scheduled run matters, is on [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`keep`            | Optional. Months of data to retain. **Omit it to retain everything** — old periods are then merged rather than dropped. Nothing is deleted unless you ask.|
+|`months-ahead`    | Optional, defaults to 12. How far ahead to maintain partitions.|
+|`granularity`     | Optional. By default each table keeps the granularity it already uses.|
+|`table`           | Optional. Act on one fact table instead of all of them.|
+|`--dry-run`       | Switch. Reports what would be added, merged and dropped, and changes nothing.|
+|`--force`         | Switch. Overrides the partition-count guard.|
+
+### partition-init
+
+```bash
+/path/to/php cli.php cmd=partition-init
+```
+
+Partitions an installation that predates the feature, and on later runs tops the lead back up. Safe to re-run. The first run rewrites every fact table, so run it in a maintenance window.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`granularity`     | Optional. `monthly` (default), `half-month` or `quarter-month`.|
+|`months-ahead`    | Optional, defaults to 12.|
+|`table`           | Optional. Act on one fact table instead of all of them.|
+|`--dry-run`       | Switch. Reports the plan and changes nothing.|
+|`--force`         | Switch. Overrides the partition-count guard.|
+
+### partition-drop
+
+```bash
+/path/to/php cli.php cmd=partition-drop older-than=24months
+```
+
+An ad-hoc prune. Only whole partitions are dropped, so the boundary actually reached is usually earlier than the date requested, and the command reports it.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`older-than`      | Required. A date as `yyyymmdd`, or a period back from today such as `12months`, `18m`, `2years`, `90days`. Prefer the period form in anything scheduled.|
+|`table`           | Optional. Act on one fact table instead of all of them.|
+|`--dry-run`       | Switch. Reports what would be dropped and changes nothing.|
+|`--force`         | Switch. Required to drop every historical partition at once.|
+
+### partition-reorganize
+
+```bash
+/path/to/php cli.php cmd=partition-reorganize granularity=half-month
+```
+
+Changes the granularity of existing partitions. `partition-init` and `partition-rotate` then maintain whatever they find.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`granularity`     | Required. `monthly`, `half-month` or `quarter-month`.|
+|`from`, `to`      | Optional `yyyymmdd` bounds. Converts only the periods the range touches.|
+|`table`           | Optional. Act on one fact table instead of all of them.|
+|`--dry-run`       | Switch. Reports the plan and changes nothing.|
+|`--force`         | Switch. Overrides the partition-count guard.|
 
 ### reset-secrets
 ```bash
