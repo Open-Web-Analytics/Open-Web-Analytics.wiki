@@ -17,6 +17,14 @@ Partitioning does not change what OWA can read. Every row remains visible to eve
 
 Fact tables are created already partitioned, covering the current month plus twelve months ahead — thirteen partitions per fact table, plus the catch-all. Nothing needs to be run and nothing needs to be configured to get this; it is not opt-in and there is no setting that disables it.
 
+To see where any installation stands at any time:
+
+```bash
+/path/to/php cli.php cmd=partition-status
+```
+
+That command changes nothing, and is the quickest way to answer "is this partitioned, and is it healthy". See [partition-status](#partition-status).
+
 The one thing a new installation *does* need is the scheduled job below. Twelve months of lead ships with the tables, so nothing goes wrong for a year — which is exactly why it is easy to forget.
 
 ## Existing installations
@@ -28,6 +36,8 @@ To convert:
 ```bash
 /path/to/php cli.php cmd=partition-init
 ```
+
+`partition-init` is a **one-time conversion**. Run it a second time and it reports what it finds and stops — from then on, `partition-rotate` is the command that keeps the layout in shape.
 
 Run it in a maintenance window. It rewrites each fact table twice — once to widen the primary key, once to apply the partitioning — and MySQL blocks writes for the duration. Budget roughly five seconds per million rows, per table.
 
@@ -95,6 +105,38 @@ All commands accept `--dry-run`, which reports the plan and changes nothing, and
 
 Boolean arguments are switches: `--dry-run` means on, and leaving it off means off. Values still use `key=value`.
 
+### partition-status
+
+```bash
+/path/to/php cli.php cmd=partition-status
+```
+
+Reports the state of every fact table and changes nothing. This is the command to run first, and the one to run after any of the others to check the result.
+
+|Argument | Description |
+|---------|-------------|
+|`table` | Optional. Report on one fact table rather than all of them. |
+
+It reports, per table: how many partitions there are and what share of the open-file budget they are, the range they cover, the granularity new periods will be cut at, the **layout as tiers**, what is in the catch-all, and how much lead is left. It closes with the one thing to act on — a table that has run out of lead, a table that is not partitioned yet, or the date the shortest lead expires.
+
+```
+owa_session: 41 partitions (40 bounded + catch-all), 19% of budget.
+  covers        2006-01-01 to 2027-10-01
+  granularity   half-month -- what new periods will be cut at
+  5 years       3 partitions, 2006-01-01 to 2021-01-01
+  1 year        4 partitions, 2021-01-01 to 2025-01-01
+  monthly       9 partitions, 2025-01-01 to 2025-10-01
+  half-month    24 partitions, 2025-10-01 to 2027-10-01
+  catch-all     pmax, empty -- every row is in a dated partition.
+  lead          26 partitions ahead, through 2027-10-01 -- 411 days from today.
+```
+
+**Why tiers rather than one granularity.** A table that has been rotated for a while is not one granularity: the recent months are cut at the granularity in force, and older ones have been merged into blocks of months or years to stay inside the budget. Reporting a single word for the table above would either claim fifteen-year-old data is available at half-month resolution or claim this month's is not. Each run of partitions covering the same length of time is listed with the span it covers, so both ends are visible.
+
+The `granularity` line is separate from the tiers, and is the **head**: what `partition-rotate` will cut new periods at. That is inferred from the most recent month, so a coarsened tail never changes it.
+
+The catch-all is counted by reading the partition, not the InnoDB row estimate — the estimate is zero on a freshly loaded table, and whether real data has collected outside the dated partitions is the whole question. Everything else is read from metadata, so the command is cheap to run on a busy installation.
+
 ### partition-rotate
 
 ```bash
@@ -119,12 +161,15 @@ The lead is added **before** anything is dropped. Extending is the safe half, so
 /path/to/php cli.php cmd=partition-init
 ```
 
-Converts an unpartitioned installation, and on later runs tops the lead back up. Safe to re-run: it does nothing if the lead is already covered.
+A **one-time conversion**. It partitions the fact tables that are not partitioned yet, and reports and skips the ones that already are.
+
+It is safe to re-run, because a second run does nothing. It deliberately does not maintain a table it has already converted: topping the lead up and coarsening the tail is exactly what `partition-rotate` does, and applying a `granularity` on a later run would convert only the periods being added and leave the rest as they were — a silent, partial reorganisation that leaves one table holding two granularities. One job each: **init** sets a table up, **rotate** keeps it in shape, **reorganize** changes its granularity.
 
 |Argument | Description |
 |---------|-------------|
-|`granularity` | Optional. `monthly` (default for a new table), `half-month`, or `quarter-month`. Left unset, each table keeps the granularity it is already using. |
+|`granularity` | Optional. `monthly` (default), `half-month`, or `quarter-month`. Applies only to tables being converted by this run. |
 |`months-ahead` | Optional, defaults to `12`. |
+|`table` | Optional. Convert one fact table rather than all of them. |
 |`--force` | Optional. Overrides the partition-count guard. |
 
 ### partition-drop
@@ -148,7 +193,7 @@ Prefer the period form in anything scheduled: a fixed date stops pruning the mom
 /path/to/php cli.php cmd=partition-reorganize granularity=half-month
 ```
 
-Changes granularity. `partition-reorganize` **sets** granularity; `partition-init` and `partition-rotate` then **maintain** whatever they find, so a converted table keeps its choice rather than reverting on the next scheduled run.
+Changes granularity. `partition-reorganize` **sets** granularity; `partition-rotate` then **maintains** whatever it finds, so a converted table keeps its choice rather than reverting on the next scheduled run.
 
 |Argument | Description |
 |---------|-------------|
@@ -284,6 +329,8 @@ SELECT COUNT(*) FROM owa_request PARTITION (pmax);
 ```
 
 A non-zero count means the lead has run out and retention can no longer reach recent data. Run `partition-rotate` to recover.
+
+`cmd=partition-status` answers both of those, for every fact table, without the SQL.
 
 ## A note for developers
 
