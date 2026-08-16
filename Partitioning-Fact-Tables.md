@@ -1,6 +1,8 @@
 OWA can partition its fact tables by date, which turns "delete data older than N months" from a `DELETE` over millions of rows into a metadata operation that completes in milliseconds and actually returns the space to the tablespace. It also lets report queries read only the partitions covering the reporting period instead of scanning the whole table.
 
-This is optional. An installation that never enables it behaves exactly as it always has.
+**On MySQL, new installations are partitioned automatically — there is no setting to turn it off, and nothing to enable.** What is optional is *converting an existing installation*, which never happens on its own.
+
+Either way, partitioning needs a scheduled maintenance job. If you have a new installation and assume this page does not apply because you never switched anything on, see [the catch-all section](#the-catch-all-and-why-a-scheduled-job-is-required) — it applies to you first.
 
 ## Requirements
 
@@ -11,7 +13,9 @@ Partitioning does not change what OWA can read. Every row remains visible to eve
 
 ## New installations
 
-Fact tables are created already partitioned, covering the current month plus twelve months ahead. Nothing needs to be run and nothing needs to be configured.
+Fact tables are created already partitioned, covering the current month plus twelve months ahead — thirteen partitions per fact table, plus the catch-all. Nothing needs to be run and nothing needs to be configured to get this; it is not opt-in and there is no setting that disables it.
+
+The one thing a new installation *does* need is the scheduled job below. Twelve months of lead ships with the tables, so nothing goes wrong for a year — which is exactly why it is easy to forget.
 
 ## Existing installations
 
@@ -34,6 +38,8 @@ A range-partitioned table ends in a catch-all partition that has no upper bound.
 The catch-all can never be dropped by retention. Proving that a partition holds only data older than a cutoff is impossible when the partition extends to infinity and is receiving writes right now. So anything that accumulates in the catch-all is data retention cannot reclaim.
 
 That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters: writes always land in a real bounded partition, and the periodic top-up splits an *empty* catch-all, which moves no rows.
+
+This applies to every partitioned installation, including one that was partitioned automatically at install time and has never had a partitioning command run against it.
 
 **Schedule this:**
 
