@@ -57,7 +57,9 @@ This applies to every partitioned installation, including one that was partition
 
 ### If the job stops running
 
-Two separate things happen, and it is worth keeping them apart, because only one of them is about the catch-all.
+**If you do not run it regularly, it will be expensive when you do.** That is the whole consequence. Nothing breaks, no data is lost, reports are unaffected, and writes keep succeeding.
+
+Two things happen, and it is worth keeping them apart, because only one of them is about the catch-all.
 
 **1. No retention happens.** Nothing is dropped, so disk is never reclaimed and data outlives whatever window `keep` describes. That is not a partitioning behaviour at all — it is simply what happens when the command that deletes old data does not run, and it would be equally true of any pruning mechanism. It has nothing to do with the catch-all; an installation with a hundred years of lead would be in exactly the same position.
 
