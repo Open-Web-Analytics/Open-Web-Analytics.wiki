@@ -65,6 +65,8 @@ This applies to every partitioned installation, including one that was partition
 0 4 1 * *  /path/to/php /path/to/owa/cli.php cmd=partition-rotate keep=24
 ```
 
+Since the job scheduler landed, `partition-rotate` is registered as a scheduled job and runs monthly from the single `cmd=schedule-run` cron entry — see [[Scheduled Jobs|Scheduled-Jobs]]. It ships with **no** `keep`, so nothing is deleted until you add one in `OWA_SCHEDULED_JOBS`. If you already have a standalone `partition-rotate` crontab line, remove it: the job lock does not cover a command you run yourself, so both would run.
+
 `partition-rotate` does both halves of the policy — it adds the periods ahead and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
 
 **To retain everything, omit `keep`:**

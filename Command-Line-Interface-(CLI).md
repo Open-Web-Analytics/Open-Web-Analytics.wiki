@@ -208,6 +208,44 @@ Re-crawls tracked document (page) URLs to refresh their title and snippet attrib
 |------------------|-------------|
 |`doc`             |Optional. The id of the specific document that needs updating.|
 
+### schedule-run
+
+```bash
+/path/to/php cli.php cmd=schedule-run
+```
+
+Runs whatever scheduled jobs are due. **This is the one command that belongs in cron**, and the only one:
+
+```
+* * * * * php /path/to/owa/cli.php cmd=schedule-run
+```
+
+A tick with nothing due is silent and writes nothing. Full detail on [[Scheduled Jobs|Scheduled-Jobs]].
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`job`             | Optional. Act on one job instead of all of them.|
+|`--dry-run`       | Switch. Reports what would run and changes nothing.|
+|`--force`         | Switch. With `job=`, runs it now regardless of its schedule.|
+|`--force-release` | Switch. With `job=`, drops a lock left by a process that died.|
+|`--prune-orphans` | Switch. Forgets state for jobs that are no longer registered.|
+
+### schedule-status
+
+```bash
+/path/to/php cli.php cmd=schedule-status
+```
+
+Reports what the scheduler is doing and changes nothing: every registered job, its schedule and where that came from, when it last ran and with what arguments, when it is next due, and — when a job is not running — which of the possible causes applies, down to naming a missing cron entry.
+
+Full detail on [[Scheduled Jobs|Scheduled-Jobs]].
+
+#### Arguments
+
+None.
+
 ### partition-status
 
 ```bash
