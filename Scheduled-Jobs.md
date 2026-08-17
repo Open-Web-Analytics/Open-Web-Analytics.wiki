@@ -37,7 +37,7 @@ The cost is small: a tick that finds nothing due costs one OWA boot, measured at
 about 66ms, and does **no** database writes. A full day is roughly 95 seconds of
 CPU.
 
-## What runs out of the box
+## What runs by default
 
 Exactly one job:
 
@@ -61,12 +61,12 @@ Define `OWA_SCHEDULED_JOBS` in `owa-config.php`. It is a single array keyed by
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
 
-    // Retune a job the release registered: keep its @monthly schedule, and add
+    // Retune a job OWA registers: keep its @monthly schedule, and add
     // a two-year retention window. THIS is how an installation opts into
     // deleting old data.
     'partition-rotate' => array( 'params' => array( 'keep' => 24 ) ),
 
-    // Add a job the release does not register. New entries need both a
+    // Add a job OWA does not register. New entries need both a
     // 'command' and a 'schedule'.
     'drain-queue' => array(
         'command'  => 'processEventQueue',
@@ -83,7 +83,7 @@ define( 'OWA_SCHEDULED_JOBS', array(
 ) );
 ```
 
-Turning a shipped job off is a schedule like any other — but note it is the same
+Turning a built-in job off is a schedule like any other — but note it is the same
 key, so it replaces the entry above rather than joining it:
 
 ```php
@@ -94,7 +94,7 @@ Three keys, all optional on an existing job:
 
 | key | meaning |
 |---|---|
-| `command` | the CLI command to run. Required for a job the code did not register. |
+| `command` | the CLI command to run. Required for a job OWA does not register itself. |
 | `schedule` | a cron expression, an `@` alias, or `off`. Required for a new job. |
 | `params` | arguments passed to the command, exactly as on the command line. |
 
@@ -106,8 +106,8 @@ else stays monthly. The name is what `schedule-status` prints and what
 
 ### Overrides are per key
 
-Giving only `params` keeps the shipped schedule. Giving only `schedule` keeps the
-shipped arguments. You never have to restate a value you did not mean to change —
+Giving only `params` keeps the registered schedule. Giving only `schedule` keeps
+the registered arguments. You never have to restate a value you did not mean to change —
 restating values is how configuration drifts away from the code.
 
 ### What happens to a bad entry
