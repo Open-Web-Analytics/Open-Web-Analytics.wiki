@@ -39,7 +39,7 @@ To convert:
 
 `partition-init` is a **one-time conversion**. Run it a second time and it reports what it finds and stops — from then on, the scheduled `partition-rotate` job keeps the layout in shape. Make sure the job scheduler's cron entry is in place before or shortly after converting, or the lead you just created is the only lead you will ever have.
 
-Run it in a maintenance window. It rewrites each fact table twice — once to widen the primary key, once to apply the partitioning — and MySQL blocks writes for the duration. Budget roughly five seconds per million rows, per table.
+Run it in a maintenance window. It rewrites each fact table twice: once to widen the primary key, once to apply the partitioning. MySQL blocks writes for the duration of this operation. Budget roughly five seconds per million rows, per table.
 
 Add `--dry-run` first to see what it would do.
 
@@ -51,23 +51,21 @@ A range-partitioned table ends in a catch-all partition that has no upper bound.
 
 The catch-all itself is never dropped by retention. Proving that a partition holds only data older than a cutoff is impossible when the partition extends to infinity and is receiving writes right now.
 
-That does **not** make its contents unreclaimable — it defers reclaiming them. While rows sit in the catch-all no cutoff can touch them, but the next `partition-rotate` splits the catch-all into the bounded periods those rows belong to, and then drops whichever of those periods fall outside `keep`, in the same run.
+That does **not** make its contents unreclaimable. While rows sit in the catch-all no cutoff can touch them, but the next `partition-rotate` splits the catch-all into the bounded periods those rows belong to, and then drops whichever of those periods fall outside `keep`, in the same run.
 
 So the catch-all costs you one thing: the run that eventually clears it is proportional to what accumulated, rather than being the near-instant split of an empty partition. It does not cost you data, reports, or writes. See [If the job stops running](#if-the-job-stops-running).
 
-That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters: writes always land in a real bounded partition, and the periodic top-up splits an *empty* catch-all, which moves no rows.
+That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters. It you are running that job regularly writes always land in a real bounded partition.
 
-This applies to every partitioned installation, including one that was partitioned automatically at install time and has never had a partitioning command run against it.
-
-**This is already scheduled.** `partition-rotate` is registered as a job and runs monthly. You do not write a crontab line for it — you write the one line the job scheduler itself needs, and it dispatches this job and every other:
+**This is already scheduled.** `partition-rotate` is registered as a job and runs monthly. You do not write a crontab line for it — you write the one line the job scheduler itself needs, and it takes care of dispatching this job and every other:
 
 ```bash
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-That single entry is the whole setup; see [[Scheduled Jobs|Scheduled-Jobs]]. Until it exists nothing rotates, and because a scheduler that is not running produces no output, OWA says so at the top of every admin page rather than leaving you to notice.
+That single entry is the whole setup; see [[Scheduled Jobs|Scheduled-Jobs]]. Until it exists no partitions rotates. OWA will remind you of this on the top of every admin page.
 
-**By default nothing is deleted.** The job is registered with no `keep`, so it maintains the lead and merges old periods into coarser ones — years, and runs of years if necessary — keeping the partition count inside the server's budget without discarding data. Partition count stops being a reason to delete history.
+**By default nothing is deleted.** The default partition-rotate job is registered with no `keep` param, so it merges old periods into coarser ones — years, and then groups of years if necessary — keeping the partition count inside the server's budget without discarding data. Partition count stops being a reason to delete history.
 
 **Retention is opt-in**, and it is a line of configuration rather than a second cron entry. To keep two years, in `owa-config.php`:
 
@@ -77,21 +75,17 @@ define( 'OWA_SCHEDULED_JOBS', array(
 ) );
 ```
 
-`partition-rotate` does both halves of the policy — it adds the periods ahead and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
-
-If you already maintain a standalone `partition-rotate` crontab line, remove it. The job lock does not cover a command you run yourself, so both would run.
+`partition-rotate` does both halves of the policy — it adds need future partions (up to 12 months ahead) and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
 
 ### If the job stops running
 
-**If you do not run it regularly, it will be expensive when you do.** That is the whole consequence. Nothing breaks, no data is lost, reports are unaffected, and writes keep succeeding.
+**If partition-rotate is not runregularly, it will be expensive when you do.** That is the whole consequence. Nothing breaks without it and  no data is lost, reports are unaffected, and writes keep succeeding. But there are two externalities worth clearly stating:
 
-Two things happen, and it is worth keeping them apart, because only one of them is about the catch-all.
+**1. No retention happens.** Nothing is dropped, so disk is never reclaimed and data outlives whatever window `keep` describes. That is not a partitioning issue — it is simply what happens when the command that deletes old data does not run, and it would be equally true of any pruning mechanism.
 
-**1. No retention happens.** Nothing is dropped, so disk is never reclaimed and data outlives whatever window `keep` describes. That is not a partitioning behaviour at all — it is simply what happens when the command that deletes old data does not run, and it would be equally true of any pruning mechanism. It has nothing to do with the catch-all; an installation with a hundred years of lead would be in exactly the same position.
+**2. The catch-all partition fills, and the next run gets expensive.** This is the part that *is* about the catch-all, and it is the only part.
 
-**2. The catch-all fills, and the next run gets expensive.** This is the part that *is* about the catch-all, and it is the only part.
-
-Once the twelve-month lead runs out, new data lands there. It is written normally, queried normally, and appears in reports normally — nothing breaks and nothing is lost. Queries do not even get slow in the way you might expect, because the bounded partitions still exist and still prune, so a report for a recent period reads the catch-all alone rather than the whole table. Measured on a 37,000-row table with 36 months of history, a "last 30 days" query took:
+Once the twelve-month lead set of partitions runs out, new data lands in the catch-all partition. It is written normally, queried normally, and appears in reports normally — nothing breaks and nothing is lost. Queries do not even get slow in the way you might expect, because the bounded partitions still exist and still prune when Mysql plans queries, meaning a report for a recent period reads the catch-all alone rather than the whole table. Measured on a 37,000-row table with 36 months of history, a "last 30 days" query took:
 
 |Table state | Query |
 |------------|-------|
@@ -99,9 +93,9 @@ Once the twelve-month lead runs out, new data lands there. It is written normall
 |Partitioned, catch-all filled with 8 months | 0.74 ms |
 |Partitioned and maintained | 0.71 ms |
 
-A neglected installation is still faster than one that was never partitioned. It degrades toward that floor rather than past it.
+A neglected installation is still faster than one that was never partitioned but its performance will degrades toward that floor.
 
-The cost is deferred to the next `partition-rotate`. On schedule, that run splits an *empty* catch-all: it moves no rows and takes milliseconds. After a long gap it rewrites everything that piled up, and MySQL blocks writes on the table while it does. Nothing is lost either way — the rows are redistributed into the periods they belong to, and the drop step then removes any that fall outside `keep`, in the same run.
+The cost is deferred to the next `partition-rotate` job which will split the catch-all into proper partitions. An empty catch-all moves no rows and takes milliseconds but if it's filled up with month os data then it has to rewrite everything that has piled up. MySQL blocks writes on the table while it does that so it's best not ot let it build up! `partition-rotate` will does all the necessary actions. It will create new partitions where necessary, redistribute rows into the partition periods they belong to, and drop any partitions that fall outside any `keep` period.
 
 So the reason to keep the job scheduled is not that something breaks if you do not. It is that running it monthly costs a few unnoticed milliseconds, and running it once a year costs a maintenance window.
 
@@ -141,7 +135,7 @@ owa_session: 41 partitions (40 bounded + catch-all), 19% of budget.
 
 The `granularity` line is separate from the tiers, and is the **head**: what `partition-rotate` will cut new periods at. That is inferred from the most recent month, so a coarsened tail never changes it.
 
-The catch-all is counted by reading the partition, not the InnoDB row estimate — the estimate is zero on a freshly loaded table, and whether real data has collected outside the dated partitions is the whole question. Everything else is read from metadata, so the command is cheap to run on a busy installation.
+The catch-all is counted by reading the partition and everything else is read from metadata, so the command is cheap to run on a busy installation.
 
 ### partition-rotate
 
@@ -222,9 +216,9 @@ A finer granularity buys more precise retention: you can only drop whole partiti
 
 It costs on the write path, though. Some lookups name a record's id rather than a date, and those cannot be pruned to a partition — they visit every one. That cost grows with the number of partitions, so a fine granularity held over years of history is measurably slower per insert than `monthly`. **`monthly` is the right default**; choose finer only if retention precision matters more than write latency.
 
-`daily` is not offered. A partition per day is a file per day, and the `yyyymmdd` index already selects rows within a period, so it bought precision at a real cost in open files.
+`daily` is not offered. A partition per day is a file per day, and the `yyyymmdd` index already selects rows within a period.
 
-## Retention behaviour
+## Retention behavior
 
 **Only whole partitions are dropped.** A partition straddling the cutoff is kept, because dropping it would remove data on or after the date you asked for. The command reports the boundary actually reached, which is usually earlier than the one requested:
 
