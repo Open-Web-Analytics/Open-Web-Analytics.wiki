@@ -2,9 +2,9 @@ OWA's fact tables are partitioned by date. All seven of them — `owa_request`, 
 
 Partitioning is essential for performance on two fronts: data retention and reporting. Deleting data that is older than N months completes in milliseconds regardless of the number of rows in the database. Partitioning also lets report queries read only the partitions covering the reporting period instead of scanning the whole table.
 
-Default installed that use MySQL have partitoning  turned on by default. **There is no setting to turn it off.** Existing installations prior to the release of partitioning can *converting their existing database* at their convenience using a special CLI command (see below).
+Installations running MySQL are partitioned by default. **There is no setting to turn it off, and nothing to enable.** An installation that predates partitioning is not converted automatically, but it can *convert its existing database* at any time with a one-time CLI command (see [Existing installations](#existing-installations)).
 
-Partitioning requires periodic maintenance in order to create new partitions, otherwise performance will degrade. OWA now ships with a default scheduled maintenance job that performs this task for you each month but it requires you enable the new job scheduler cron. If you have a new installation and assume this page does not apply because you never switched anything on, see [the catch-all section](#the-catch-all-and-why-a-scheduled-job-is-required).
+Partitioning requires periodic maintenance to keep partitions ahead of incoming data, otherwise performance degrades. OWA registers that maintenance as a scheduled job -- `partition-rotate`, monthly -- so there is nothing to schedule by hand. What it does need is the job scheduler's single cron entry, without which no job runs at all: see [[Scheduled Jobs|Scheduled-Jobs]]. If you have a new installation and assume this page does not apply because you never switched anything on, see [the catch-all section](#the-catch-all-and-why-a-scheduled-job-is-required).
 
 ## Requirements
 
@@ -25,7 +25,7 @@ To see where any installation stands at any time:
 
 That command is the quickest way to answer "is this partitioned, and is it healthy". See [partition-status](#partition-status).
 
-The one thing a new installation *does* need is the scheduled job below. Twelve months of lead ships with the tables, so nothing goes wrong for a year — which is exactly why it is easy to forget.
+The one thing a new installation *does* need is the job scheduler's cron entry. `partition-rotate` is already registered to run monthly, but nothing dispatches it until that entry exists. Twelve months of lead ships with the tables, so nothing goes wrong for a year — which is exactly why it is easy to forget. Until the entry is in place, OWA says so at the top of every admin page.
 
 ## Existing installations
 
@@ -37,7 +37,7 @@ To convert:
 /path/to/php cli.php cmd=partition-init
 ```
 
-`partition-init` is a **one-time conversion**. Run it a second time and it reports what it finds and stops — from then on, `partition-rotate` is the command that keeps the layout in shape.
+`partition-init` is a **one-time conversion**. Run it a second time and it reports what it finds and stops — from then on, the scheduled `partition-rotate` job keeps the layout in shape. Make sure the job scheduler's cron entry is in place before or shortly after converting, or the lead you just created is the only lead you will ever have.
 
 Run it in a maintenance window. It rewrites each fact table twice — once to widen the primary key, once to apply the partitioning — and MySQL blocks writes for the duration. Budget roughly five seconds per million rows, per table.
 
@@ -59,23 +59,27 @@ That is why partitions are maintained **twelve months ahead** of today, and why 
 
 This applies to every partitioned installation, including one that was partitioned automatically at install time and has never had a partitioning command run against it.
 
-**Schedule this:**
+**This is already scheduled.** `partition-rotate` is registered as a job and runs monthly. You do not write a crontab line for it — you write the one line the job scheduler itself needs, and it dispatches this job and every other:
 
 ```bash
-0 4 1 * *  /path/to/php /path/to/owa/cli.php cmd=partition-rotate keep=24
+* * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-Since the job scheduler landed, `partition-rotate` is registered as a scheduled job and runs monthly from the single `cmd=schedule-run` cron entry — see [[Scheduled Jobs|Scheduled-Jobs]]. It ships with **no** `keep`, so nothing is deleted until you add one in `OWA_SCHEDULED_JOBS`. If you already have a standalone `partition-rotate` crontab line, remove it: the job lock does not cover a command you run yourself, so both would run.
+That single entry is the whole setup; see [[Scheduled Jobs|Scheduled-Jobs]]. Until it exists nothing rotates, and because a scheduler that is not running produces no output, OWA says so at the top of every admin page rather than leaving you to notice.
+
+**By default nothing is deleted.** The job is registered with no `keep`, so it maintains the lead and merges old periods into coarser ones — years, and runs of years if necessary — keeping the partition count inside the server's budget without discarding data. Partition count stops being a reason to delete history.
+
+**Retention is opt-in**, and it is a line of configuration rather than a second cron entry. To keep two years, in `owa-config.php`:
+
+```php
+define( 'OWA_SCHEDULED_JOBS', array(
+    'partition-rotate' => array( 'params' => array( 'keep' => 24 ) ),
+) );
+```
 
 `partition-rotate` does both halves of the policy — it adds the periods ahead and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
 
-**To retain everything, omit `keep`:**
-
-```bash
-0 4 1 * *  /path/to/php /path/to/owa/cli.php cmd=partition-rotate
-```
-
-Nothing is deleted. The lead is maintained, and old periods are merged into coarser ones — years, and runs of years if necessary — so the partition count stays within the server's budget without discarding data. Partition count stops being a reason to delete history.
+If you already maintain a standalone `partition-rotate` crontab line, remove it. The job lock does not cover a command you run yourself, so both would run.
 
 ### If the job stops running
 
@@ -145,7 +149,7 @@ The catch-all is counted by reading the partition, not the InnoDB row estimate �
 /path/to/php cli.php cmd=partition-rotate keep=24
 ```
 
-Keeps a fixed window of data: adds the periods ahead, then drops the ones behind. This is the command to schedule.
+Keeps a fixed window of data: adds the periods ahead, then drops the ones behind. This is the command the scheduled job runs; the form above is how to run it by hand.
 
 |Argument | Description |
 |---------|-------------|
