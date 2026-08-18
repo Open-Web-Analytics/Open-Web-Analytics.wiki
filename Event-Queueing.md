@@ -78,6 +78,24 @@ To process all event queues on an OWA instance, run:
 
 ` /path/to/php cli.php cmd=processEventQueue`
 
-You will want to use cron to call this as often as you need to in order to avoid the event queue getting too large, like so:
+That is the manual form, and it is what you want when draining by hand or testing.
 
-`0,5,10,15,20,25,30,35,40,45,50,55 * * * * php /full/path/to/owa/cli.php cmd=processEventQueue`
+### Draining on a schedule
+
+Queue processing is **not** scheduled by default, because whether to drain at all, and how often, depends on your traffic and on whether you queue events in the first place. Add it as a job rather than as a second crontab line, in `owa-config.php`:
+
+```php
+define( 'OWA_SCHEDULED_JOBS', array(
+
+    'drain-queue' => array(
+        'command'  => 'processEventQueue',
+        'schedule' => '*/2 * * * *',
+    ),
+) );
+```
+
+The job scheduler's own cron entry dispatches it. See [[Scheduled Jobs|Scheduled-Jobs]].
+
+There is a correctness reason to prefer this over your own crontab line, not just tidiness. `getNextItems()` selects unhandled rows without claiming them: there is no `SELECT ... FOR UPDATE`, and the `is_assigned` column that would support a claim is never read or written. Two drainers running at once therefore fetch the same rows and process them twice. A scheduled job takes a per-job lock, so a run that is still working when the next tick arrives is skipped rather than duplicated. Two crontab lines have nothing stopping them overlapping.
+
+If you do keep your own crontab line, make sure only one of the two exists. The job lock does not cover a command you run yourself.

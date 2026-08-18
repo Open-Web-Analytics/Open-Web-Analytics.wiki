@@ -22,6 +22,8 @@ The following convenience constants are included in your config file and should 
 | OWA_LOG_PHP_ERRORS | This will log all of PHP's errors/notices to OWA's debug log file. This is handy for [[debugging OWA|Troubleshooting]]. |
 | OWA_CACHE_OBJECTS | This settings turns on and off OWA's object caching system. |
 | OWA_USE_STATIC_CONFIG_ONLY | When `true`, OWA runs on its built-in defaults plus this config file only, and does **not** read your saved settings from the `owa_configuration` database table at boot. This removes the DB connection OWA otherwise opens on every request. Intended only for a dedicated event-queue logging node — see [[Event Queueing|Event-Queueing#eliminating-database-access-on-a-logging-node]]. Do not set it on a reporting/admin instance. |
+| OWA_SCHEDULED_JOBS | An array that retunes the jobs OWA registers, adds jobs of your own, or turns one off. Keyed by **job name**; `command` is the CLI command that actually runs, and the two are separate so one command can be scheduled more than once. Overrides are per key, so supplying only `params` keeps the registered schedule. See [[Scheduled Jobs|Scheduled-Jobs#configuring-jobs]]. |
+| OWA_SCHEDULER_ENABLED | Set to `false` to stop every scheduled job without touching crontab, for a migration or an incident. `cli.php cmd=schedule-status` reports that it is off. |
 
 ### Authentication Keys & Salt
 
