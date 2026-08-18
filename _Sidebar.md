@@ -27,6 +27,8 @@
 
 ### Administration
 - [Command Line Interface (CLI)](Command-Line-Interface-(CLI))
+- [Scheduled Jobs](Scheduled-Jobs)
+- [Partitioning Fact Tables](Partitioning-Fact-Tables)
 - [User Permissions](User-Permissions)
 - [File System Permissions](File-System-Permissions)
 - [Deployment](Deployment)

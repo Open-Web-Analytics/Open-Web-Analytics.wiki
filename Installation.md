@@ -33,7 +33,25 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 - Start the installation wizard by pointing your web browser at: `http://yourdomain/path/to/owa/install.php`
 
-### 4. Integration Plugins
+### 4. Add OWA's Cron Entry
+
+OWA runs its periodic maintenance from a job scheduler, and the scheduler needs one cron entry. Add this line to the crontab of the user that owns your OWA files:
+
+```bash
+* * * * * cd /path/to/owa && php cli.php cmd=schedule-run
+```
+
+That single line is the whole setup. It dispatches every scheduled job, so you never add a second one. Nothing periodic runs until it exists, and because a scheduler that is not running produces no output, OWA reminds you at the top of every admin page until it is in place.
+
+Check that it took:
+
+```bash
+/path/to/php cli.php cmd=schedule-status
+```
+
+See [[Scheduled Jobs|Scheduled-Jobs]] for what is registered and how to configure it.
+
+### 5. Integration Plugins
 
 If you are using OWA in connection with a CMS system such as WordPress or Mediawiki, install one of the official [[Integration Plugins]].
 

@@ -20,6 +20,12 @@ OWA should run fine under both UNIX and most Windows operating systems. However,
 
 At this time, OWA requires that MySQL's `strict mode` be disabled.
 
+Fact tables are partitioned by date on MySQL. This needs no configuration and cannot be turned off, but a driver that cannot partition simply leaves the feature absent rather than failing. See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
+
+## Scheduled Jobs
+
+OWA needs **one cron entry** to run its periodic maintenance, and the ability to run PHP scripts from a command shell. Without it no scheduled job runs. See [[Scheduled Jobs|Scheduled-Jobs]].
+
 ## Web Browsers
 
 **All modern web browsers** are supported. This includes Safari, Firefox, and Chrome.
