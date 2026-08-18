@@ -6,6 +6,77 @@ Installations running MySQL are partitioned by default. **There is no setting to
 
 Partitioning requires periodic maintenance to keep partitions ahead of incoming data, otherwise performance degrades. OWA registers that maintenance as a scheduled job -- `partition-rotate`, monthly -- so there is nothing to schedule by hand. What it does need is the job scheduler's single cron entry, without which no job runs at all: see [[Scheduled Jobs|Scheduled-Jobs]]. If you have a new installation and assume this page does not apply because you never switched anything on, see [the catch-all section](#the-catch-all-and-why-a-scheduled-job-is-required).
 
+## How partitioning works
+
+MySQL stores a partitioned table as a set of separate files. Each file holds one **period**: a contiguous range of dates. The table still behaves as a single table. Every row stays visible to every report and nothing about querying it changes. What changes is that a query for a date range reads only the periods overlapping that range, and that removing a period becomes a file operation instead of a `DELETE` over millions of rows.
+
+A maintained fact table looks like this:
+
+```
+       merged tail                full granularity              lead: 12 months ahead
++--------+--------+------+---------+---------+------------+---------+---------+------------+
+|  2001  |  2002  |  ..  | 2026-07 | 2026-08 |     ..     | 2027-07 | 2027-08 |    pmax    |
+| 1 year | 1 year |      | 1 month | 1 month |            | 1 month | 1 month | catch-all  |
++--------+--------+------+---------+---------+------------+---------+---------+------------+
+                                        ^ today
+```
+
+Four parts of that picture are referred to throughout this page.
+
+### The period and its granularity
+
+A **period** is one partition: a block of dates stored together. **Granularity** is how finely a month is divided into periods. It is a property of the table.
+
+|Granularity | A month becomes | Periods per year |
+|------------|-----------------|------------------|
+|`monthly` (default) | 1 period | 12 |
+|`half-month` | 2 periods | 24 |
+|`quarter-month` | 4 periods | 48 |
+
+`partition-rotate` cuts new periods at the table's granularity. `partition-init` sets that granularity when it first converts a table. `partition-reorganize` is the only command that changes it.
+
+Granularities are named for the number of parts a month is divided into, not for a duration. Months are 28 to 31 days long, so any name carrying a day count would be wrong in some month. That is why there is no `weekly`.
+
+A finer granularity is not better by default. It buys retention precision, because only whole periods can be dropped. It costs on the write path, because lookups that name a record's id rather than a date cannot be pruned to a single period and must visit all of them. **`monthly` is the right choice unless you need retention accurate to the fortnight.** See [Choosing a granularity](#choosing-a-granularity) for the full trade-off.
+
+### The tail is merged
+
+Old history is not kept at the table's granularity. Twenty-five years at `monthly` is over three hundred periods for one table, and every period is an open file. No server's open-file budget accommodates that across seven fact tables. Periods older than `OWA_PARTITION_DETAIL_MONTHS` (36 by default) are merged into whole years, and into runs of years if that is still not enough.
+
+A fact table therefore holds several granularities at once: recent months at the table's granularity, older history in coarser blocks. This is why `partition-status` reports a layout in tiers rather than a single word. It is also why the `granularity` it prints describes only the head of the table, meaning the size the next new period will be cut at.
+
+### The lead
+
+Periods are maintained twelve months ahead of today. The lead is what keeps this maintenance cheap. While it exists, every incoming row lands in a bounded period, and topping the lead up is a metadata operation that moves no data.
+
+### The catch-all
+
+Every range-partitioned table ends in an unbounded period named `pmax`. MySQL rejects a row that falls into no partition, so without `pmax` tracking would stop on the day the defined range ran out. On a maintained table `pmax` stays empty.
+
+When the lead runs out, it stops being empty:
+
+```
++---------+---------+------------+
+| 2026-07 | 2026-08 |    pmax    |
+| 1 month | 1 month | catch-all  |
++---------+---------+------------+
+                     ^^^^^^^^^^^^
+                     every row written since the lead
+                     ran out has landed in here
+```
+
+Nothing breaks in that state. The rows are written, queried and reported normally. The cost of it is covered in [If the job stops running](#if-the-job-stops-running).
+
+### What each command does to the layout
+
+|Command | Effect on the layout |
+|--------|----------------------|
+|[`partition-status`](#partition-status) | Prints it. Changes nothing. |
+|[`partition-init`](#partition-init) | Builds it once, on a table that has no partitions yet. |
+|[`partition-rotate`](#partition-rotate) | Tops the lead up and merges the tail. **This is the scheduled job.** |
+|[`partition-reorganize`](#partition-reorganize) | Changes the granularity of the periods. |
+|[`partition-drop`](#partition-drop) | Removes periods older than a cutoff. |
+
 ## Requirements
 
 * MySQL. Partitioning syntax is expressed per driver; a driver that cannot partition simply leaves the feature absent, and the commands say so rather than failing.
@@ -55,7 +126,7 @@ That does **not** make its contents unreclaimable. While rows sit in the catch-a
 
 So the catch-all costs you one thing: the run that eventually clears it is proportional to what accumulated, rather than being the near-instant split of an empty partition. It does not cost you data, reports, or writes. See [If the job stops running](#if-the-job-stops-running).
 
-That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters. It you are running that job regularly writes always land in a real bounded partition.
+That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters. If you are running that job regularly, writes always land in a real bounded partition.
 
 **This is already scheduled.** `partition-rotate` is registered as a job and runs monthly. You do not write a crontab line for it — you write the one line the job scheduler itself needs, and it takes care of dispatching this job and every other:
 
@@ -63,7 +134,7 @@ That is why partitions are maintained **twelve months ahead** of today, and why 
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-That single entry is the whole setup; see [[Scheduled Jobs|Scheduled-Jobs]]. Until it exists no partitions rotates. OWA will remind you of this on the top of every admin page.
+That single entry is the whole setup; see [[Scheduled Jobs|Scheduled-Jobs]]. Until it exists nothing rotates. OWA reminds you of that at the top of every admin page.
 
 **By default nothing is deleted.** The default partition-rotate job is registered with no `keep` param, so it merges old periods into coarser ones — years, and then groups of years if necessary — keeping the partition count inside the server's budget without discarding data. Partition count stops being a reason to delete history.
 
@@ -75,11 +146,11 @@ define( 'OWA_SCHEDULED_JOBS', array(
 ) );
 ```
 
-`partition-rotate` does both halves of the policy — it adds need future partions (up to 12 months ahead) and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
+`partition-rotate` does both halves of the policy — it adds the future periods needed (up to twelve months ahead) and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
 
 ### If the job stops running
 
-**If partition-rotate is not runregularly, it will be expensive when you do.** That is the whole consequence. Nothing breaks without it and  no data is lost, reports are unaffected, and writes keep succeeding. But there are two externalities worth clearly stating:
+**If `partition-rotate` is not run regularly, it will be expensive when it finally runs.** That is the whole consequence. Nothing breaks without it, no data is lost, reports are unaffected, and writes keep succeeding. But there are two externalities worth clearly stating:
 
 **1. No retention happens.** Nothing is dropped, so disk is never reclaimed and data outlives whatever window `keep` describes. That is not a partitioning issue — it is simply what happens when the command that deletes old data does not run, and it would be equally true of any pruning mechanism.
 
@@ -209,8 +280,6 @@ Because no partition ever crosses a month boundary, changing granularity rewrite
 |`monthly` | 1st | 1 |
 |`half-month` | 1st, 16th | 2 |
 |`quarter-month` | 1st, 8th, 15th, 22nd | 4 |
-
-Granularities are named for how many parts a month is divided into, never for a duration. Months are 28 to 31 days, so any name carrying a day count would be wrong in some month — there is deliberately no `weekly`.
 
 A finer granularity buys more precise retention: you can only drop whole partitions, so `monthly` means the boundary you actually reach can be up to a month earlier than the date you asked for.
 
