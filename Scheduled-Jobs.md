@@ -5,7 +5,7 @@ code, and any installation can retune them, add its own, or turn one off without
 touching crontab again.
 
 ```
-* * * * * php /path/to/owa/cli.php cmd=schedule-run
+* * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
 That is the only line you need. Add it once.
@@ -206,7 +206,7 @@ partition-rotate    monthly, on the 1st at 00:00 (code)
   ACTION       Overdue by 16 day(s), and no job has EVER recorded a run -- the
                dispatcher has not run at all. That almost always means the cron
                entry is missing or wrong. Add:
-               * * * * * php /path/to/owa/cli.php cmd=schedule-run
+               * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 
 The dispatcher has never run. Until the cron entry above is in place, nothing here happens.
 ```
