@@ -153,7 +153,21 @@ define( 'OWA_SCHEDULED_JOBS', array(
 ) );
 ```
 
-`keep` is a number of months. See [[Scheduled Jobs|Scheduled-Jobs]] for the full set of configuration keys.
+`keep` is a number of months.
+
+The same entry sets when the job runs. To keep two years and rotate at 4am on the 1st rather than at midnight:
+
+```php
+define( 'OWA_SCHEDULED_JOBS', array(
+
+    'partition-rotate' => array(
+        'schedule' => '0 4 1 * *',
+        'params'   => array( 'keep' => 24 ),
+    ),
+) );
+```
+
+There is one form here, not a short one and a long one. `command`, `schedule` and `params` are three independent keys, and each is applied only if you give it. Omitting a key is how you say "leave this as OWA ships it", which is also what stops an installation pinning a value it never chose: a schedule restated in `owa-config.php` would go on overriding the shipped one long after the shipped one changed. See [[Scheduled Jobs|Scheduled-Jobs]] for the full set of keys and the cron syntax.
 
 `partition-rotate` does both halves of the policy — it adds the future periods needed (up to twelve months ahead) and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
 
