@@ -98,7 +98,7 @@ Three keys, all optional on an existing job:
 | `schedule` | a cron expression, an `@` alias, or `off`. Required for a new job. |
 | `params` | arguments passed to the command, exactly as on the command line. |
 
-**The array key is the job's identity; `command` is what runs.** They are
+**The array key is the job's identity; `command` is what runs.** OWA's one shipped job is registered as `registerJob( 'partition-rotate', 'partition-rotate', ... )`, so its name and its command are the same string and the examples above cannot tell you which one the key matches. It is the **name**. A key that matches no registered job name is read as a new job, not as a way to reach an existing one by the command it runs, so `'flush-cache' => array( 'params' => ... )` does not configure a job that happens to run `flush-cache`. They are
 separate so the same command can be scheduled more than once — the
 `rotate-request-table` example rotates one fact table weekly while everything
 else stays monthly. The name is what `schedule-status` prints and what
