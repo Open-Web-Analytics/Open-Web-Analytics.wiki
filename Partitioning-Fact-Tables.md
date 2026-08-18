@@ -47,7 +47,9 @@ A fact table therefore holds several granularities at once: recent months at the
 
 ### The lead
 
-Periods are maintained twelve months ahead of today. The lead is what keeps this maintenance cheap. While it exists, every incoming row lands in a bounded period, and topping the lead up is a metadata operation that moves no data.
+A row can only be stored if a period already covers its date. New rows arrive every day, so periods have to exist **before** the data does. OWA keeps twelve months of them ahead of today, which is the **lead**: a date arriving tomorrow, or in six months, already has somewhere to go.
+
+The lead is also what keeps this maintenance cheap. Topping it up appends empty periods to the end of the table, and that is a metadata change which moves no data at all. The expensive case is the one the lead prevents: running out, letting rows pile up in the catch-all below, and then having to redistribute them later.
 
 ### The catch-all
 
