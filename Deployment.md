@@ -20,6 +20,16 @@ This scenario provides for maximum scalability of event recording and queuing ac
 
 Each front-end OWA instance both records events and writes them to its own local queue, avoiding any shared write contention at capture time. A central processing instance then pulls from each of the distributed queues and processes the events into the storage engine. This is the most scalable configuration and is used when event volume is high enough that even a shared queue would become a bottleneck.
 
+## Scheduled Maintenance
+
+Whichever scenario you deploy, the instance that owns the database needs the job scheduler's cron entry:
+
+```bash
+* * * * * cd /path/to/owa && php cli.php cmd=schedule-run
+```
+
+It dispatches every scheduled job, so there is only ever one entry to add. In a distributed deployment put it on the instance that processes events and serves reports, not on each logging node: logging nodes only queue, and a node running with `OWA_USE_STATIC_CONFIG_ONLY` has no database to maintain. See [[Scheduled Jobs|Scheduled-Jobs]].
+
 ## Related Documentation
 
 See OWA's different [[Event Queueing]] modes for more information.

@@ -34,6 +34,27 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 8.  If there's still no requests in the network tab make sure your browser does not send doNotTrack properties.
 
+## Scheduled Jobs
+
+**"OWA's Job Scheduler is not running" appears at the top of every admin page.**
+OWA has no record of the scheduler ever having run, which almost always means its cron entry is missing. Add it to the crontab of the user that owns your OWA files:
+
+```bash
+* * * * * cd /path/to/owa && php cli.php cmd=schedule-run
+```
+
+**A job is not running and you want to know why.** Run:
+
+```bash
+/path/to/php cli.php cmd=schedule-status
+```
+
+It works through the possible causes and names the first that applies, rather than reporting only that something is behind: schema updates pending, the scheduler disabled in config, the job disabled, a lock held by a run that died, a job failing with its reason, or the dispatcher not running at all.
+
+**`rotate-partitions` refuses with "no fact table is partitioned".** Expected on an installation that has not been converted yet. Partitioning is not applied automatically to an existing database. See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
+
+**Jobs refuse with a message about pending updates.** The dispatcher will not run anything while the schema is behind. Run `cli.php cmd=update`.
+
 ## General Debugging
 
 OWA generated a lot of debugging information for ever request it receives. Here's how to access that info:

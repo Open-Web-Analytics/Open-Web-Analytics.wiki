@@ -32,6 +32,12 @@
 - Lite templating layer
 - Event handlers
 
+## Data Management
+
+- **Date-partitioned fact tables** — fact tables are split into periods by date on MySQL, so removing old data is a metadata operation rather than a `DELETE` over millions of rows, and reports read only the periods they need. See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
+- **Retention windows** — keep a fixed window of history, applied by dropping whole periods. Off by default: nothing is deleted unless you ask for it.
+- **Scheduled maintenance** — periodic work runs from a job scheduler driven by a single cron entry. Jobs are registered in code and retuned per installation. See [[Scheduled Jobs|Scheduled-Jobs]].
+
 ## Deployment
 
 - Events can be written to the database asynchronously
