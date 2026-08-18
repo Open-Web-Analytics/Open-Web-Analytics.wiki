@@ -144,9 +144,16 @@ That single entry is the whole setup; see [[Scheduled Jobs|Scheduled-Jobs]]. Unt
 
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
+
+    // The array key is the job name. Overrides are per key, so a job OWA
+    // already registers needs only the key being changed: no 'command' and
+    // no 'schedule' here means partition-rotate keeps both, and only gains
+    // the keep argument. A job OWA does not register needs both of them.
     'partition-rotate' => array( 'params' => array( 'keep' => 24 ) ),
 ) );
 ```
+
+`keep` is a number of months. See [[Scheduled Jobs|Scheduled-Jobs]] for the full set of configuration keys.
 
 `partition-rotate` does both halves of the policy — it adds the future periods needed (up to twelve months ahead) and drops the ones behind. Retention and the lead only make sense together: keeping two years of data means nothing if new periods stop being created. Running it repeatedly is safe; the layout follows from the date, not from how many times the command has run.
 
