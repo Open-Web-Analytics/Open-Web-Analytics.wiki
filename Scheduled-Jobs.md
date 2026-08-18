@@ -41,9 +41,9 @@ CPU.
 
 Exactly one job:
 
-| job | schedule | arguments |
-|---|---|---|
-| `partition-rotate` | `@monthly` | **none** |
+| job name | runs | schedule | arguments |
+|---|---|---|---|
+| `rotate-partitions` | `partition-rotate` | `@monthly` | **none** |
 
 It extends the fact tables' partition lead and merges old periods to stay within
 the open-file budget. **It deletes nothing.** Retention only happens if you ask
@@ -64,7 +64,7 @@ define( 'OWA_SCHEDULED_JOBS', array(
     // Retune a job OWA registers: keep its @monthly schedule, and add
     // a two-year retention window. THIS is how an installation opts into
     // deleting old data.
-    'partition-rotate' => array( 'params' => array( 'keep' => 24 ) ),
+    'rotate-partitions' => array( 'params' => array( 'keep' => 24 ) ),
 
     // Add a job OWA does not register. New entries need both a
     // 'command' and a 'schedule'.
@@ -87,7 +87,7 @@ Turning a built-in job off is a schedule like any other — but note it is the s
 key, so it replaces the entry above rather than joining it:
 
 ```php
-'partition-rotate' => array( 'schedule' => 'off' ),
+'rotate-partitions' => array( 'schedule' => 'off' ),
 ```
 
 Three keys, all optional on an existing job:
@@ -98,10 +98,17 @@ Three keys, all optional on an existing job:
 | `schedule` | a cron expression, an `@` alias, or `off`. Required for a new job. |
 | `params` | arguments passed to the command, exactly as on the command line. |
 
-**The array key is the job's identity; `command` is what runs.** OWA's one shipped job is registered as `registerJob( 'partition-rotate', 'partition-rotate', ... )`, so its name and its command are the same string and the examples above cannot tell you which one the key matches. It is the **name**. A key that matches no registered job name is read as a new job, not as a way to reach an existing one by the command it runs, so `'flush-cache' => array( 'params' => ... )` does not configure a job that happens to run `flush-cache`. They are
-separate so the same command can be scheduled more than once — the
-`rotate-request-table` example rotates one fact table weekly while everything
-else stays monthly. The name is what `schedule-status` prints and what
+**The array key is the job's identity; `command` is what runs.** They are separate
+so the same command can be scheduled more than once: the `rotate-request-table`
+example rotates one fact table weekly while everything else stays monthly. The
+shipped job shows the same split, being named `rotate-partitions` and running
+`partition-rotate`.
+
+The key is matched against the **name**, never the command. A key matching no
+registered job name is read as a new job rather than as a way to reach an
+existing one by what it runs, so `'partition-rotate' => array( 'params' => ... )`
+does not configure the job that runs `partition-rotate`; it is refused as an
+incomplete new entry. The name is also what `schedule-status` prints and what
 `schedule-run job=<name>` takes.
 
 ### Overrides are per key
@@ -199,7 +206,7 @@ after any change to check the result.
 ```
 
 ```
-partition-rotate    monthly, on the 1st at 00:00 (code)
+rotate-partitions   monthly, on the 1st at 00:00 (code)
   runs         partition-rotate (no arguments)
   next due     2026-09-01 00:00
   last run     never
@@ -246,7 +253,7 @@ next tick arrives, that tick **skips it** — it does not wait, and it never sta
 a second copy. The occurrence stays unsatisfied, so the job runs at the first
 tick after the lock clears. A skip defers work; it does not lose it.
 
-Locks are per job, so a long queue drain never blocks `partition-rotate`.
+Locks are per job, so a long queue drain never blocks `rotate-partitions`.
 
 Each lock carries a **lease**, which is purely a crash-recovery timeout: if the
 process holding it dies, nothing else can clean up, so after the lease expires
@@ -260,7 +267,7 @@ an operator has strictly less information than code that has just planned the
 work. If a lock is stuck, the answer is to release it deliberately:
 
 ```bash
-/path/to/php cli.php cmd=schedule-run --force-release job=partition-rotate
+/path/to/php cli.php cmd=schedule-run --force-release job=rotate-partitions
 ```
 
 ## Removing a job
@@ -312,7 +319,11 @@ In a module's `registerJobs()`:
 function registerJobs() {
 
     // registerJob( name, command, schedule, params )
-    $this->registerJob( 'partition-rotate', 'partition-rotate', '@monthly', array() );
+    //
+    // The name is not the command. Keeping them distinct here means the
+    // shipped job demonstrates the rule that OWA_SCHEDULED_JOBS keys on the
+    // name, rather than leaving every example ambiguous.
+    $this->registerJob( 'rotate-partitions', 'partition-rotate', '@monthly', array() );
 }
 ```
 

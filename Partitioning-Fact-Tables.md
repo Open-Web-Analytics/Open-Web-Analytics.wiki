@@ -4,7 +4,7 @@ Partitioning is essential for performance on two fronts: data retention and repo
 
 Installations running MySQL are partitioned by default. **There is no setting to turn it off, and nothing to enable.** An installation that predates partitioning is not converted automatically, but it can *convert its existing database* at any time with a one-time CLI command (see [Existing installations](#existing-installations)).
 
-Partitioning requires periodic maintenance to keep partitions ahead of incoming data, otherwise performance degrades. OWA registers that maintenance as a scheduled job -- `partition-rotate`, monthly -- so there is nothing to schedule by hand. What it does need is the job scheduler's single cron entry, without which no job runs at all: see [[Scheduled Jobs|Scheduled-Jobs]]. If you have a new installation and assume this page does not apply because you never switched anything on, see [the catch-all section](#the-catch-all-and-why-a-scheduled-job-is-required).
+Partitioning requires periodic maintenance to keep partitions ahead of incoming data, otherwise performance degrades. OWA registers that maintenance as a scheduled job named `rotate-partitions`, which runs monthly, so there is nothing to schedule by hand. What it does need is the job scheduler's single cron entry, without which no job runs at all: see [[Scheduled Jobs|Scheduled-Jobs]]. If you have a new installation and assume this page does not apply because you never switched anything on, see [the catch-all section](#the-catch-all-and-why-a-scheduled-job-is-required).
 
 ## How partitioning works
 
@@ -98,7 +98,7 @@ To see where any installation stands at any time:
 
 That command is the quickest way to answer "is this partitioned, and is it healthy". See [partition-status](#partition-status).
 
-The one thing a new installation *does* need is the job scheduler's cron entry. `partition-rotate` is already registered to run monthly, but nothing dispatches it until that entry exists. Twelve months of lead ships with the tables, so nothing goes wrong for a year — which is exactly why it is easy to forget. Until the entry is in place, OWA says so at the top of every admin page.
+The one thing a new installation *does* need is the job scheduler's cron entry. The `rotate-partitions` job is already registered to run monthly, but nothing dispatches it until that entry exists. Twelve months of lead ships with the tables, so nothing goes wrong for a year — which is exactly why it is easy to forget. Until the entry is in place, OWA says so at the top of every admin page.
 
 ## Existing installations
 
@@ -130,7 +130,7 @@ So the catch-all costs you one thing: the run that eventually clears it is propo
 
 That is why partitions are maintained **twelve months ahead** of today, and why the maintenance job matters. If you are running that job regularly, writes always land in a real bounded partition.
 
-**This is already scheduled.** `partition-rotate` is registered as a job and runs monthly. You do not write a crontab line for it — you write the one line the job scheduler itself needs, and it takes care of dispatching this job and every other:
+**This is already scheduled.** The `rotate-partitions` job runs `partition-rotate` monthly. You do not write a crontab line for it — you write the one line the job scheduler itself needs, and it takes care of dispatching this job and every other:
 
 ```bash
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
@@ -138,18 +138,19 @@ That is why partitions are maintained **twelve months ahead** of today, and why 
 
 That single entry is the whole setup; see [[Scheduled Jobs|Scheduled-Jobs]]. Until it exists nothing rotates. OWA reminds you of that at the top of every admin page.
 
-**By default nothing is deleted.** The default partition-rotate job is registered with no `keep` param, so it merges old periods into coarser ones — years, and then groups of years if necessary — keeping the partition count inside the server's budget without discarding data. Partition count stops being a reason to delete history.
+**By default nothing is deleted.** The `rotate-partitions` job is registered with no `keep` param, so it merges old periods into coarser ones — years, and then groups of years if necessary — keeping the partition count inside the server's budget without discarding data. Partition count stops being a reason to delete history.
 
 **Retention is opt-in**, and it is a line of configuration rather than a second cron entry. To keep two years, in `owa-config.php`:
 
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
 
-    // The array key is the job name. Overrides are per key, so a job OWA
-    // already registers needs only the key being changed: no 'command' and
-    // no 'schedule' here means partition-rotate keeps both, and only gains
-    // the keep argument. A job OWA does not register needs both of them.
-    'partition-rotate' => array( 'params' => array( 'keep' => 24 ) ),
+    // The array key is the JOB NAME, not the command it runs. Overrides are
+    // per key, so a job OWA already registers needs only the key being
+    // changed: no 'command' and no 'schedule' here means rotate-partitions
+    // keeps both and only gains the keep argument. A job OWA does not
+    // register needs both of them.
+    'rotate-partitions' => array( 'params' => array( 'keep' => 24 ) ),
 ) );
 ```
 
@@ -160,7 +161,7 @@ The same entry sets when the job runs. To keep two years and rotate at 4am on th
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
 
-    'partition-rotate' => array(
+    'rotate-partitions' => array(
         'schedule' => '0 4 1 * *',
         'params'   => array( 'keep' => 24 ),
     ),
@@ -189,7 +190,7 @@ Once the twelve-month lead set of partitions runs out, new data lands in the cat
 
 A neglected installation is still faster than one that was never partitioned but its performance will degrades toward that floor.
 
-The cost is deferred to the next `partition-rotate` job which will split the catch-all into proper partitions. An empty catch-all moves no rows and takes milliseconds but if it's filled up with month os data then it has to rewrite everything that has piled up. MySQL blocks writes on the table while it does that so it's best not ot let it build up! `partition-rotate` will does all the necessary actions. It will create new partitions where necessary, redistribute rows into the partition periods they belong to, and drop any partitions that fall outside any `keep` period.
+The cost is deferred to the next rotate, which splits the catch-all into proper partitions. An empty catch-all moves no rows and takes milliseconds. One filled with months of data has to rewrite everything that piled up, and MySQL blocks writes on the table while it does, so it is best not to let it build up. `partition-rotate` does all of the necessary actions: it creates new partitions where necessary, redistributes rows into the periods they belong to, and drops any that fall outside a `keep` window.
 
 So the reason to keep the job scheduled is not that something breaks if you do not. It is that running it monthly costs a few unnoticed milliseconds, and running it once a year costs a maintenance window.
 
