@@ -25,6 +25,33 @@ If you installed OWA using Git, you can easily keep our installation up to date 
 - `npm run build` - this rebuilds the Javascript and asset packages
 - Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. If database updates are required, OWA will prompt you to do apply those updates or tell you to run the `update` command using OWA's [[Command Line Interface (CLI)]].
 
+## After Updating to 1.12.0
+
+**1. Check the site id in your tracking code.** OWA now refuses tracking events naming a site it does not have. An unregistered site id could never be reported on anyway — reporting is entered through a site — so anything recorded under one was invisible from the moment it was written.
+
+Nothing to do if your tracking code carries a real site id. If it carries the documentation placeholder, a truncated value, or the id of a site you have since deleted, that traffic stops being recorded and the reason is written to the error log:
+
+```
+Not logging event: site id "your_site_id" is not registered on this installation.
+```
+
+Your site id is on the Sites page in the admin interface. See [[Troubleshooting]].
+
+**2. Convert your dimension ids, when it suits you.** Dimension ids are derived from content and were 32-bit, which collides at ordinary scale: the first collision arrives at a median of about 96,000 distinct values, and two pages sharing an id are merged in every report that touches them. They are 63-bit from this version.
+
+A new installation is created that way. An existing one keeps deriving 32-bit ids until you convert it, so its data stays internally consistent in the meantime and there is no hurry. `cmd=update` records that state; the conversion clears it at the end.
+
+```bash
+/path/to/php cli.php cmd=rederive-dimension-ids --dry-run
+/path/to/php cli.php cmd=rederive-dimension-ids
+```
+
+Run it in a window you choose. It copies each dimension row to its new id, repoints every fact key at the copy, and only then removes the original, so both ids resolve throughout and reports run against a half-converted table still resolve every dimension. The fact-key rewrite is scoped to one partition at a time, so locks stay short and every partition except the current month is data nothing is writing to.
+
+It is resumable: a run that is killed part way can simply be run again. On an installation of roughly 136,000 dimension ids and 1.9 million fact rows the whole conversion took about half an hour.
+
+See [[rederive-dimension-ids|Command-Line-Interface-(CLI)#rederive-dimension-ids]].
+
 ## After Updating to 1.11.0
 
 Two steps that earlier versions did not need.
