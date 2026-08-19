@@ -18,7 +18,7 @@ The async tag takes advantage of the browser's ability to download and execute J
 //<![CDATA[
 var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
 var owa_cmds = owa_cmds || [];
-owa_cmds.push(['setSiteId', 'your_site_id']);
+owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
 owa_cmds.push(['trackPageView']);
 owa_cmds.push(['trackClicks']);
 owa_cmds.push(['trackDomStream']);
@@ -46,9 +46,13 @@ var owa_cmds = owa_cmds || [];
 The <code>owa_cmds</code> is a global variable that houses the queue of commands that you want to execute when the tracker becomes available.
 
 ```javascript
-owa_cmds.push(['setSiteId', 'your_site_id']);
+owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
 ```
-This line adds a command to execute the `setSiteId` method after the tracker is downloaded and becomes available. Commands take the from of a javascript array whose first value is the method that you wish to execute followed by values that will be passed to the method as arguments. In this case, we are going to pass the value ''your_site_id'' to the <code>setSiteId</code> method.
+This line adds a command to execute the `setSiteId` method after the tracker is downloaded and becomes available. Commands take the form of a javascript array whose first value is the method that you wish to execute, followed by values that will be passed to the method as arguments.
+
+**`REPLACE_WITH_YOUR_SITE_ID` is a placeholder and must be replaced.** Your site id is shown on the Sites page in the admin interface, and is also what `cmd=add-site` prints when it creates a site. It is a 32-character string, not a name you choose.
+
+OWA **refuses tracking events naming a site id it does not have**, so leaving the placeholder in place records nothing at all. That is deliberate: an unregistered site id cannot be selected in reporting, so anything recorded under one would be invisible forever. If you have replaced it and still see no data, see [[Troubleshooting]].
 
 ```javascript
 
@@ -312,7 +316,7 @@ Here is an example of how to call this method.
 //<![CDATA[
 var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
 var owa_cmds = owa_cmds || [];
-owa_cmds.push(['setSiteId', 'your_site_id']);
+owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
 owa_cmds.push(['checkForLinkedState']);
 owa_cmds.push(['trackPageView']);
 owa_cmds.push(['trackClicks']);
@@ -349,7 +353,7 @@ setCookieDomain( domain )
 Pins the domain used when setting cookies, overriding the automatic behavior above. Call it before your first tracking command (in the async queue, push it ahead of `trackPageView`).
 
 ```javascript
-owa_cmds.push(['setSiteId', 'your_site_id']);
+owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
 owa_cmds.push(['setCookieDomain', 'example.com']); // share cookies across *.example.com
 owa_cmds.push(['trackPageView']);
 ```

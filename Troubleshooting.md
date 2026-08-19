@@ -34,6 +34,20 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 8.  If there's still no requests in the network tab make sure your browser does not send doNotTrack properties.
 
+## Nothing is being recorded
+
+**The site id in your tracking code is not one this installation has.** OWA refuses tracking events naming a site it does not know about, and says so in the error log:
+
+```
+Not logging event: site id "your_site_id" is not registered on this installation.
+```
+
+The commonest cause is the documentation placeholder left in place. Your real site id is shown on the Sites page in the admin interface, and is what `cmd=add-site` prints when it creates a site.
+
+It is also worth checking for a **truncated** id. Ids seen in real installations have been cut short at various lengths by a template or a CMS field with a length limit, which produces a value that looks plausible and matches nothing.
+
+**Why refusing rather than recording it:** reporting is entered through a site, so data recorded under a site id that does not exist can never be displayed. It would accumulate silently, count against the database, and never appear anywhere.
+
 ## Scheduled Jobs
 
 **"OWA's Job Scheduler is not running" appears at the top of every admin page.**

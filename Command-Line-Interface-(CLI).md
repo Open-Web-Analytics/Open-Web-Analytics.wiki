@@ -340,6 +340,32 @@ Changes the granularity of existing partitions. `partition-rotate` then maintain
 |`--dry-run`       | Switch. Reports the plan and changes nothing.|
 |`--force`         | Switch. Overrides the partition-count guard.|
 
+### rederive-dimension-ids
+
+```bash
+/path/to/php cli.php cmd=rederive-dimension-ids --dry-run
+/path/to/php cli.php cmd=rederive-dimension-ids
+```
+
+Converts an existing installation's dimension ids from 32-bit to 63-bit. A new installation is created that way and never needs this.
+
+OWA derives a dimension's id from its own content, so that any node can compute it without asking the database. Those ids used to be 32-bit, which collides at ordinary scale: measured over eight trials, the first collision arrived at a median of about 96,000 distinct values. Two different pages sharing an id are merged in every report that touches them, silently. At 63 bits a table of ten million rows carries roughly a 0.0005% chance of one collision.
+
+**Run it in a window you choose.** It copies each dimension row to its new id, repoints every fact key at the copy, and only then removes the original — so both ids resolve throughout and a report run mid-migration still resolves every dimension. The fact-key rewrite is scoped to one partition at a time, which keeps locks short and means every partition except the current month is data nothing is writing to.
+
+Until it runs, the installation keeps deriving 32-bit ids, so its data stays internally consistent. `cmd=update` records that state; this command clears it at the end.
+
+**Safe to run again.** Old ids are below 2^32 and new ones are 63-bit, so applying the map twice is a no-op, and what is left to do is visible in the data rather than in any bookkeeping. A run that is killed part way can simply be run again.
+
+Some keys cannot be converted: a fact row pointing at a dimension row that no longer exists has no content to derive an id from. Those resolved to nothing before the migration too, so they are reported and left alone rather than being counted as unfinished work.
+
+#### Arguments
+
+|Argument          | Description |
+|------------------|-------------|
+|`--dry-run`       | Switch. Reports what would be converted and changes nothing.|
+|`--force`         | Switch. Runs even when the installation is not flagged as needing it, deciding from the data instead. For an installation whose flag was cleared while keys were still unconverted.|
+
 ### reset-secrets
 ```bash
 /path/to/php cli.php cmd=reset-secrets
