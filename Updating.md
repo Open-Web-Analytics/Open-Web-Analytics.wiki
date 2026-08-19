@@ -41,16 +41,22 @@ Your site id is on the Sites page in the admin interface. See [[Troubleshooting]
 
 A new installation is created that way. An existing one keeps deriving 32-bit ids until you convert it, so its data stays internally consistent in the meantime and there is no hurry. `cmd=update` records that state; the conversion clears it at the end.
 
+**Prepare first — it makes the conversion much smaller.** The cost is driven by how many fact rows have to be touched, so partition your fact tables before converting, and then drop any history you do not report on. Every row removed beforehand is a row the conversion never has to rewrite or scan, and dropping from a partitioned table is a metadata operation rather than a mass delete:
+
 ```bash
+/path/to/php cli.php cmd=partition-init                       # partition first
+/path/to/php cli.php cmd=partition-drop older-than=24months   # then prune, if it suits you
 /path/to/php cli.php cmd=rederive-dimension-ids --dry-run
 /path/to/php cli.php cmd=rederive-dimension-ids
 ```
 
 Run it in a window you choose. It copies each dimension row to its new id, repoints every fact key at the copy, and only then removes the original, so both ids resolve throughout and reports run against a half-converted table still resolve every dimension. The fact-key rewrite is scoped to one partition at a time, so locks stay short and every partition except the current month is data nothing is writing to.
 
-It is resumable: a run that is killed part way can simply be run again. On an installation of roughly 136,000 dimension ids and 1.9 million fact rows the whole conversion took about half an hour.
+It is resumable: a run that is killed part way can simply be run again.
 
-See [[rederive-dimension-ids|Command-Line-Interface-(CLI)#rederive-dimension-ids]].
+**Check your storage headroom before you start.** The work is dominated by disk I/O rather than CPU. On an installation of roughly 136,000 dimension ids and 2.5 million fact rows across nine partitioned tables, the whole conversion took about **eight minutes** on storage with 3,000 IOPS — and did **not finish inside ninety minutes** on the same data when the volume was throttled to a 100 IOPS baseline.
+
+See [[Converting Dimension Ids|Converting-Dimension-Ids]] for preparation, timing, and what the conversion deliberately leaves behind.
 
 ## After Updating to 1.11.0
 

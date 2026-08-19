@@ -359,12 +359,15 @@ Until it runs, the installation keeps deriving 32-bit ids, so its data stays int
 
 Some keys cannot be converted: a fact row pointing at a dimension row that no longer exists has no content to derive an id from. Those resolved to nothing before the migration too, so they are reported and left alone rather than being counted as unfinished work.
 
+**Prepare before you run it.** The cost is driven by how many fact rows have to be touched, so partition the fact tables first and drop any history you do not report on. Both reduce the work before it starts, and partitioning is what lets the rewrite and the verification proceed one bounded partition at a time. The whole procedure, including timing figures and how to tell whether your storage can sustain it, is on [[Converting Dimension Ids|Converting-Dimension-Ids]].
+
 #### Arguments
 
 |Argument          | Description |
 |------------------|-------------|
 |`--dry-run`       | Switch. Reports what would be converted and changes nothing.|
 |`--force`         | Switch. Runs even when the installation is not flagged as needing it, deciding from the data instead. For an installation whose flag was cleared while keys were still unconverted.|
+|`--report-dangling`| Switch. Counts fact keys that reference a dimension row which no longer exists. Off by default: it reads every fact table a second time, roughly doubling the run, to produce a number that prompts no action — those keys resolved to nothing before the conversion and still do afterwards.|
 
 ### reset-secrets
 ```bash
