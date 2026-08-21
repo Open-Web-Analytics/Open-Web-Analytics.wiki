@@ -4,17 +4,15 @@ Those ids used to be 32-bit. A 32-bit space collides at ordinary scale: measured
 
 New installations are created with 63-bit ids and never need any of this. An existing installation keeps deriving 32-bit ids until you convert it, so its data stays internally consistent in the meantime. There is no hurry, and no partial state to worry about while you wait.
 
-## Prepare first, and the migration gets much smaller
+## Partition your fact tables first. This is a prerequisite, not a tuning tip.
 
-The conversion's cost is driven almost entirely by **how many fact rows it has to touch**, not by how many dimension ids it has to plan. Two preparation steps therefore make far more difference than anything you can do to the conversion itself.
+**Do not run this conversion on unpartitioned fact tables.**
 
-### 1. Partition the fact tables first
+The fact-key rewrite is issued one partition at a time. On a partitioned table every statement is bounded: it touches one month, holds a short lock, and — apart from the current month — works on data nothing is writing to. On an **unpartitioned** table that same work collapses into one statement per key column across the entire table. One lock, held for as long as it takes to rewrite every fact row you have ever collected, on a table your tracker is still writing to.
 
-Convert to partitioned tables **before** converting ids, not after.
+The verification pass that follows the rewrite is scoped the same way, and degrades the same way without partitions.
 
-The fact-key rewrite is issued one partition at a time. On a partitioned table each statement is bounded — it touches one month, holds a short lock, and every partition except the current one is data nothing is writing to. On an unpartitioned table the same work becomes one statement per key column across the whole table: a longer lock, and a much larger working set per statement.
-
-The verification pass that follows the rewrite is scoped the same way, and benefits the same way.
+There is no hurry to convert ids — an unconverted installation keeps deriving 32-bit ids and stays internally consistent indefinitely. So if your fact tables are not partitioned yet, partition them first and convert ids afterwards. Converting first gains you nothing and costs you the bounded execution that makes this safe to run on a live installation.
 
 ```bash
 /path/to/php cli.php cmd=partition-init --dry-run
@@ -23,9 +21,13 @@ The verification pass that follows the rewrite is scoped the same way, and benef
 
 See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
 
-### 2. Drop history you do not need
+## Then prune, and the migration gets much smaller
 
-This is the single biggest lever available to you. Every fact row you remove beforehand is a row the rewrite never has to update and the verification never has to scan.
+The conversion's cost is driven almost entirely by **how many fact rows it has to touch**, not by how many dimension ids it has to plan. So once partitioned, the biggest remaining lever is having fewer rows.
+
+### Drop history you do not need
+
+Every fact row you remove beforehand is a row the rewrite never has to update and the verification never has to scan.
 
 Once the tables are partitioned, dropping old data is a metadata operation rather than a mass delete:
 
@@ -38,6 +40,8 @@ If two years of history is more than you report on, pruning to what you actually
 Doing it in this order matters: `partition-drop` needs partitions to drop, so partitioning has to come first.
 
 ## Running the conversion
+
+> **Check first:** are your fact tables partitioned? If not, stop and read the section above. `cmd=partition-status` will tell you.
 
 Take a database backup. Then look at what it intends to do:
 
@@ -63,20 +67,13 @@ It runs in three phases:
 
 The work is dominated by **storage I/O**, not by CPU and not by row count on its own. Every fact row read has to be matched against the id map, and if that map cannot stay in the database's buffer pool, each match becomes a disk read.
 
-Measured on a test installation of roughly 136,000 dimension ids and 2.5 million fact rows across nine partitioned fact tables:
+Measured on a test installation of roughly 136,000 dimension ids and 2.5 million fact rows across nine partitioned fact tables, on storage sustaining 3,000 IOPS: **about 8 minutes** for the whole conversion.
 
-| storage | whole conversion |
-|---|---|
-| 3,000 IOPS | **about 8 minutes** |
-| 100 IOPS (exhausted burst credits) | did not finish inside 90 minutes |
+As a rough planning figure, budget a few minutes per million fact rows, and remember that this scales with the rows you keep — which is why pruning first pays for itself.
 
-The same single query, unchanged, took **5 seconds** on the first and **226 seconds** on the second. That is the entire difference between a conversion you run over a coffee and one that outlasts any sensible maintenance window.
-
-**Check your I/O headroom before you start.** This matters most on burstable cloud storage, where sustained scanning drains an I/O credit balance and then throttles hard to a low baseline — and once you are at baseline, credits stop accruing, so it does not recover on its own while the work continues. On AWS RDS that is the `BurstBalance` metric on `gp2` volumes; `gp3` and provisioned IOPS have a guaranteed baseline and no credit pool to exhaust. A small `gp2` volume can have a baseline as low as 100 IOPS regardless of how much CPU the instance has.
+**That figure assumes storage with a guaranteed IOPS baseline.** Because the work is I/O-bound, it is sustained IOPS that decides how long it takes, not how much CPU the instance has. On burstable cloud storage a long scan can drain an I/O credit balance and then throttle to a low baseline — and once at baseline, credits stop accruing, so it does not recover on its own while the work continues. On AWS RDS that is the `BurstBalance` metric on `gp2` volumes; `gp3` and provisioned IOPS have a guaranteed baseline and no credit pool to exhaust. Check your headroom before you start.
 
 Two symptoms tell you that is what you are looking at: CPU sits idle while everything crawls, and queries that should be fast are uniformly slow rather than one query being slow.
-
-As a rough planning figure on healthy storage, budget a few minutes per million fact rows, and remember that this scales with the rows you keep — which is why pruning first pays for itself.
 
 ## What it leaves behind, on purpose
 
