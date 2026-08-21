@@ -107,6 +107,26 @@ The command says so when it finishes:
 Done. This installation now derives 63-bit ids.
 ```
 
-To check afterwards, load any page in a browser and confirm the resulting dimension ids are 63-bit — anything at or above 4294967296. Reports resolving normally is the other half of the answer: it means each dimension row's content still derives to the id it is stored at, which is the property every lookup depends on.
+Ask the command itself. Run it again with `--force`:
+
+```
+php cli.php cmd=rederive-dimension-ids --dry-run --force
+```
+
+```
+Nothing to convert: no dimension row and no convertible key is still on a 32-bit id.
+```
+
+That is the answer you want, and it is worth understanding why `--force` is the part that makes it meaningful. A plain rerun stops at the flag the conversion clears on success, and reports that the installation already derives 63-bit ids — true, but it is reading a setting, not your data. `--force` skips that gate and goes to the rows.
+
+It is also not just re-checking its own work. The command knows which tables it converts, and separately looks for dimension rows still stored at a 32-bit id in tables it does *not* convert — the case where an entity was left off the list, which is how `owa_site` was missed once. If it finds any it says so and treats the run as failed rather than reporting success:
+
+```
+Nothing left to plan, but 1 table(s) still hold rows stored at a 32-bit derived id
+```
+
+`--dry-run --force` reads and never writes, so it is safe to run whenever you want to know where an installation stands — including on one you have inherited and know nothing about.
+
+Reports resolving normally is the other half of the answer, and a different question: it means each dimension row's content still derives to the id it is stored at, which is the property every lookup depends on.
 
 See [[rederive-dimension-ids|Command-Line-Interface-(CLI)#rederive-dimension-ids]] and [[Updating]].

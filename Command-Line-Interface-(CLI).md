@@ -366,7 +366,7 @@ Some keys cannot be converted: a fact row pointing at a dimension row that no lo
 |Argument          | Description |
 |------------------|-------------|
 |`--dry-run`       | Switch. Reports what would be converted and changes nothing.|
-|`--force`         | Switch. Runs even when the installation is not flagged as needing it, deciding from the data instead. For an installation whose flag was cleared while keys were still unconverted.|
+|`--force`         | Switch. Runs even when the installation is not flagged as needing it, deciding from the data instead. For an installation whose flag was cleared while keys were still unconverted. Combined with `--dry-run` this is also how you confirm a finished conversion, since it checks the rows rather than the flag.|
 |`--report-dangling`| Switch. Counts fact keys that reference a dimension row which no longer exists. Off by default: it reads every fact table a second time, roughly doubling the run, to produce a number that prompts no action — those keys resolved to nothing before the conversion and still do afterwards.|
 
 ### reset-secrets
