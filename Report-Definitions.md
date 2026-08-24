@@ -89,6 +89,16 @@ Each entry in `widgets` draws one thing. The common keys:
 | `rowspan` | height in grid rows, up to 6 |
 | `constraints` | narrows this widget's rows further, see [Constraints](#constraints) |
 | `metricSets` | limit the widget to named metric sets; defaults to all |
+| `more` | a "view full report" link below the widget: `{ "reportId": ..., "label": ... }` |
+
+`more` is the "View Full Report »" link that sits under a summary widget and
+points at the report showing the whole thing. It is a property of the widget
+rather than a sibling `report-links` widget because it describes *that* widget —
+as a sibling it could be reordered away from the thing it refers to and mean
+nothing.
+
+It works on any widget type. Every one that declares it today happens to be a
+grid, but a trend or a pie may carry one too.
 
 `title` is the widget's *name*, not a layout instruction. Whether it is drawn is a separate choice, which is why `showTitle` exists: a widget can be named without the name appearing, which is what a report builder listing widgets needs, and what a report wants when the surrounding layout already says what the thing is.
 
@@ -116,7 +126,6 @@ A table of rows.
 |---|---|
 | `link` | make a column's values into links, see below |
 | `excludeColumns` | a **list** of column names to fetch but not display |
-| `more` | a "view full report" link: `{ "reportId": ..., "label": ... }` |
 
 `link` turns a column into links to another report:
 
@@ -158,7 +167,7 @@ A list of links to other reports, with descriptions. No query and no data.
 }
 ```
 
-Every link needs a `reportId` and a `label`. Written as markup these could not be checked, and two on the Content report pointed at the wrong report for years. As data, a test resolves every target.
+Every link needs a `reportId` and a `label`. Written as markup these could not be checked, and two on the Content report pointed at the wrong report for years. As data, a test resolves every target — and not only these: the `more` link and a grid's per-column link name reports too, and all three kinds are checked against the registry.
 
 ### `browser-badge`
 
