@@ -2,9 +2,9 @@
 
 # Adding Tracker to Your Web Page
 
-This section discusses the code used to add the tracker to your web page.  OWA will generate a customized version of this code for each site that you add to the site roster. See the ''Administration -> Site Roster'' page within OWA's management interface to get the tracking code for a particular web site and use that code as a starting place for further customizing how you want the tracker to behave.
+This section discusses the code used to add the tracker to your web page.  OWA generates a customized version of this code for each Observation Profile. Pick the Profile from the site control at the top of the admin interface and open its **Tracking Tag** screen to get the code, then use that as a starting point for further customizing how you want the tracker to behave. See [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].
 
-OWA is tracked with a single **asynchronous** tracking tag. To add tracking, cut and paste the async tag below into your web pages (or copy the customized version OWA generates for each site on the *Administration → Site Roster* page).
+OWA is tracked with a single **asynchronous** tracking tag. To add tracking, cut and paste the async tag below into your web pages (or copy the customized version OWA generates for each Observation Profile, on its **Tracking Tag** screen).
 
 > **Note:** Earlier versions of OWA also documented a "traditional" synchronous tag that constructed a tracker with `new OWA.tracker()` and then called methods on it directly (`OWATracker.trackPageView()`, etc.). **That construction pattern is no longer supported** — the modern tracker bundle is driven entirely by the `owa_cmds` command queue described below. All of the examples on this page use the async approach. (The queue still creates a global `OWATracker` object for you, so the handful of methods that must return a value or run from an inline HTML handler still work — see [Calling tracker methods](#calling-tracker-methods).)
 
@@ -50,7 +50,7 @@ owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
 ```
 This line adds a command to execute the `setSiteId` method after the tracker is downloaded and becomes available. Commands take the form of a javascript array whose first value is the method that you wish to execute, followed by values that will be passed to the method as arguments.
 
-**`REPLACE_WITH_YOUR_SITE_ID` is a placeholder and must be replaced.** Your site id is shown on the Sites page in the admin interface, and is also what `cmd=add-site` prints when it creates a site. It is a 32-character string, not a name you choose.
+**`REPLACE_WITH_YOUR_SITE_ID` is a placeholder and must be replaced.** Your site id is the **Tracking ID** shown on the Observation Profile's own screen — pick the Profile from the site control at the top of the admin interface — and is also what `cmd=add-site` prints when it creates one. It is a 32-character string, not a name you choose.
 
 OWA **refuses tracking events naming a site id it does not have**, so leaving the placeholder in place records nothing at all. That is deliberate: an unregistered site id cannot be selected in reporting, so anything recorded under one would be invisible forever. If you have replaced it and still see no data, see [[Troubleshooting]].
 
@@ -63,6 +63,38 @@ OWA **refuses tracking events naming a site id it does not have**, so leaving th
 }());
 ```
 This is an anonymous function that will insert a `<script>` tag into your web page  that will download the tracker library from the server.
+
+# Properties the Server Owns
+
+Some properties are derived by the server and **cannot be set from a tracking
+request**. Send one and it is discarded before the event is logged — the request
+still succeeds, and the value you sent is ignored.
+
+This matters if you build tracking requests by hand rather than through the
+tracker. It is a contract, not a bug to report: the server refuses these because
+a client that could set them could also misreport them.
+
+The set is derived from OWA's own registry rather than being a fixed list, so it
+grows as OWA learns to derive more. It is everything OWA computes or reads from
+the request environment that is not on the client-settable list. Today that is
+62 properties, and it covers:
+
+- **Environment read from the request** — `ip_address`, `HTTP_USER_AGENT`,
+  `HTTP_HOST`, `REMOTE_HOST`, `language`
+- **Anything time-derived** — `timestamp`, `yyyymmdd`, `year`, `month`, `day`,
+  `hour`, `dayofweek`, `weekofyear` and the rest. The server stamps event time;
+  a client clock does not decide when something happened.
+- **Anything resolved from another value** — `browser`, `os`, `country`, `city`,
+  `latitude`, `longitude`, `is_robot`, `is_repeat_visitor`
+- **Attribution resolved from the URL** — `source`, `medium`, `campaign`, `ad`,
+  and their ids. You influence these by tagging your links, not by sending the
+  resolved value. See [[Campaign Tracking|Campaign-Tracking]].
+- **Foreign keys** — `document_id`, `ua_id`, `host_id`, `source_id` and the
+  others. These are computed from content so that any node can compute them
+  without asking the database.
+
+Properties OWA does not know about are passed through untouched, so your own
+custom properties are unaffected.
 
 # Respecting the "Do Not Track" Signal
 

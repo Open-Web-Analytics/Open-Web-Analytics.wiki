@@ -49,3 +49,33 @@ $entity->set('name', 'value');
 ## Saving Entity to the Database
 
 Once an entity's properties are set it can be persisted to the database using eitehr the `create` or `update` methods.
+
+## Entities worth knowing about
+
+Not an exhaustive list — these are the ones a module or an integration is most
+likely to read.
+
+| Entity | What it holds |
+|--------|---------------|
+| `base.organization` | The Organization. Users belong to one. |
+| `base.property` | A website being measured. |
+| `base.site` | An **Observation Profile** — one way a Property is watched. Named `site` for compatibility; it is the thing that carries a tracking id. See [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]]. |
+| `base.goal_event` | One goal event. Goals are rows now rather than numbered slots in a settings blob. |
+| `base.goal_event_condition` | One condition on a goal event — a property, an operator and a value. A goal event has one or more. |
+| `base.setting` | One scoped setting. See [[Settings API|Settings-API]]. |
+
+## Clearing a text value
+
+`set()` ignores an empty string on a text column, deliberately: several handlers
+rely on `set('medium', $maybeEmpty)` leaving the existing value alone, and
+storing empties there would wipe data that is currently preserved.
+
+That means `set( 'description', '' )` does **not** empty the column. To empty
+one on purpose — an edit form whose field the user cleared — use `clear()`:
+
+```php
+$entity->clear( 'description' );
+```
+
+Numeric columns are different: they accept `0` and `false` through `set()`,
+because on a numeric column zero is a value like any other.

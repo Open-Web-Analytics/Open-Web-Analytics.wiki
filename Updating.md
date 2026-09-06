@@ -35,7 +35,7 @@ Nothing to do if your tracking code carries a real site id. If it carries the do
 Not logging event: site id "your_site_id" is not registered on this installation.
 ```
 
-Your site id is on the Sites page in the admin interface. See [[Troubleshooting]].
+Your site id is the Tracking ID on the Observation Profile's own screen — pick the Profile from the site control at the top of the admin interface. See [[Troubleshooting]].
 
 **2. Convert your dimension ids, when it suits you.** Dimension ids are derived from content and were 32-bit, which collides at ordinary scale: the first collision arrives at a median of about 96,000 distinct values, and two pages sharing an id are merged in every report that touches them. They are 63-bit from this version.
 

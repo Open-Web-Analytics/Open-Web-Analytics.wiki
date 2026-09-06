@@ -101,7 +101,7 @@ The endpoint keeps its original name for compatibility.
 
 #### POST /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
 
-Adds a new tracked website to the sites Roster 
+Adds a new Observation Profile. 
 
 ##### Request Params
 

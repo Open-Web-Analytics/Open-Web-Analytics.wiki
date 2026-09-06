@@ -116,7 +116,7 @@ Prunes archived event queue files/records older than a given interval.
 /path/to/php cli.php cmd=install
 ```
 
-This command will install OWA by applying the database schema, creating the admin user, and adding a tracked web site to the site roster. You must create OWA's [[configuration|Configuration]] file manually before running this command. This command will create an admin user with the user name ''admin'' and a password that is equal to the database password that you define in your configuration file.  
+This command will install OWA by applying the database schema, creating the admin user, and adding a first tracked website. You must create OWA's [[configuration|Configuration]] file manually before running this command. This command will create an admin user with the user name ''admin'' and a password that is equal to the database password that you define in your configuration file.  
 
 #### Arguments
 

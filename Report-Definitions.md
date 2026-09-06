@@ -294,3 +294,24 @@ The pattern behind most of these: a report definition should not be able to carr
 ## See also
 
 [[Metrics-&-Dimensions]] · [[REST-API]] · [[Data-Access-API]] · [[Creating-A-New-Module]]
+
+## What a definition must satisfy
+
+A report is refused rather than saved if it does not hold together. These are
+the rules a custom report is checked against, and shipped definitions are
+checked against the same ones.
+
+- **Every widget must name what it measures.** A widget with no `metrics` key,
+  or with an empty one, is refused — it would render an empty frame with no way
+  to tell that from a query returning nothing. A widget may inherit the report's
+  metric set instead of naming its own, provided that set exists.
+- **A card shows one metric against one dimension.** `grid-card` draws no
+  explorer controls and is a quarter of a row wide, so a second column has
+  nowhere to go.
+- **A pie must name its own metric.** It draws one series and cannot pick.
+- **At most four metrics and four dimensions** per widget.
+- **Metrics in one widget must share a fact table.** Metrics from different fact
+  tables cannot be resolved in a single query, so the combination is refused at
+  save time rather than producing an error at render time.
+- **Every metric and dimension must resolve** through the registry by name. An
+  unknown name is refused, including in a report-level metric set.

@@ -50,4 +50,17 @@ $this->addCapabilityToRole('analyst', 'edit_sites' );
 $this->removeCapabilityFromRole('analyst', 'view_reports_ecommerce');
 // Allow anyone ot view reports without authentication
 $this->addCapabilityToRole('everyone', array('view_site_list', 'view_reports', 'view_reports_ecommerce') );
-```     
+```
+
+## Your own account
+
+Any signed-in user can edit their own account, whatever their role, from
+**User Profile** in the settings navigation. That covers the display name, the
+address password resets are sent to, and the password.
+
+Two things are shown there but not editable: the **username**, because it
+identifies everything the account has made — custom reports and site grants are
+stored against it — and the **role**, which only an administrator can change.
+
+Editing somebody *else's* account is a separate, administrator-only screen:
+**Users**, under Organization.

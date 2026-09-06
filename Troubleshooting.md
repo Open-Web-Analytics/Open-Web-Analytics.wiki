@@ -30,7 +30,7 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 6. If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then try clearing your OWA cookies (specifically `owa_v` and `owa_s`). These cookies could be present from earlier debugging attempts and might be confusing OWA when it tries to process the tracking requests made by log.php.
 
-7.  If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then ensure you are using the correct `site ID` in your tracking tag, and viewing that particular site ID in the reporting interface (top left pulldown menu on each report).
+7.  If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then ensure you are using the correct `site ID` in your tracking tag, and viewing that particular site ID in the reporting interface (the site control at the top of each report).
 
 8.  If there's still no requests in the network tab make sure your browser does not send doNotTrack properties.
 
@@ -42,7 +42,7 @@ These steps are helpful for debugging situations where OWA was installed correct
 Not logging event: site id "your_site_id" is not registered on this installation.
 ```
 
-The commonest cause is the documentation placeholder left in place. Your real site id is shown on the Sites page in the admin interface, and is what `cmd=add-site` prints when it creates a site.
+The commonest cause is the documentation placeholder left in place. Your real site id is the **Tracking ID** on the Observation Profile's own screen — pick the Profile from the site control at the top of the admin interface — and is what `cmd=add-site` prints when it creates one.
 
 It is also worth checking for a **truncated** id. Ids seen in real installations have been cut short at various lengths by a template or a CMS field with a length limit, which produces a value that looks plausible and matches nothing.
 

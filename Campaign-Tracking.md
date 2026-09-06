@@ -61,6 +61,25 @@ The _ad type_ dimension is used to further describe the type of ad that the user
 
 `owa_ad_type=flash+banner`
 
+## The tags you set, and the source they resolve to
+
+These are reported separately, and it is worth knowing which you are looking at.
+
+- **The tags a URL carried** are what you put in the link: `owa_campaign`,
+  `owa_medium`, `owa_source` and so on. They are what you typed.
+- **The source they resolve to** is what OWA concluded, which may differ. A
+  referral with no tags still resolves a source from the referring host, and a
+  tagged link resolves through the tag.
+
+A report that shows tags answers "what did I label this link?"; a report that
+shows the resolved source answers "where did this visit come from?" Those are
+the same answer for a tagged campaign link and different answers for everything
+else, which is why both exist.
+
+Note also that the resolved values are **server-owned**: sending `source` or
+`medium` in a tracking request does not set them. You influence them by tagging
+the URL. See [[Javascript Tracker|Javascript-Tracker]].
+
 ## Traffic Attribution
 
 OWA can be configured to attribute incoming traffic to user-defined campaigns using multiple attribution modes. The attribution mode is controlled by the `trafficAttributionMode` config setting.

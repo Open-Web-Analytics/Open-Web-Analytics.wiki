@@ -52,3 +52,35 @@ $this->required_schema_version = 4; // all updates less than this number will be
 ```
 
 OWA will check this number against the version of the currently installed schema and apply all of the necessary updates required to bring the schema up to date.
+
+## Writing an update
+
+Two rules that are easy to get wrong, both of which have broken a live upgrade.
+
+### It needs a working `down()`, not just an `up()`
+
+Every update declares how to undo itself. An update with a stub `down()` looks
+fine until something needs to roll back, at which point the rollback silently
+does nothing and leaves the schema half-migrated.
+
+### `addColumn()` returns false for "already exists" too
+
+This is the one that stopped a real upgrade dead.
+
+`addColumn()` answers `false` both for *could not add* and for *is already
+there*. An update that treats `false` as failure never writes its schema
+version, so every request afterwards refuses with "OWA Updates required" — on a
+database that is already correct.
+
+That is not a rare re-run case. It is the **ordinary** case for an installation
+jumping several versions at once: a table created by an earlier update is built
+from the *current* entity definition, so it already carries every column that
+later updates add. An install at schema 20 ran an update that created a table
+complete with a column a later update then tried to add, and the upgrade stopped
+mid-way on a live site.
+
+So treat "already exists" as success. A guard test enforces this for the updates
+that ship.
+
+Note also that `addColumn()` has never worked for an **indexed** column. If the
+column you are adding needs an index, add the index separately.
