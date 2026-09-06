@@ -27,6 +27,7 @@
 
 ### Administration
 - [Organizations, Properties and Profiles](Organizations-Properties-and-Profiles)
+- [Keeping an Install Healthy](Keeping-An-Install-Healthy)
 - [Command Line Interface (CLI)](Command-Line-Interface-(CLI))
 - [Scheduled Jobs](Scheduled-Jobs)
 - [Partitioning Fact Tables](Partitioning-Fact-Tables)
@@ -42,6 +43,7 @@
 - [Testing](Testing)
 - [Framework Overview](Framework-Overview)
 - [Creating A New Module](Creating-A-New-Module)
+- [Settings API](Settings-API)
 - [Entities](Entities)
 - [Event Handlers](Event-Handlers)
 - [Event Types](Event-Types)

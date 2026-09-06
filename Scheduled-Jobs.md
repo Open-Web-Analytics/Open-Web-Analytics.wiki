@@ -39,18 +39,28 @@ CPU.
 
 ## What runs by default
 
-Exactly one job:
+Two jobs:
 
 | job name | runs | schedule | arguments |
 |---|---|---|---|
 | `rotate-partitions` | `partition-rotate` | `@monthly` | **none** |
+| `fetch-notifications` | `fetch-notifications` | daily, at an hour derived per installation | **none** |
+
+`fetch-notifications` is spread across the day rather than given a fixed hour,
+so that every OWA installation in the world does not call the same endpoint at
+midnight. The hour is derived from the installation, so it is stable for you and
+different from your neighbour's.
 
 It extends the fact tables' partition lead and merges old periods to stay within
 the open-file budget. **It deletes nothing.** Retention only happens if you ask
 for it, by adding a `keep` argument in your own configuration — see below.
 
-Nothing else is registered. Event-queue processing in particular is *not*
-scheduled by default, because whether to drain the queue at all, and how often,
+Nothing else is registered. The user-agent and GeoIP refreshes are *not*
+scheduled either, deliberately — both make an outbound request to a third party,
+which is an administrator's decision rather than something an upgrade should
+start doing. See [[Keeping an Install Healthy|Keeping-An-Install-Healthy]].
+
+Event-queue processing is *not* scheduled by default, because whether to drain the queue at all, and how often,
 depends on your traffic and on whether you queue events in the first place.
 
 ## Configuring jobs

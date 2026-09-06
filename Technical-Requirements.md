@@ -49,7 +49,7 @@ OWA needs **one cron entry** to run its periodic maintenance, and the ability to
 
 ## Development Requirements 
 
-The following requirements are only necessary if you plan to [[checkout and install OWA from Github|Installing from GitHub]].
+The following requirements are only necessary if you plan to [[checkout and install OWA from Github|Installing-from-Github]].
 
 ### Composer
 

@@ -78,7 +78,26 @@ Here are the REST API routes and their parameters:
 ### Sites
 #### GET /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
 
-Returns the list of tracked websites.
+Returns the Observation Profiles the authenticated user is allowed to see —
+every one for an administrator, and the assigned ones for other roles. Requires
+the `view_site_list` capability.
+
+Each entry carries the Profile's own columns — `site_id`, `name`, `domain`,
+`description`, `site_family` and the rest — plus:
+
+|Field            | Description     |
+|-----------------|-----------------|
+| `property_name` | The name of the Property this Profile observes. **Always present**, and empty rather than absent when the Profile has no Property, so a consumer can read it unconditionally. |
+
+**This payload shape is stable and is treated as a contract.** It was changed
+once, in 1.7.x, without a deprecation path, and that broke the WordPress plugin,
+which reads this endpoint to populate its site list. It has since been restored
+and is covered by tests. If you consume it, you can rely on the entries being
+whole Profile rows rather than a reduced subset.
+
+Note that "site" here means an **Observation Profile** — see
+[[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].
+The endpoint keeps its original name for compatibility.
 
 #### POST /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
 
@@ -93,13 +112,40 @@ Adds a new tracked website to the sites Roster
 | `description`  | A brief description of the site useful for notes. |
 | `site_family`  | An arbitrary tag for grouping websites in the UI. |
 
-#### DELETE /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
+### Notifications
+
+Notifications are the messages shown in the admin UI. All three endpoints
+require the `view_site_list` capability — which is what every signed-in role
+carries — because a notification belongs to the person reading it.
+
+#### GET /api/base/v1/notifications (/api/?module=base&version=v1&do=notifications)
+
+Returns the current user's undismissed notifications.
+
+The response is **not paged**, deliberately: the unread badge is the length of
+this list, so a paged response would show a count of one page rather than a
+count of notifications.
+
+#### POST /api/base/v1/notifications (/api/?module=base&version=v1&do=notifications)
+
+Marks one notification as read. It stays in the list; only its read state
+changes.
 
 ##### Request Params
 
-|Param           | Description     |
-|----------------|-----------------|
-| `siteId`       | **Required.** The id of the website to delete. |
+|Param             | Description     |
+|------------------|-----------------|
+| `notificationId` | **Required.** The id of the notification to mark read. |
+
+#### DELETE /api/base/v1/notifications (/api/?module=base&version=v1&do=notifications)
+
+Dismisses one notification, removing it from the list.
+
+##### Request Params
+
+|Param             | Description     |
+|------------------|-----------------|
+| `notificationId` | **Required.** The id of the notification to dismiss. |
 
 ### Users
 

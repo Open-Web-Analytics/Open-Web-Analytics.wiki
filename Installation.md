@@ -27,7 +27,7 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 - Decompress the release package file
 - Move the decompressed `owa` folder somewhere within the document root of your web server. The `owa` folder must be accessible by web browsers.
 
-(Alternatively you can also [[install OWA from Github|Installing-from-github]].)
+(Alternatively you can also [[install OWA from Github|Installing-from-Github]].)
 
 ### 3. Run the install Wizard
 

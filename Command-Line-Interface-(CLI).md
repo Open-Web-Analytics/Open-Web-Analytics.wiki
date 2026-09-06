@@ -116,7 +116,7 @@ Prunes archived event queue files/records older than a given interval.
 /path/to/php cli.php cmd=install
 ```
 
-This command will install OWA by applying the database schema, creating the admin user, and adding a tracked web site to the site roster. You must create OWA's [[configuration]] file manually before running this command. This command will create an admin user with the user name ''admin'' and a password that is equal to the database password that you define in your configuration file.  
+This command will install OWA by applying the database schema, creating the admin user, and adding a tracked web site to the site roster. You must create OWA's [[configuration|Configuration]] file manually before running this command. This command will create an admin user with the user name ''admin'' and a password that is equal to the database password that you define in your configuration file.  
 
 #### Arguments
 
@@ -180,19 +180,43 @@ This command is used to change a user's password.
 |`user`            | Required. The user id of the user whose password needs to be changed.|
 |`password`        | Required. The new password.|
 
-### update-referral
+### update-ua-regexes
 
 ```bash
-/path/to/php cli.php cmd=update-referral
+/path/to/php cli.php cmd=update-ua-regexes
 ```
 
-This command will redrawn all of the referring URL tracked by OWA in order ot update there title and snippet attributes. Note. This could be a lot of URLs so be sure not to run this too frequently.
+Refreshes the patterns OWA identifies browsers and crawlers with.
 
-#### Arguments
+Worth understanding why this exists, because updating your Composer
+dependencies does **not** do it. The patterns come from `uap-core`, a separate
+project from the PHP library that reads them. `uap-core` updates roughly
+monthly; the PHP library bundles a copy taken whenever *its* maintainers cut a
+release. So the bundled patterns are as old as that release however new the
+library is, and there is nothing newer to update to through Composer. Every
+browser and crawler added upstream since is unrecognised until you replace the
+file.
 
-|Argument          | Description |
-|------------------|-------------|
-|`ref`             |Optional. The owa_referer::id that needs updating.
+The file is written to `owa-data/ua-parser/`, outside the source tree, so it
+survives an upgrade.
+
+Not scheduled for you — it makes an outbound request to a third party, which is
+a decision for the administrator. See
+[[Keeping an Install Healthy|Keeping-An-Install-Healthy]].
+
+### update-geoip-db
+
+```bash
+/path/to/php cli.php cmd=update-geoip-db
+```
+
+Refreshes the GeoLite2 city database that IP lookups resolve against. Only
+available when the Maxmind GeoIP module is active, and needs a licence key —
+see [[Maxmind GeoIP Module|Maxmind-GeoIP-Module]].
+
+MaxMind publish updates twice a week. A stale database does not fail; it
+answers, wrongly, and the reports look normal. Not scheduled for you, for the
+same reason as above.
 
 ### update-document
 
