@@ -12,7 +12,24 @@ OWA should run fine under both UNIX and most Windows operating systems. However,
 
 ### Required PHP Extensions
 
-* `mysqli` for database access.
+A database driver — **either** of these, not both:
+
+* `pdo_mysql`
+* `mysqli`
+
+The installer accepts whichever it finds, and reports which one it used. If your
+PHP has only one of them, that is fine.
+
+And these three, which the installer checks individually:
+
+| Extension | Used for |
+|-----------|----------|
+| `json` | Stored report definitions and API responses. |
+| `mbstring` | Non-ASCII page titles, URLs and search terms. |
+| `pcre` | Matching URLs, goal conditions and constraint values. |
+
+The install wizard's first screen checks all of the above and names anything that
+is missing, so you do not have to audit your PHP build by hand before starting.
 
 ## Databases
 

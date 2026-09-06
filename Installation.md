@@ -33,6 +33,25 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 - Start the installation wizard by pointing your web browser at: `http://yourdomain/path/to/owa/install.php`
 
+The first screen checks your PHP version, database driver and required extensions,
+and names anything missing before you go further.
+
+**Choose your timezone carefully.** The wizard asks for one, and it is the only
+answer in the install that you cannot revise later. Every request is filed under a
+calendar day at the moment it is recorded, and that day is written into the row —
+so changing the timezone afterwards re-buckets new data while history keeps the
+old boundaries, and nothing records which zone a given row was derived under.
+Pick the zone you want to read your reports in.
+
+If you set `OWA_TIMEZONE` in `owa-config.php` by hand before installing, the
+wizard shows it and does not let you edit it here: the constant wins on every
+boot, so an editable field would take a choice that never took effect.
+
+When the wizard finishes you will have an **Organization**, one **Property** (the
+website you named) and one **Observation Profile** (the way that website is
+watched). Those are the words the reporting and settings screens use from here on.
+See [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].
+
 ### 4. Add OWA's Cron Entry
 
 OWA runs its periodic maintenance from a job scheduler, and the scheduler needs one cron entry. Add this line to the crontab of the user that owns your OWA files:
@@ -61,6 +80,9 @@ Use the following steps to perform a clean re-install of OWA:
 
 - Drop all owa_ tables from your database
 - Remove any cache sub directories (usually: /path/to/owa/owa-data/caches/1)
+- Delete or rename `owa-config.php`. The installer will not overwrite an existing
+  one, and it holds the database credentials and any constants you set — so if you
+  want to keep the same settings, keep the file and drop only the tables.
 - Re-run the install wizard which will now be accessible
 
 ## Updating

@@ -12,6 +12,11 @@ If your web server or CGI process runs under a different user account, then _rea
 
 The files and directories within OWA's data directory (`/path/to/owa/owa-data`) require _read_ and _write_ permissions for whatever user account your web server or CGI process is running under.
 
+This includes **`owa-data` itself**, not only the `logs` and `caches` sub-directories
+the installer checks. Maintenance commands create their own directories underneath
+it — `owa-data/ua-parser` for the user-agent patterns, and the Maxmind module's
+database directory — and they are created on first run, after installation.
+
 **NOTE:** If your web server or CGI process is not running as your user account then you will need to assign and grant _write_ permissions to a group that includes the user account that the web server/CGI runs under.
 
 ## Configuration File (owa-config.php)

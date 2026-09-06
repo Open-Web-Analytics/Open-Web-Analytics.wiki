@@ -26,6 +26,7 @@
 - [Database Access](Database-Access)
 
 ### Administration
+- [Organizations, Properties and Profiles](Organizations-Properties-and-Profiles)
 - [Command Line Interface (CLI)](Command-Line-Interface-(CLI))
 - [Scheduled Jobs](Scheduled-Jobs)
 - [Partitioning Fact Tables](Partitioning-Fact-Tables)
