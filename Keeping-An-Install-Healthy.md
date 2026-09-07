@@ -2,6 +2,21 @@
 
 What needs to keep happening after OWA is installed, in one place.
 
+## Ask the instance first
+
+```bash
+/path/to/php cli.php cmd=instance-info
+```
+
+Everything on this page is reported by that one command, alongside the schema
+version, the module list, partitioning and the event queue — with each line
+marked, and what to do about anything that is not fine. It changes nothing.
+
+Run it after an upgrade, after moving to a new server, and whenever something is
+wrong and you do not yet know what. The rest of this page explains *why* each of
+those things matters. See
+[[Command Line Interface (CLI)|Command-Line-Interface-(CLI)]] for its arguments.
+
 Three sets of data go stale on their own, **all three fail quietly**, and two of
 them do not run unless you say so.
 

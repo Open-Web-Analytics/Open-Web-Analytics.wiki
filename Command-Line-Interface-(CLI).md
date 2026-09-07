@@ -28,6 +28,47 @@ An argument that is neither — a bare word with no `=` and no leading `--` — 
 
 The CLI can be used to perform multiple tasks using the commands outlines below.
 
+### instance-info
+
+```bash
+/path/to/php cli.php cmd=instance-info
+```
+
+One report describing the whole instance. **Start here when something is wrong
+and you do not yet know what**, and run it after an upgrade or a move to a new
+server.
+
+It changes nothing and is safe on a live instance: every query it makes is a
+count or a metadata read.
+
+What it reports:
+
+| Section | Answers |
+|---------|---------|
+| *(heading)* | Version, location, public URL, database, PHP, timezone |
+| Environment | The same checks the install wizard runs — PHP version, database driver, required extensions, writable directories, config file, dependencies, built assets — plus whether the error log is writable |
+| Modules | Which modules are active, and which are present on disk but switched off |
+| Schema | Each active module's schema version, and whether an update is pending |
+| Scheduler | Whether the cron entry is running, and every registered job with its last run and failure count |
+| Fact tables | Which fact tables are partitioned, how many partitions each has, and whether a retention window is set |
+| Freshness | How old the user-agent patterns and the GeoIP database are |
+| Event queue | How many events are waiting, and how old the oldest is |
+| Contents | Counts of organizations, properties, sites and users |
+
+Each line is marked `+` (fine), `!` (worth a look) or `x` (needs fixing), and
+anything not fine is followed by what to do about it. A summary line at the end
+counts each. Colour is used only when the output is going to a terminal.
+
+The distinction between `!` and `x` matters: `!` is usually a **choice you have
+not made**, such as unlimited retention, rather than a fault.
+
+#### Arguments
+
+|Argument     | Description |
+|-------------|-------------|
+|`strict=1`   | Exit non-zero when any check is in the `x` state. Off by default, so the command is safe to run from a script that does not expect failure. Use it when driving a monitoring check.|
+|`no-color=1` | Never colour the output. Colour is already suppressed when output is not a terminal, and by the `NO_COLOR` environment variable.|
+
 ### update
 
 ```bash
