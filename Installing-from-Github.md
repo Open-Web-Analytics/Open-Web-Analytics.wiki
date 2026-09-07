@@ -20,6 +20,17 @@ For more information on installing composer in your environment see: [[Composer 
 
 For more information about how the OWA Git repository is structured see: [[OWA Git and Github|OWA-Git-Github]] 
 
-# Installing releases from a Binary Distribution
+# Installing a packaged release
 
-Binary distributions for each release can be found on the [[Releases|https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases]] page. The binary distribution is includes all the 3rd party dependancies required by the release. Use this binary if you do not want to deal with composer and just want a fully packaged distribution.
+Every release on the [[Releases|https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases]]
+page has exactly one uploaded asset, named `owa_<version>_packaged.tar`. It contains
+all of the 3rd party dependencies the release needs and the built JavaScript and CSS,
+so it requires neither Composer nor npm: unpack it and go straight to
+[[Installation]]. Use it if you do not want to deal with a build.
+
+The two "Source code" links GitHub shows next to it are **not** that package. They
+are a snapshot of the repository — the same thing `git clone` gives you at that tag —
+and they need the same `composer install` and `npm run build` steps described above.
+Unpacking one and pointing a browser at it produces a blank page or an empty `500`,
+because with no `vendor/` there is no autoloader and none of OWA's classes can be
+found.

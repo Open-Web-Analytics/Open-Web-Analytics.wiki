@@ -23,9 +23,27 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 
 ### 2. Get the latest OWA release 
 
-- Install OWA by [downloading](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases) the latest release package.
+Download the packaged release from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It is the asset named:
+
+```
+owa_<version>_packaged.tar          for example, owa_1.12.0_packaged.tar
+```
+
 - Decompress the release package file
 - Move the decompressed `owa` folder somewhere within the document root of your web server. The `owa` folder must be accessible by web browsers.
+
+**Do not use the "Source code (zip)" or "Source code (tar.gz)" links.** GitHub adds
+those to every release automatically. They are a snapshot of the repository rather
+than a release package, and they contain neither `vendor/` (OWA's PHP dependencies)
+nor `public/` (its built JavaScript and CSS), because neither is committed to the
+repository. The packaged tar has both, already built, and is the only asset that is
+uploaded to a release.
+
+If you have already unpacked one of those by mistake, the symptom is a blank page
+or an empty `500` from every URL, `install.php` included. You do not have to start
+over — either download the packaged tar instead, or build what is missing in place
+by following [[Installing from Github|Installing-from-Github]] from the
+`composer install` step onwards.
 
 (Alternatively you can also [[install OWA from Github|Installing-from-Github]].)
 
