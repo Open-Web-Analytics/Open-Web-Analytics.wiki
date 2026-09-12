@@ -1,20 +1,7 @@
-While OpenWebAnalytics only delivers base functionality you can develop own modules or integrations into different Systems. These third-party modules / integrations are maintained by the community.
+OWA ships base functionality; anything beyond it can be added as a module.
+Modules are self-contained and need no change to OWA itself — see
+[[Creating A New Module|Creating-A-New-Module]].
 
-## Visitor Map
-
-Simple visitor map to display visitor locations and revenues.
-
-Developer: [Maains](https://github.com/Maaiins)  
-Repository: https://github.com/Maaiins/Open-Web-Analytics-VisitorMap
-
-## Joomla Integration
-
-Plugin to integrate OpenWebAnalytics into a Joomla site.
-
-Developer: [Maains](https://github.com/Maaiins)  
-Repository: https://github.com/Maaiins/Open-Web-Analytics-JoomlaPlugin
-
-## Mantis Bug Tracker 2.x Integration
-
-Developer: [CasN](https://github.com/CasN)  
-Repository: https://github.com/CasN/Open-Web-Analytics-Mantis
+Community modules have been published in the past (a visitor map, Joomla and
+Mantis integrations), but the repositories they lived in are no longer
+available. If you maintain one, open an issue and it can be listed here.

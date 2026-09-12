@@ -470,7 +470,7 @@ Clears a slot from all three scopes at once (page, session, and visitor), removi
 
 # Tracker Development
 
-The tracker source lives under `modules/base/src/tracker` and is bundled by webpack into `public/base/dist/owa.tracker.js` during the OWA build process (see the [Development](Development) page).
+The tracker source lives under `modules/Base/src/tracker` and is bundled by webpack into `public/base/dist/owa.tracker.js` during the OWA build process (see the [Development](Development) page).
 
 ## Hooks
 

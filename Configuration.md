@@ -85,7 +85,7 @@ $this->set( 'base', 'mailer-password', 'your password');
 
 ## Base Module Configuration Settings
 
-The default values for the base module's configuration settings are located in the following file: `modules/base/classes/settings.php`
+The default values for the base module's configuration settings are located in the following file: `modules/Base/Classes/Settings.php`
 
 ## Settings Management Admin Pages
 

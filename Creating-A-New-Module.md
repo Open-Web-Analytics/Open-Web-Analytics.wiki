@@ -9,10 +9,10 @@ class whose name does not match its file, simply will not load.
 ## Directory structure
 
 A module's directory is **PascalCase**, and so are its class subdirectories. For a
-module whose runtime name is `hello`, the directory is `Hello`:
+module whose runtime name is `weather`, the directory is `Weather`:
 
 ```
-/path/to/owa/modules/Hello/
+/path/to/owa/modules/Weather/
     Module.php          the module class itself (required)
     Classes/            helper classes
     Entity/             entity classes, one per database table
@@ -28,8 +28,8 @@ module whose runtime name is `hello`, the directory is `Hello`:
 
 Only `Module.php` is required. Create the subdirectories a module actually uses.
 
-The namespace follows the directory: everything in `modules/Hello/Entity/` is
-`OWA\Module\Hello\Entity\<ClassName>` in `<ClassName>.php`.
+The namespace follows the directory: everything in `modules/Weather/Entity/` is
+`OWA\Module\Weather\Entity\<ClassName>` in `<ClassName>.php`.
 
 ## Module.php
 
@@ -38,18 +38,18 @@ entities, metrics, filters, CLI commands and reports.
 
 ```php
 <?php
-namespace OWA\Module\Hello;
+namespace OWA\Module\Weather;
 
 class Module extends \OWA\Core\Module {
 
     function __construct() {
 
-        $this->name = 'hello';                  // runtime name, no spaces, lowercase
-        $this->display_name = 'Hello World';
-        $this->group = 'hello';
+        $this->name = 'weather';                // runtime name, no spaces, lowercase
+        $this->display_name = 'Weather';
+        $this->group = 'weather';
         $this->author = 'Joe Smith';
         $this->version = '1.0';
-        $this->description = 'Hello world sample module.';
+        $this->description = 'Weather data for reports.';
         $this->config_required = false;
         $this->required_schema_version = 1;     // bump when you add an Update class
 
@@ -77,7 +77,7 @@ its own table, and the entity class describes its columns.
 
 Entity classes live in `Entity/` and are registered in `Module.php` with
 `registerEntity()`, which is what causes their tables to be created at install.
-Reach one at runtime with `\OWA\Core\CoreAPI::entityFactory('hello.thing')`.
+Reach one at runtime with `\OWA\Core\CoreAPI::entityFactory('weather.forecast')`.
 
 See [[Entities]].
 
@@ -88,9 +88,9 @@ measures and against which entity, in `registerMetrics()`:
 
 ```php
 $this->registerMetricDefinition(array(
-    'name'        => 'greetings',
-    'label'       => 'Greetings',
-    'entity'      => 'hello.greeting',
+    'name'        => 'forecasts',
+    'label'       => 'Forecasts',
+    'entity'      => 'weather.forecast',
     'metric_type' => 'count',
     'data_type'   => 'integer',
     'column'      => 'id'
@@ -117,7 +117,7 @@ Updates must be idempotent and must implement a working `down()`. See
 ## Installing your module
 
 ```bash
-/path/to/php cli.php cmd=activate module=hello
+/path/to/php cli.php cmd=activate module=weather
 ```
 
 This creates the module's tables, records its schema version and activates it.

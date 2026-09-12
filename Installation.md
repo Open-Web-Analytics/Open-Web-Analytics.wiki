@@ -94,7 +94,7 @@ See [[Scheduled Jobs|Scheduled-Jobs]] for what is registered and how to configur
 
 ### 5. Integration Plugins
 
-If you are using OWA in connection with a CMS system such as WordPress or Mediawiki, install one of the official [[Integration Plugins]].
+If you are running WordPress, install the [[Integration Plugins|Integration-Plugins]]. For anything else, track it with the [[Javascript Tracker]].
 
 ## Re-install
 
