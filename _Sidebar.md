@@ -40,7 +40,6 @@
 - [User Permissions](User-Permissions)
 - [File System Permissions](File-System-Permissions)
 - [Deployment](Deployment)
-- [Schema Updater](Schema-Updater)
 - [Maxmind GeoIP Module](Maxmind-GeoIP-Module)
 
 ### Development
@@ -48,8 +47,10 @@
 - [Testing](Testing)
 - [Framework Overview](Framework-Overview)
 - [Creating A New Module](Creating-A-New-Module)
+- [Metrics](Metrics)
 - [Settings API](Settings-API)
 - [Entities](Entities)
+- [Schema Updater](Schema-Updater)
 - [Event Handlers](Event-Handlers)
 - [Event Types](Event-Types)
 - [Event Queueing](Event-Queueing)

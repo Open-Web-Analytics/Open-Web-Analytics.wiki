@@ -1,45 +1,60 @@
-This is the documentation for **Open Web Analytics Server** and the **Javascript Tracker**. 
+Documentation for **Open Web Analytics Server** and the **JavaScript Tracker**.
 
-- For documentation on how to add OWA tracking to a _WordPress_ based website see [this repository](https://github.com/Open-Web-Analytics/owa-wordpress-plugin). 
-- For documentation on how to add OWA tracking to a _PHP application_ see the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) repository.
+Every page is listed in the sidebar. This page is a starting point for the most
+common tasks.
 
-## Getting Started
+- Tracking a _WordPress_ site: see the [WordPress plugin](https://github.com/Open-Web-Analytics/owa-wordpress-plugin).
+- Tracking from _PHP_: see the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk).
 
-- [[Installation]]
-- [[Updating]]
-- [[Troubleshooting]]
+## Install and upgrade
 
-## Tracking
+| | |
+|---|---|
+| [[Technical Requirements]] | What OWA needs to run. |
+| [[Installation]] | Install from a release package. |
+| [[Installing from Github\|Installing-from-Github]] | Install from source, which needs a build step. |
+| [[Updating]] | Upgrade an existing installation, including version-specific notes. |
+| [[Troubleshooting]] | When something does not work. |
 
-- [[Javascript Tracker]]
-- [[Campaign Tracking]]
-- [[E-commerce Tracking|Ecommerce-Tracking]]
-- [[Conversion Tracking]]
-- [[Action Tracking]]
+## Track a website
 
-## Development
+| | |
+|---|---|
+| [[Javascript Tracker]] | The tracker, its methods and options. |
+| [[Campaign Tracking]] | Attributing visits to campaigns. |
+| [[Conversion Tracking]] | Goal events and funnels. |
+| [[E-commerce Tracking\|Ecommerce-Tracking]] | Transactions and line items. |
+| [[Action Tracking]] | Arbitrary events you define. |
 
-- [[Development]]
-- [[Framework Overview]]
-- [[Tracking Event Pipeline]]
-- [[Event Handlers]]
-- [[Database Schema]]
-- [[User Permissions]]
-- [[Creating a New Module]]
-- [[Database Access]]
-- [[Entities]]
-- Creating a [[Schema Updater]]
-- [[Creating a New Metric|Metrics]]
+## Read the data
 
-## Extend & Customize
+| | |
+|---|---|
+| [[Reports]] | The reports OWA ships, and how to open one. |
+| [[Custom Reports\|Custom-Reports]] | Building your own. |
+| [[Metrics & Dimensions\|Metrics-&-Dimensions]] | Everything that can be measured and grouped by. |
+| [[REST API]] | Reading data out over HTTP. |
 
-- [[Configuration]]
-- [[Data Access API]]
-- [[Filter Hooks|Filters]]
-- [[Event Hooks|Event Types]]
+## Run an installation
 
-## Deployment & Management
+| | |
+|---|---|
+| [[Keeping an Install Healthy\|Keeping-An-Install-Healthy]] | What needs to keep happening, and how to check it. |
+| [[Command Line Interface (CLI)]] | Every command, including `instance-info`. |
+| [[Scheduled Jobs]] | The one cron entry, and the jobs it runs. |
+| [[Organizations, Properties and Profiles\|Organizations-Properties-and-Profiles]] | How a tracked site is described. |
+| [[User Permissions]] | Roles and capabilities. |
+| [[Partitioning Fact Tables\|Partitioning-Fact-Tables]] | Retention and table size. |
 
-* [[Command Line Interface (CLI)]]
-* [[Deployment]] Scenarios
-* [[Event Queuing & Processing|Event Queueing]]
+## Extend OWA
+
+| | |
+|---|---|
+| [[Framework Overview\|Framework-Overview]] | How the pieces fit together. |
+| [[Creating A New Module\|Creating-A-New-Module]] | Module layout and registration. |
+| [[Entities]] | Objects that persist to the database. |
+| [[Metrics]] | Declaring what can be measured. |
+| [[Report Definitions\|Report-Definitions]] | Reports as JSON. |
+| [[Event Handlers]] · [[Filters]] | Hooking into the pipeline. |
+| [[Schema Updater\|Schema-Updater]] | Changing a module's tables after release. |
+| [[Testing]] | Running and writing the test suites. |
