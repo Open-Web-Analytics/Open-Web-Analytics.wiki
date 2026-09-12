@@ -32,18 +32,39 @@ A report reached by its URL renders for anyone with `view_reports`. That is what
 makes the URL shareable, and it is safe because a custom report can show nothing
 its reader could not already query for themselves.
 
-**The list, though, shows you only the reports you created.** Holding
-`view_site_list` gets you the screen; it does not get you other people's reports
-on it. A user who may see everyone's — one holding `edit_users` — sees them all.
-So a report can be perfectly visible to a colleague you send the link to while
-being absent from their list.
+**The list shows you the reports you created, plus any their author has shared.**
+Holding `view_site_list` gets you the screen; it does not by itself get you other
+people's reports on it. A user who may see everyone's — one holding `edit_users` —
+sees them all regardless.
 
 Editing is narrower still: a report may be edited by the user who created it, or
 by a user who may see every report. Deleting a report removes the definition
 only; the underlying event data is unaffected.
 
-There is no "shared" or "published" state. A report is either yours, or reached
-by its link.
+## Sharing
+
+A report's builder has **Show this report in everyone's list**. It is off by
+default.
+
+**Sharing decides whether a report is found, not whether it may be opened.**
+Anyone with `view_reports` can already open any custom report from its link —
+that is what makes the link worth sending, and it is safe because a custom report
+can show nothing its reader could not already query for themselves. What sharing
+changes is whose *list* it appears on.
+
+Two consequences worth knowing:
+
+- Un-sharing does not revoke anything. A link somebody already has goes on
+  working; the report simply stops appearing in their list.
+- A shared report is still only editable by its author, or by someone who may see
+  every report. Sharing changes listing and nothing else.
+
+## Filtering the list
+
+The list has **All** / **Just mine**. "Just mine" narrows to the reports you
+created, and means the same thing for an administrator — their own, not their own
+plus everyone's. It is a way of looking at the list rather than a permission, so
+it can only ever narrow, and it survives sorting.
 
 See [[User Permissions|User-Permissions]].
 
