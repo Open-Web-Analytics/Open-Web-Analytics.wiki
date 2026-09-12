@@ -235,6 +235,40 @@ Returns the clickstream of a specific session. The clickstream is a time ordered
 |`sessionId`     | the ID of an existing session.|
 
 
+
+#### GET /api/base/v1/reports/transactions (/api/?module=base&version=v1&do=reports&report_name=transactions)
+
+Returns e-commerce transactions for a site, most recent first.
+
+##### Request Params
+
+|Param | Description |
+|------|-------------|
+|`siteId` | Required. The id of an existing tracked website. |
+|`period` / `startDate` / `endDate` | The time period to report on. |
+|`sort` | `asc` or `desc`. Defaults to `desc`. |
+
+#### GET /api/base/v1/reports/transaction (/api/?module=base&version=v1&do=reports&report_name=transaction)
+
+Returns a single transaction and its line items.
+
+##### Request Params
+
+|Param | Description |
+|------|-------------|
+|`transactionId` | Required. The order id of an existing transaction. |
+
+#### GET /api/base/v1/reports/transaction_items (/api/?module=base&version=v1&do=reports&report_name=transaction_items)
+
+Returns a transaction's detail with its line items attached. Answers an empty
+result if no transaction carries that order id.
+
+##### Request Params
+
+|Param | Description |
+|------|-------------|
+|`transactionId` | Required. The order id of an existing transaction. |
+
 #### GET /api/base/v1/reports/clicks (/api/?module=base&version=v1&do=reports&report_name=clicks)
 
 Returns the click events for a given page URL or document id. 

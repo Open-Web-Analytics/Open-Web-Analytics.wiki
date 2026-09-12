@@ -94,7 +94,9 @@ The _Direct_ attribution mode attributes new visits, and any events that occur w
 
 The _Original_ attribution mode attributes visits to whatever medium/source/campaign first drove the user to your web site. For example, if a new user of your site arrives by clicking on an ad banner you were running on espn.com, then the visit would be attributed to the espn.com ad/campaign. However, if the same user returned to your site a week later from a Google search, their second visit would again be attributed to the espn.com ad/campaign.
 
-Under this attribution mode, the first campaign that the user interacts with will receive all credit for subsequent visits and their associated conversions/transactions for 60 days. This time period is configurable using the `campaignAttributionWindow` config setting.
+Under this attribution mode, the first campaign that the user interacts with will receive all credit for subsequent visits and their associated conversions/transactions for 60 days.
+
+**The 60 days is currently fixed.** It is set where the campaign store is registered in the tracker, not from configuration — the `campaignAttributionWindow` setting exists but nothing reads it, so changing it has no effect.
 
 ## Prior Campaign Touches
 
