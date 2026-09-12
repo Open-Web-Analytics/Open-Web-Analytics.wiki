@@ -41,9 +41,9 @@ account, and MaxMind rate-limit accounts that are used heavily.
 
 ## Setting the key and choosing a database
 
-> **The settings page and the download command below are not in 1.12.0.** They
-> arrive in the next release. On 1.12.0, set the key in `owa-config.php` as
-> shown below, and install the database by hand — see
+> **Requires 1.13.0 or later.** On 1.12.0 there is no settings page and no
+> download command: set the key in `owa-config.php` as shown below, and install
+> the database by hand — see
 > [Installing the database by hand](#installing-the-database-by-hand).
 
 Open **Options → GeoIP** in the admin interface. The page shows whether a key
@@ -80,7 +80,7 @@ pointed at it would look healthy and resolve nothing.
 
 ## Downloading the database
 
-> Requires the next release. On 1.12.0, install the database by hand.
+> **Requires 1.13.0 or later.** On 1.12.0, install the database by hand.
 
 ```
 php cli.php cmd=update-geoip-db

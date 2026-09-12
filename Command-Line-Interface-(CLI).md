@@ -157,14 +157,21 @@ Prunes archived event queue files/records older than a given interval.
 /path/to/php cli.php cmd=install
 ```
 
-This command will install OWA by applying the database schema, creating the admin user, and adding a first tracked website. You must create OWA's [[configuration|Configuration]] file manually before running this command. This command will create an admin user with the user name ''admin'' and a password that is equal to the database password that you define in your configuration file.  
+This command will install OWA by applying the database schema, creating the admin user, and adding a first tracked website. You must create OWA's [[configuration|Configuration]] file manually before running this command.
+
+The admin user's password is set to the **database password** from your configuration file. Change it after logging in, with [`change-password`](#change-password) or from the admin interface.
 
 #### Arguments
 
 |Argument          | Description |
 |------------------|-------------|
-|`domain`          | Required. This is the domain of the first web site that you want to track.|
+|`user_id`         | Required. The user name for the admin account you will log in with. There is no default — omit it and the account is created with an empty user name that you cannot log in as.|
 |`email_address`   | Required. This is the email address of the admin user. This is used in password recovery.|
+|`domain`          | Required. This is the domain of the first web site that you want to track.|
+
+```bash
+/path/to/php cli.php cmd=install user_id=admin email_address=you@example.com domain=http://www.example.com
+```
 
 ### install-module *(deprecated)*
 
@@ -259,6 +266,29 @@ Not scheduled for you — it makes an outbound request to a third party, which i
 a decision for the administrator. See
 [[Keeping an Install Healthy|Keeping-An-Install-Healthy]].
 
+### fetch-notifications
+
+```bash
+/path/to/php cli.php cmd=fetch-notifications
+```
+
+Fetches the OWA release feed and stores anything new as a notification, which is
+what puts the "new release available" badge in the admin interface. See
+[[Notifications]].
+
+Unlike the other two outbound-request commands above, **this one is scheduled for
+you** — it is registered as a daily job, so an install running
+[`schedule-run`](#schedule-run) from cron already does it. Run it by hand only to
+fetch immediately rather than waiting for the next daily tick.
+
+It never fails a run: an unreachable feed, or a response that is not a release
+list (a rate-limit message, for example), is reported and leaves the stored
+notifications untouched.
+
+#### Arguments
+
+None.
+
 ### update-geoip-db
 
 ```bash
@@ -279,7 +309,7 @@ same reason as above.
 /path/to/php cli.php cmd=update-document
 ```
 
-Re-crawls tracked document (page) URLs to refresh their title and snippet attributes. As with `update-referral`, this can touch a large number of URLs, so avoid running it too frequently.
+Re-crawls tracked document (page) URLs to refresh their title and snippet attributes. With no `doc` argument it fetches every stored document over the network, so avoid running it too frequently.
 
 #### Arguments
 

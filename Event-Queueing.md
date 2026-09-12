@@ -16,7 +16,7 @@ When this queue is active, accepting a beacon at `log.php` does no fact-table wr
 
 Even with the file queue on, an ordinary OWA process still makes two database queries **at boot**, before it ever looks at the event:
 
-1. a connection handshake (`SET SESSION sql_mode=''`), and
+1. a connection handshake (OWA sets the session `sql_mode` on connect), and
 2. a read of your saved settings from the `owa_configuration` table.
 
 These are really one cause: OWA opens the database connection in order to load your saved settings, and opening the connection is what issues the handshake. So a node dedicated to nothing but queuing incoming events to a file is still opening a DB connection on every beacon it accepts.

@@ -1,17 +1,19 @@
-OWA provides access to the database through the use of `owa_db` — a specialized database access layer that implements platform-specific database connection and SQL query construction. Use of `owa_db` ensures that your database queries will execute properly no matter what database platform is in use (MySQL, PostgreSQL, etc.).
+OWA provides access to the database through `OWA\Core\Db` — a database access layer that implements platform-specific connection handling and SQL query construction. Using it ensures your queries execute properly whatever database platform is in use.
+
+> The old class name `owa_db` still resolves, through the compatibility aliases kept for the 1.x series, and is removed in 2.0. New code should use the namespaced name.
 
 ## Adding a Database Driver
 
 OWA can be extended to support additional database platforms without patching core. This is done through a pluggable driver seam:
 
-1. Create a class named `owa_db_<type>` that extends `owa_db`, where `<type>` is the identifier you will use for the `db_type` configuration setting (e.g. `owa_db_postgresql` for `db_type` = `postgresql`).
+1. Create a class named `owa_db_<type>` that extends `OWA\Core\Db`, where `<type>` is the identifier you will use for the `db_type` configuration setting (e.g. `owa_db_postgresql` for `db_type` = `postgresql`). This seam matches on the unnamespaced `owa_db_<type>` name, so a third-party driver keeps that form.
 2. Place the class in a file at `plugins/db/owa_db_<type>.php` inside your OWA installation directory.
 3. Set the `db_type` configuration setting to `<type>`.
 
 ```php
 <?php
 // plugins/db/owa_db_postgresql.php
-class owa_db_postgresql extends owa_db {
+class owa_db_postgresql extends \OWA\Core\Db {
     // implement the platform-specific connection + SQL construction methods
 }
 ```
@@ -33,7 +35,7 @@ $db = \OWA\Core\CoreAPI::dbSingleton();
 
 ## Constructing SQL Queries
 
-`owa_db` provides developers with a facility to construct platform-independent SQL queries that will execute properly across all database platforms that OWA supports. `owa_db` implements many methods that should be used to construct the various parts of a SQL query.
+`OWA\Core\Db` provides a facility to construct platform-independent SQL queries that will execute properly across all database platforms that OWA supports. `owa_db` implements many methods that should be used to construct the various parts of a SQL query.
 
 ### SELECT
 
@@ -112,7 +114,7 @@ $db->offset(10);
 
 #### Executing the Query
 
-`owa_db` implements two execution methods for SELECT queries.
+Two execution methods are provided for SELECT queries.
 
 The `getAllRows` method should be used when the query is known to return multiple rows of data:
 

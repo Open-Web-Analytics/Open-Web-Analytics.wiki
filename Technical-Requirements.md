@@ -35,7 +35,20 @@ is missing, so you do not have to audit your PHP build by hand before starting.
 
 * **MySQL 5.7 or later** is supported. OWA should run fine under any MySQL compatible storage engine such as MariaDB or AWS Aurora.
 
-At this time, OWA requires that MySQL's `strict mode` be disabled.
+OWA sets its own session `sql_mode` on connect, so the server's configured mode
+does not need changing. It defaults to `STRICT_ALL_TABLES`: the database refuses
+a value that does not fit rather than silently trimming it, because a silent trim
+is data you never learn you lost.
+
+Older versions ran with the mode emptied, which is permissive. If an upgraded
+installation starts reporting rejected writes, you can restore that behaviour
+while you deal with the underlying values:
+
+```php
+define('OWA_DB_SQL_MODE', '');
+```
+
+See [[Configuration]].
 
 Fact tables are partitioned by date on MySQL. This needs no configuration and cannot be turned off, but a driver that cannot partition simply leaves the feature absent rather than failing. See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
 

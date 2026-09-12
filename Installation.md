@@ -26,7 +26,7 @@ The OWA installer will create all the tables that it needs using the owa_ table 
 Download the packaged release from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It is the asset named:
 
 ```
-owa_<version>_packaged.tar          for example, owa_1.12.0_packaged.tar
+owa_<version>_packaged.tar          for example, owa_1.13.0_packaged.tar
 ```
 
 - Decompress the release package file

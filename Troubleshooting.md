@@ -5,7 +5,7 @@ This page outlines ways to troubleshoot OWA installations. Please try these step
 The most common causes of problems/errors during installation relate to how your server environment is setup.
 
 1. Read the [[Technical Requirements]] and make sure that you are running supported version of PHP and MySql.
-2. OWA uses cookies for tracking and for logging not the the admin interface. Therefor you must run OWA under a fully qualified domain (FQD) such as `my.domain.com`. Accessing and running OWA under http://localhost or an IP address will create errors.
+2. Prefer running OWA under a fully qualified domain such as `my.domain.com`. Tracking does work under `localhost` or a bare IP address on current browsers — the often-repeated claim that the tracker's cookies are rejected there is not true of a modern browser, which accepts them as host-scoped cookies. What a single-label host does cost you is data quality: the referrer check that decides whether a visit is first-party compares hosts including the port, so `localhost:8080` and `localhost` are treated as different sites, and a single-label host other than `localhost` itself records no host dimension. Both degrade reports rather than stopping tracking.
 3. OWA needs to write out its config file snd certain cache files. Make sure the directory that you are installing OWA into is writable by whatever user your web server is running under. 
 4. OWA needs access to a MySql database. Double check that your MySql database is accessible and that the login that your configure OWA to use has the ability to create and alter tables.
 5. Make sure that the public URL you specified in your `owa-config.php` file is correct and uses the correct protocol (http or https).
@@ -23,12 +23,15 @@ These steps are helpful for debugging situations where OWA was installed correct
 
 4.  If you don't see any JavaScript errors, switch to the inspector's "network" tab and then reload your webpage. If the tracker is working then you should see one or more requests to log.php in the network inspector. If you don't see a request to log.php that means the tracker is not sending data to OWA on the server and you should double check that the tag is inserted properly and that there are no javascript errors. 
 
-5. If you see the log.php request being made by the browser, note the HTTP response code. 
-    * If the response code is `200` then all is well. 
-    * If it is `500`, then OWA is not installed correctly. 
-    * If it is `404`, then the public URL in your tracker tag is pointing to the wrong place.
+5. If you see the log.php request being made by the browser, note the HTTP response code.
+    * `200` — the normal answer to a `GET` beacon, which is returned as a 1x1 GIF.
+    * `302` — the normal answer to a `POST` beacon, which is redirected to `blank.php`. This is expected, not an error.
+    * `500` — OWA is not installed correctly.
+    * `404` — the public URL in your tracker tag is pointing to the wrong place.
 
-6. If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then try clearing your OWA cookies (specifically `owa_v` and `owa_s`). These cookies could be present from earlier debugging attempts and might be confusing OWA when it tries to process the tracking requests made by log.php.
+    **A `200` or `302` does not by itself mean the event was recorded.** `log.php` sends its whole response before OWA is even started, so that the browser is never kept waiting on logging. Anything OWA later decides — an unregistered site id, a rejected value — happens after the response has gone and can only be seen in the error log. Use the log, not the status code, to confirm an event was stored.
+
+6. If log.php is answering normally but you are still not seeing any data, try clearing OWA's cookies — the visitor cookie `owa_v`, and the session cookie, which carries the site id in its name and so is `owa_s_<site id>` rather than `owa_s`. These could be present from earlier debugging attempts and might be confusing OWA when it tries to process the tracking requests made by log.php.
 
 7.  If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then ensure you are using the correct `site ID` in your tracking tag, and viewing that particular site ID in the reporting interface (the site control at the top of each report).
 
