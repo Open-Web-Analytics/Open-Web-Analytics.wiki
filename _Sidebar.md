@@ -19,6 +19,7 @@
 - [Tracking Event Pipeline](Tracking-Event-Pipeline)
 
 ### Reporting & Data
+- [Report Definitions](Report-Definitions)
 - [Metrics & Dimensions](Metrics-&-Dimensions)
 - [REST API](REST-API)
 - [Data Access API](Data-Access-API)

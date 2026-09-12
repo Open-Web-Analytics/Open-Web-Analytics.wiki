@@ -1,76 +1,130 @@
-OWA's functionality is completely modular. Developers can easily extend OWA by creating new modules. All modules are contained in the /path/to/owa/modules directory. The following is a tutorial on how to create a new module.
+OWA's functionality is modular. A module can add event handlers, entities,
+metrics, reports, controllers and settings screens, and it lives entirely in its
+own directory under `/path/to/owa/modules`.
 
-## Getting Started
+Classes are loaded by **Composer's PSR-4 autoloader**, so the directory and class
+names below are not a convention you may vary — a file in the wrong place, or a
+class whose name does not match its file, simply will not load.
 
-The high level sets involved in creating a module are:
+## Directory structure
 
-* create a new directory for your module
-* create a module.php file for your module
-* create [[event handlers|Event-Handlers]], controllers, and views
-* create [[entities]] and database tables
+A module's directory is **PascalCase**, and so are its class subdirectories. For a
+module whose runtime name is `hello`, the directory is `Hello`:
 
-## Module Directory Structure
+```
+/path/to/owa/modules/Hello/
+    Module.php          the module class itself (required)
+    Classes/            helper classes
+    Entity/             entity classes, one per database table
+    Handler/            event handler classes
+    Metric/             metric classes (most metrics are declarations instead — see below)
+    Update/             schema update classes, named UpdateNNN.php
+    Controller/         controllers
+    View/               views
+    templates/          templates the views render
+    reports/            report definitions (JSON)
+    config/             configuration
+```
 
-A module and it's associated files are stored in its own directory within OWA's module folder. The directory layout of a module is as follows:
+Only `Module.php` is required. Create the subdirectories a module actually uses.
 
-**`/path/to/owa/modules/your_module`**
-This is the base directory for your module.
-
-**`/path/to/owa/modules/your_module/classes`**
-This is where you should store helper classes. These classes can be loaded by using the `owa_coreAPI::supportClassFactory` method.
-
-**`/path/to/owa/modules/your_module/entities`**
-This is where [[entity|Entities]] classes should be stored. Controllers can access these entities using the `owa_coreAPI::entityFactory` method.
-
-**`/path/to/owa/modules/your_module/handlers`**
-This is where [[event handler|Event-Handlers]] classes are stored.
-
-**`/path/to/owa/modules/your_module/metrics`**
-This is where [[metrics]] classes are stored.
-
-**`/path/to/owa/modules/your_module/updates`**
-This is where database [[schema updater]] classes are stored.
+The namespace follows the directory: everything in `modules/Hello/Entity/` is
+`OWA\Module\Hello\Entity\<ClassName>` in `<ClassName>.php`.
 
 ## Module.php
 
-Once you have created a directory of your module, you need ot create a file in that directory called module.php. This file will contain the main module class that you can use to extend OWA. Your module.php file will contain all of the registrations for end handlers, entities, filters, and API commands that you wish to add to OWA. In module.php you need to define a class that inherits the abstract <code>owa_module</code> class and set a few properties like so:
+`Module.php` declares the module, and is where registrations go — event handlers,
+entities, metrics, filters, CLI commands and reports.
 
 ```php
-class owa_helloModule extends owa_module {
-	
-	function __construct() {
-		
-		$this->name = 'hello'; // a string name for your module. no spaces.
-		$this->display_name = 'Hello World'; // display name of the module
-		$this->group = 'hello'; // module group. should be the same as your string name.
-		$this->author = 'Joe Smith'; // authors name
-		$this->version = '1.0'; // the version of your module
-		$this->description = 'Hello world sample module.'; // short description
-		$this->config_required = false; // is config required after activating he module
-		$this->required_schema_version = 1; // the required schema version for entities that are registered by your module.
-		
-		return parent::__construct();
-	}
-}
+<?php
+namespace OWA\Module\Hello;
 
+class Module extends \OWA\Core\Module {
+
+    function __construct() {
+
+        $this->name = 'hello';                  // runtime name, no spaces, lowercase
+        $this->display_name = 'Hello World';
+        $this->group = 'hello';
+        $this->author = 'Joe Smith';
+        $this->version = '1.0';
+        $this->description = 'Hello world sample module.';
+        $this->config_required = false;
+        $this->required_schema_version = 1;     // bump when you add an Update class
+
+        return parent::__construct();
+    }
+}
 ```
 
-The class name for your module must conform to the ''nameModule'' naming convention.
+The class is always named `Module`, in namespace `OWA\Module\<DirectoryName>`. The
+`nameModule` convention described by older documentation no longer applies.
 
-## Controllers & Views
+**Read a shipped module rather than starting from nothing.** `modules/Domstream/`
+is the smallest one that follows the layout above (a module class, a controller,
+a handler and a view); `modules/MaxmindGeoip/` is a larger one with helper
+classes and templates.
 
-### Creating A New Report
+`modules/Hello/` is a minimal sample and is **not** a good structural model — its
+controller sits at the module root rather than in `Controller/`, and its
+settings-page registration is commented out.
 
-## Event Handlers
+## Entities
 
-## Creating Entities
+Entities are the objects OWA persists. An entity that is stored in a database has
+its own table, and the entity class describes its columns.
 
-Entities are the core objects in OWA that need to be accessed, related, or persisted between requests or sessions. Entities that persist to a database have their own corresponding database table. Entities are self contained objects that provide all the methods needed to create, alter and destroy themselves, as well as getting and setting of their properties.
+Entity classes live in `Entity/` and are registered in `Module.php` with
+`registerEntity()`, which is what causes their tables to be created at install.
+Reach one at runtime with `\OWA\Core\CoreAPI::entityFactory('hello.thing')`.
 
-Entity classes inherit a number of common methods from owa_entitiy.php and must be stored in a module's ''entities'' sub directory.
+See [[Entities]].
 
-See the [[entities]] page for more info on how to create entities.
+## Metrics
 
-Once an entity is created it must be registered with in your module's module.php using the registerEntity method in order for it's database tables to be created during install.
+Most metrics are **declarations**, not classes — a module says what a metric
+measures and against which entity, in `registerMetrics()`:
 
-Once an entitiy is created, registered and installed, it can accessed via OWA's owa_coreAPI::entitiyFactory method.
+```php
+$this->registerMetricDefinition(array(
+    'name'        => 'greetings',
+    'label'       => 'Greetings',
+    'entity'      => 'hello.greeting',
+    'metric_type' => 'count',
+    'data_type'   => 'integer',
+    'column'      => 'id'
+));
+```
+
+Only a metric that genuinely has to issue its own query needs a class in
+`Metric/`. See [[Metrics]].
+
+## Reports
+
+A report is a JSON definition in the module's `reports/` directory, registered by
+id — not a controller. See [[Report Definitions|Report-Definitions]].
+
+## Schema updates
+
+When a module's tables change after release, add an `Update/UpdateNNN.php` class
+and raise `required_schema_version` to `NNN`. `php cli.php cmd=update` applies
+every update above an installation's recorded version, per module.
+
+Updates must be idempotent and must implement a working `down()`. See
+[[Schema Updater|Schema-Updater]].
+
+## Installing your module
+
+```bash
+/path/to/php cli.php cmd=activate module=hello
+```
+
+This creates the module's tables, records its schema version and activates it.
+It is safe to run again.
+
+## See also
+
+[[Framework Overview|Framework-Overview]] · [[Event Handlers|Event-Handlers]] ·
+[[Entities]] · [[Metrics]] · [[Report Definitions|Report-Definitions]] ·
+[[Settings API|Settings-API]] · [[Filters]] · [[Testing]]

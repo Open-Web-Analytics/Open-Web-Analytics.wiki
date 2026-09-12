@@ -25,6 +25,39 @@ If you installed OWA using Git, you can easily keep our installation up to date 
 - `npm run build` - this rebuilds the Javascript and asset packages
 - Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. If database updates are required, OWA will prompt you to do apply those updates or tell you to run the `update` command using OWA's [[Command Line Interface (CLI)]].
 
+## After Updating to 1.13.0
+
+**1. Report URLs have changed.** Most reports are now [[report definitions|Report-Definitions]] rather than one controller each, and they are reached through a single action with a report id:
+
+```
+before:  index.php?do=base.reportPages&siteId=...
+now:     index.php?do=base.report&reportId=pages&siteId=...
+```
+
+**There is no redirect from the old form** — an old link answers 404. Links inside OWA are already correct, so this only affects links kept outside it: bookmarks, dashboards, emailed links, anything embedding a report URL. The available report ids are the filenames in `modules/Base/reports/`.
+
+Eight detail reports whose parent report already showed the same breakdown were retired, along with the transaction detail report. Those ids answer 404 rather than redirecting to anything.
+
+**2. Your goals are now goal events.** Goals were twenty numbered slots per site; they are rows now, with names and conditions. `cmd=update` migrates existing goals into the new tables — there is nothing to do by hand.
+
+The numbered metrics (`goal1Completions`, `goal2Completions` and so on) still exist and still work, and a goal event keeps its number so those metrics keep resolving. See [[Conversion Tracking|Conversion-Tracking]].
+
+**3. `cmd=activate` now installs a module.** It creates the module's tables and records its schema version — what the Modules settings screen's Activate control has always done. Previously the command only set the active flag, which left a module switched on with no tables and nothing reporting it.
+
+If you have ever enabled a module from the command line, check it:
+
+```bash
+/path/to/php cli.php cmd=instance-info
+```
+
+A module in that state is listed as *"active, but never installed"*. Running `cmd=activate module=<name>` on it repairs it, and is safe to run on a module that is already installed.
+
+`cmd=install-module` is deprecated in favour of `activate`. It still works and is removed in 2.0.
+
+**Your site ids do not change.** A site's identity is minted rather than derived from its domain from this version, so one domain can be measured by more than one Profile — but no update rewrites existing values. Tracking code already deployed keeps working.
+
+**Check the result.** `cmd=instance-info` is new in this release and reports the environment, module and schema state, the scheduler, partitioning, data freshness, queue depth and what the instance holds, in one pass. See [[Keeping an Install Healthy|Keeping-An-Install-Healthy]].
+
 ## After Updating to 1.12.0
 
 **1. Check the site id in your tracking code.** OWA now refuses tracking events naming a site it does not have. An unregistered site id could never be reported on anyway — reporting is entered through a site — so anything recorded under one was invisible from the moment it was written.

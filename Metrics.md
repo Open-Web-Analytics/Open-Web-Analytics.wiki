@@ -1,47 +1,52 @@
-Metrics are specialized objects within the OWA framework that are used to encapsulate the logic for producing analytic metrics like _page views_, _visits_, or _unique visitors_. Metrics can be used by developers to produce data that will show in reports or that is accessible via the data export API.
+Metrics are what OWA counts — page views, visits, unique visitors. Most of them
+are **declarations**, not classes: a module says what a metric measures and
+against which entity, and the reporting engine builds the query.
 
-## Creating a New Metric
+## Declaring a metric
 
-To create a new metric you'll need to create a new `owa_metric` class.
-
-For example, the following class implements the pageViews metric on OWA's main _request_ table/entity:
+A module declares its metrics in `registerMetrics()`:
 
 ```php
-class owa_pageViews extends owa_metric {
+function registerMetrics() {
 
-	function __construct() {
-
-		$this->setName('pageViews');
-		$this->setLabel('Page Views');
-		$this->setEntity('base.request');
-		$this->setColumn('id');
-		$this->setSelect(sprintf("count(distinct %s)", $this->getColumn()));
-		$this->setDataType('integer');
-		return parent::__construct();
-	}
+    $this->registerMetricDefinition(array(
+        'name'        => 'pageViews',
+        'label'       => 'Page Views',
+        'description' => 'The total number of pages viewed.',
+        'group'       => 'Site Usage',
+        'entity'      => 'base.request',
+        'metric_type' => 'count',
+        'data_type'   => 'integer',
+        'column'      => 'id'
+    ));
 }
 ```
 
-## Metric / Entity Relationship
+| Key | Meaning |
+|-----|---------|
+| `name` | The name used in reports, the REST API and report definitions. |
+| `label` / `description` | What a person reading a report sees. |
+| `group` | The heading it appears under when metrics are listed. |
+| `entity` | Which table it is measured against. |
+| `metric_type` | How it is aggregated — `count`, `sum`, and so on. |
+| `data_type` | `integer`, `currency`, `percentage`. |
+| `column` | The column the aggregate is applied to. |
 
-Metrics are tied to a single entity (and thus database table) within OWA so that metric calculations do not inadvertently create joins across OWA's fact tables. Therefore it is necessary to implement and register multiple implementations of a metric if you want OWA to calculate the metric from different database tables.
+**The same name may be declared against more than one entity.** `pageViews` is a
+`count` of `id` on `base.request` and a `sum` of `num_pageviews` on
+`base.session`. Which one runs depends on what the report groups by, so a metric
+does not have to know which table a given report will reach for.
 
-This is typically used to achieve different metric combinations as well as when creating result sets from specialized summary tables.
+## Metrics that are not declarations
 
-## Location of Metric Classes
+A handful cannot be expressed as an aggregate over one column and are still
+classes, in a module's `Metric` directory — the goal-completion metrics, and
+`ActionsPerVisit` and `RepeatVisitors`. These are the exception. Write a
+declaration unless the metric genuinely has to issue its own query.
 
-Metric classes must be housed in their own files located within the _metrics_ subdirectory of the module that registers them. For example:
+## See also
 
-```
-/path/to/owa/modules/yourmodule/metrics/yourmetric.php
-```
-
-## Registering a New Metric
-
-Metric implementations are registered in module class constructors using the `registerMetric` module method. For example:
-
-```php
-$this->registerMetric('pageViews', 'base.pageViews');
-```
-
-This example will register an implementation of the _pageViews_ metric. The second function argument is OWA file-location shorthand for using a metric class found in the base module's metric subdirectory in a file called _pageViews.php_.
+- [[Metrics & Dimensions|Metrics-&-Dimensions]] — every metric and dimension OWA ships
+- [[Report Definitions|Report-Definitions]] — how a report says which metrics it wants
+- [[Creating A New Module|Creating-A-New-Module]] — where `registerMetrics()` lives
+- [[Data Access API|Data-Access-API]] and [[REST API|REST-API]] — reading metrics out
