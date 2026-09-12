@@ -21,12 +21,29 @@ Widget and report limits are listed in [[Report Widgets|Report-Widgets]].
 
 | Action | Capability |
 |---|---|
-| View the custom report list | `view_site_list` |
+| Open a report by its URL | `view_reports` |
+| See the custom report list | `view_site_list` |
 | Create, edit or delete | `edit_reports` |
 
-Editing is narrower than viewing: a report may be edited by the user who created
-it, or by a user who may see every report. Deleting a report removes the
-definition only; the underlying event data is unaffected.
+**Opening a report and finding it in the list are governed by different things,
+and the list is the narrower of the two.**
+
+A report reached by its URL renders for anyone with `view_reports`. That is what
+makes the URL shareable, and it is safe because a custom report can show nothing
+its reader could not already query for themselves.
+
+**The list, though, shows you only the reports you created.** Holding
+`view_site_list` gets you the screen; it does not get you other people's reports
+on it. A user who may see everyone's — one holding `edit_users` — sees them all.
+So a report can be perfectly visible to a colleague you send the link to while
+being absent from their list.
+
+Editing is narrower still: a report may be edited by the user who created it, or
+by a user who may see every report. Deleting a report removes the definition
+only; the underlying event data is unaffected.
+
+There is no "shared" or "published" state. A report is either yours, or reached
+by its link.
 
 See [[User Permissions|User-Permissions]].
 

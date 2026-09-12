@@ -46,6 +46,12 @@ Default capabilities are stored in the bases modules default settings array and 
 admin-only by default and both are meant to be granted more widely where that
 suits — see below.
 
+**Capabilities are not the whole story for custom reports.** The list of them is
+scoped by authorship as well: `view_site_list` gets a user the screen, but it
+shows only the reports that user created. `edit_users` is what makes someone see
+everyone's. Opening a report by its URL is separate again and needs only
+`view_reports`. See [[Custom Reports|Custom-Reports]].
+
 `edit_own_email` is separate from `edit_users`, which is about other people's
 accounts. The address is where password resets are sent, so changing it moves
 who can recover the account; anyone may edit their own name without that being
