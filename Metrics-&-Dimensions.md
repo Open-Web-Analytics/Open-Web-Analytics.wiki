@@ -1,160 +1,177 @@
 Below is the base list of Metrics and Dimensions supported by OWA. Not all metrics may be combined with all dimensions. See the Allowed Combinations for allowed combinations.
 
+
+> The tables below are generated from OWA's registry when a release is published.
+> To change one, change the metric or dimension registration in the module; editing
+> this section by hand will be overwritten. The notes after them are written by hand.
+
+<!-- BEGIN GENERATED -->
+
 ## Metrics
 
-The most basic unit of measure; a single number, or percentage calculated by counting specific events such as a visit, click, or viewing of a web page. Metrics are often a whole number (Visits = 12,398), but not necessarily (Total Sales= $52,126.37). Some metrics can be summed across time (File Downloads) while others cannot (Average Time Spent per Visit).
+|Name | Label | Description | Measured against |
+|---|---|---|---|
+|`actions` | Actions | The total number of action events. | action_fact |
+|`actionsValue` | Action Value | Total value of all action events. | action_fact |
+|`bounceRate` | Bounce Rate | The percentage of visits that were bounces. | — |
+|`bounces` | Bounces | The total number of visits with a single page view | session |
+|`domClicks` | Clicks | Total number of clicks on DOM elements. | click |
+|`ecommerceConversionRate` | E-commerce Conversion Rate | The rate of visits that resulted in an e-commerce transaction. | — |
+|`feedReaders` | Feed Readers | Total number of feed readers. | feed_request |
+|`feedRequests` | Feed Requests | Total number of feed requests. | feed_request |
+|`feedSubscriptions` | Feed Subscriptions | Total number of feed subscribers. | feed_request |
+|`goalAbandonRateAll` | Goal Abandon Rate | The rate of goal abandons in all visits. | — |
+|`goalCompletionsAll` | Goal Completions | The total number of goal completions. | session |
+|`goalConversionRateAll` | Goal Conversion Rate | The rate of goals achieved in all visits. | — |
+|`goalStartsAll` | Goal Starts | The total number of goal starts. | session |
+|`goalValueAll` | Goal Value | The total value of all goals achieved. | session |
+|`lineItemQuantity` | Item Quantity | The total umber of items purchased. | commerce_line_item_fact, session |
+|`lineItemRevenue` | Item Revenue | Total revenue from items purchased. | commerce_line_item_fact, session |
+|`newVisitors` | New Visitors | The total number of new visitors | session |
+|`pageViews` | Page Views | The total number of pages viewed. | request, session |
+|`pagesPerVisit` | Pages Per Visit | The average pages viewed per visit. | — |
+|`repeatVisitors` | Repeat Visitors | The total number of repeat visitors | — |
+|`revenuePerTransaction` | Revenue Per Transaction | Average revenue per transaction. | — |
+|`revenuePerVisit` | Revenue Per Visit | Average revenue generated per visit. | — |
+|`shippingRevenue` | Shipping Revenue | Total revenue from shipping. | commerce_transaction_fact, session |
+|`taxRevenue` | Tax Revenue | Total revenue from taxes. | commerce_transaction_fact, session |
+|`transactionRevenue` | Revenue | Total revenue from all transactions. | commerce_transaction_fact, session |
+|`transactions` | Transactions | Total number of transactions. | commerce_transaction_fact, session |
+|`uniqueActions` | Unique Actions | Total number of unique action events. | action_fact |
+|`uniqueLineItems` | Unique Items | Total number of unique items purchased. | commerce_transaction_fact, session |
+|`uniquePageViews` | Unique Page Views | The total number of unique pages viewed. | request |
+|`uniqueVisitors` | Unique Visitors | The total number of unique visitors. | session, request, action_fact, domstream, click, commerce_transaction_fact, commerce_line_item_fact |
+|`visitDuration` | Visit Duration | The average duration of visits. | session |
+|`visitors` | Visitors | The total number of visitors. | session, request, action_fact, domstream, click, commerce_transaction_fact, commerce_line_item_fact |
+|`visits` | Visits | The total number of visits/sessions. | session, request |
 
-Some metrics are calculated utilizing other metrics. These “Calculated Metrics” are usually expressed as a percentage or ratio (Click Through Rate = 0.15%., or Pages Per Visit = 1.34).
+Goal metrics exist once per numbered goal slot — `goal1Completions`,
+`goal1Starts`, `goal1Value` and so on, through goal 15. See
+[[Conversion Tracking|Conversion-Tracking]].
 
+## Dimensions
 
-|Name            | Description                                                                 | Group           |
-|----------------|-----------------------------------------------------------------------------|-----------------|
-|`pageViews`       |The number of times a page (an analyst-definable unit of content) was rendered and supposedly viewed by a user.                                                                              | request, session |
-|`visits`          |A visit is an interaction, by an individual user, with consisting of one or more requests for an analyst-definable unit of content (i.e. "page view"). Also commonly referred to as a "Session".|request, session | 
-|`uniqueVisitors`  |The number of unique individual people with one or more visits.              |request, session, action, click, domstream, transaction | 
-|`visitors`        |The number of unique individual people with one or more visits.              |request, session | 
-|`newVisitors`     |The number of Unique Visitors with activity including a first-ever Visit.    |session |
-|`repeatVisitors`  |The number of Unique Visitors with activity consisting of two or more Visits |session |
-|`bounces`         |Visits that consist of one page view.                                        |session |
-|`bounceRate`      |Single page view visits divided by entry pages.                              |session |
-|`visitDuration`   |The length of time spent between the start and end of a visit. Calculated using the first and last timestamps of pageViews occurring during a visit window.                                                                      |session |
-|`uniquePageViews` |The number of distinct pages viewed during a visit.            |request|               
-|`pagesPerVisit`   |Page Views divided by Visits.                                                 |request, session |
-|`actions`         |A generic analyst-defined event performed by a user.                          |action |
-|`uniqueActions`   |The number of unique action types performed.            |action |
-|`actionsValue`    |The total value of all actions.           |action |
-|`feedRequests`    |            |feed_request |
-|`feedReaders`     |            |feed_request |
-|`feedSubscriptions`|           |feed_request |
-|`goal{1-15}Completions`|The number of times a particular goal was completed.          |session |
-|`goal{1-15}Starts`   |The number of times a particular goal was started.          |session |
-|`goal{1-15}Value`    |The total value of a particular goal.            |session |
-|`goalCompletionsAll` |The number of times all goals were completed.          |session |
-|`goalStartsAll`   |The number of times all goals were started.           |session |
-|`goalValueAll`    |The total value of all goals.            |session |
-|`goalConversionRateAll`| The rate that all goals are completed as calculated by all completions divided by all starts.     |session |
-|`goalAbandonRateAll`|The rate that all goals are abandoned.          |session |
-|`transactions`    |The total number of e-commerce transactions.            |transaction, session |
-|`transactionRevenue`|The total revenue associated with all e-commerce transactions.         |transaction, session |
-|`taxRevenue`      |The total tax revenue associated with all e-commerce transactions.            |transaction, session  |
-|`shippingRevenue` |The shipping revenue associated with all e-commerce transactions.            |transaction, session  |
-|`revenuePerTransaction`|The average revenue per transaction.       |transaction, session  |
-|`revenuePerVisit` |The average revenue per visit.           |transaction, session  |
-|`ecommerceConversionRate`|The rate that visits result in an e-commerce transaction.     |transaction, session  |
-|`uniqueLineItems` |The total number of unique product line items associated with all transactions.            |trasaction, session |
-|`lineItemRevenue` |The total revenue for all product line items in all transactions.            |transaction, session  |
-|`lineItemQuantity`|The total quantity of product line items in all transactions            |transaction, session  |
-|`domClicks`       |A dom click is a the act of "clicking" or touching a dom element on a web page or interface.                      |clicks |
-
-## Dimensions 
-
-Metrics are typically calculated by performing an aggregate count of all events of a particular type that occur on a website. However, metrics can also be calculated by only counting a subset of events generated by a particular group, or segment, of visitors (i.e., Repeat Visitors).
-
-This is where dimensions come into play. Dimensions are data properties that are used to describe events. They are usually expressed as text (such as the URL of a web page, or day of the week) but can also sometimes also be expressed as numbers. 
-
-|Name            | Description                                                                 | Group           |
-|----------------|-----------------------------------------------------------------------------|-----------------|
-|`date`          |A date string in YYYYMMDD format (e.g. 20200415)   |time|
-|`day`           |The day of the month (1-31) |time|
-|`month`         |The month of the year (1-12) |time|
-|`year`          |The year (e.g. 2020) |time|
-|`dayofweek`     |The day of the week (1-7) |time|
-|`dayofyear`     |The day of the year (1-365) |time|
-|`weekofyear`    |The week of the year (1-52) |time|
-|`siteId`        |The id of the tracked website. |site|
-|`siteDomain`    |The domain of the tracked website. |site|
-|`siteName`      |The real name of the tracked website. |site|
-|`visitorId`     |The id of the visitor. |visitor|
-|`userName`      |A generic string used to store the user name of the visitor. |visitor|
-|`userEmail`     |A generic string used ot store the the email address of the visitor. |visitor|
-|`isRepeatVisitor` |A boolean indicating if the visitors has had to two or more visits. |visitor|
-|`isNewVisitor`  |A boolean indicating if the visitor has only had one visit. |visitor|
-|`sessionId`     |The id of the visit/session. |visit|
-|`entryPageUrl`  |The url of the page first viewed during a visit. |visit|
-|`entryPagePath` |The path portion of the URL of the page first viewed during a visit. |visit|
-|`entryPageTitle`|The title of the page first viewed during a visit. |visit|
-|`entryPageType` |The page type of the page first viewed during a visit. |visit|
-|`exitPageUrl`   |The url of the page last viewed during a visit. |visit|
-|`exitPagePath`  |The path of the page last viewed during a visit. |visit|
-|`exitPageTitle` |The title of the page last viewed during a visit. |visit|
-|`exitPageType`  |The page type of the page last viewed during a visit. |visit|
-|`timeSinceLastVisit` |The time in seconds since the last visit. |visitor|
-|`daysSinceFirstVisit` |The number of days since the visitor's first visit. |visitor|
-|`daysSinceLastVisit` |The number of days since the visitor's last visit. |visitor|
-|`priorVisitCount` |The total number of visits that occurred prior to the current visit. |visitor|
-|`pagesViewsInVisit`|The number of pages viewed during a visit |visit|
-|`revenueInVisit` |Revenue generate from e-commerce transactions during a visit. |visit|
-|`itemRevenueInVisit` |Product revenue generated from e-commerce transactions during a visit. |visit|
-|`shippingRevenueInVisit`|Shipping generate from e-commerce transactions during a visit. |visit|
-|`taxRevenueInVisit` |Tax revenue generate from e-commerce transactions during a visit. |visit|
-|`transactionsInVisit` |Number of transactions that occurred during a visit. |visit|
-|`itemQuantityInVisit` |Number of products purchased during a visit. |visit|
-|`distinctItemsInVisit`|Distinct number of items purchased during a visit. |visit|
-|`goalsInVisit`|The numbest of goals completed during a visit.|visit|
-|`goalStartsInVisit`|The number of goals started during a visit. |visit|
-|`goalValueInVisit`|The value of all goals completed during a visit. |visit|
-|`browserType`    |The type of web browser used by visitors. |technology|
-|`browserVersion` |The web browser version used by visitors. |technology|
-|`osType`         |The type of computer operating system used by visitors. |technology|
-|`language`       |The web browser language setting of visitors.   |technology|
-|`ipAddress`      |The IP address of visitors. |technology|
-|`city`           |The inferred city location of visitors. |geography|
-|`country`        |The inferred country location of visitors. |geography|
-|`latitude`       |The inferred latitude location of visitors. |geography|
-|`longitude`      |The inferred longitude location of visitors. |geography|
-|`countryCode`    |The country code for the inferred country location of visitors. |geography|
-|`stateRegion`    |The inferred state or region location of visitors. |geography|
-|`source`         |The origin of traffic. Possible values are the domain of referring websites (foo.com) or app search engines (Google), etc. |traffic|
-|`medium`         |A high-level classification of the traffic source through which a visitor arrives at a website. Possible values are: Direct, organic-search, etc. |traffic|
-|`campaign`       |The name of a marketing campaign. |traffic|
-|`ad`             |The name of an advertisement. |traffic|
-|`adType`         |The type of an advertisement. |traffic|
-|`referralPageUrl`    |The url that referred visitors to the tracked website. |traffic|
-|`referralPageTitle`  |The page title of the url that referred visitors to the tracked website. |traffic|
-|`referralWebSite`    |The domain of the referring URL. |traffic|
-|`referralSearchTerms`|The search term that led visitors to the tracked website.  |traffic|
-|`referralLinkText`   |The anchor text of the link that referred visitors to the tracked website. |traffic|
-|`isSearchEngine`     |A boolean indicating if the referring url is a search engine. |traffic|
-|`latestAttributions` |A string of the latest OWA campaign attributions. |traffic|
-|`priorPageUrl`       |The url of the page viewed before the current page view. ||
-|`priorPageType`      |The type of page viewed before the current page view. ||
-|`pageUrl`            |The url of the page viewed. |content|
-|`pagePath`           |The path of the page viewed. |content|
-|`pageTitle`          |The title of the page viewed. |content|
-|`actionName`         |The name of the action. |action|
-|`actionGroup`        |The group associated with the action. |action|
-|`actionLabel`        |A text label associated with the action. |action|
-|`productName`        |The name of the product. |ecommerce|
-|`productSku`         |The SKU of the product. |ecommerce|
-|`productCategory`    |The category of the product. |ecommerce|
-|`transactionOriginator`       |The originator of the sale. |ecommerce|
-|`transactionId`       |The unique id of the transaction. |ecommerce|
-|`transactionGateway`       |The payment gateway used for the transaction. |ecommerce|
-|`daysToTransaction`       |The number of days between the first visit and the transaction. |ecommerce|
-|`visitsToTransaction`       |The number of visits that occurred prior to the transaction. |ecommerce|
-|`timestamp`       |The timestamp of the transaction. |transaction|
-|`domElementId`         |The id of the dom element clicked on.|click|
-|`domElementName`       |The name of the dom element clicked on. |click|
-|`domElementTag`        |The html tag of the dom element clicked on. |click|
-|`domElementClass`    |The css class of the dom element clicked on. |click|
-|`feedType`       |The type of syndication feed (RSS, ATOM etc.) |feeds|
-|`customVarName{1-5}`        |The name of a custom variable associated with the tracking event. _Note:_ the name of the dimension is dynamic depending on which of the 5 custom variables you want to retrieve (e.g. customVarName1, customVarName5, etc.)|custom|
-|`customVarValue{1-5}`       |The value of a custom variable associated with the tracking event. _Note:_ the name of the dimension is dynamic depending on which of the 5 custom variables you want to retrieve (e.g. customVarValue1, customVarValue5, etc.)|custom|
+|Name | Label | Description | Family |
+|---|---|---|---|
+|`actionGroup` | Action Group | The group that an action belongs to. | actions |
+|`actionLabel` | Action Label | The label associated with an action. | actions |
+|`actionName` | Action Name | The name of the action. | actions |
+|`ad` | Ad | The name of the ad that originated the visit. | campaign |
+|`adType` | Ad Type | The type of ad that originated the visit. | campaign |
+|`browserType` | Browser Type | The browser type of the visitor. | system |
+|`browserVersion` | Browser Version | The browser version of the visitor. | system |
+|`campaign` | Campaign | The campaign that originated the visit. | campaign |
+|`city` | City | The city of the visitor. | geo |
+|`clickX` | Click X | The horizontal position of the click on the page. | dom |
+|`clickY` | Click Y | The vertical position of the click on the page. | dom |
+|`country` | Country | The country of the visitor. | geo |
+|`countryCode` | Country Code | The ISO country code of the visitor. | geo |
+|`customVarName1` | Custom Var 1 Name | The name of custom variable 1. | custom variables |
+|`customVarName2` | Custom Var 2 Name | The name of custom variable 2. | custom variables |
+|`customVarName3` | Custom Var 3 Name | The name of custom variable 3. | custom variables |
+|`customVarName4` | Custom Var 4 Name | The name of custom variable 4. | custom variables |
+|`customVarName5` | Custom Var 5 Name | The name of custom variable 5. | custom variables |
+|`customVarValue1` | Custom Var 1 Value | The value of custom variable 1. | custom variables |
+|`customVarValue2` | Custom Var 2 Value | The value of custom variable 2. | custom variables |
+|`customVarValue3` | Custom Var 3 Value | The value of custom variable 3. | custom variables |
+|`customVarValue4` | Custom Var 4 Value | The value of custom variable 4. | custom variables |
+|`customVarValue5` | Custom Var 5 Value | The value of custom variable 5. | custom variables |
+|`date` | Date | The date. | time |
+|`day` | Day | The day. | time |
+|`dayofweek` | Day of Week | The day of the week. | time |
+|`dayofyear` | Day of Year | The day of the year. | time |
+|`daysSinceFirstVisit` | Days Since First Visit | The number of days since the first visit of the user. | visit |
+|`daysSinceLastVisit` | Days Since Last Visit | The number of days since the last visit. | visit |
+|`daysToTransaction` | Days To Purchase | The number of days since the first visit and an e-commerce transaction. | ecommerce |
+|`distinctItemsInVisit` | Distinct Items in Visit | Number of distinct items purchased in Visit. | visit |
+|`domElementClass` | Dom Class | The class of the dom element. | dom |
+|`domElementId` | Dom ID | The id of the dom element. | dom |
+|`domElementName` | Dom Name | The name of the dom element. | dom |
+|`domElementTag` | Dom Tag | The html tag of the dom element. | dom |
+|`domElementText` | Dom Text | The text associated the dom element. | dom |
+|`domElementValue` | Dom Value | The value of the dom element. | dom |
+|`entryPagePath` | Entry Page Path | The URI of the entry page. | visit |
+|`entryPageTitle` | Entry Page Title | The title of the entry page. | visit |
+|`entryPageType` | Entry Page Type | The page type of the entry page. | visit |
+|`entryPageUrl` | Entry Page URL | The URL of the entry page. | visit |
+|`exitPagePath` | Exit Page Path | The URI of the exit page. | visit |
+|`exitPageTitle` | Exit Page Title | The title of the exit page. | visit |
+|`exitPageType` | Exit Page Type | The page type of the exit page. | visit |
+|`exitPageUrl` | Exit Page URL | The URL of the exit page. | visit |
+|`feedType` | Feed Type | The type or format of the feed. | feed |
+|`goalStartsInVisit` | Goal Starts in Visit | Goals started in a visit. | visit |
+|`goalValueInVisit` | Goal Value in Visit | Total value from all goals in a visit. | visit |
+|`goalsInVisit` | Goals in Visit | Goals completed in a visit. | visit |
+|`hostName` | Host Name | The host name of the network used by the visitor. | network |
+|`ipAddress` | IP Address | The IP address of the visitor. | network |
+|`isNewVisitor` | New Visitor | New Site Visitor. | visitor |
+|`isRepeatVisitor` | Repeat Visitor | Repeat Site Visitor. | visitor |
+|`isSearchEngine` | Search Engine | Is traffic source a search engine. | campaign |
+|`itemQuantityInVisit` | Item Quantity in Visit | Number of e-commerce items purchased completed in a visit. | visit |
+|`itemRevenueInVisit` | Item Revenue in Visit | Revenue generate from e-commerce transaction items in a visit. | visit |
+|`language` | Language | The language of the visit. | system |
+|`latestAttributions` | Latest Attributions | The latest campaign attributions. | campaign-special |
+|`latitude` | Latitude | The latitude of the visitor. | geo |
+|`longitude` | Longitude | The longitude of the visitor. | geo |
+|`medium` | Medium | The medium where visit originated from. | campaign |
+|`month` | Month | The month. | time |
+|`osType` | Operating System | The operating System of the visitor. | system |
+|`pagePath` | Page Path | The path of the web page. | content |
+|`pageTitle` | Page Title | The title of the web page. | content |
+|`pageType` | Page Type | The page type of the web page. | content |
+|`pageUrl` | Page URL | The URL of the web page. | content |
+|`pagesViewsInVisit` | Pages Viewed In Visit | The number of pages viewed in a visit. | visit |
+|`priorPagePath` | Prior Page Path | The URI of the prior page. | content |
+|`priorPageTitle` | Prior Page Title | The title of the prior page. | content |
+|`priorPageType` | Prior Page Type | The page type of the prior page. | content |
+|`priorPageUrl` | Prior Page URL | The URL of the prior page. | content |
+|`priorVisitCount` | Prior Visits | The number of prior visits, excluding the current one. | visit |
+|`productCategory` | Product Category | The category of product purchased. | ecommerce |
+|`productName` | Product Name | The name of the product purchased. | ecommerce |
+|`productSku` | Product SKU | The SKU code of the product purchased. | ecommerce |
+|`referralLinkText` | Referral Link Text | The text of the referring link. | campaign |
+|`referralPageTitle` | Referral Page Title | The title of the referring web page. | campaign |
+|`referralPageUrl` | Referral Page URL | The url of the referring web page. | campaign |
+|`referralSearchTerms` | Search Terms | The referring search terms. | campaign |
+|`referralWebSite` | Referral Web Site | The full domain of the referring web site. | campaign |
+|`revenueInVisit` | Revenue in Visit | Revenue generate from e-commerce transactions in a visit. | visit |
+|`sessionId` | Session ID | The ID of the session/visit. | visit-special |
+|`shippingRevenueInVisit` | Shipping Revenue in Visit | Revenue generate from e-commerce shipping in a visit. | visit |
+|`siteDomain` | Site Domain | The domain of the web site. | site |
+|`siteId` | Site ID | The ID of the the web site. | site |
+|`siteName` | Site Name | The name of the site. | site |
+|`source` | Source | The traffic source of the visit. | campaign |
+|`stateRegion` | State/Region | The state or region of the visitor. | geo |
+|`taxRevenueInVisit` | Tax Revenue in Visit | Revenue generate from e-commerce tax in a visit. | visit |
+|`timestamp` | Time | The timestamp of the transaction. | ecommerce-special |
+|`transactionGateway` | Payment Gateway | The payment gateway/provider used to clear the transaction. | ecommerce |
+|`transactionId` | Transaction ID | The id of the e-commerce transaction. | ecommerce |
+|`transactionOriginator` | Originator | The store or location that originated the transaction. | ecommerce |
+|`transactionsInVisit` | Transactions in Visit | Number of e-commerce transactions completed in a visit. | visit |
+|`userEmail` | Email Address | The email address of the user. | visitor |
+|`userName` | User Name | The name or ID of the user. | visitor |
+|`visitorId` | Visitor ID | The ID of the visitor. | visitor |
+|`visitsToTransaction` | Visits To Purchase | The number of visits before the transaction occurred. | ecommerce |
+|`weekofyear` | Week of Year | The week of the year. | date |
+|`year` | Year | The year. | time |
 
 ## Combinations
 
-Following are the allowable metric and dimension group combinations. Metrics groups may **not** be combined with each other. 
+A metric can only be broken down by a dimension that its fact table is related
+to. The families available against each fact table:
 
-|Metric Group |Dimension Groups                           |
-|-------------|-------------------------------------------|
-|`request`    |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `content`,  `custom` |
-|`session`    |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `custom`, `visit`|
-|`action`     |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `content`,  `custom`, `action`|
-|`ecommerce`  |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `custom`, `e-commerce`|
-|`click`      |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `content`, `custom`, `click`|
-|`domstream`  |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`,  `content`, `custom`|
-|`feeds`      |`time`, `site`, `visitor`, `technology`, `geography`, `traffic`, `feeds`|
+|Fact table | Dimension families |
+|---|---|
+|`action_fact` | `actions`, `campaign`, `content`, `custom variables`, `date`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
+|`click` | `campaign`, `content`, `custom variables`, `date`, `dom`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
+|`commerce_line_item_fact` | `campaign`, `content`, `custom variables`, `date`, `ecommerce`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
+|`commerce_transaction_fact` | `campaign`, `content`, `custom variables`, `date`, `ecommerce`, `ecommerce-special`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
+|`domstream` | `campaign`, `content`, `custom variables`, `date`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
+|`feed_request` | `content`, `date`, `feed`, `network`, `site`, `system`, `time`, `visit-special`, `visitor` |
+|`request` | `campaign`, `content`, `custom variables`, `date`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
+|`session` | `campaign`, `campaign-special`, `custom variables`, `date`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visitor` |
 
+<!-- END GENERATED -->
 
 ## Notes
 
