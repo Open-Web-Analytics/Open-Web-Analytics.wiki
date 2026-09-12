@@ -53,7 +53,7 @@ class Module extends \OWA\Core\Module {
         $this->config_required = false;
         $this->required_schema_version = 1;     // bump when you add an Update class
 
-        return parent::__construct();
+        parent::__construct();
     }
 }
 ```

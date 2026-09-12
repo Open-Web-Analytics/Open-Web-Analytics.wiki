@@ -4,9 +4,12 @@ Entity objects provide developers with a set of consistent methods that can be u
 
 ## Working with Entities
 
-Entities live under the ``entities`` folder within the module that they are a part of.
+Entity classes live in the `Entity/` directory of the module they are part of, and
+are named `OWA\Module\<Module>\Entity\<ClassName>`. They are loaded by Composer's
+PSR-4 autoloader, so the directory name and casing are not optional — see
+[[Creating A New Module|Creating-A-New-Module]].
 
-To work with an entity, use the core API's ''entityFactory'' method to create a new entity object of the type you want using the module.name notation.  
+To work with an entity, use the core API's `entityFactory` method to create a new entity object of the type you want, using `module.name` notation.
 
 ```php
 $entity = \OWA\Core\CoreAPI::entityFactory('module.name'); 

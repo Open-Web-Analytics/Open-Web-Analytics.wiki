@@ -2,7 +2,7 @@
 
 - **PHP SDK** — add OWA tracking to your PHP application via the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk). This allows for an easy way to build web analytics right into your application logic.
 - **Javascript Tracker** — invoke OWA from Javascript. This allows for remote logging and integration with non-PHP based applications.
-- **MediaWiki plugin** — provides tracking of MediaWiki articles and special pages.
+- **REST web service** — post tracking events directly over HTTP from any language. See [[REST API|REST-API]].
 
 ## Tracking/Reporting
 
@@ -12,12 +12,10 @@
 - **Click-streams** — view the actual click-stream of each visitor
 - **Click Tracking** — track where exactly on a web page users are clicking and view clicks by browser type
 - **Click Heat Maps** — view a heat map of where users are clicking on your web pages
-- **Google Maps** — map your visitors on Google Maps
-- **Google Earth (KML)** — view your visitors in Google Earth via a KML file export
 - **RSS/ATOM subscription tracking** — track unique feed readers, reader types, and feed requests
 - **Visitor Aging** — understand the age of your repeat visitors
 - **Canned and Custom Time Periods** — generate reports using pre-defined reporting periods or custom date ranges
-- **Referring Page Analysis** — view the title, anchor text, and surrounding text of inbound links from referring web pages
+- **Referral Analysis** — view the sites, search engines and search terms that refer visitors
 - View visits by user agent
 - Track entry and exit pages
 - Track pages by custom page types
@@ -52,7 +50,9 @@
 - Reporting accessible via the Admin Dashboard
 - Track subscribers to RSS/Atom feeds
 
-## MediaWiki Specific Features
+## MediaWiki
 
-- Track article, category, and special pages
-- Track all visitors by user name and email address
+The bundled MediaWiki plugin was removed and the standalone extension is no longer
+maintained. Track a MediaWiki site with the [[Javascript Tracker]] or the
+[OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk). See
+[[Integration Plugins|Integration-Plugins]].

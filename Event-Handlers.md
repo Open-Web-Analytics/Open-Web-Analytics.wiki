@@ -16,7 +16,7 @@ $this->registerEventHandler('install_complete', $someobject, 'installCompleteHan
 
 This example registers a new handler that will listen for events of type "install_complete". The second function parameter is the object that houses the handler code, while the third parameter is the method name of that object that should be called.
 
-When the installCompleteHandler method is called it will be passed a single <code>owa_event</code> object to operate on.
+When the installCompleteHandler method is called it will be passed a single <code>\OWA\Module\Base\Classes\Event</code> object to operate on. (The old global name <code>owa_event</code> still resolves through the 1.x compatibility aliases, and is removed in 2.0.)
 
 ## Event Dispatching
 
@@ -34,7 +34,7 @@ $dispatcher = \OWA\Core\CoreAPI::getEventDispatch();
 
 ## Creating New Events
 
-Sometimes as the result of handling one event you will want to create another. This is accomplished by creating a new <code>owa_event</code> object and setting the event's type and various properties. For example:
+Sometimes as the result of handling one event you will want to create another. This is accomplished by creating a new event object and setting the event's type and various properties. For example:
 
 ```php
 $dispatch = \OWA\Core\CoreAPI::getEventDispatch();
