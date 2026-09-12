@@ -38,6 +38,18 @@ Default capabilities are stored in the bases modules default settings array and 
 |edit_sites|x| | | |
 |edit_users|x| | | |
 |edit_modules|x| | | |
+|edit_reports|x| | | |
+|edit_own_email|x| | | |
+
+`edit_reports` authorises authoring a [[custom report|Custom-Reports]], and
+`edit_own_email` changing the email address on your own account. Both are
+admin-only by default and both are meant to be granted more widely where that
+suits — see below.
+
+`edit_own_email` is separate from `edit_users`, which is about other people's
+accounts. The address is where password resets are sent, so changing it moves
+who can recover the account; anyone may edit their own name without that being
+true of their address.
 
 ## Altering Roles and Capabilities
 

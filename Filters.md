@@ -7,29 +7,30 @@ Filters should be registered in the constructor of your module. To register a fi
 For example, let's say that you want to filter the value that OWA generates for a visitor's operating system. Registering a custom function to filter this value would look like:
 
 ```php
-$this->registerFilter('operating_system', $this, 'myFunctionName');
+$this->registerFilter('os', $this, 'myFunctionName');
 ```
 
 This would register a filter function named `myFunctionName`. Because the `$this` object was passed, it tells OWA that the function is a method in the same module. You can house filter functions in other objects and pass a reference to that object instead, like so:
 
 ```php
 $mynewobject = new yourClass;
-$this->registerFilter('operating_system', $mynewobject, 'myFunctionName');
+$this->registerFilter('os', $mynewobject, 'myFunctionName');
 ```
 
 ## Filter Hooks
 
-The following is the list of values that can be filtered.
+The following is the list of values that can be filtered. The name is the value's
+own name — for a tracking property that is the name it carries in
+`modules/Base/config/tracking_properties.json`, which is why some are uppercase.
 
 ### Event Processing
 
 | Value Name | Description | Arguments | Version Added |
 |------------|-------------|-----------|---------------|
-| `operating_system` | The OS of the visitor. | `$os` — the operating system, `$ua` — the user agent of the visitor. | 1.2.3 |
-| `user_agent` | The user agent of the visitor. | | 1.2.3 |
-| `http_referrer` | The HTTP referer of the visitor. | | 1.2.3 |
-| `http_host` | The HTTP host of the visitor. | | 1.2.3 |
-| `page_type` | The page type of the URL being tracked. | | 1.2.3 |
+| `os` | The OS of the visitor. | `$os` — the operating system, `$ua` — the user agent of the visitor. | 1.2.3 |
+| `HTTP_USER_AGENT` | The user agent of the visitor. | | 1.2.3 |
+| `HTTP_REFERER` | The HTTP referer of the visitor. | | 1.2.3 |
+| `HTTP_HOST` | The HTTP host of the visitor. | | 1.2.3 |
 | `ip_address` | The IP address of the visitor. | | 1.2.3 |
 | `full_host` | The full host name of the visitor. | `$fullhost` — the full host name, `$ip_address` — the IP address of the visitor. | 1.2.3 |
 | `host` | The domain name of the full host of the user. | `$host` — the mid-level host name, `$ip_address` — the IP address of the visitor. | 1.2.3 |
@@ -46,4 +47,7 @@ The following is the list of values that can be filtered.
 | Value Name | Description | Arguments | Version Added |
 |------------|-------------|-----------|---------------|
 | `auth_status` | The authentication status returned by OWA's auth module. Fired after OWA attempts to authenticate the user. Use this filter to add your own authentication logic. | `$auth_status` (boolean) | 1.3.0 |
-| `tracking_tag_cmds` | The cmds included when the Javascript tracker tag is displayed in the admin interface. | | 1.2.3 |
+| `allowed_sites_list` | The sites a user may see. | `$sites` — the list of site ids. | |
+| `geolocation` | The location resolved for a visitor. | `$location` | |
+| `visitor_avatar_id` | The identifier an avatar is derived from. | `$id` | |
+| `tracker_tag_cmds` | The cmds included when the Javascript tracker tag is displayed in the admin interface. | `$cmds` — the array of commands. | 1.2.3 |
