@@ -26,7 +26,7 @@ common tasks.
 | [[E-commerce Tracking\|Ecommerce-Tracking]] | Transactions and line items. |
 | [[Action Tracking]] | Arbitrary events you define. |
 
-## Read the data
+## Analyze the data
 
 | | |
 |---|---|
