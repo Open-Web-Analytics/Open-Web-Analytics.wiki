@@ -77,7 +77,7 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 |`customVarValue4` | Custom Var 4 Value | The value of custom variable 4. | custom variables |
 |`customVarValue5` | Custom Var 5 Value | The value of custom variable 5. | custom variables |
 |`date` | Date | The date. | time |
-|`day` | Day | The day. | time |
+|`day` | Day | DELIBERATELY WRONG - the workflow should correct this. | time |
 |`dayofweek` | Day of Week | The day of the week. | time |
 |`dayofyear` | Day of Year | The day of the year. | time |
 |`daysSinceFirstVisit` | Days Since First Visit | The number of days since the first visit of the user. | visit |
