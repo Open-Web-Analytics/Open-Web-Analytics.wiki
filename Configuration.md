@@ -93,22 +93,22 @@ Alternatively, modules may implement their own settings admin interface pages. T
 
 ## Programatic Access to Configuration Settings
 
-All of OWA's settings can be accessed and changed using the API methods <code>owa_coreAPI::getSetting()</code> and <code>owa_coreAPI::setSetting()</code> methods.
+All of OWA's settings can be accessed and changed using the API methods <code>\OWA\Core\CoreAPI::getSetting()</code> and <code>\OWA\Core\CoreAPI::setSetting()</code> methods.
 ```php
-owa_coreAPI::setSetting('modulename', 'somesetting', 'somevalue');
+\OWA\Core\CoreAPI::setSetting('modulename', 'somesetting', 'somevalue');
 ```
 
-If you need to persist a setting to the database use the <code>owa_coreAPI::persistSetting()</code> method like so:
+If you need to persist a setting to the database use the <code>\OWA\Core\CoreAPI::persistSetting()</code> method like so:
 
 ```php
-owa_coreAPI::persistSetting('modulename', 'somesetting', 'somevaluetobestored');
+\OWA\Core\CoreAPI::persistSetting('modulename', 'somesetting', 'somevaluetobestored');
 ```
 
 In addition to the these convenience methods, you can also access settings via OWA's global configuration object like so:
 
 ```php
 // fetch the global config object
-$config = owa_coreAPI::configSingleton();
+$config = \OWA\Core\CoreAPI::configSingleton();
 // get a setting
 $setting = $config->get('somemodule', 'somesetting');
 // change a setting (just for the current PHP process)

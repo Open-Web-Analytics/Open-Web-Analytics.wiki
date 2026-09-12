@@ -16,7 +16,7 @@ class owa_db_postgresql extends owa_db {
 }
 ```
 
-When OWA initializes its storage engine, `owa_coreAPI::setupStorageEngine()` looks for `owa_db_<type>` and, if it is not already loaded, `require`s it from `plugins/db/`. The driver is loaded by file path, so it does not need to be registered with Composer's autoloader.
+When OWA initializes its storage engine, `\OWA\Core\CoreAPI::setupStorageEngine()` looks for `owa_db_<type>` and, if it is not already loaded, `require`s it from `plugins/db/`. The driver is loaded by file path, so it does not need to be registered with Composer's autoloader.
 
 **Notes for driver authors:**
 
@@ -28,7 +28,7 @@ When OWA initializes its storage engine, `owa_coreAPI::setupStorageEngine()` loo
 All access to the database is done via OWA's data access object (DAO). You can fetch the DAO via coreAPI by calling the `dbSingleton` method.
 
 ```php
-$db = owa_coreAPI::dbSingleton();
+$db = \OWA\Core\CoreAPI::dbSingleton();
 ```
 
 ## Constructing SQL Queries

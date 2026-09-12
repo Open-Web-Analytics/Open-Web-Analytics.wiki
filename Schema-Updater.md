@@ -12,18 +12,24 @@ When a new version of a module is created that requires an update to the module'
 
 ### The Update Class
 
-Update classes can be authored by inheriting the `owa_update` abstract class and writing concrete versions of the `up()` and `down()` methods.
+An update is a class in a module's **`Update/`** directory, named
+**`UpdateNNN.php`** and holding **`class UpdateNNN`**, where `NNN` is the schema
+version that will be in place once it has been applied. It extends
+`\OWA\Core\Update` and implements `up()` and `down()`.
 
-OWA will attempt to apply updates found in a module's `updates` subdirectory in sequential order. The order in which updates are applied is determined by the file name of your update class (e.g. `002.php`). These file names correspond to the version number of the schema that will be in place after the update has been successfully applied. The sequential naming of files ensures that you never author two updates with the same name and eliminates the chance that updates are applied out of order.
+The file name, the class name and the namespace must all agree — classes are
+loaded by Composer's PSR-4 autoloader, so an update in the wrong place or under
+the wrong name is silently never found.
 
-Remember, OWA will apply your updates in sequential order — so the name of the file is critical to control which updates are applied first if the schema is more than one update behind. Update file names should only contain numbers.
-
-Once your update is applied, OWA will store the new schema version as part of your module's configuration array in the database.
-
-Update classes must be named according to an exact convention of: `owa_{your module name}_{resulting schema version number with leading zeros}_update`. See below for examples.
+OWA applies the updates above an installation's recorded schema version, in
+sequence, per module. Raise your module's `required_schema_version` to `NNN` when
+you add `UpdateNNN`, or it will never run.
 
 ```php
-class owa_hello_002_update extends owa_update {
+<?php
+namespace OWA\Module\Hello\Update;
+
+class Update002 extends \OWA\Core\Update {
 
 	function up() {
 
@@ -36,16 +42,17 @@ class owa_hello_002_update extends owa_update {
 	function down() {
 
 		// ...logic for reverting schema to version 1...
+		// A real down(), not a stub -- see "Writing an update" below.
 
 		// ensure that this method returns true if successful and false if not.
-		return false;
+		return true;
 	}
 }
 ```
 
 ### Telling Your Module to Apply an Update(s)
 
-Every time you author a schema update you must tell your module that it now requires a new schema version in order for the update to be applied. To do so, change the `required_schema_version` variable found in the constructor of your module's `module.php` file.
+Every time you author a schema update you must tell your module that it now requires a new schema version in order for the update to be applied. To do so, change the `required_schema_version` property in the constructor of your module's `Module.php` file.
 
 ```php
 $this->required_schema_version = 4; // all updates less than this number will be applied if they have not already.

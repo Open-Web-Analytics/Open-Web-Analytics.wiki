@@ -4,7 +4,7 @@ OWA has four test layers:
 
 | Layer | Tool | What it covers | Needs a DB? |
 |-------|------|----------------|-------------|
-| PHP unit / ingestion | PHPUnit | `owa_lib` helpers, the full server-side ingestion pipeline, REST controllers, template XSS | Some (ingestion/REST tests skip cleanly if no DB) |
+| PHP unit / ingestion | PHPUnit | `\OWA\Core\Lib` helpers, the full server-side ingestion pipeline, REST controllers, template XSS | Some (ingestion/REST tests skip cleanly if no DB) |
 | JavaScript unit | Jest | The ES6 tracker (beacon contract, transport, state, cookies, DOM streams) and the reporting bundle's build integrity | No |
 | End-to-end (browser) | Playwright | Real browser flows: reporting dashboard, admin write flows, tracker beacon, heatmap overlay, install wizard, access hardening | Yes |
 | Static analysis / lint | PHPStan, `php -l` | Type/def errors and parse errors across the PHP tree | No |
@@ -28,7 +28,7 @@ vendor/bin/phpunit tests/PageRequestIngestionTest.php   # a single file
 **Two kinds of PHP test:**
 
 - **Pure-helper tests** (e.g. `OwaLibTest`, `TemplateXssTest`) load only the class under test — no framework, no DB.
-- **Ingestion / REST tests** (e.g. `PageRequestIngestionTest`, `*RestControllerTest`) boot the full OWA framework in the `logger` role (via `tests/bootstrap_owa.php`, the same role `log.php` uses) and drive `owa_coreAPI::logEvent()` through the **real** ingestion pipeline down to the fact-table INSERT. These write to the database configured in `owa-config.php`.
+- **Ingestion / REST tests** (e.g. `PageRequestIngestionTest`, `*RestControllerTest`) boot the full OWA framework in the `logger` role (via `tests/bootstrap_owa.php`, the same role `log.php` uses) and drive `\OWA\Core\CoreAPI::logEvent()` through the **real** ingestion pipeline down to the fact-table INSERT. These write to the database configured in `owa-config.php`.
 
 **DB handling:** each ingestion test uses a unique GUID per row and removes its own rows in `tearDown()`, so residue is bounded to a single row even on failure. If no database is reachable, `owa_test_db_available()` returns false and those tests **skip cleanly** (`markTestSkipped`) rather than error — so `composer test` is safe to run with no DB present (helper tests still run). When there is no `owa-config.php`, the bootstrap pre-defines `OWA_DB_TYPE='mysql'` so the storage-layer constants resolve.
 

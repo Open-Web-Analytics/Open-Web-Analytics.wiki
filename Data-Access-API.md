@@ -28,7 +28,7 @@ $params = array('request_method' => 'GET',
                 'siteId'         => 'yoursiteid'
                );
 
-$result_set = owa_coreAPI::executeApiCommand($params);
+$result_set = \OWA\Core\CoreAPI::executeApiCommand($params);
 ```
 
 ## Getting a Result Set via REST

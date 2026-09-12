@@ -9,7 +9,7 @@ Entities live under the ``entities`` folder within the module that they are a pa
 To work with an entity, use the core API's ''entityFactory'' method to create a new entity object of the type you want using the module.name notation.  
 
 ```php
-$entity = owa_core API::entityFactory('module.name'); 
+$entity = \OWA\Core\CoreAPI::entityFactory('module.name'); 
 ```
 
 Once you have created the entity object you can call is various methods to manipulate it.

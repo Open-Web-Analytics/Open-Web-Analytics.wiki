@@ -29,7 +29,7 @@ Classes can generate events and use owa's event dispatch system to " notify" oth
 In order to dispatch events you must first retrieve the event dispatcher class. This can be done using the core API method <code>getEventDispatch</code> like so:
 
 ```php
-$dispatcher = owa_coreAPI::getEventDispatch();
+$dispatcher = \OWA\Core\CoreAPI::getEventDispatch();
 ```
 
 ## Creating New Events
@@ -37,7 +37,7 @@ $dispatcher = owa_coreAPI::getEventDispatch();
 Sometimes as the result of handling one event you will want to create another. This is accomplished by creating a new <code>owa_event</code> object and setting the event's type and various properties. For example:
 
 ```php
-$dispatch = owa_coreAPI::getEventDispatch();
+$dispatch = \OWA\Core\CoreAPI::getEventDispatch();
 $event = $dispatch->eventFactory();
 $event->set('name', 'value');
 ```
@@ -51,7 +51,7 @@ Once an event has been created you can dispatch it in several different ways.
 The notify method will dispatch the event to all handlers in the order that they were registered. For example:
 
 ```php
-$dispatch = owa_coreAPI::getEventDispatch();
+$dispatch = \OWA\Core\CoreAPI::getEventDispatch();
 $event = $dispatch->eventFactory();
 $event->setEventType('foo');
 $event->set('name', 'value');
@@ -67,6 +67,6 @@ It is highly encouraged that you use this method to dispatch tracking events tha
 Example:
 
 ```php
-$dispatch = owa_coreAPI::getEventDispatch();
+$dispatch = \OWA\Core\CoreAPI::getEventDispatch();
 $dispatch->asyncNotify($event_obj);
 ```
