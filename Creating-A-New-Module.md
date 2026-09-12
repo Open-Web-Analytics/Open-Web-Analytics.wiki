@@ -61,14 +61,11 @@ class Module extends \OWA\Core\Module {
 The class is always named `Module`, in namespace `OWA\Module\<DirectoryName>`. The
 `nameModule` convention described by older documentation no longer applies.
 
-**Read a shipped module rather than starting from nothing.** `modules/Domstream/`
-is the smallest one that follows the layout above (a module class, a controller,
-a handler and a view); `modules/MaxmindGeoip/` is a larger one with helper
-classes and templates.
-
-`modules/Hello/` is a minimal sample and is **not** a good structural model — its
-controller sits at the module root rather than in `Controller/`, and its
-settings-page registration is commented out.
+**Read a shipped module rather than starting from nothing.** `modules/Hello/` is
+the reference example: a module class, a registered action, a controller, a view,
+a template and a report definition, in the layout above and nothing more.
+`modules/Domstream/` and `modules/MaxmindGeoip/` are working modules of
+increasing size.
 
 ## Entities
 
