@@ -1,29 +1,25 @@
-Most of what OWA shows you is a **report**: one thing measured, broken down by
-another, drawn as a chart or a table. This page lists the reports OWA ships. You
-can also [[build your own|Custom-Reports]].
+This page lists the reports OWA ships. You can also define your own — see
+[[Custom Reports|Custom-Reports]].
 
 ## Opening a report
 
-Every report is reached through one action and its **report id**:
+Reports are reached through a single action and a report id:
 
 ```
-http://yourdomain/path/to/owa/index.php?do=base.report&reportId=pages&siteId=<your site id>
+http://yourdomain/path/to/owa/index.php?do=base.report&reportId=pages&siteId=<site id>
 ```
 
-`reportId` is the id in the table below. `siteId` is the Tracking ID on the
-Observation Profile's own screen.
+`siteId` is the Tracking ID shown on the Observation Profile's screen. Add
+`period=today`, `period=last_seven_days`, `period=last_thirty_days`, or
+`startDate=` and `endDate=` to change the range.
 
-> **Changed in 1.13.0.** Reports used to have an action each —
-> `do=base.reportPages`. Those URLs answer 404 now. See [[Updating]].
+Before 1.13.0 each report had its own action, such as `do=base.reportPages`.
+Those URLs now return 404 — see [[Updating]].
 
-Add `period=` to open it on a range other than the default — `today`,
-`last_seven_days`, `last_thirty_days`, or `startDate=` and `endDate=`.
+## Reports
 
-## The reports
-
-Reports whose title ends in `…` are **detail** reports: they describe one value
-of a dimension, and are normally reached by clicking a row in the report above
-them rather than by URL.
+Titles ending in `…` are detail reports: they describe a single value of a
+dimension and are normally reached by selecting a row in another report.
 
 | Report id | Title | Grouped by | Widgets |
 |---|---|---|---|
@@ -80,12 +76,8 @@ them rather than by URL.
 | `visitors` | Visitors | `date`, `browserType`, `hostName`, `priorVisitCount`, `daysSinceLastVisit`, `daysSinceFirstVisit` | trend-card, grid-card |
 | `visits-to-purchase` | Visits To Purchase | `date`, `visitsToTransaction` | trend, grid |
 
-## Where these come from
-
-Each row is a JSON file in `modules/Base/reports/`, and a module may ship its
-own. The format is documented in [[Report Definitions|Report-Definitions]] —
-that page is for authoring a definition in a module; [[Custom Reports|Custom-Reports]]
-is for building one through the interface.
+Each entry is a JSON file in `modules/Base/reports/`; modules may ship their own.
+The format is documented in [[Report Definitions|Report-Definitions]].
 
 ## See also
 

@@ -1,83 +1,64 @@
-A report is made of **widgets**. Each widget is one question drawn one way, and
-the type you pick decides what it is allowed to ask — how many metrics, how many
-dimensions, whether a reader can regroup it, and how much of the row it takes.
+A report is made of widgets. Each widget draws one metric-and-dimension
+combination, and its type determines how many of each it may use, whether a
+reader can regroup it, and how wide it is.
 
-Pick the type first. The rest of the builder changes to suit it.
+Choose the type first — the builder asks for different things depending on it.
 
-## The types
+## Types
 
-| Type | What it is | Width |
+| Type | Description | Width |
 |---|---|---|
-| **Table** (`grid`) | A full-width table. Several metrics and dimensions, and the reader can regroup and filter it. | full row |
-| **Table card** (`grid-card`) | A narrow table of one metric by one dimension. No controls; its rows can link to the report that details them. | quarter row |
-| **Pie** (`pie`) | Share of one metric across the values of one dimension. | quarter row |
-| **Trend** (`trend`) | One metric over time, as a chart. Always by date. | half row |
-| **Trend card** (`trend-card`) | A half-width version: its totals sit above the chart, it cannot be broken out by a dimension, and it names its own metrics. | half row |
-| **Metric boxes** (`metric-boxes`) | Totals for the period, one box per metric. | — |
+| Table (`grid`) | A table the reader can regroup and filter. | full row |
+| Table card (`grid-card`) | One metric by one dimension, no controls. Rows can link to a detail report. | quarter row |
+| Pie (`pie`) | Share of one metric across the values of one dimension. | quarter row |
+| Trend (`trend`) | One or more metrics over time. | half row |
+| Trend card (`trend-card`) | Totals above a chart, at half width. | half row |
+| Metric boxes (`metric-boxes`) | Period totals, one box per metric. | — |
 
-## What each type can and cannot do
+## Limits by type
 
-| | metrics | dimensions | reader controls | links out |
+| | Metrics | Dimensions | Reader controls | Links to another report |
 |---|---|---|---|---|
-| `grid` | up to 4 | up to 4 | **yes** — regroup and filter | no |
-| `grid-card` | **exactly 1** | **exactly 1** | no | **yes** |
-| `pie` | **exactly 1** | **exactly 1** | no | no |
-| `trend` | up to 4 | date **+ 1** of your choosing | no | no |
-| `trend-card` | up to 4 (its own) | date **only** | no | no |
-| `metric-boxes` | up to 4 | none needed | no | no |
+| `grid` | up to 4 | up to 4 | yes | no |
+| `grid-card` | 1 | 1 | no | yes |
+| `pie` | 1 | 1 | no | no |
+| `trend` | up to 4 | `date` + 1 other | no | no |
+| `trend-card` | up to 4 | `date` only | no | no |
+| `metric-boxes` | up to 4 | none | no | no |
 
-A report may hold up to **10 widgets**.
+A report may contain up to 10 widgets.
 
-### Why the table types are two things
+## Notes on specific types
 
-A table and its controls are one decision, not two.
+**Table and table card.** A `grid` carries the control bar that lets a reader
+regroup and filter, which needs the full row. A `grid-card` has no controls and
+is the only type whose rows link to another report.
 
-A **Table** is an *explorer*. It can carry several metrics and dimensions and it
-draws the bar that lets a reader regroup and filter — which needs room, because
-every control adds a column. So it is always full width.
+**Trend.** The first grouping is always a date; the reader chooses day or month
+at the chart, and the definition holds the default. A `trend` may add one further
+dimension, whose values become the separate lines.
 
-A **Table card** is a *reading*. One metric against one dimension, a quarter of
-the row, no controls. It is the type whose rows can **link** to the report that
-details them, which is how a summary page leads into a detail one.
+That second dimension cannot be another time dimension — `date`, `day`, `month`,
+`year`, `dayofweek`, `dayofyear`, `weekofyear` — since the x axis is already one
+of them.
 
-### Why a trend is always by date
-
-A trend is a metric **over time** — that is what makes it a trend rather than a
-chart of something else — so its first grouping is always a date. What a reader
-sees is day or month, chosen at the chart; the definition stores the default.
-
-A `trend` may carry **one** more dimension, and that one is yours: its values
-become the lines, so *visits by medium* is a line per medium over the filled
-total.
-
-That second dimension **cannot be another measure of time** — `date`, `day`,
-`month`, `year`, `dayofweek`, `dayofyear`, `weekofyear`. A trend of visits by
-month, plotted over months, is not a chart anyone meant to ask for.
-
-### Why a trend card cannot be broken out at all
-
-A trend card is a headline figure with the shape behind it, at half a row. There
-is no space for a legend of six lines and no grid beneath it to say what they
-are. A card that could be broken out would be a trend that had been made too
-small to read.
-
-It also **names its own metrics** rather than inheriting the report's, so two
-cards side by side can show different things.
+**Trend card.** Cannot be broken out by a dimension: at half width there is no
+room for a legend and no grid beneath it to identify the lines. It names its own
+metrics rather than inheriting the report's, so two cards can show different
+things.
 
 ## Visualizations
 
-A **visualization** is a different kind of report — one the builder asks
-different questions for, because it is not a metric by a dimension at all.
+A visualization is a report built from something other than metrics and
+dimensions, so the builder asks different questions for it.
 
-| Kind | What it answers |
+| Kind | Shows |
 |---|---|
-| **Funnel** | How many people reached each step of a path, in order, and where they left. |
+| Funnel | How many people reached each step of a path, and where they left. |
 
-A funnel asks for a path rather than metrics and dimensions, so it is built on
-its own screen. See [[Conversion Tracking|Conversion-Tracking]].
+A funnel is defined as a path. See [[Conversion Tracking|Conversion-Tracking]].
 
 ## See also
 
 [[Custom Reports|Custom-Reports]] · [[Reports]] ·
-[[Report Definitions|Report-Definitions]] — the same widgets, as JSON ·
-[[Metrics & Dimensions|Metrics-&-Dimensions]]
+[[Report Definitions|Report-Definitions]] · [[Metrics & Dimensions|Metrics-&-Dimensions]]
