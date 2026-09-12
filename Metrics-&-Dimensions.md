@@ -11,9 +11,9 @@ Below is the base list of Metrics and Dimensions supported by OWA. Not all metri
 
 |Name | Label | Description | Measured against |
 |---|---|---|---|
-|`actions` | Actions | The total number of action events, an action being an analyst-defined event performed by a user. | action_fact |
+|`actions` | Actions | The total number of action events. | action_fact |
 |`actionsValue` | Action Value | Total value of all action events. | action_fact |
-|`bounceRate` | Bounce Rate | The percentage of visits that were bounces: single page view visits divided by entry pages. | — |
+|`bounceRate` | Bounce Rate | The percentage of visits that were bounces. | — |
 |`bounces` | Bounces | The total number of visits with a single page view | session |
 |`domClicks` | Clicks | Total number of clicks on DOM elements. | click |
 |`ecommerceConversionRate` | E-commerce Conversion Rate | The rate of visits that resulted in an e-commerce transaction. | — |
@@ -22,15 +22,15 @@ Below is the base list of Metrics and Dimensions supported by OWA. Not all metri
 |`feedSubscriptions` | Feed Subscriptions | Total number of feed subscribers. | feed_request |
 |`goalAbandonRateAll` | Goal Abandon Rate | The rate of goal abandons in all visits. | — |
 |`goalCompletionsAll` | Goal Completions | The total number of goal completions. | session |
-|`goalConversionRateAll` | Goal Conversion Rate | The rate of goals achieved in all visits: goal completions divided by goal starts. | — |
+|`goalConversionRateAll` | Goal Conversion Rate | The rate of goals achieved in all visits. | — |
 |`goalStartsAll` | Goal Starts | The total number of goal starts. | session |
 |`goalValueAll` | Goal Value | The total value of all goals achieved. | session |
 |`lineItemQuantity` | Item Quantity | The total umber of items purchased. | commerce_line_item_fact, session |
 |`lineItemRevenue` | Item Revenue | Total revenue from items purchased. | commerce_line_item_fact, session |
 |`newVisitors` | New Visitors | The total number of new visitors | session |
 |`pageViews` | Page Views | The total number of pages viewed. | request, session |
-|`pagesPerVisit` | Pages Per Visit | The average pages viewed per visit: page views divided by visits. | — |
-|`repeatVisitors` | Repeat Visitors | The total number of repeat visitors: unique visitors with two or more visits. | — |
+|`pagesPerVisit` | Pages Per Visit | The average pages viewed per visit. | — |
+|`repeatVisitors` | Repeat Visitors | The total number of repeat visitors | — |
 |`revenuePerTransaction` | Revenue Per Transaction | Average revenue per transaction. | — |
 |`revenuePerVisit` | Revenue Per Visit | Average revenue generated per visit. | — |
 |`shippingRevenue` | Shipping Revenue | Total revenue from shipping. | commerce_transaction_fact, session |
@@ -41,9 +41,9 @@ Below is the base list of Metrics and Dimensions supported by OWA. Not all metri
 |`uniqueLineItems` | Unique Items | Total number of unique items purchased. | commerce_transaction_fact, session |
 |`uniquePageViews` | Unique Page Views | The total number of unique pages viewed. | request |
 |`uniqueVisitors` | Unique Visitors | The total number of unique visitors. | session, request, action_fact, domstream, click, commerce_transaction_fact, commerce_line_item_fact |
-|`visitDuration` | Visit Duration | The average duration of visits, measured between the first and last page view of each visit. | session |
+|`visitDuration` | Visit Duration | The average duration of visits. | session |
 |`visitors` | Visitors | The total number of visitors. | session, request, action_fact, domstream, click, commerce_transaction_fact, commerce_line_item_fact |
-|`visits` | Visits | The total number of visits, also called sessions. | session, request |
+|`visits` | Visits | The total number of visits/sessions. | session, request |
 
 Goal metrics exist once per numbered goal slot — `goal1Completions`,
 `goal1Starts`, `goal1Value` and so on, through goal 15. See
@@ -65,7 +65,7 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 |`clickX` | Click X | The horizontal position of the click on the page. | dom |
 |`clickY` | Click Y | The vertical position of the click on the page. | dom |
 |`country` | Country | The country of the visitor. | geo |
-|`countryCode` | Country Code | The country code for the inferred country location of visitors. | geo |
+|`countryCode` | Country Code | The ISO country code of the visitor. | geo |
 |`customVarName1` | Custom Var 1 Name | The name of custom variable 1. | custom variables |
 |`customVarName2` | Custom Var 2 Name | The name of custom variable 2. | custom variables |
 |`customVarName3` | Custom Var 3 Name | The name of custom variable 3. | custom variables |
@@ -76,8 +76,8 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 |`customVarValue3` | Custom Var 3 Value | The value of custom variable 3. | custom variables |
 |`customVarValue4` | Custom Var 4 Value | The value of custom variable 4. | custom variables |
 |`customVarValue5` | Custom Var 5 Value | The value of custom variable 5. | custom variables |
-|`date` | Date | A date string in YYYYMMDD format (e.g. 20200415). | time |
-|`day` | Day | The day of the month (1-31). | time |
+|`date` | Date | The date. | time |
+|`day` | Day | The day. | time |
 |`dayofweek` | Day of Week | The day of the week. | time |
 |`dayofyear` | Day of Year | The day of the year. | time |
 |`daysSinceFirstVisit` | Days Since First Visit | The number of days since the first visit of the user. | visit |
@@ -90,31 +90,31 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 |`domElementTag` | Dom Tag | The html tag of the dom element. | dom |
 |`domElementText` | Dom Text | The text associated the dom element. | dom |
 |`domElementValue` | Dom Value | The value of the dom element. | dom |
-|`entryPagePath` | Entry Page Path | The path portion of the URL of the page first viewed during a visit. | visit |
-|`entryPageTitle` | Entry Page Title | The title of the page first viewed during a visit. | visit |
-|`entryPageType` | Entry Page Type | The page type of the page first viewed during a visit. | visit |
-|`entryPageUrl` | Entry Page URL | The url of the page first viewed during a visit. | visit |
-|`exitPagePath` | Exit Page Path | The path of the page last viewed during a visit. | visit |
-|`exitPageTitle` | Exit Page Title | The title of the page last viewed during a visit. | visit |
-|`exitPageType` | Exit Page Type | The page type of the page last viewed during a visit. | visit |
-|`exitPageUrl` | Exit Page URL | The url of the page last viewed during a visit. | visit |
+|`entryPagePath` | Entry Page Path | The URI of the entry page. | visit |
+|`entryPageTitle` | Entry Page Title | The title of the entry page. | visit |
+|`entryPageType` | Entry Page Type | The page type of the entry page. | visit |
+|`entryPageUrl` | Entry Page URL | The URL of the entry page. | visit |
+|`exitPagePath` | Exit Page Path | The URI of the exit page. | visit |
+|`exitPageTitle` | Exit Page Title | The title of the exit page. | visit |
+|`exitPageType` | Exit Page Type | The page type of the exit page. | visit |
+|`exitPageUrl` | Exit Page URL | The URL of the exit page. | visit |
 |`feedType` | Feed Type | The type or format of the feed. | feed |
 |`goalStartsInVisit` | Goal Starts in Visit | Goals started in a visit. | visit |
 |`goalValueInVisit` | Goal Value in Visit | Total value from all goals in a visit. | visit |
 |`goalsInVisit` | Goals in Visit | Goals completed in a visit. | visit |
 |`hostName` | Host Name | The host name of the network used by the visitor. | network |
 |`ipAddress` | IP Address | The IP address of the visitor. | network |
-|`isNewVisitor` | New Visitor | A boolean indicating whether the visitor has had only one visit. | visitor |
-|`isRepeatVisitor` | Repeat Visitor | A boolean indicating whether the visitor has had two or more visits. | visitor |
-|`isSearchEngine` | Search Engine | A boolean indicating if the referring url is a search engine. | campaign |
+|`isNewVisitor` | New Visitor | New Site Visitor. | visitor |
+|`isRepeatVisitor` | Repeat Visitor | Repeat Site Visitor. | visitor |
+|`isSearchEngine` | Search Engine | Is traffic source a search engine. | campaign |
 |`itemQuantityInVisit` | Item Quantity in Visit | Number of e-commerce items purchased completed in a visit. | visit |
 |`itemRevenueInVisit` | Item Revenue in Visit | Revenue generate from e-commerce transaction items in a visit. | visit |
 |`language` | Language | The language of the visit. | system |
 |`latestAttributions` | Latest Attributions | The latest campaign attributions. | campaign-special |
 |`latitude` | Latitude | The latitude of the visitor. | geo |
 |`longitude` | Longitude | The longitude of the visitor. | geo |
-|`medium` | Medium | A high-level classification of the traffic source through which a visitor arrives at a website. Possible values are: Direct, organic-search, etc. | campaign |
-|`month` | Month | The month, as yyyymm. | time |
+|`medium` | Medium | The medium where visit originated from. | campaign |
+|`month` | Month | The month. | time |
 |`osType` | Operating System | The operating System of the visitor. | system |
 |`pagePath` | Page Path | The path of the web page. | content |
 |`pageTitle` | Page Title | The title of the web page. | content |
@@ -123,16 +123,16 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 |`pagesViewsInVisit` | Pages Viewed In Visit | The number of pages viewed in a visit. | visit |
 |`priorPagePath` | Prior Page Path | The URI of the prior page. | content |
 |`priorPageTitle` | Prior Page Title | The title of the prior page. | content |
-|`priorPageType` | Prior Page Type | The type of page viewed before the current page view. | content |
-|`priorPageUrl` | Prior Page URL | The url of the page viewed before the current page view. | content |
+|`priorPageType` | Prior Page Type | The page type of the prior page. | content |
+|`priorPageUrl` | Prior Page URL | The URL of the prior page. | content |
 |`priorVisitCount` | Prior Visits | The number of prior visits, excluding the current one. | visit |
 |`productCategory` | Product Category | The category of product purchased. | ecommerce |
 |`productName` | Product Name | The name of the product purchased. | ecommerce |
 |`productSku` | Product SKU | The SKU code of the product purchased. | ecommerce |
-|`referralLinkText` | Referral Link Text | The anchor text of the link that referred visitors to the tracked website. | campaign |
-|`referralPageTitle` | Referral Page Title | The page title of the url that referred visitors to the tracked website. | campaign |
+|`referralLinkText` | Referral Link Text | The text of the referring link. | campaign |
+|`referralPageTitle` | Referral Page Title | The title of the referring web page. | campaign |
 |`referralPageUrl` | Referral Page URL | The url of the referring web page. | campaign |
-|`referralSearchTerms` | Search Terms | The search term that led visitors to the tracked website. | campaign |
+|`referralSearchTerms` | Search Terms | The referring search terms. | campaign |
 |`referralWebSite` | Referral Web Site | The full domain of the referring web site. | campaign |
 |`revenueInVisit` | Revenue in Visit | Revenue generate from e-commerce transactions in a visit. | visit |
 |`sessionId` | Session ID | The ID of the session/visit. | visit-special |
@@ -140,7 +140,7 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 |`siteDomain` | Site Domain | The domain of the web site. | site |
 |`siteId` | Site ID | The ID of the the web site. | site |
 |`siteName` | Site Name | The name of the site. | site |
-|`source` | Source | The origin of traffic. Possible values are the domain of referring websites (foo.com) or app search engines (Google), etc. | campaign |
+|`source` | Source | The traffic source of the visit. | campaign |
 |`stateRegion` | State/Region | The state or region of the visitor. | geo |
 |`taxRevenueInVisit` | Tax Revenue in Visit | Revenue generate from e-commerce tax in a visit. | visit |
 |`timestamp` | Time | The timestamp of the transaction. | ecommerce-special |
@@ -148,12 +148,12 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 |`transactionId` | Transaction ID | The id of the e-commerce transaction. | ecommerce |
 |`transactionOriginator` | Originator | The store or location that originated the transaction. | ecommerce |
 |`transactionsInVisit` | Transactions in Visit | Number of e-commerce transactions completed in a visit. | visit |
-|`userEmail` | Email Address | A generic string used to store the email address of the visitor. | visitor |
-|`userName` | User Name | A generic string used to store the user name of the visitor. | visitor |
+|`userEmail` | Email Address | The email address of the user. | visitor |
+|`userName` | User Name | The name or ID of the user. | visitor |
 |`visitorId` | Visitor ID | The ID of the visitor. | visitor |
 |`visitsToTransaction` | Visits To Purchase | The number of visits before the transaction occurred. | ecommerce |
 |`weekofyear` | Week of Year | The week of the year. | date |
-|`year` | Year | The four digit year. | time |
+|`year` | Year | The year. | time |
 
 ## Combinations
 
