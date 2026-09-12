@@ -96,7 +96,7 @@ The _Original_ attribution mode attributes visits to whatever medium/source/camp
 
 Under this attribution mode, the first campaign that the user interacts with will receive all credit for subsequent visits and their associated conversions/transactions for 60 days.
 
-**The 60 days is currently fixed.** It is set where the campaign store is registered in the tracker, not from configuration — the `campaignAttributionWindow` setting exists but nothing reads it, so changing it has no effect.
+**The 60 days is fixed.** It is the lifetime the campaign store is registered with in the tracker, and there is no setting that changes it. A `campaignAttributionWindow` tracker option used to be accepted and ignored; it has been removed rather than left looking configurable.
 
 ## Prior Campaign Touches
 

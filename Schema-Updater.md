@@ -4,7 +4,7 @@ A schema updater is a way for module developers to deploy updates to the data ta
 
 ## How Schema Updaters Work
 
-A schema updater is specific to a particular module and therefore lives under the module's directory in a subdirectory called `updates`.
+A schema updater is specific to a particular module and lives under that module's directory, in a subdirectory called `Update/`.
 
 When OWA is invoked, the framework checks the required schema version of each active module against the current schema version number for each module.
 

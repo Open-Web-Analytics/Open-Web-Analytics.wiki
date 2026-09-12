@@ -131,7 +131,7 @@ composer run-script phpstan    # PHPStan (memory limit 1G)
 
 ## GitHub Actions CI
 
-CI is defined in `.github/workflows/ci.yml` with three jobs, run on every push to `master` and every pull request:
+CI is defined in `.github/workflows/ci.yml` with five jobs, run on every push to `master` and every pull request:
 
 ### 1. `test` — Lint, analyse & test (PHP matrix)
 
@@ -141,7 +141,30 @@ Runs on a **matrix of PHP 8.2, 8.3, 8.4**. Steps: `composer install` → `compos
 
 Node 20. Steps: `npm ci` → `npm run build` (so the reporting bundle integrity tests run for real instead of skipping) → `npm test`.
 
-### 3. `e2e` — E2E (self-hosted, `php -S` + MySQL)
+### 3. `isolation` — Test isolation sweep (each file alone)
+
+Runs on a matrix of both database drivers (`mysql` and `mysqli`), with a MySQL
+service. It runs **each test file in its own PHPUnit process** rather than the
+whole suite in one.
+
+A test that passes in the suite but fails alone is inheriting state an earlier
+test set up — a registry the dispatcher builds lazily, or a legacy `owa_*` alias
+that only exists once something else has autoloaded it. PHPUnit runs the whole
+suite in a single process, so neither is visible in an ordinary run.
+
+### 4. `upgrade` — Schema upgrade cycle (rewind, then upgrade)
+
+**The only job in which the updates actually run.** Every other environment —
+the unit job, the isolation sweep, the e2e runner and a developer's own box —
+*installs*: `Module::install()` builds every table from the current entity
+definitions and stamps `schema_version` at the latest, so the update walk is
+always over an empty range and `modules/*/Update/*` is dead code under test.
+
+This job installs, rewinds the recorded schema version, and then upgrades
+forward, so each update is executed against a database an earlier version built.
+See [[Schema Updater|Schema-Updater]].
+
+### 5. `e2e` — E2E (self-hosted, `php -S` + MySQL)
 
 Node 20 + PHP 8.2, with a **`mysql:8.0` service** (root / empty password — nothing here is a real install). Job-level env points the harness at the service:
 

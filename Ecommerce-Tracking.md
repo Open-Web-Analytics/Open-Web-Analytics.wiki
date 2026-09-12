@@ -96,7 +96,10 @@ http://domain/path/to/owa/log.php?
 To do this, capture and store the visitor's OWA ''session id'' at the time of the transaction so it is available when you send the delayed request later. You can read the current session id from the OWA session cookie using the Javascript Tracker:
 
 ```javascript
-var session_id = OWA.util.getState('s', 'sid');
+var session_id = OWA.getState( OWATracker.storeName('s'), 'sid' );
 ```
+
+The session store is **scoped to the site**, so its name carries the site id —
+`storeName('s')` is what resolves it. Reading `'s'` directly returns nothing.
 
 As with real-time transactions, the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) is the recommended way to construct and send the delayed request from server-side PHP.

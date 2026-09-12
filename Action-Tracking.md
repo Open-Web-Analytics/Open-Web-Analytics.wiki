@@ -1,6 +1,6 @@
 _Action Tracking_ provides a way to track actions that users perform on your web site. An action could anything ranging from the completion of a web form to clicking on a particular link or UI control.
 
-Action tracking can be triggered from OWA's javascript tracker or from your php instance of OWA. Actions are reported separately from page views and have their own [[metrics & dimensions|Metrics-&-Dimensions]].
+Action tracking can be triggered from OWA's javascript tracker, or server-side with the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk). Actions are reported separately from page views and have their own [[metrics & dimensions|Metrics-&-Dimensions]].
 
 ## Properties
 
@@ -30,14 +30,6 @@ See the [[Javascript Tracker]].
 
 ## Tracking Actions via PHP
 
-OWA's global object exposes a <code>trackAction</code> method that you can use to track actions. Example:
-
-```php
-$owa->trackAction('Cooking', 'Recipe Print', 'Italian Chicken Soup');
-```
-
-Example with numeric value:
-
-```php
-$owa->trackAction('Cooking', 'Recipe Print', 'Italian Chicken Soup', 10);
-```
+Server-side tracking is provided by the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk),
+which is a separate package — OWA itself no longer exposes a PHP `trackAction`
+method. See the SDK's own documentation for its API.

@@ -91,6 +91,11 @@ If you need the sixteenth goal more than one of the first fifteen, delete or
 deactivate one you no longer use and create the new one, which will take the freed
 number.
 
+The count comes from a `numGoals` setting, but **do not raise it on an existing
+installation.** The session table's goal columns are generated from that number,
+and no schema update adds the new ones, so raising it describes columns the table
+does not have.
+
 If you are upgrading, your existing goals kept their numbers, so any saved report
 naming `goal3Completions` still means the goal it always did. Empty slots were
 dropped rather than migrated as blank goals.
