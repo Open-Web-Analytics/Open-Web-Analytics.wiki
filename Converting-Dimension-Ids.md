@@ -67,7 +67,7 @@ It runs in three phases:
 
 The work is dominated by **storage I/O**, not by CPU and not by row count on its own. Every fact row read has to be matched against the id map, and if that map cannot stay in the database's buffer pool, each match becomes a disk read.
 
-Measured on a test installation of roughly 136,000 dimension ids and 2.5 million fact rows across nine partitioned fact tables, on storage sustaining 3,000 IOPS: **about 8 minutes** for the whole conversion.
+Measured on a test installation of roughly 136,000 dimension ids and 2.5 million fact rows across its partitioned fact tables, on storage sustaining 3,000 IOPS: **about 8 minutes** for the whole conversion.
 
 As a rough planning figure, budget a few minutes per million fact rows, and remember that this scales with the rows you keep — which is why pruning first pays for itself.
 
@@ -92,6 +92,12 @@ owa_host: 25 sampled row(s) remain at a 32-bit id derived from their ip_address
 column, alongside 21,166 converted row(s). Nothing derives that id any more, and
 their fact keys still point at it, so they are left as they are.
 ```
+
+**`owa_feed_request` is not converted.** The conversion selects fact tables by
+class, and that table does not extend the fact-table base class even though it
+is one and carries `document_id`, `ua_id`, `host_id` and `os_id`. Its keys are
+therefore not repointed, and the verification pass does not look at it either.
+If you track feeds, treat those columns as unconverted.
 
 **Dangling fact keys** — a fact row pointing at a dimension row that no longer exists — resolved to nothing before the conversion and still do afterwards. Counting them requires a second full pass over every fact table, which roughly doubles the run for a number that changes nothing, so it is off by default:
 

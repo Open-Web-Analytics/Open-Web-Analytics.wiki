@@ -89,7 +89,7 @@ It is resumable: a run that is killed part way can simply be run again.
 
 **Partition your fact tables first — this is a prerequisite, not a tuning tip.** The fact-key rewrite is issued one partition at a time, so on a partitioned table each statement is bounded and holds a short lock. On an unpartitioned table it becomes one statement per key column across the whole table: a single lock held for as long as it takes to rewrite every fact row you have, while your tracker is still writing. There is no hurry to convert ids, so partition first and convert afterwards.
 
-**Check your storage headroom before you start.** The work is dominated by disk I/O rather than CPU. On an installation of roughly 136,000 dimension ids and 2.5 million fact rows across nine partitioned tables, on storage sustaining 3,000 IOPS, the whole conversion took about **eight minutes**. Because it is I/O-bound, sustained IOPS decides the duration — so on burstable volumes, check your headroom has not been spent.
+**Check your storage headroom before you start.** The work is dominated by disk I/O rather than CPU. On an installation of roughly 136,000 dimension ids and 2.5 million fact rows across its partitioned fact tables, on storage sustaining 3,000 IOPS, the whole conversion took about **eight minutes**. Because it is I/O-bound, sustained IOPS decides the duration — so on burstable volumes, check your headroom has not been spent.
 
 See [[Converting Dimension Ids|Converting-Dimension-Ids]] for preparation, timing, and what the conversion deliberately leaves behind.
 

@@ -1,4 +1,12 @@
-OWA's fact tables are partitioned by date. All seven of them — `owa_request`, `owa_session`, `owa_click`, `owa_domstream`, `owa_action_fact`, `owa_commerce_transaction_fact` and `owa_commerce_line_item_fact` — are split into periods on their `yyyymmdd` column.
+OWA's fact tables are partitioned by date. Seven of them — `owa_request`, `owa_session`, `owa_click`, `owa_domstream`, `owa_action_fact`, `owa_commerce_transaction_fact` and `owa_commerce_line_item_fact` — are split into periods on their `yyyymmdd` column.
+
+> **`owa_feed_request` is not among them.** It is a fact table and it has a
+> `yyyymmdd` column, but the partition commands select tables by class rather
+> than by shape and it does not extend the fact-table base class. So it is not
+> partitioned, does not appear in `partition-status`, and **a retention window
+> does not reach it** — on an installation that tracks feeds it grows without
+> bound. The same selection excludes it from the dimension-id conversion; see
+> [[Converting Dimension Ids|Converting-Dimension-Ids]].
 
 Partitioning is essential for performance on two fronts: data retention and reporting. Deleting data that is older than N months completes in milliseconds regardless of the number of rows in the database. Partitioning also lets report queries read only the partitions covering the reporting period instead of scanning the whole table.
 
@@ -188,7 +196,7 @@ Once the twelve-month lead set of partitions runs out, new data lands in the cat
 |Partitioned, catch-all filled with 8 months | 0.74 ms |
 |Partitioned and maintained | 0.71 ms |
 
-A neglected installation is still faster than one that was never partitioned but its performance will degrades toward that floor.
+A neglected installation is still faster than one that was never partitioned but its performance degrades toward that floor as the catch-all grows.
 
 The cost is deferred to the next rotate, which splits the catch-all into proper partitions. An empty catch-all moves no rows and takes milliseconds. One filled with months of data has to rewrite everything that piled up, and MySQL blocks writes on the table while it does, so it is best not to let it build up. `partition-rotate` does all of the necessary actions: it creates new partitions where necessary, redistributes rows into the periods they belong to, and drops any that fall outside a `keep` window.
 
