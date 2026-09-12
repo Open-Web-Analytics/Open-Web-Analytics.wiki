@@ -51,8 +51,12 @@ by following [[Installing from Github|Installing-from-Github]] from the
 
 - Start the installation wizard by pointing your web browser at: `http://yourdomain/path/to/owa/install.php`
 
-The first screen checks your PHP version, database driver and required extensions,
-and names anything missing before you go further.
+The first screen checks your PHP version, database driver, required extensions and
+writable directories, and names anything missing before you go further. It also
+checks the two things a source download does not come with — PHP dependencies
+(`composer install`) and built JavaScript and CSS (`npm run build`) — and tells you
+which command to run for each, so an unpacked source archive says what it needs
+instead of failing silently.
 
 **Choose your timezone carefully.** The wizard asks for one, and it is the only
 answer in the install that you cannot revise later. Every request is filed under a

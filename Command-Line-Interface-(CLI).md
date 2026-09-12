@@ -166,19 +166,15 @@ This command will install OWA by applying the database schema, creating the admi
 |`domain`          | Required. This is the domain of the first web site that you want to track.|
 |`email_address`   | Required. This is the email address of the admin user. This is used in password recovery.|
 
-### install-module
+### install-module *(deprecated)*
 
 ```bash
-/path/to/php cli.php cmd=install-module
+/path/to/php cli.php cmd=install-module module=some_module
 ```
 
-This command will install and active a module. If the module has database tables those will be created if they do not already exist.
-
-#### Arguments
-
-|Argument          | Description |
-|------------------|-------------|
-|`module`          | Required. This is name of the module that you wish to install. |
+**Use [`activate`](#activate) instead.** This command still works and is unchanged,
+but `activate` now does exactly the same thing, so there is no longer a reason to
+choose between them. It is removed in 2.0.
 
 ### activate
 
@@ -186,13 +182,31 @@ This command will install and active a module. If the module has database tables
 /path/to/php cli.php cmd=activate module=some_module
 ```
 
-Activates an installed module.
+Installs and activates a module: creates any database tables it needs, records its
+schema version, and switches it on. The same thing the **Activate** control on the
+Modules settings screen does.
+
+Safe to run on a module that is already installed and already active. It creates
+only tables that are missing, and it does not touch the schema version of a module
+that already has one — so a module with pending updates keeps them, and
+[`update`](#update) still applies them.
+
+**It also repairs a module that was switched on but never installed.** In earlier releases
+this command only set the "active" flag: it created no tables and recorded no schema
+version, while the Modules screen's Activate control installed properly. A module
+enabled from the command line was therefore left half configured, and nothing
+reported it — a missing schema version reads as version 1, and every module
+currently requires version 1, so it looked current.
+
+`cmd=instance-info` names any module in that state as *"active, but never
+installed"*. Running this command on it records the version and creates anything
+missing.
 
 #### Arguments
 
 |Argument          | Description |
 |------------------|-------------|
-|`module`          | Required. The name of the module to activate. |
+|`module`          | Required. The name of the module to install and activate. |
 
 ### deactivate
 
