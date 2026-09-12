@@ -293,7 +293,7 @@ The pattern behind most of these: a report definition should not be able to carr
 
 ## See also
 
-[[Metrics-&-Dimensions]] · [[REST-API]] · [[Data-Access-API]] · [[Creating-A-New-Module]]
+[[Reports]] · [[Custom Reports|Custom-Reports]] · [[Report Widgets|Report-Widgets]] · [[Metrics-&-Dimensions]] · [[REST-API]] · [[Data-Access-API]] · [[Creating-A-New-Module]]
 
 ## What a definition must satisfy
 

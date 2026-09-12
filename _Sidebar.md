@@ -19,6 +19,9 @@
 - [Tracking Event Pipeline](Tracking-Event-Pipeline)
 
 ### Reporting & Data
+- [Reports](Reports)
+- [Custom Reports](Custom-Reports)
+- [Report Widgets](Report-Widgets)
 - [Report Definitions](Report-Definitions)
 - [Metrics & Dimensions](Metrics-&-Dimensions)
 - [REST API](REST-API)

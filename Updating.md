@@ -34,7 +34,7 @@ before:  index.php?do=base.reportPages&siteId=...
 now:     index.php?do=base.report&reportId=pages&siteId=...
 ```
 
-**There is no redirect from the old form** — an old link answers 404. Links inside OWA are already correct, so this only affects links kept outside it: bookmarks, dashboards, emailed links, anything embedding a report URL. The available report ids are the filenames in `modules/Base/reports/`.
+**There is no redirect from the old form** — an old link answers 404. Links inside OWA are already correct, so this only affects links kept outside it: bookmarks, dashboards, emailed links, anything embedding a report URL. The available report ids are listed on the [[Reports]] page.
 
 Eight detail reports whose parent report already showed the same breakdown were retired, along with the transaction detail report. Those ids answer 404 rather than redirecting to anything.
 
