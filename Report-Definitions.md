@@ -14,7 +14,7 @@ and is registered by the module, by id:
 $this->registerReport( 'pages', 'reports/pages.json' );
 ```
 
-The id is what appears in a URL as `owa_reportId=pages`, and what other reports use to link to it.
+The id is what appears in a URL as `reportId=pages`, and what other reports use to link to it.
 
 ## A whole definition
 

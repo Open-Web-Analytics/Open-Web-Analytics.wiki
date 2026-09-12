@@ -51,9 +51,10 @@ so that every OWA installation in the world does not call the same endpoint at
 midnight. The hour is derived from the installation, so it is stable for you and
 different from your neighbour's.
 
-It extends the fact tables' partition lead and merges old periods to stay within
-the open-file budget. **It deletes nothing.** Retention only happens if you ask
-for it, by adding a `keep` argument in your own configuration — see below.
+`rotate-partitions` extends the fact tables' partition lead and merges old
+periods to stay within the open-file budget. **It deletes nothing.** Retention
+only happens if you ask for it, by adding a `keep` argument in your own
+configuration — see below.
 
 Nothing else is registered. The user-agent and GeoIP refreshes are *not*
 scheduled either, deliberately — both make an outbound request to a third party,

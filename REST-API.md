@@ -269,16 +269,18 @@ result if no transaction carries that order id.
 |------|-------------|
 |`transactionId` | Required. The order id of an existing transaction. |
 
-#### GET /api/base/v1/reports/clicks (/api/?module=base&version=v1&do=reports&report_name=clicks)
+#### Click data (the `clicks` report was removed)
 
-Returns the click events for a given page URL or document id. 
+There is no `report_name=clicks` route. Click data is an ordinary dimensional
+query through the [[Data Access API]], which groups identical coordinates
+instead of returning one row per click:
 
-##### Request Params
+```
+owa_metrics=domClicks&owa_dimensions=clickX,clickY&owa_constraints=pagePath%3D%3D/some/page
+```
 
-|Param           | Description     |
-|----------------|-----------------|
-| `pageUrl`      | A urlencoded url. |
-| `document_id`  | The id of a document (webpage). |
+The resolver joins clicks to documents on its own, because `pagePath` is
+registered against the document.
 
 # Working with the Response
 

@@ -20,7 +20,7 @@ $params = array('request_method' => 'GET',
                 'do'             => 'reports',
                 'metrics'        => 'visitDuration,bounces,repeatVisitors,newVisitors,visits,pageViews',
                 'dimensions'     => 'date,browserType',
-                'constraints'    => 'browserType=Firefox 3.5',
+                'constraints'    => 'browserType==Firefox 3.5',
                 'startDate'      => '20100312',
                 'endDate'        => '20100331',
                 'sort'           => 'date-,browserType',
@@ -181,7 +181,7 @@ Example Operators:
 
 _REST:_ <code>owa_sort=date-,browserType</code>
 
-_PHP:_ <code>'sort' => 'date-,browserType '</code>
+_PHP:_ <code>'sort' => 'date-,browserType'</code>
 
 _Optional._
 
@@ -225,11 +225,14 @@ This property contains the number of results per page requested.
 
 ### resultsTotal
 
-na.
+The number of rows the query returned for this page. It is **not** a grand total
+across all pages — nothing counts the full set — and it is what `total_pages` and
+the `more` flag are derived from. In the serialized result set it appears as
+`count`.
 
 ### resultsReturned
 
-This property contains the total number of results returned.
+The number of result rows in this response.
 
 ### Labels
 
