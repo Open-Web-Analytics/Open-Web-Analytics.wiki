@@ -7,11 +7,70 @@ It is possible to update an existing OWA instance in just a few steps, however y
 
 ## Updating From a Release Tarball
 
-Follow these steps to update your instance:
+Download the latest [fully packaged release tarball](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases).
+The asset is named `owa_<version>_packaged.tar`, and it unpacks its contents **into the
+current directory** rather than into an `owa` folder, so unpack it somewhere empty rather
+than on top of your install.
 
-- Download the latest [fully packaged release tarball](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases)
-- Unpack the tarball and replace all of your current OWA files with the new ones. 
-- Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. 
+It contains `vendor/` and the built JavaScript and CSS already, so there is no Composer or
+npm step. It also does not contain `composer.json`, so there is nothing for Composer to
+read even if you try.
+
+**Two things in your install are yours rather than the release's.** Neither is in the
+tarball, so neither can be overwritten by it — but both have to come with you when you
+move to a new directory:
+
+- `owa-config.php` — your database connection and any settings you keep in the file.
+- `owa-data/` — your logs and caches, the MaxMind GeoIP database if you use that module,
+  and the file event queue if you have one configured.
+
+Anything else you added yourself — a module of your own under `modules/`, a template
+override — has to come across too.
+
+### Unpack alongside, then swap
+
+```bash
+# 1. Back up the database, and the install directory as it stands.
+cp -a /path/to/owa /path/to/owa-backup
+
+# 2. Unpack the release into an empty directory.
+mkdir /tmp/owa-new
+tar -xf owa_<version>_packaged.tar -C /tmp/owa-new
+
+# 3. Carry your own files into it.
+cp -a /path/to/owa/owa-config.php /tmp/owa-new/
+cp -a /path/to/owa/owa-data       /tmp/owa-new/
+
+# 4. Swap.
+mv /path/to/owa /path/to/owa-previous
+mv /tmp/owa-new /path/to/owa
+```
+
+Before step 4, this lists everything the old install has that the new release does not —
+your own additions, and anything left behind by earlier updates:
+
+```bash
+diff -rq /path/to/owa /tmp/owa-new | grep '^Only in /path/to/owa'
+```
+
+Check that ownership and permissions on the result are what your web server expects; see
+[[File System Permissions|File-System-Permissions]].
+
+### Why not unpack over the top
+
+Unpacking over your existing install does work, and it will not touch `owa-config.php` or
+your data, because neither is in the archive. What it does not do is **remove the files
+the new version deleted**: `tar` writes what is in the archive and leaves everything else
+alone, so those files stay on disk through that update and every one after it.
+
+Most of them are inert. The case where they are not is a whole module, because OWA lists
+the module directories that are present on disk — so a module dropped from a release goes
+on being offered on the Modules settings screen long after you have updated past it.
+Swapping directories is what actually removes it.
+
+### Apply any database updates
+
+- Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`.
 - If database updates are required OWA will prompt you to do apply those updates via the browser or tell you to run the update command using OWA's [[Command Line Interface (CLI)]].
 
 ## Updating from Github
@@ -19,11 +78,27 @@ Follow these steps to update your instance:
 If you installed OWA using Git, you can easily keep our installation up to date using the following steps:
 
 - `cd` into the directory where OWA is installed.
-- `git pull` - this updates your install with any new source files 
-- `composer update` - this updates any php dependancies
-- `npm update` - this updates any node dependancies
-- `npm run build` - this rebuilds the Javascript and asset packages
+- `git pull` - this updates your install with any new source files
+- `composer install` - this brings your PHP dependencies in line with the release, and regenerates the autoloader
+- `npm ci` - this installs the node dependencies the release was built against
+- `npm run build` - this rebuilds the Javascript and asset packages. `public/` is not committed, so a pull never updates it
 - Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. If database updates are required, OWA will prompt you to do apply those updates or tell you to run the `update` command using OWA's [[Command Line Interface (CLI)]].
+
+**Use `composer install`, not `composer update`.** `install` reproduces the dependency
+versions recorded in `composer.lock` — the ones the release was tested against. `update`
+ignores the lock file and resolves new versions of everything, which is a dependency bump
+nobody asked for and which is not covered by OWA's tests. `npm ci` and `npm update` differ
+the same way.
+
+**Run `composer install` even when no dependency changed.** It is also what rewrites
+`vendor/composer/autoload_classmap.php`. If you installed with `--optimize-autoloader`, as
+the [[production install instructions|Installing-from-Github]] suggest, that file is a
+snapshot of which class lived in which file on the day it was generated. A later `git pull`
+that deletes or renames a class leaves it pointing at files that no longer exist, and PHP
+writes two warnings to your error log every time one of them is looked up before falling
+back to resolving the class by namespace. Nothing breaks, which is why it can go unnoticed
+for a long time. If you have skipped the step, `composer dump-autoload` on its own repairs
+it.
 
 ## After Updating to 1.13.0
 

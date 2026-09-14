@@ -29,8 +29,18 @@ Download the packaged release from the [releases page](https://github.com/Open-W
 owa_<version>_packaged.tar          for example, owa_1.13.0_packaged.tar
 ```
 
-- Decompress the release package file
-- Move the decompressed `owa` folder somewhere within the document root of your web server. The `owa` folder must be accessible by web browsers.
+- Create the directory OWA will live in, somewhere within the document root of your web
+server, and unpack the release into it. The tar contains OWA's files themselves rather
+than a folder wrapping them, so unpack it into a directory you have made for it rather
+than into the document root:
+
+```bash
+mkdir /path/to/docroot/owa
+tar -xf owa_<version>_packaged.tar -C /path/to/docroot/owa
+```
+
+- That directory has to be reachable by web browsers: the install wizard, the reporting
+interface and the JavaScript tracker are all served from it.
 
 **Do not use the "Source code (zip)" or "Source code (tar.gz)" links.** GitHub adds
 those to every release automatically. They are a snapshot of the repository rather
