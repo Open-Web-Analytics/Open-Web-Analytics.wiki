@@ -25,7 +25,7 @@ Below is the base list of Metrics and Dimensions supported by OWA. Not all metri
 |`goalConversionRateAll` | Goal Conversion Rate | The rate of goals achieved in all visits: goal completions divided by goal starts. | — |
 |`goalStartsAll` | Goal Starts | The total number of goal starts. | session |
 |`goalValueAll` | Goal Value | The total value of all goals achieved. | session |
-|`lineItemQuantity` | Item Quantity | The total umber of items purchased. | commerce_line_item_fact, session |
+|`lineItemQuantity` | Item Quantity | The total number of items purchased. | commerce_line_item_fact, session |
 |`lineItemRevenue` | Item Revenue | Total revenue from items purchased. | commerce_line_item_fact, session |
 |`newVisitors` | New Visitors | The total number of new visitors | session |
 |`pageViews` | Page Views | The total number of pages viewed. | request, session |
@@ -53,6 +53,11 @@ Goal metrics exist once per numbered goal slot — `goal1Completions`,
 
 |Name | Label | Description | Family |
 |---|---|---|---|
+|`acquisitionAd` | Acquisition Ad | The ad that first brought this visitor to the site. | visitor |
+|`acquisitionCampaign` | Acquisition Campaign | The campaign that first brought this visitor to the site. | visitor |
+|`acquisitionMedium` | Acquisition Medium | The medium that first brought this visitor to the site. | visitor |
+|`acquisitionSearchTerms` | Acquisition Search Terms | The search terms that first brought this visitor to the site. | visitor |
+|`acquisitionSource` | Acquisition Source | The source that first brought this visitor to the site. | visitor |
 |`actionGroup` | Action Group | The group that an action belongs to. | actions |
 |`actionLabel` | Action Label | The label associated with an action. | actions |
 |`actionName` | Action Name | The name of the action. | actions |
@@ -167,7 +172,7 @@ to. The families available against each fact table:
 |`commerce_line_item_fact` | `campaign`, `content`, `custom variables`, `date`, `ecommerce`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
 |`commerce_transaction_fact` | `campaign`, `content`, `custom variables`, `date`, `ecommerce`, `ecommerce-special`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
 |`domstream` | `campaign`, `content`, `custom variables`, `date`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
-|`feed_request` | `content`, `date`, `feed`, `network`, `site`, `system`, `time`, `visit-special`, `visitor` |
+|`feed_request` | `campaign`, `content`, `date`, `feed`, `geo`, `network`, `site`, `system`, `time`, `visit-special`, `visitor` |
 |`request` | `campaign`, `content`, `custom variables`, `date`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visit-special`, `visitor` |
 |`session` | `campaign`, `campaign-special`, `custom variables`, `date`, `geo`, `network`, `site`, `system`, `time`, `visit`, `visitor` |
 
