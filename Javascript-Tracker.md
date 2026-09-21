@@ -419,9 +419,9 @@ owa_cmds.push(['setOption', 'cookiePersistence', false]);
 
 Name only the stores you want to change; anything you leave out keeps its default. Browsers cap this independently of what you ask for — Chrome will not honour more than 400 days on any cookie it is given, and Safari caps a cookie set from JavaScript at 7 days.
 
-**`cookiePersistence`** set to `false` writes every store with no `expires` attribute, so all of the tracker's cookies become session cookies and are discarded when the browser closes. A visitor is then new on every browser session.
+**`cookiePersistence`** set to `false` writes every store with no `expires` attribute, so all of the tracker's cookies become session cookies, are discarded when the browser closes, and the visitor is counted as new next time.
 
-This mirrors the server-side `cookie_persistence` setting, which has made OWA's *server*-set cookies session-only since 2016. The JavaScript tracker never read it, so before 1.14.0 an installation with persistence turned off was still handing out a year-long visitor cookie from every page the tracker ran on. Setting the option here closes that.
+This mirrors the server-side `cookie_persistence` setting, which has made OWA's *server*-set cookies session-only since 2016. The JavaScript tracker never read it, so before 1.14.0 an installation with persistence turned off was still handing out a year-long visitor cookie from every page the tracker ran on.
 
 # Custom Variables
 
