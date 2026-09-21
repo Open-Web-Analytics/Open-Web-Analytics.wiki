@@ -400,6 +400,29 @@ Notes on how the value is handled:
 
 * `domain` (string) — The domain name to use, with or without a leading dot. Passing no value re-runs the automatic resolution described above.
 
+## Cookie lifetimes and persistence
+
+New in 1.14.0. Both are `setOption` calls, so they need no new tracker method and can be pushed from the snippet like any other option.
+
+```javascript
+owa_cmds.push(['setOption', 'stateStoreExpirations', {v: 90, s: 30, c: 30}]);
+owa_cmds.push(['setOption', 'cookiePersistence', false]);
+```
+
+**`stateStoreExpirations`** sets how many days each cookie lives, keyed by logical store name:
+
+| Key | Store | Default |
+|---|---|---|
+| `v` | visitor | 364 days |
+| `s` | session | 364 days |
+| `c` | campaign | 60 days |
+
+Name only the stores you want to change; anything you leave out keeps its default. Browsers cap this independently of what you ask for — Chrome will not honour more than 400 days on any cookie it is given, and Safari caps a cookie set from JavaScript at 7 days.
+
+**`cookiePersistence`** set to `false` writes every store with no `expires` attribute, so all of the tracker's cookies become session cookies and are discarded when the browser closes. A visitor is then new on every browser session.
+
+This mirrors the server-side `cookie_persistence` setting, which has made OWA's *server*-set cookies session-only since 2016. The JavaScript tracker never read it, so before 1.14.0 an installation with persistence turned off was still handing out a year-long visitor cookie from every page the tracker ran on. Setting the option here closes that.
+
 # Custom Variables
 
 ## setCustomVar()

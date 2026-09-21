@@ -184,3 +184,16 @@ $this->set('maxmind_geoip', 'ws_license_key', 'YOUR_LICENSE_KEY');
 
 Every tracked request then makes an outbound call to MaxMind, so this trades
 local disk and update chores for latency and a per-lookup cost.
+
+## Repairing double-encoded place names
+
+Before 1.14.0 the geolocation reader converted every name it read from MaxMind from ISO-8859-1 to UTF-8, but MaxMind stores names as UTF-8 already. Any city or region name containing a non-ASCII character was therefore stored twice-encoded and displays as mojibake — `MÃ¼nchen` rather than `München`.
+
+The reader was fixed in 1.14.0. Rows written before that are repaired with:
+
+```bash
+/path/to/php cli.php cmd=repair-geo-encoding dry-run=1
+/path/to/php cli.php cmd=repair-geo-encoding
+```
+
+Names that are already correct are left alone, so it is safe to run more than once. See [[repair-geo-encoding|Command-Line-Interface-(CLI)#repair-geo-encoding]].

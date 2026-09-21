@@ -478,6 +478,37 @@ Some keys cannot be converted: a fact row pointing at a dimension row that no lo
 |`--force`         | Switch. Runs even when the installation is not flagged as needing it, deciding from the data instead. For an installation whose flag was cleared while keys were still unconverted. Combined with `--dry-run` this is also how you confirm a finished conversion, since it checks the rows rather than the flag.|
 |`--report-dangling`| Switch. Counts fact keys that reference a dimension row which no longer exists. Off by default: it reads every fact table a second time, roughly doubling the run, to produce a number that prompts no action — those keys resolved to nothing before the conversion and still do afterwards.|
 
+### backfill-visitor-acquisition
+
+```bash
+/path/to/php cli.php cmd=backfill-visitor-acquisition --dry-run
+/path/to/php cli.php cmd=backfill-visitor-acquisition
+/path/to/php cli.php cmd=backfill-visitor-acquisition batch=2000
+```
+
+Fills in how each existing visitor was first acquired. New in 1.14.0, alongside the Acquisition Source, Medium, Campaign, Ad and Search Terms dimensions.
+
+Acquisition was not recorded before 1.14.0, so every visitor created by an earlier version has none, and those five dimensions show nothing for them until this runs. The values are still recoverable because `owa_visitor.first_session_id` names the session the visitor arrived in, so this reads them back off that session.
+
+**It is a command rather than part of `cmd=update`** because a visitor with no acquisition is a consistent state, only a less complete one — and because it joins `owa_visitor` to `owa_session` and four dimension tables, which on a database shared with other sites is a decision about timing that belongs to whoever knows what else is running.
+
+**Safe to run again, and safe to stop.** Rows already filled no longer match, so a rerun skips them and continues where the last one ended. Nothing tracks progress because the data already shows it.
+
+**It never overwrites.** Only rows holding none of the five values are touched. A value written when the visitor was created is authoritative and is not revisited.
+
+### repair-geo-encoding
+
+```bash
+/path/to/php cli.php cmd=repair-geo-encoding dry-run=1
+/path/to/php cli.php cmd=repair-geo-encoding
+```
+
+Repairs city and region names stored as double-encoded UTF-8. New in 1.14.0.
+
+The geolocation reader used to convert every name it read from MaxMind from ISO-8859-1 to UTF-8, but MaxMind stores names as UTF-8 already. Any name containing a non-ASCII character was therefore written twice-encoded and displays as mojibake — `MÃ¼nchen` rather than `München`. The reader was fixed in 1.14.0; this repairs rows written before that.
+
+Names that are already correct are left alone, so it is safe to run more than once. Installations serving only ASCII-named locations have nothing to repair.
+
 ### reset-secrets
 ```bash
 /path/to/php cli.php cmd=reset-secrets
