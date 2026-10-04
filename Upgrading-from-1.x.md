@@ -177,27 +177,43 @@ A full disk stops every database on the server, not only OWA's. On a managed dat
 
 ## Retention
 
-2.0 keeps everything by default. **Nothing is deleted unless you ask for it.** A retention window is set on the scheduled job that maintains the partitions, `rotate-partitions`, in `owa-config.php`:
+2.0 keeps everything by default. **Nothing is deleted unless you ask for it.** How long data is kept is set on two **Data Retention** settings pages, both for administrators only:
 
-```php
-define( 'OWA_SCHEDULED_JOBS', array(
-    // Keep 24 months of data; older partitions are dropped.
-    'rotate-partitions' => array( 'params' => array( 'keep' => 24 ) ),
-) );
-```
+| Window | Where | Blank means | Covers |
+|---|---|---|---|
+| **Keep event data** (months) | Instance settings → Data Retention | keep everything | `owa_event_raw`, the record of every tracked event |
+| **Keep reporting data** (months) | the same page, and each Property's own Data Retention page | the same as event data | that Property's reporting cube |
 
-With `keep` set, each run drops the partitions older than the window from `owa_event_raw` and from every Property's cube, and deletes visitor-store rows for visitors who have no events left. Only whole partitions are dropped: recent history is held a month per partition and older history a year per partition, so a year-long partition goes once all of it is outside the window. Dropping a partition is a file operation, so it takes milliseconds however much data it holds. Without `keep`, the job only adds future partitions and merges old ones; it never deletes.
+A Property's reporting window can be shorter than the event-data window, never longer: reports are built from event data, so they cannot reach further back than it does.
 
-The same window can be run by hand, or previewed first:
+**Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. Recent history is held a month per partition and older history a year per partition, so a year-long partition goes once all of it is outside the window. Dropping a partition takes milliseconds however much data it holds.
+
+What each change does:
+
+| Change | Effect | |
+|---|---|---|
+| Event data shorter | Older event data is deleted at the next run | **Cannot be undone.** Saving asks first, says what will go and when, and changing it back before that run keeps everything. |
+| Event data longer | Nothing more is deleted; nothing deleted comes back | |
+| Reporting data shorter | Reports stop showing older months at the next run | The event data is kept |
+| Reporting data longer | The newly covered months are rebuilt from event data in the background | Saving says roughly how long the rebuild takes |
+
+The visitor store, which recognises returning visitors and records how they first arrived, is not governed by these windows. A visitor not seen for 14 months, longer than any browser keeps a cookie, is deleted once no event of theirs is left.
+
+To see what the windows would do before changing them, or to delete sooner than the next run:
 
 ```bash
-php cli.php cmd=partition-rotate keep=24 --dry-run   # what would be dropped
-php cli.php cmd=partition-rotate keep=24
+php cli.php cmd=partition-rotate --dry-run                          # what the saved windows do now
+php cli.php cmd=partition-rotate --dry-run raw-months=24            # what a 24-month event window would do
+php cli.php cmd=partition-drop older-than=2years --dry-run          # a one-off prune, previewed
+php cli.php cmd=partition-drop older-than=2years only=raw           # event data only
+php cli.php cmd=partition-drop older-than=12months property=<id>    # one Property's reporting data only
 ```
 
-**Set the window before or straight after the upgrade, and migrate to match it.** A migration with `since=2years` followed by `keep=24` keeps 2.0's tables at their steady-state size from the start. A migration with `--all` followed by `keep=24` writes the older history, then drops it at the next run.
+`partition-drop` is a manual prune and is not bound by the settings. Reporting months whose event data has been pruned are kept as they are rather than rebuilt empty.
 
-See [[Partitioning Fact Tables|Partitioning-Fact-Tables]] for how periods are kept and dropped, and [[Scheduled Jobs|Scheduled-Jobs]] for `OWA_SCHEDULED_JOBS`.
+**Migrate to match the window you will set.** The settings pages open once the upgrade has finished, so a window is set straight after it. A migration with `since=2years` followed by a 24-month event window keeps 2.0's tables at their steady-state size from the start; a migration with `--all` followed by the same window writes the older history, then deletes it at the next run.
+
+See [[Partitioning Fact Tables|Partitioning-Fact-Tables]] for how partitions are kept and merged.
 
 ## Rehearsing on a copy
 
