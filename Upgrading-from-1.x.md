@@ -1,0 +1,180 @@
+OWA 2.0 stores tracking data differently from 1.x. 1.x kept a star schema: a fact table per kind of event (`owa_request`, `owa_session`, `owa_click`, …) joined to dimension tables. 2.0 writes every event to one table, `owa_event_raw`, and reports from a per-Property cube built from it. Upgrading a 1.x installation therefore includes a **one-time migration** that reads 1.x's history and writes it into the 2.0 tables.
+
+This page covers what the migration does, how long it takes, and what it needs from your database server.
+
+## Before you start
+
+| Requirement | Why |
+|---|---|
+| **The last 1.x release (1.14) is installed and its updates have run** | 2.0's update chain starts at the 1.14 schema. It does not carry 1.x's own schema updates. |
+| **1.x's file event queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. Process them on 1.x with `php cli.php cmd=processEventQueue` until the queue is empty. The upgrade refuses until it is. |
+| **A database backup** | The migration never writes to 1.x's tables, but it adds a large amount of data. |
+| **Free disk space on the database server** | See [Storage](#storage). |
+| **Command-line access** | The migration runs only from the CLI. |
+| **The job scheduler's cron entry** | Reports are built by a scheduled job. See [[Scheduled Jobs\|Scheduled-Jobs]]. |
+
+Failed events in `owa_queue_item` are not a reason to wait. They are retries whose 1.x handlers had already failed; the upgrade says how many there are and drops the table.
+
+## Running the upgrade
+
+Deploy the 2.0 code (see [[Updating]]), then run the update from the install directory straight away. Admin and report screens refuse to work until it has completed.
+
+You choose how much history to migrate:
+
+```bash
+php cli.php cmd=update --all              # everything
+php cli.php cmd=update since=2years       # newer than a cutoff
+php cli.php cmd=update since=20240101
+```
+
+Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until those are dropped.
+
+When the update needs something from you, it ends with **`Updates paused: one needs …`**. Nothing has failed. Do what the message says and run `cmd=update` again.
+
+### What happens, in order
+
+| Step | What it does |
+|---|---|
+| Page views | `owa_request` rows become `page_view` events. The earliest page view of each session also writes `session_start`, and `first_visit` when it is the visitor's first session. |
+| Clicks | `owa_click` rows become `click` events. |
+| Actions | `owa_action_fact` rows become events named after the action. |
+| Purchases | `owa_commerce_transaction_fact` rows become `purchase` events, with their line items. |
+| Visitor store | Each visitor's acquisition (how they first arrived), from their first session. |
+| Goal completions | 1.x's recorded goal completions are marked on the migrated events. |
+| Reconciliation | Counts, per site and day, that every 1.x row was either written or refused for a stated reason, with revenue and visitors to match. |
+| Last-touch backfill | Each returning session's prior non-direct touch, used by the attributed-source reports. |
+
+Only sites that still exist are migrated. Rows belonging to a site that has been deleted are left in 1.x's tables.
+
+**Domstream recordings are not migrated.** 2.0 records them in a different format, and 1.x's `owa_domstream` rows are not converted. They stay in that table until it is dropped.
+
+**The migration is resumable.** It works in batches and records its position after each one. An interrupted run continues where it stopped, a finished site is not read again, and a later run must use the same cutoff. To watch progress from another terminal:
+
+```sql
+SELECT source, site_id, rows_read, rows_written, rows_refused, completed_at
+FROM owa_migration_progress;
+```
+
+### Rows that are refused
+
+A 1.x row that cannot identify a visitor, a session, a time or a day is not migrated, and is counted by reason in the update's output and in the reconciliation:
+
+| Reason | The 1.x row has no… |
+|---|---|
+| `no_visitor` | visitor id |
+| `no_session` | session id |
+| `no_timestamp` | timestamp |
+| `no_day` | valid `yyyymmdd` |
+| `no_name` | action name (actions only) |
+
+Old 1.x trackers recorded some clicks with no visitor or session id at all, so a large `no_visitor` count on clicks from early years is expected.
+
+## After the upgrade: building the reports
+
+2.0's reports read from a cube per Property, and **the cube is built by the scheduler, not by the upgrade**. Until it is built, report screens say so.
+
+The scheduled `rebuild-cube` job creates the cube on its first run and builds it back to the Property's first day of data. That first build covers all migrated history and takes much longer than the daily runs that follow. To build it straight away rather than wait for the job:
+
+```bash
+php cli.php cmd=cube-rebuild
+```
+
+It can be run again at any time; rebuilding a partition twice gives the same result.
+
+## Dropping the 1.x tables
+
+Optional, and never done by the upgrade. Until 1.x's tables are dropped, putting the 1.14 code back gives a working 1.x installation.
+
+```bash
+php cli.php cmd=v1-drop          # lists what would be dropped and what it holds
+php cli.php cmd=v1-drop --drop   # drops it
+```
+
+Rows older than the migration's cutoff, and every 1.x domstream recording, exist only in those tables, so dropping them deletes that history.
+
+## How reports compare with 1.x
+
+| Measure | Compared with 1.x |
+|---|---|
+| Page views | The same. |
+| Ecommerce: transactions, revenue, tax, shipping | The same. |
+| Sessions | The same or higher. 1.x lost the session row for some sessions while keeping their page views; 2.0 gives each of those a session start. A session made only of actions or clicks also counts. |
+| New and returning visitors | Recomputed: a visitor's first session is their first visit. 1.x's own new-visitor flag and prior-session count were recorded differently by different tracker versions, and some versions did not record them at all. |
+| Pages | Grouped by path, without the query string. |
+| Sources | Classified from each session's referrer and campaign parameters by 2.0's rules, which name the referring host where 1.x often recorded none. |
+
+## Timing
+
+The time grows with the amount of history. As a rough guide, on a small database server:
+
+| Stage | Rough rate |
+|---|---|
+| `cmd=update` (the whole migration) | **about 4 minutes per 100,000 1.x page views and clicks** |
+| First cube build | **about 1.5–3 minutes per 100,000 2.0 events** |
+
+2.0 writes roughly 1.9 events for each 1.x page view, because each session's first page view also writes its `session_start` (and `first_visit` when the visitor is new). Clicks, actions and purchases are one event each.
+
+Within the update, the page view and click steps take most of the time, followed by reconciliation and the last-touch backfill. The visitor store and goal steps are short.
+
+The upper end of the cube-build rate applies when the database server does not have the memory to hold the event table; see the next section.
+
+The surest estimate is a rehearsal on a copy of your data; see [Rehearsing on a copy](#rehearsing-on-a-copy).
+
+## Memory
+
+**PHP:** the migration reads and writes in batches of 500 rows, so its memory does not grow with the amount of history. Expect a peak of roughly 150–200 MB for the CLI process.
+
+**The database server matters more.** The migration writes `owa_event_raw`, and two later stages read it back: reconciliation, and the first cube build. When `owa_event_raw` fits in the InnoDB buffer pool those reads come from memory. When it is larger than `innodb_buffer_pool_size`, they become random disk reads, and those stages run **two to three times slower per row**.
+
+To compare the two:
+
+```sql
+SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
+
+SELECT ROUND((data_length + index_length) / 1048576) AS mb
+FROM information_schema.tables
+WHERE table_schema = DATABASE() AND table_name = 'owa_event_raw';
+```
+
+If the table will be much larger than the buffer pool, the options are:
+
+- **Accept the longer run.** The migration is a one-time job and is correct either way.
+- **Give the database server more memory for the upgrade**, then raise the buffer pool. On a managed database this usually means a larger instance class, which may need a restart.
+
+Do not raise the buffer pool on a server that is already short of free memory. A server that starts swapping is slower than one reading from disk, and on a shared server every database on it slows down.
+
+## Storage
+
+During and after the migration the database holds both copies of the history: 1.x's tables, which are kept until you drop them, and the 2.0 tables.
+
+| | Rough size |
+|---|---|
+| 2.0 tables after migration and the first cube build (`owa_event_raw`, the cube, the visitor store) | **about 2× the size of 1.x's OWA tables** |
+| Free space to have before starting | **at least 3× the size of 1.x's OWA tables** |
+
+The extra margin is for temporary space while the cube is built and, when binary logging is on, the binary logs written during the bulk insert. To see the size of 1.x's tables:
+
+```sql
+SELECT ROUND(SUM(data_length + index_length) / 1048576) AS mb
+FROM information_schema.tables
+WHERE table_schema = DATABASE()
+  AND table_name IN ('owa_request', 'owa_session', 'owa_click', 'owa_action_fact',
+                     'owa_commerce_transaction_fact', 'owa_commerce_line_item_fact',
+                     'owa_domstream', 'owa_visitor');
+```
+
+A full disk stops every database on the server, not only OWA's. On a managed database, space freed by dropping tables can take an hour or so to show in the free-storage figure.
+
+## Rehearsing on a copy
+
+For a large installation, or one whose database server is shared, a rehearsal on a copy of the data gives exact timings and lets you check the reports before the real upgrade.
+
+1. **Check free space.** The copy needs room for the 1.x tables plus the [2.0 tables](#storage), on top of the real installation's.
+2. **Copy 1.x's OWA tables** into a scratch database on the same server version, for example with `mysqldump --single-transaction` piped into `mysql`.
+3. **Check out the 2.0 code in a separate directory** with its own `owa-config.php` pointing at the scratch database.
+4. **Run the upgrade there**, timed: `time php cli.php cmd=update --all`.
+5. **Build the cube**: `php cli.php cmd=cube-rebuild`.
+6. **Compare a few report ranges** with the live 1.x installation's.
+7. **Drop the scratch database** and remove the checkout.
+
+The copy runs on the same database server as the live data, so schedule it when the server is quiet.
