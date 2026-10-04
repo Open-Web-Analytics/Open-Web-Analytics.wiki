@@ -2,6 +2,12 @@ OWA 2.0 stores tracking data differently from 1.x. 1.x kept a star schema: a fac
 
 This page covers what the migration does, how long it takes, and what it needs from your database server.
 
+> **Migrate only the history you intend to keep in 2.0.**
+>
+> 2.0 needs roughly **twice the disk space per event** that 1.x did (see [Storage](#storage)), and the migration's running time grows with every row it reads. History migrated and then dropped by a retention window still costs both.
+>
+> Decide your [retention window](#retention) first, and migrate to match it: if you will keep two years, run `cmd=update since=2years`, not `--all`. Rows older than the cutoff are not lost by the upgrade. They stay in 1.x's tables until you drop them.
+
 ## Before you start
 
 | Requirement | Why |
@@ -27,7 +33,7 @@ php cli.php cmd=update since=2years       # newer than a cutoff
 php cli.php cmd=update since=20240101
 ```
 
-Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until those are dropped.
+Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until those are dropped.
 
 When the update needs something from you, it ends with **`Updates paused: one needs …`**. Nothing has failed. Do what the message says and run `cmd=update` again.
 
@@ -145,14 +151,18 @@ Do not raise the buffer pool on a server that is already short of free memory. A
 
 ## Storage
 
-During and after the migration the database holds both copies of the history: 1.x's tables, which are kept until you drop them, and the 2.0 tables.
+**2.0 stores every event twice**: once in `owa_event_raw`, the record of what was tracked, and once in its Property's cube, the copy the reports read, with each session's values worked out and stamped on every row. 1.x stored a page view once, as a row in `owa_request` plus its share of `owa_session`. That second copy is why 2.0 needs more space for the same history.
 
-| | Rough size |
+| | Rough size, relative to 1.x's tracking tables* |
 |---|---|
-| 2.0 tables after migration and the first cube build (`owa_event_raw`, the cube, the visitor store) | **about 2× the size of 1.x's OWA tables** |
-| Free space to have before starting | **at least 3× the size of 1.x's OWA tables** |
+| 2.0's tables after the migration and the first cube build (`owa_event_raw`, the cubes, the visitor store) | **about 2×** |
+| **During** the migration and until you drop 1.x's tables (both copies are held) | **about 3×** |
+| **After** dropping 1.x's tables (`cmd=v1-drop --drop`) | **about 2×** |
+| New traffic after the upgrade, per event | **about 2×** what 1.x needed |
 
-The extra margin is for temporary space while the cube is built and, when binary logging is on, the binary logs written during the bulk insert. To see the size of 1.x's tables:
+\* 1.x's tracking tables excluding `owa_domstream`, whose recordings are not migrated.
+
+Have **at least 3× the size of 1.x's tracking tables free** before starting. The margin over 2× is for temporary space while the cube is built and, when binary logging is on, the binary logs written during the bulk insert. Free space returns when you drop 1.x's tables. To see their size:
 
 ```sql
 SELECT ROUND(SUM(data_length + index_length) / 1048576) AS mb
@@ -160,19 +170,43 @@ FROM information_schema.tables
 WHERE table_schema = DATABASE()
   AND table_name IN ('owa_request', 'owa_session', 'owa_click', 'owa_action_fact',
                      'owa_commerce_transaction_fact', 'owa_commerce_line_item_fact',
-                     'owa_domstream', 'owa_visitor');
+                     'owa_visitor');
 ```
 
 A full disk stops every database on the server, not only OWA's. On a managed database, space freed by dropping tables can take an hour or so to show in the free-storage figure.
+
+## Retention
+
+2.0 keeps everything by default. **Nothing is deleted unless you ask for it.** A retention window is set on the scheduled job that maintains the partitions, `rotate-partitions`, in `owa-config.php`:
+
+```php
+define( 'OWA_SCHEDULED_JOBS', array(
+    // Keep 24 months of data; older partitions are dropped.
+    'rotate-partitions' => array( 'params' => array( 'keep' => 24 ) ),
+) );
+```
+
+With `keep` set, each run drops the partitions older than the window from `owa_event_raw` and from every Property's cube, and deletes visitor-store rows for visitors who have no events left. Only whole partitions are dropped: recent history is held a month per partition and older history a year per partition, so a year-long partition goes once all of it is outside the window. Dropping a partition is a file operation, so it takes milliseconds however much data it holds. Without `keep`, the job only adds future partitions and merges old ones; it never deletes.
+
+The same window can be run by hand, or previewed first:
+
+```bash
+php cli.php cmd=partition-rotate keep=24 --dry-run   # what would be dropped
+php cli.php cmd=partition-rotate keep=24
+```
+
+**Set the window before or straight after the upgrade, and migrate to match it.** A migration with `since=2years` followed by `keep=24` keeps 2.0's tables at their steady-state size from the start. A migration with `--all` followed by `keep=24` writes the older history, then drops it at the next run.
+
+See [[Partitioning Fact Tables|Partitioning-Fact-Tables]] for how periods are kept and dropped, and [[Scheduled Jobs|Scheduled-Jobs]] for `OWA_SCHEDULED_JOBS`.
 
 ## Rehearsing on a copy
 
 For a large installation, or one whose database server is shared, a rehearsal on a copy of the data gives exact timings and lets you check the reports before the real upgrade.
 
-1. **Check free space.** The copy needs room for the 1.x tables plus the [2.0 tables](#storage), on top of the real installation's.
+1. **Check free space.** The copy needs about 3× the size of 1.x's tracking tables (see [Storage](#storage)), on top of the real installation's.
 2. **Copy 1.x's OWA tables** into a scratch database on the same server version, for example with `mysqldump --single-transaction` piped into `mysql`.
 3. **Check out the 2.0 code in a separate directory** with its own `owa-config.php` pointing at the scratch database.
-4. **Run the upgrade there**, timed: `time php cli.php cmd=update --all`.
+4. **Run the upgrade there**, timed, with the cutoff you plan to use: for example `time php cli.php cmd=update since=2years`.
 5. **Build the cube**: `php cli.php cmd=cube-rebuild`.
 6. **Compare a few report ranges** with the live 1.x installation's.
 7. **Drop the scratch database** and remove the checkout.
