@@ -1,0 +1,65 @@
+> **This is the documentation for OWA 2.0, which has not been released yet.** For the current release, see [[Home]].
+>
+> 2.0 pages are named with a `v2-` prefix. The 1.x pages keep their names and stay available after 2.0 ships.
+
+This is the documentation for **Open Web Analytics 2.0** server and its **Javascript Tracker**.
+
+## What changed in 2.0
+
+1.x wrote each kind of event to its own fact table, joined to dimension tables. 2.0 writes every event to one table, then a scheduled job builds a reporting table for each Property from it. Most of the differences you will notice follow from that:
+
+| | 1.x | 2.0 |
+|---|---|---|
+| Where tracking data goes | A fact table per event type (`owa_request`, `owa_session`, `owa_click`, …) | One table, `owa_event_raw` |
+| What reports read | The fact and dimension tables, at request time | A reporting cube per Property, built by the scheduler |
+| Cron | Optional | **Required**. Reports are empty until the scheduler has built a cube |
+| Tracking tag | One generic `owa.tracker.js` for every site | A tracking bundle per Profile, carrying that Profile's settings |
+| Upgrading | Schema updates on the next request or `cmd=update` | A one-time migration of 1.x history, run from the command line |
+
+## Getting started
+
+- [[Technical Requirements|v2-Technical-Requirements]]
+- [[Upgrading from 1.x|Upgrading-from-1.x]]
+
+## How 2.0 stores data
+
+- [[Data Model|v2-Data-Model]]: raw events, the visitor store, and the reporting cube
+- [[Reporting Cubes|v2-Reporting-Cubes]]: how cubes are built, when, and how to check on them
+- [[Custom Dimensions|v2-Custom-Dimensions]]
+- [[Channels and Attribution|v2-Channels-and-Attribution]]
+
+## Tracking
+
+- [[Tracking Tag|v2-Tracking-Tag]]: Profile bundles, and what happens to 1.x tags
+- [[Javascript Tracker|v2-Javascript-Tracker]]: every command and option
+- [[Event Properties|v2-Event-Properties]]: event types, what each property is and where it is stored
+
+## Reporting
+
+- [[Reports|v2-Reports]]: every report OWA ships
+- [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]
+
+## Running an install
+
+- [[Settings|v2-Settings]]: every setting, its default, constant and scopes
+- [[Command Line Interface|v2-Command-Line-Interface]]: every command and its arguments
+- [[Scheduled Jobs|v2-Scheduled-Jobs]]
+
+The reference tables on these pages (settings, commands, jobs, reports, metrics, dimensions, events, properties, tracker commands, table columns, channel rules) are generated from the code.
+
+## Not written yet
+
+These 2.0 pages are planned. Until they exist, the 1.x page is the closest reference, and the [[Upgrading from 1.x|Upgrading-from-1.x]] page lists what differs.
+
+| Planned page | 1.x page |
+|---|---|
+| Installation | [[Installation]] |
+| Configuration guide (the settings reference is [[Settings\|v2-Settings]]) | [[Configuration]] |
+| Updating | [[Updating]] |
+| Campaign Tracking | [[Campaign Tracking]] |
+| Goals and Conversions | [[Conversion Tracking]] |
+| Ecommerce Tracking | [[Ecommerce Tracking]] |
+| Data Retention | [[Keeping An Install Healthy]] |
+| Partitioning | [[Partitioning Fact Tables]] |
+| REST API | [[REST API]] |
+| Module and template changes for developers | [[Development]] |

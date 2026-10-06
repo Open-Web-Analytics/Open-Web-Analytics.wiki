@@ -1,0 +1,156 @@
+> **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Tracking Event Pipeline|Tracking-Event-Pipeline]].
+
+What the tracker sends, what OWA adds at ingest, and where each value is stored. See [[Data Model|v2-Data-Model]] for the tables and [[Javascript Tracker|v2-Javascript-Tracker]] for the commands.
+
+> The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
+
+## Event types
+
+<!-- BEGIN GENERATED: event-types -->
+
+| Event | Description | Properties beyond those on every event |
+|---|---|---|
+| `click` | An element on the page was clicked, including a middle-click on a link. Sent when trackClicks is on. | `click_x`, `click_y`, `dom_element_class`, `dom_element_id`, `dom_element_name`, `dom_element_tag`, `dom_element_text`, `engagement_msec`, `is_goal_event`, `is_outbound`, `page_height`, `page_width`, `target_host`, `target_url` |
+| `file_download` | A clicked link fetched a file whose extension is in the downloadExtensions option. Sent beside the click when trackClicks is on. | `dom_element_id`, `dom_element_text`, `engagement_msec`, `file_extension`, `file_name`, `is_goal_event`, `target_host`, `target_url` |
+| `first_visit` | A visitor was seen for the first time. Not sent by the tracker: OWA creates it at ingest beside the event that created the visitor. | `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms` |
+| `form_start` | The visitor began filling in a form: the first change to one of its fields, or a submit with no change before it. Sent once per form per page when trackForms is on. | `engagement_msec`, `first_field_id`, `first_field_name`, `first_field_position`, `first_field_type`, `form_destination`, `form_id`, `form_length`, `form_name`, `is_goal_event` |
+| `form_submit` | A form was submitted. Sent when trackForms is on. | `engagement_msec`, `form_destination`, `form_id`, `form_length`, `form_name`, `form_submit_text`, `is_goal_event` |
+| `page_view` | A page was viewed. Sent by the trackPageView command, and again on each in-page route change when trackRouteChanges is on. | `engagement_msec`, `is_goal_event`, `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms` |
+| `purchase` | An order was completed. Sent by the trackPurchase command, which requires a transaction id, or by the older addTransaction and trackTransaction pair. | `coupon`, `ct_gateway`, `ct_line_items`, `ct_order_id`, `ct_order_source`, `ct_shipping`, `ct_tax`, `ct_total`, `ct_value`, `currency`, `engagement_msec`, `is_goal_event`, `revenue` |
+| `refund` | An order, or some of its items, was refunded. Sent by the trackRefund command, which requires the transaction id of the purchase. | `coupon`, `ct_line_items`, `ct_order_id`, `ct_shipping`, `ct_tax`, `ct_value`, `currency`, `engagement_msec`, `is_goal_event`, `revenue` |
+| `scroll` | The visitor scrolled past a depth threshold on the page, one event per threshold crossed. Sent when trackScroll is on; the thresholds are the scrollThresholds option (25, 50, 75 and 90 percent by default). | `engagement_msec`, `is_goal_event`, `scroll_depth` |
+| `session_start` | A session began. Not sent by the tracker: OWA creates it at ingest beside the event that started the session, usually a page_view. | `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms` |
+| `user_engagement` | Time spent on the page that no other event has reported yet, sent when the page is hidden or left. Sent automatically; less than a second is not sent on its own. | `engagement_msec`, `is_goal_event` |
+| `view_search_results` | A site-search results page was viewed, recognised by a search term in one of the siteSearchParams query parameters (q, s, search, query and keyword by default). Sent by the trackSiteSearch command, and on each in-page route change when trackRouteChanges is on. | `engagement_msec`, `is_goal_event`, `search_term` |
+
+Every event carries: `HTTP_REFERER`, `HTTP_USER_AGENT`, `REMOTE_HOST`, `beacon_version`, `browser_type`, `browser_version`, `city`, `consent_state`, `content_group`, `country`, `country_code`, `device_brand`, `device_model`, `device_type`, `event_seq`, `event_type`, `fsts`, `host`, `ip_address`, `is_new_session_start`, `is_new_visitor_created`, `language`, `num_prior_sessions`, `os`, `os_version`, `page_location`, `page_path`, `page_query`, `page_title`, `psts`, `referer_host`, `referer_query`, `screen_resolution`, `session_id`, `site_id`, `state`, `sts`, `ts`, `user_id`, `visitor_id`, `yyyymmdd`.
+
+<!-- END GENERATED: event-types -->
+
+## Properties
+
+<!-- BEGIN GENERATED: event-properties -->
+
+### Sent by the tracker
+
+| Property | Wire key | Stored in | Events | Type | Required | Description |
+|---|---|---|---|---|---|---|
+| `HTTP_REFERER` | `p_r` | column `referer_url` | every event | url | no | The URL of the page that referred the visitor to this page, on every event of the page. Absent when the browser sent none. |
+| `beacon_version` | `_v` | column `beacon_version` | every event | integer | no | The format version of the beacon the tracker sent. Absent from trackers older than versioning. |
+| `click_x` | `c_x` | column `click_x` | `click` | integer | no | The horizontal position of the click, in pixels. |
+| `click_y` | `c_y` | column `click_y` | `click` | integer | no | The vertical position of the click, in pixels. |
+| `consent_state` | `v_cs` | column `consent_state` | every event | string | no | granted or denied, as the page declared it when the event was sent. Absent when the page declared nothing. |
+| `content_group` | `p_cg` | column `content_group` | every event | string | no | The content group the site assigned to the page. Absent when the page has none. |
+| `coupon` | `o_cpn` | `params.coupon` | `purchase`, `refund` | string | no | The coupon code applied to the whole order. |
+| `ct_gateway` | `o_gw` | `params.gateway` | `purchase` | string | no | The payment gateway used for the order. |
+| `ct_line_items` | `o_items` | `params.items` | `purchase`, `refund` | json | no | The order's line items, as a JSON list. |
+| `ct_order_id` | `o_id` | column `transaction_id` | `purchase`, `refund` | string | no | The order's transaction id. Required on a purchase or refund. |
+| `ct_order_source` | `o_src` | `params.order_source` | `purchase` | string | no | Where the order was placed, as the site describes it. |
+| `ct_shipping` | `o_shp` | column `shipping` | `purchase`, `refund` | integer | no | The shipping charge on the order, sent in major units and stored in the currency's minor units. |
+| `ct_tax` | `o_tax` | column `tax` | `purchase`, `refund` | integer | no | The tax on the order, sent in major units (12.50) and stored in the currency's minor units (1250). |
+| `ct_total` | `o_tot` | — | `purchase` | integer | no | The order total including tax and shipping, in major units, as the older addTransaction command sends it. Revenue is derived from it when no ct_value is sent. |
+| `ct_value` | `o_val` | — | `purchase`, `refund` | integer | no | The order's value excluding tax and shipping, in major units, as trackPurchase and trackRefund send it. |
+| `currency` | `o_cur` | column `currency` | `purchase`, `refund` | string | no | The ISO 4217 code of the order's currency. When the tracker sends none, the Property's currency setting. |
+| `dom_element_class` | `el_cl` | `params.element_class` | `click` | string | no | The class attribute of the clicked element. Absent when it has none. |
+| `dom_element_id` | `el_id` | column `element_id` | `click`, `file_download` | string | no | The id of the clicked element, or of the link containing it. Absent when it has none. |
+| `dom_element_name` | `el_nm` | `params.element_name` | `click` | string | no | The name attribute of the clicked element. Absent when it has none. |
+| `dom_element_tag` | `el_tg` | column `element_tag` | `click` | string | no | The HTML tag of the clicked element, such as a or button. |
+| `dom_element_text` | `el_tx` | `params.element_text` | `click`, `file_download` | string | no | The text of the clicked link (a button's value, an image's alt text), with whitespace collapsed. |
+| `engagement_msec` | `e_ems` | column `engagement_msec` | every event | integer | no | Time the visitor spent on the page since the tracker last reported it, in milliseconds. |
+| `event_seq` | `e_sq` | column `event_seq` | every event | integer | no | The event's position within its session, counted by the tracker. Absent from older trackers. |
+| `event_type` | `e_t` | column `event_type` | every event | string | no | The event's name: one of the event types OWA defines, or the site's own custom event name. |
+| `file_extension` | `f_ext` | column `file_extension` | `file_download` | string | no | The extension of the downloaded file, one of the tracker's downloadExtensions. |
+| `file_name` | `f_nm` | column `file_name` | `file_download` | string | no | The name of the downloaded file. |
+| `first_field_id` | `fm_ffid` | `params.first_field_id` | `form_start` | string | no | The id of the first field the visitor changed. Absent when the form was submitted without a change. |
+| `first_field_name` | `fm_ffnm` | `params.first_field_name` | `form_start` | string | no | The name of the first field the visitor changed. Absent when the form was submitted without a change. |
+| `first_field_position` | `fm_ffp` | `params.first_field_position` | `form_start` | integer | no | The position of the first field the visitor changed among the form's fillable fields, counting from 1. |
+| `first_field_type` | `fm_fft` | `params.first_field_type` | `form_start` | string | no | The type of the first field the visitor changed, such as text, email, checkbox, select-one or textarea. |
+| `form_destination` | `fm_dst` | `params.form_destination` | `form_start`, `form_submit` | url | no | The absolute URL the form submits to; the page itself when the form has no action. |
+| `form_id` | `fm_id` | `params.form_id` | `form_start`, `form_submit` | string | no | The id of the form. Absent when it has none. |
+| `form_length` | `fm_len` | `params.form_length` | `form_start`, `form_submit` | integer | no | How many fields in the form a visitor can fill in, not counting buttons and hidden inputs. |
+| `form_name` | `fm_nm` | `params.form_name` | `form_start`, `form_submit` | string | no | The name of the form. Absent when it has none. |
+| `form_submit_text` | `fm_stx` | `params.form_submit_text` | `form_submit` | string | no | The label of the button that submitted the form. Absent when a script submitted it. |
+| `fsts` | `v_fts` | column `visitor_fsts` | every event | integer | no | When the visitor was first seen, as a Unix timestamp in seconds from the visitor's clock. |
+| `is_new_session_start` | `s_new` | — | every event | boolean | yes | Set on the one event that started a new session. OWA creates the session_start event from it. |
+| `is_new_visitor_created` | `v_new` | — | every event | boolean | yes | Set on the one event that created a new visitor. OWA creates the first_visit event from it. |
+| `is_outbound` | `el_lo` | column `is_outbound` | `click` | boolean | no | Whether the clicked link leads off the site, decided by the tracker. |
+| `num_prior_sessions` | `v_nps` (older trackers: `nps`) | column `prior_sessions` | every event | integer | yes | How many sessions the visitor had before this one; 0 on a first visit. |
+| `page_height` | `p_h` | column `page_height` | `click` | integer | no | The height of the browser window when the click happened, in pixels. |
+| `page_location` | `p_l` (older trackers: `page_url`) | column `page_location` | every event | url | no | The full URL of the page, query string included, exactly as the tracker sent it. |
+| `page_title` | `p_t` | column `page_title` | every event | string | yes | The page's title. |
+| `page_width` | `p_w` | column `page_width` | `click` | integer | no | The width of the browser window when the click happened, in pixels. |
+| `psts` | `s_pts` | column `prior_session_start_ts` | every event | integer | no | When the visitor's previous session started, as a Unix timestamp in seconds from the visitor's clock. Absent on a visitor's first session. |
+| `screen_resolution` | `d_sr` | column `screen_resolution` | every event | string | no | The device's screen size as WIDTHxHEIGHT in CSS pixels. Dropped if it is not in that shape. |
+| `scroll_depth` | `sc_d` | column `scroll_depth` | `scroll` | integer | no | The scroll threshold the visitor passed, as a percentage of the page. |
+| `search_term` | `p_q` | column `search_term` | `view_search_results` | string | no | The site-search term from the results page's URL. |
+| `session_id` | `s_id` | column `session_id` | every event | string | no | The id of the session, created by the tracker. |
+| `site_id` | `site` | column `site_id` | every event | string | no | The id of the tracked site the event belongs to. An event for a site the install does not have is refused. |
+| `sts` | `s_sts` | column `session_start_ts` | every event | integer | no | When the current session started, as a Unix timestamp in seconds from the visitor's clock. |
+| `target_url` | `el_lu` | column `target_url` | `click`, `file_download` | url | no | The URL of the link that was clicked, without port, user name, password or fragment. |
+| `user_id` | `u_id` | column `user_id` | every event | string | no | The site's own id for a logged-in visitor. Not stored when the install's log_visitor_pii setting is off. |
+| `visitor_id` | `v_id` | column `visitor_id` | every event | string | no | The id of the visitor, created by the tracker and kept in its visitor cookie. |
+
+### Read from the request
+
+| Property | Request keys, in order | Stored in | Events | Type | Required | Description |
+|---|---|---|---|---|---|---|
+| `HTTP_USER_AGENT` | `HTTP_USER_AGENT` | column `raw_ua` | every event | string | yes | The browser's User-Agent header, as received. Browser, operating system and device are derived from it. |
+| `REMOTE_HOST` | `REMOTE_HOST` | column `remote_host` | every event | string | yes | The visitor's network host name, from a reverse DNS lookup of their address. Usually empty: the web server fills it only when host name lookups are turned on. |
+| `ip_address` | `HTTP_CLIENT_IP`, `HTTP_X_FORWARDED_FOR`, `HTTP_X_CLUSTER_CLIENT_IP`, `HTTP_FORWARDED_FOR`, `REMOTE_ADDR` | column `ip_address` | every event | string | yes | The visitor's IP address: the first public address in the proxy headers, else the connecting address. Anonymized when the Profile's anonymize_ips setting is on. |
+| `language` | `HTTP_ACCEPT_LANGUAGE` | column `language` | every event | string | yes | The visitor's preferred language from the Accept-Language header, cut to its first five characters (for example en-US). |
+| `ts` | `clock` | column `ts` | every event | integer | yes | When OWA received the event, as a Unix timestamp in microseconds, stamped by the server. |
+
+### Derived at ingest
+
+| Property | Derived from | Stored in | Events | Type | Required | Description |
+|---|---|---|---|---|---|---|
+| `browser_type` | `HTTP_USER_AGENT` | column `browser_type` | every event | string | yes | The browser's name, from the user agent. |
+| `browser_version` | `HTTP_USER_AGENT` | column `browser_version` | every event | string | no | The browser's version, from the user agent. |
+| `city` | `ip_address` | column `city` | every event | string | yes | The visitor's city, looked up from their IP address. |
+| `country` | `ip_address` | column `country` | every event | string | yes | The visitor's country, looked up from their IP address. |
+| `country_code` | `ip_address` | column `country_code` | every event | string | yes | The visitor's two-letter country code, looked up from their IP address. |
+| `device_brand` | `HTTP_USER_AGENT` | column `device_brand` | every event | string | no | The device's manufacturer, from the user agent. |
+| `device_model` | `HTTP_USER_AGENT` | column `device_model` | every event | string | no | The device's model, from the user agent. |
+| `device_type` | `HTTP_USER_AGENT` | column `device_type` | every event | string | no | desktop, mobile or tablet, from the user agent. Absent when the device cannot be identified. |
+| `host` | `page_location` | column `host` | every event | string | yes | The host name of the page, taken from its URL. |
+| `is_goal_event` | `event_type` | column `is_goal_event` | every event | boolean | no | Whether the event met one of the Property's goal events. Set by OWA at ingest. |
+| `os` | `HTTP_USER_AGENT` | column `os` | every event | string | yes | The operating system's name, from the user agent. |
+| `os_version` | `HTTP_USER_AGENT` | column `os_version` | every event | string | no | The operating system's version, from the user agent. |
+| `page_path` | `page_location` | column `page_path` | every event | string | no | The path of the page's URL, with the Profile's default page name and a trailing slash removed. |
+| `page_query` | `page_location` | column `page_query` | every event | string | no | The query string of the page's URL, without OWA's own parameters or campaign parameters. |
+| `prior_touch_ad` | `visitor_id` | column `prior_touch_ad` | `page_view`, `session_start`, `first_visit` | string | no | The ad of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
+| `prior_touch_campaign` | `visitor_id` | column `prior_touch_campaign` | `page_view`, `session_start`, `first_visit` | string | no | The campaign of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
+| `prior_touch_medium` | `visitor_id` | column `prior_touch_medium` | `page_view`, `session_start`, `first_visit` | string | no | The medium of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
+| `prior_touch_referer_host` | `visitor_id` | column `prior_touch_referer_host` | `page_view`, `session_start`, `first_visit` | string | no | The referring host of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
+| `prior_touch_source` | `visitor_id` | column `prior_touch_source` | `page_view`, `session_start`, `first_visit` | string | no | The source of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
+| `prior_touch_ts` | `visitor_id` | column `prior_touch_ts` | `page_view`, `session_start`, `first_visit` | integer | no | When the returning visitor's most recent non-direct visit before this session happened, as a Unix timestamp in microseconds, from the visitor store. Absent when there was none. |
+| `referer_host` | `HTTP_REFERER` | column `referer_host` | every event | string | no | The host name of the referring page. |
+| `referer_query` | `HTTP_REFERER` | column `referer_query` | every event | string | no | The query string of the referring page's URL. |
+| `revenue` | `ct_value`, `ct_total`, `ct_tax`, `ct_shipping`, `ct_line_items`, `ct_order_id` | column `revenue` | `purchase`, `refund` | integer | no | The order's revenue excluding tax and shipping, in the currency's minor units; on a refund, the amount refunded. Calculated by OWA from the order values. |
+| `state` | `ip_address` | column `region` | every event | string | yes | The visitor's state or region, looked up from their IP address. |
+| `tagged_ad` | `page_location` | column `tagged_ad` | `page_view`, `session_start`, `first_visit` | string | no | The ad the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no ad tag. |
+| `tagged_campaign` | `page_location` | column `tagged_campaign` | `page_view`, `session_start`, `first_visit` | string | no | The campaign name the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no campaign tag. |
+| `tagged_medium` | `page_location` | column `tagged_medium` | `page_view`, `session_start`, `first_visit` | string | no | The campaign medium the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no medium tag. |
+| `tagged_source` | `page_location` | column `tagged_source` | `page_view`, `session_start`, `first_visit` | string | no | The campaign source the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no source tag. |
+| `tagged_terms` | `page_location` | column `tagged_search_terms` | `page_view`, `session_start`, `first_visit` | string | no | The search terms the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no terms tag. |
+| `target_host` | `target_url` | column `target_host` | `click`, `file_download` | string | no | The host name of the clicked link's URL. |
+| `yyyymmdd` | `ts` | column `yyyymmdd` | every event | integer | yes | The date the event was received, as YYYYMMDD in the install's timezone. |
+
+<!-- END GENERATED: event-properties -->
+
+## Custom properties
+
+Properties you name yourself, set with `setEventProperty` or `setUserProperty`. The tracker sends a value under the number prefix when it is a finite Javascript number, and under the text prefix otherwise. To report on one, register it as a [[custom dimension|v2-Custom-Dimensions]].
+
+<!-- BEGIN GENERATED: custom-properties -->
+
+| Prefix | Describes | Value | Tracker command |
+|---|---|---|---|
+| `epn_` | this event | number | `setEventProperty` |
+| `eps_` | this event | text | `setEventProperty` |
+| `vpn_` | the visitor | number | `setUserProperty` |
+| `vps_` | the visitor | text | `setUserProperty` |
+
+A name after the prefix must match `/^[A-Za-z][A-Za-z0-9_]{0,39}$/`. Up to 25 custom properties are kept per event, in each scope.
+
+<!-- END GENERATED: custom-properties -->
