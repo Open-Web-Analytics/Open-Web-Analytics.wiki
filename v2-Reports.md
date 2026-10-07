@@ -57,7 +57,7 @@ A report needs a Profile selected, and shows nothing until the Property's report
 | Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage`, `landingPageTitle` | `sessions`, `bounceRate`, `engagementRate` | — |
 | Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath`, `pageTitle` | `pageViews`, `exits`, `exitRate` | — |
 | Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName==click` |
-| Scroll Depth | `scroll-depth` | Scroll events by the depth threshold passed, site-wide and by page; each row counts the page views that reached at least that far. | `scrollDepth`, `pagePath` | `eventCount` | `eventName==scroll` |
+| Scroll Depth | `scroll-depth` | How far down page views were scrolled, site-wide and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll` |
 | Site Search | `site-search` | What visitors searched this site for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
 | Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | Rendered by `domstream.reportDomstreams` | — | — |
 

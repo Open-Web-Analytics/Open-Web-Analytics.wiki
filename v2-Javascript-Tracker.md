@@ -55,7 +55,7 @@ A command pushed before the tracker has loaded runs once it has, in the order it
 | [`trackPurchase`](#trackpurchase) | Record a purchase in one call. |
 | [`trackRefund`](#trackrefund) | Record a refund of a purchase, whole or in part. |
 | [`trackRouteChanges`](#trackroutechanges) | Track route changes in a single-page application as page views. |
-| [`trackScroll`](#trackscroll) | Raise a `scroll` event when the page passes a depth threshold. |
+| [`trackScroll`](#trackscroll) | Report how far down each page view the visitor scrolls: one `scroll` event per page view, at the deepest scrollThresholds mark reached, and only after the visitor has scrolled. |
 | [`trackSiteSearch`](#tracksitesearch) | Raise view_search_results when the page is a site-search results page. |
 | [`trackTransaction`](#tracktransaction) | Send the purchase addTransaction() opened. |
 | [`unpause-owa`](#unpause-owa) | Apply commands again after `pause-owa`. |
@@ -480,7 +480,7 @@ Track route changes in a single-page application as page views.
 trackScroll()
 ```
 
-Raise a `scroll` event when the page passes a depth threshold.
+Report how far down each page view the visitor scrolls: one `scroll` event per page view, at the deepest scrollThresholds mark reached, and only after the visitor has scrolled.
 
 ### trackSiteSearch
 
@@ -544,7 +544,7 @@ Set with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | `downloadExtensions` | `[ 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'csv', 'txt', 'rtf', 'zip', 'gz', 'tar', 'rar', '7z', 'dmg', 'pkg', 'exe', 'mp3', 'wav', 'mp4', 'mov', 'avi', 'wmv', 'epub', 'mobi', 'key', 'pps', 'mpeg', 'mpg', 'mid', 'midi', 'wma' ]` | Extensions a click is treated as downloading. A list rather than "anything with a dot", which reads every /v1.2/ path and every .html as a download. |
 | `getRequestCharacterLimit` | `2000` | The longest beacon URL, in characters, sent as a GET. A longer event is sent as a POST body. |
 | `logger_endpoint` | `''` | The URL beacons are sent to. setLoggerEndpoint() sets it; empty means the install's own log.php. |
-| `scrollThresholds` | `[ 25, 50, 75, 90 ]` | Scroll depths, as percentages, that each raise ONE scroll event per page view. |
+| `scrollThresholds` | `[ 25, 50, 75, 90 ]` | The depths, as percentages, a page view's scroll is reported at: the deepest one reached, rounded down to a threshold. |
 | `sessionLength` | `1800` | Seconds without an event after which the next event starts a new session. A Profile's tracking bundle sets it from the install's session length. |
 | `siteSearchParams` | `[ 'q', 's', 'search', 'query', 'keyword' ]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(), which checks it is an array. |
 | `stateStoreExpirations` | `{}` | How long each state store's cookie lives, in days, by store: `v` (the visitor) and `s` (the session). 0 ends the cookie when the browser closes. A store not named keeps its shipped lifetime. |

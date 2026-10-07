@@ -53,6 +53,7 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `pageViews` | Page Views | The total number of pages viewed. | Count of events where `event_type` = `page_view` | `integer` |
 | `pageViewsPerSession` | Pages Per Session | The average number of pages viewed per session. | `pageViews` ÷ `sessions` | `decimal` |
 | `pageViewsPerUser` | Page Views Per User | The average number of pages viewed per user. | `pageViews` ÷ `totalUsers` | `decimal` |
+| `scrolledUsers` | Scrolled Users | The number of distinct users who scrolled a page. | Distinct `visitor_id` where `event_type` = `scroll` | `integer` |
 | `sessions` | Sessions | The number of sessions. | Distinct `session_id` | `integer` |
 | `sessionsPerUser` | Sessions Per User | The average number of sessions per user. | `sessions` ÷ `totalUsers` | `decimal` |
 | `totalEngagementTime` | Total Engagement Time | Time accrued on pages, in milliseconds. Includes final-page dwell, which 1.x cannot measure. | Sum of `engagement_msec` | `milliseconds` |
@@ -120,7 +121,7 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `isGoalEvent` | Goal Event | Whether this event met a goal condition. | `is_goal_event` | `boolean` |
 | `isOutbound` | Outbound Click | Whether the click went to a host other than the page it was on. | `is_outbound` | `boolean` |
 | `linkDomain` | Link Domain | The host the click led to. | `target_host` | `string` |
-| `scrollDepth` | Scroll Depth | How far down the page the visitor scrolled, as the percentage threshold passed. | `scroll_depth` | `integer` |
+| `scrollDepth` | Scroll Depth | How far down the page the visitor scrolled: the deepest percentage threshold reached on the page view. | `scroll_depth` | `integer` |
 | `searchTerm` | Search Term | What the user searched this site for. | `search_term` | `string` |
 
 ### Geography

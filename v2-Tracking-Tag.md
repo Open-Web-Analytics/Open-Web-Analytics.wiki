@@ -108,8 +108,8 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
-| `tracker_scroll` | `true` | boolean | install, property, profile | database | **Track Scroll Depth** — Sends an event as the visitor scrolls past each scroll threshold. |
-| `tracker_scroll_thresholds` | `25, 50, 75, 90` | text; Scroll Thresholds is a comma-separated list of percentages from 1 to 100. | install, property, profile | database | **Scroll Thresholds** — The scroll depths, in percent of the page, that each send a scroll event. Separate them with commas. |
+| `tracker_scroll` | `true` | boolean | install, property, profile | database | **Track Scroll Depth** — Sends one event per page view the visitor scrolls, at the deepest scroll threshold reached. |
+| `tracker_scroll_thresholds` | `25, 50, 75, 90` | text; Scroll Thresholds is a comma-separated list of percentages from 1 to 100. | install, property, profile | database | **Scroll Thresholds** — The scroll depths, in percent of the page, that a page view's deepest point is reported at. Separate them with commas. |
 
 **Site search** — Searches made with your site’s own search box, read from the results page’s URL.
 

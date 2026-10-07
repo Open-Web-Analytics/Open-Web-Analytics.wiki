@@ -116,7 +116,7 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 | `file_name` | The name of the downloaded file. | `VARCHAR(255)` | `NULL` | `file_name` (client) | yes |
 | `file_extension` | The extension of the downloaded file, one of the tracker's downloadExtensions. | `VARCHAR(32)` | `NULL` | `file_extension` (client) | yes |
 | `search_term` | The site-search term from the results page's URL. | `VARCHAR(255)` | `NULL` | `search_term` (client) | yes |
-| `scroll_depth` | The scroll threshold the visitor passed, as a percentage of the page. | `TINYINT(4)` | `NULL` | `scroll_depth` (client) | yes |
+| `scroll_depth` | The deepest scroll threshold the visitor reached on the page view, as a percentage of the page. | `TINYINT(4)` | `NULL` | `scroll_depth` (client) | yes |
 | `engagement_msec` | Time the visitor spent on the page since the tracker last reported it, in milliseconds. | `INT` | `NULL` | `engagement_msec` (client) | yes |
 | `is_goal_event` | Whether the event met one of the Property's goal events. Set by OWA at ingest. | `TINYINT(1)` | `0` | `is_goal_event` (event) | yes |
 | `transaction_id` | The order's transaction id. Required on a purchase or refund. | `VARCHAR(255)` | `NULL` | `ct_order_id` (client) | yes |
