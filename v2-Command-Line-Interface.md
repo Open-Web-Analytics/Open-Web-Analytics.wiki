@@ -1,8 +1,8 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Command Line Interface (CLI)|Command-Line-Interface-(CLI)]].
 
-OWA's administration commands run through `cli.php` in the installation directory. Run them as the user that owns the installation's files. A command with a **Capability** refuses unless the CLI user has it.
+OWA's administration commands. Run them as the user that owns the installation's files. A command that requires a capability refuses unless the CLI user has it.
 
-> The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
+> The reference below is generated from the code. To change it, change the code; an edit to a generated section is overwritten.
 
 <!-- BEGIN GENERATED: cli -->
 
@@ -14,48 +14,48 @@ php cli.php cmd=<command> [argument=value ...] [--switch ...]
 
 A switch can also be written `switch=1`.
 
-| Command | What it does | Capability | Module |
-|---|---|---|---|
-| [`activate`](#activate) | Installs and activates a module. | `edit_modules` | base |
-| [`add-site`](#add-site) | Adds a tracked website or app as a Profile, under an existing Property or a new one. | `edit_sites` | base |
-| [`change-password`](#change-password) | Sets a user's password. | `edit_settings` | base |
-| [`cube-rebuild`](#cube-rebuild) | Rebuilds the reporting cubes from the raw event table, one partition at a time. | `edit_modules` | base |
-| [`custom-dimension-apply`](#custom-dimension-apply) | Adds the columns of newly registered custom dimensions to the reporting cubes, and drops those of deregistered ones. | `edit_modules` | base |
-| [`custom-dimension-deregister`](#custom-dimension-deregister) | Removes a custom dimension from a Property, and drops its cube column with the values in it. | `edit_modules` | base |
-| [`custom-dimension-list`](#custom-dimension-list) | Lists registered custom dimensions and how many more each Property has room for. | `edit_modules` | base |
-| [`custom-dimension-register`](#custom-dimension-register) | Registers a collected key as a custom dimension, adding a column to the Property's reporting cube. | `edit_modules` | base |
-| [`deactivate`](#deactivate) | Deactivates a module. | `edit_modules` | base |
-| [`drain-tracker-ingest`](#drain-tracker-ingest) | Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out. | `edit_modules` | base |
-| [`fetch-notifications`](#fetch-notifications) | Fetches OWA's release announcements and stores the new ones as notifications. | — | base |
-| [`flush-cache`](#flush-cache) | Empties OWA's object cache. | — | base |
-| [`install`](#install) | Installs OWA: applies the database schema, creates the admin user and adds the first tracked website. | — | base |
-| [`install-module`](#install-module) | Deprecated: does the same as activate. | `edit_modules` | base |
-| [`instance-info`](#instance-info) | Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error. | `edit_modules` | base |
-| [`jobs`](#jobs) | Lists the one-off job queue. | `edit_modules` | base |
-| [`jobs-forget`](#jobs-forget) | Deletes one job from the one-off job queue. | `edit_modules` | base |
-| [`jobs-prune`](#jobs-prune) | Deletes finished one-off jobs: done ones after 7 days, failed ones after 30. | `edit_modules` | base |
-| [`jobs-retry`](#jobs-retry) | Makes a failed one-off job due now, with its attempts cleared. | `edit_modules` | base |
-| [`partition-drop`](#partition-drop) | Drops partitions holding only data older than a cutoff. | `edit_modules` | base |
-| [`partition-init`](#partition-init) | Partitions the event tables of an installation that predates partitioning, with a lead of future partitions. | `edit_modules` | base |
-| [`partition-reorganize`](#partition-reorganize) | Changes the partition granularity of the event tables, one month at a time. | `edit_modules` | base |
-| [`partition-rotate`](#partition-rotate) | Adds the partitions ahead, merges old periods, and drops what the retention settings say not to keep. | `edit_modules` | base |
-| [`partition-status`](#partition-status) | Reports how each partitioned table is laid out: what it covers, at what granularity, how much of the partition ceiling it uses, what is in the catch-all and how long the lead lasts. | `edit_modules` | base |
-| [`prune-event-queue-archives`](#prune-event-queue-archives) | Deletes archived files of the file-based event queues. | `edit_modules` | base |
-| [`publish-trackers`](#publish-trackers) | Publishes the Profiles' tracking bundles that are not current. | — | base |
-| [`reset-secrets`](#reset-secrets) | Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values. | `edit_settings` | base |
-| [`schedule-run`](#schedule-run) | Runs every scheduled job that is due. | `edit_modules` | base |
-| [`schedule-status`](#schedule-status) | Reports what the scheduler is doing and, for a job that is behind, the first cause that explains it. | `edit_modules` | base |
-| [`strings-extract`](#strings-extract) | Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() calls in the code, and reports calls whose text is not a literal. | — | base |
-| [`tracker-ingest-provision`](#tracker-ingest-provision) | Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist. | `edit_modules` | base |
-| [`tracker-ingest-replay`](#tracker-ingest-replay) | Sends the tracker-ingest dead letters that decode back to the intake. | `edit_modules` | base |
-| [`update`](#update) | Applies pending schema updates for every module, in order. | — | base |
-| [`update-geoip-db`](#update-geoip-db) | Downloads the MaxMind GeoLite2 database that IP lookups resolve against. | `edit_modules` | maxmind_geoip |
-| [`update-ua-regexes`](#update-ua-regexes) | Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/. | `edit_modules` | base |
-| [`v1-drop`](#v1-drop) | Reports the 1.x tracking tables and what they hold; with --drop, drops them. | `edit_modules` | base |
+- [`activate`](#activate) — Installs and activates a module.
+- [`add-site`](#add-site) — Adds a tracked website or app as a Profile, under an existing Property or a new one.
+- [`change-password`](#change-password) — Sets a user's password.
+- [`cube-rebuild`](#cube-rebuild) — Rebuilds the reporting cubes from the raw event table, one partition at a time.
+- [`custom-dimension-apply`](#custom-dimension-apply) — Adds the columns of newly registered custom dimensions to the reporting cubes, and drops those of deregistered ones.
+- [`custom-dimension-deregister`](#custom-dimension-deregister) — Removes a custom dimension from a Property, and drops its cube column with the values in it.
+- [`custom-dimension-list`](#custom-dimension-list) — Lists registered custom dimensions and how many more each Property has room for.
+- [`custom-dimension-register`](#custom-dimension-register) — Registers a collected key as a custom dimension, adding a column to the Property's reporting cube.
+- [`deactivate`](#deactivate) — Deactivates a module.
+- [`drain-tracker-ingest`](#drain-tracker-ingest) — Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out.
+- [`fetch-notifications`](#fetch-notifications) — Fetches OWA's release announcements and stores the new ones as notifications.
+- [`flush-cache`](#flush-cache) — Empties OWA's object cache.
+- [`install`](#install) — Installs OWA: applies the database schema, creates the admin user and adds the first tracked website.
+- [`install-module`](#install-module) — Deprecated: does the same as activate.
+- [`instance-info`](#instance-info) — Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error.
+- [`jobs`](#jobs) — Lists the one-off job queue.
+- [`jobs-forget`](#jobs-forget) — Deletes one job from the one-off job queue.
+- [`jobs-prune`](#jobs-prune) — Deletes finished one-off jobs: done ones after 7 days, failed ones after 30.
+- [`jobs-retry`](#jobs-retry) — Makes a failed one-off job due now, with its attempts cleared.
+- [`partition-drop`](#partition-drop) — Drops partitions holding only data older than a cutoff.
+- [`partition-init`](#partition-init) — Partitions the event tables of an installation that predates partitioning, with a lead of future partitions.
+- [`partition-reorganize`](#partition-reorganize) — Changes the partition granularity of the event tables, one month at a time.
+- [`partition-rotate`](#partition-rotate) — Adds the partitions ahead, merges old periods, and drops what the retention settings say not to keep.
+- [`partition-status`](#partition-status) — Reports how each partitioned table is laid out: what it covers, at what granularity, how much of the partition ceiling it uses, what is in the catch-all and how long the lead lasts.
+- [`prune-event-queue-archives`](#prune-event-queue-archives) — Deletes archived files of the file-based event queues.
+- [`publish-trackers`](#publish-trackers) — Publishes the Profiles' tracking bundles that are not current.
+- [`reset-secrets`](#reset-secrets) — Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values.
+- [`schedule-run`](#schedule-run) — Runs every scheduled job that is due.
+- [`schedule-status`](#schedule-status) — Reports what the scheduler is doing and, for a job that is behind, the first cause that explains it.
+- [`strings-extract`](#strings-extract) — Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() calls in the code, and reports calls whose text is not a literal.
+- [`tracker-ingest-provision`](#tracker-ingest-provision) — Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
+- [`tracker-ingest-replay`](#tracker-ingest-replay) — Sends the tracker-ingest dead letters that decode back to the intake.
+- [`update`](#update) — Applies pending schema updates for every module, in order.
+- [`update-geoip-db`](#update-geoip-db) — Downloads the MaxMind GeoLite2 database that IP lookups resolve against.
+- [`update-ua-regexes`](#update-ua-regexes) — Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
+- [`v1-drop`](#v1-drop) — Reports the 1.x tracking tables and what they hold; with --drop, drops them.
 
 ### activate
 
 Installs and activates a module.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -64,6 +64,8 @@ Installs and activates a module.
 ### add-site
 
 Adds a tracked website or app as a Profile, under an existing Property or a new one.
+
+Requires the `edit_sites` capability.
 
 | Argument | Description |
 |---|---|
@@ -79,6 +81,8 @@ Adds a tracked website or app as a Profile, under an existing Property or a new 
 
 Sets a user's password.
 
+Requires the `edit_settings` capability.
+
 | Argument | Description |
 |---|---|
 | `user=<user id>` | Required. The user name of the account. |
@@ -87,6 +91,8 @@ Sets a user's password.
 ### cube-rebuild
 
 Rebuilds the reporting cubes from the raw event table, one partition at a time. With no property=, covers every existing cube and every Property with raw events in the range, creating a cube on a Property's first data. Dates select partitions, so a range is widened to the whole partitions it touches.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -101,6 +107,8 @@ Rebuilds the reporting cubes from the raw event table, one partition at a time. 
 
 Adds the columns of newly registered custom dimensions to the reporting cubes, and drops those of deregistered ones. Runs on the scheduler as apply-custom-dimensions.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `property=<id>` | Apply only this Property's. Defaults to every cube with something pending. |
@@ -108,6 +116,8 @@ Adds the columns of newly registered custom dimensions to the reporting cubes, a
 ### custom-dimension-deregister
 
 Removes a custom dimension from a Property, and drops its cube column with the values in it. The collected values stay in the raw events, so registering again and rebuilding brings them back.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -119,6 +129,8 @@ Removes a custom dimension from a Property, and drops its cube column with the v
 
 Lists registered custom dimensions and how many more each Property has room for.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `property=<id>` | List only this Property's. Defaults to every Property that has one. |
@@ -126,6 +138,8 @@ Lists registered custom dimensions and how many more each Property has room for.
 ### custom-dimension-register
 
 Registers a collected key as a custom dimension, adding a column to the Property's reporting cube. Existing rows are not backfilled; rebuild the range with cube-rebuild to fill them.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -141,6 +155,8 @@ Registers a collected key as a custom dimension, adding a column to the Property
 
 Deactivates a module.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `module=<name>` | Required. The module's name. |
@@ -148,6 +164,8 @@ Deactivates a module.
 ### drain-tracker-ingest
 
 Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out. Runs on the scheduler every minute.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -190,6 +208,8 @@ Installs OWA: applies the database schema, creates the admin user and adds the f
 
 Deprecated: does the same as activate.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `module=<name>` | Required. The module's name. |
@@ -197,6 +217,8 @@ Deprecated: does the same as activate.
 ### instance-info
 
 Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error. Exits 0 whatever it finds unless strict=1.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -207,6 +229,8 @@ Prints one read-only report on the whole installation: versions, scheduler, rete
 
 Lists the one-off job queue.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `status=<pending\|running\|failed\|done>` | List only jobs in this state. |
@@ -216,6 +240,8 @@ Lists the one-off job queue.
 
 Deletes one job from the one-off job queue.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `id=<id>` | Required. The job to delete. |
@@ -223,6 +249,8 @@ Deletes one job from the one-off job queue.
 ### jobs-prune
 
 Deletes finished one-off jobs: done ones after 7 days, failed ones after 30. Runs on the scheduler as prune-job-queue.
+
+Requires the `edit_modules` capability.
 
 ```bash
 php cli.php cmd=jobs-prune
@@ -234,6 +262,8 @@ Takes no arguments.
 
 Makes a failed one-off job due now, with its attempts cleared.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `id=<id\|all>` | Required. The job to retry, or all for every failed job. |
@@ -241,6 +271,8 @@ Makes a failed one-off job due now, with its attempts cleared.
 ### partition-drop
 
 Drops partitions holding only data older than a cutoff. A partition that straddles the cutoff is kept, and the command reports the date before which data no longer exists. Not bound by the retention settings.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -255,6 +287,8 @@ Drops partitions holding only data older than a cutoff. A partition that straddl
 
 Partitions the event tables of an installation that predates partitioning, with a lead of future partitions. A table already partitioned is skipped. The first run rewrites every table it converts.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `granularity=<monthly\|half-month\|quarter-month>` | Partition size. Defaults to what each table is on, or monthly. |
@@ -266,6 +300,8 @@ Partitions the event tables of an installation that predates partitioning, with 
 ### partition-reorganize
 
 Changes the partition granularity of the event tables, one month at a time. On a reporting cube the daily front is left to partition-rotate.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -279,6 +315,8 @@ Changes the partition granularity of the event tables, one month at a time. On a
 ### partition-rotate
 
 Adds the partitions ahead, merges old periods, and drops what the retention settings say not to keep. Runs on the scheduler daily as rotate-partitions. How much is kept comes from the retention settings, not from an argument.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -294,6 +332,8 @@ Adds the partitions ahead, merges old periods, and drops what the retention sett
 
 Reports how each partitioned table is laid out: what it covers, at what granularity, how much of the partition ceiling it uses, what is in the catch-all and how long the lead lasts. Read-only.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `table=<name>` | Report only this table. |
@@ -301,6 +341,8 @@ Reports how each partitioned table is laid out: what it covers, at what granular
 ### prune-event-queue-archives
 
 Deletes archived files of the file-based event queues.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -320,6 +362,8 @@ Publishes the Profiles' tracking bundles that are not current. Saves and cmd=upd
 
 Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values.
 
+Requires the `edit_settings` capability.
+
 ```bash
 php cli.php cmd=reset-secrets
 ```
@@ -329,6 +373,8 @@ Takes no arguments.
 ### schedule-run
 
 Runs every scheduled job that is due. The one command that belongs in cron, every minute.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -341,6 +387,8 @@ Runs every scheduled job that is due. The one command that belongs in cron, ever
 ### schedule-status
 
 Reports what the scheduler is doing and, for a job that is behind, the first cause that explains it. Read-only.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -358,6 +406,8 @@ Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() 
 
 Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
 
+Requires the `edit_modules` capability.
+
 ```bash
 php cli.php cmd=tracker-ingest-provision
 ```
@@ -367,6 +417,8 @@ Takes no arguments.
 ### tracker-ingest-replay
 
 Sends the tracker-ingest dead letters that decode back to the intake. Runs on the scheduler daily as replay-tracker-ingest.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
@@ -389,6 +441,8 @@ Applies pending schema updates for every module, in order. When an update needs 
 
 Downloads the MaxMind GeoLite2 database that IP lookups resolve against. Needs a MaxMind licence key.
 
+Requires the `edit_modules` capability.
+
 Available while the `maxmind_geoip` module is active.
 
 | Argument | Description |
@@ -402,6 +456,8 @@ Available while the `maxmind_geoip` module is active.
 
 Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
 
+Requires the `edit_modules` capability.
+
 | Argument | Description |
 |---|---|
 | `--dry-run` | Report what would be downloaded, and write nothing. |
@@ -409,6 +465,8 @@ Downloads the latest user-agent patterns OWA identifies browsers and crawlers wi
 ### v1-drop
 
 Reports the 1.x tracking tables and what they hold; with --drop, drops them. Refused until the 1.x history migration has run.
+
+Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
