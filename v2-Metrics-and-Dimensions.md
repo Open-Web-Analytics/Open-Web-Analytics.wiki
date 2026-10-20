@@ -181,7 +181,7 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `sessionChannel` | Channel | What kind of traffic this session was -- Direct, Organic Search, Organic Social, Referral, Email, Paid Search, AI Agent and the rest -- from the channel rules in conf/channels.php. | `channel` | `string` |
 | `sessionMedium` | Medium | How this session arrived: the tagged medium, else organic, referral, ai-agent or (none) for a direct visit. | `medium` | `string` |
 | `sessionSearchTerms` | Search Terms | The terms the user searched for before this session. | `search_terms` | `string` |
-| `sessionSource` | Source | Where this session came from -- the tag if there was one, otherwise the referring host. | `source` | `string` |
+| `sessionSource` | Source | Where this session came from -- the tag if there was one, otherwise the referring host without a leading www. | `source` | `string` |
 | `sessionSourceMedium` | Source / Medium | Where this session came from and how it arrived, as one value. | computed | `string` |
 | `taggedCampaign` | Tagged Campaign | The campaign named by the landing URL, as collected. | `tagged_campaign` | `string` |
 | `taggedMedium` | Tagged Medium | The medium named by the landing URL, as collected. | `tagged_medium` | `string` |

@@ -197,7 +197,7 @@ Two values mean "no value" in a cube, and reports label them differently:
 
 | Column | Description | Kind | From | Type | Unresolved when |
 |---|---|---|---|---|---|
-| `source` | Where the session came from: its tagged source, else the referring site's host, else (direct). | `source` | `session.tagged_source`, `session.referer_host` | `VARCHAR(255)` NOT NULL | — |
+| `source` | Where the session came from: its tagged source, else the referring site's host without a leading www., else (direct). | `source` | `session.tagged_source`, `session.referer_host` | `VARCHAR(255)` NOT NULL | — |
 | `medium` | How the session arrived: its tagged medium, else (none) with no referrer, ai-agent from an AI assistant, organic from a search engine, or referral from any other site. | `medium` | `session.tagged_medium`, `session.referer_host` | `VARCHAR(64)` NOT NULL | — |
 | `campaign` | The session's tagged campaign. Empty, shown as (not set), when the visit was tagged without one. An untagged visit gets a placeholder named for how it arrived: (direct), (organic), (ai-agent) or (referral). | `campaign` | `session.tagged_campaign`, `session.tagged_source`, `session.tagged_medium`, `session.tagged_ad`, `session.referer_host` | `VARCHAR(255)` | — |
 | `ad` | The ad the session was tagged with. | `copy` | `session.tagged_ad` | `VARCHAR(255)` | — |
