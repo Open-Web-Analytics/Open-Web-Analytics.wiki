@@ -534,19 +534,20 @@ Set with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | Option | Default | Description |
 |---|---|---|
 | `cookiePersistence` | `true` | **Deprecated.** Use stateStoreExpirations `{v: 0, s: 0}`. false makes every cookie this tracker writes end when the browser closes. |
-| `disabledFeatures` | `[]` | Feature commands to skip, such as `trackScroll` or `trackForms`, even when the Profile's tracking bundle or features file turns them on. Set it before the feature runs; a feature already started is not stopped. |
+| `disabledFeatures` | `[]` | Feature commands to skip, such as `trackScroll` or `trackForms`, set on the page by its developer. It applies to whatever pushes the command: a Profile's tracking bundle, or a tag the developer does not control, such as a CMS plugin's. Set it before the feature runs; a feature already started is not stopped. |
 | `domstreamFlushInterval` | `3000` | Milliseconds between the chunks of a recording. Provided by the Domstream module. |
 | `domstreamMaxChars` | `24000` | Serialised size of a chunk, in characters, kept under a beacon's limit. A chunk is sent early when it reaches this. Provided by the Domstream module. |
 | `domstreamMaxDurationMsec` | `1800000` | Milliseconds after which a recording stops. Provided by the Domstream module. |
 | `domstreamMaxSamples` | `200` | Samples per chunk. A chunk is sent early when it reaches this. Provided by the Domstream module. |
 | `domstreamMoveInterval` | `100` | Minimum milliseconds between two pointer samples. Provided by the Domstream module. |
 | `domstreamSampleRate` | `100` | Percent of page loads recorded, 0-100. setDomstreamSampleRate() sets it. Provided by the Domstream module. |
-| `downloadExtensions` | `[ 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'csv', 'txt', 'rtf', 'zip', 'gz', 'tar', 'rar', '7z', 'dmg', 'pkg', 'exe', 'mp3', 'wav', 'mp4', 'mov', 'avi', 'wmv', 'epub', 'mobi', 'key', 'pps', 'mpeg', 'mpg', 'mid', 'midi', 'wma' ]` | Extensions a click is treated as downloading. A list rather than "anything with a dot", which reads every /v1.2/ path and every .html as a download. |
+| `downloadExtensions` | `["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "rtf", "zip", "gz", "tar", "rar", "7z", "dmg", "pkg", "exe", "mp3", "wav", "mp4", "mov", "avi", "wmv", "epub", "mobi", "key", "pps", "mpeg", "mpg", "mid", "midi", "wma"]` | Extensions a click is treated as downloading. A list rather than "anything with a dot", which reads every /v1.2/ path and every .html as a download. |
+| `features` | `["trackClicks", "trackForms", "trackScroll", "trackSiteSearch", "trackExceptions"]` | The features the tracker starts once the page's queued commands have run: every one but route changes and any a module adds, which a page or its Profile turns on itself. Route changes stay off because a single-page app that sends its own page view per route would count each one twice. A Profile's tracking bundle sets it from the Profile's settings; a page turns one off with disabledFeatures, or replaces the list. |
 | `getRequestCharacterLimit` | `2000` | The longest beacon URL, in characters, sent as a GET. A longer event is sent as a POST body. |
 | `logger_endpoint` | `''` | The URL beacons are sent to. setLoggerEndpoint() sets it; empty means the install's own log.php. |
-| `scrollThresholds` | `[ 25, 50, 75, 90 ]` | The depths, as percentages, a page view's scroll is reported at: the deepest one reached, rounded down to a threshold. |
+| `scrollThresholds` | `[25, 50, 75, 90]` | The depths, as percentages, a page view's scroll is reported at: the deepest one reached, rounded down to a threshold. |
 | `sessionLength` | `1800` | Seconds without an event after which the next event starts a new session. A Profile's tracking bundle sets it from the install's session length. |
-| `siteSearchParams` | `[ 'q', 's', 'search', 'query', 'keyword' ]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(), which checks it is an array. |
+| `siteSearchParams` | `["q", "s", "search", "query", "keyword"]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(), which checks it is an array. |
 | `stateStoreExpirations` | `{}` | How long each state store's cookie lives, in days, by store: `v` (the visitor) and `s` (the session). 0 ends the cookie when the browser closes. A store not named keeps its shipped lifetime. |
 | `trackUrlFragments` | `false` | Whether the #fragment is part of a page's URL. It is not, by default -- see getCurrentUrl(). setTrackUrlFragments() sets it. |
 

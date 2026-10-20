@@ -96,7 +96,7 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
 | `tracker_clicks` | `true` | boolean | install, property, profile | database | **Track Clicks** — Sends a click event for each click, with the element clicked and where the link led. |
-| `tracker_download_extensions` | `pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, rtf, zip, gz, tar, rar, 7z, dmg, pkg, exe, mp3, wav, mp4, mov, avi, wmv, epub, mobi` | text; Download File Extensions is a comma-separated list of file extensions, without the dot. | install, property, profile | database | **Download File Extensions** — A click on a link to a file with one of these extensions is a download. Separate them with commas. |
+| `tracker_download_extensions` | `pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, rtf, zip, gz, tar, rar, 7z, dmg, pkg, exe, mp3, wav, mp4, mov, avi, wmv, epub, mobi, key, pps, mpeg, mpg, mid, midi, wma` | text; Download File Extensions is a comma-separated list of file extensions, without the dot. | install, property, profile | database | **Download File Extensions** — A click on a link to a file with one of these extensions is a download. Separate them with commas. |
 
 **Forms** — A visitor starting and submitting a form.
 
@@ -122,7 +122,7 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
-| `tracker_exceptions` | `false` | boolean | install, property, profile | database | **Track JavaScript Errors** — Sends an event for each uncaught JavaScript error on the page. |
+| `tracker_exceptions` | `true` | boolean | install, property, profile | database | **Track JavaScript Errors** — Sends an event for each uncaught JavaScript error on the page. |
 
 **Visits and cookies** — How long the tracker’s cookies hold a visit and a visitor together, and the domain they are set on.
 
@@ -136,7 +136,7 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
-| `record` | `true` | boolean | install, property, profile | database | **Record Page Interactions** — Records pointer movement, clicks and key presses (never the keys) so a visit can be played back. |
+| `record` | `false` | boolean | install, property, profile | database | **Record Page Interactions** — Records pointer movement, clicks and key presses (never the keys) so a visit can be played back. |
 | `sample_rate` | `100` | integer; 0–100 | install, property, profile | database | **Recording Sample Rate (%)** — The share of page loads recorded, from 0 to 100. |
 
 <!-- END GENERATED: settings-tracking_tag -->

@@ -81,7 +81,7 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 | `page_title` | The page's title. | `VARCHAR(512)` | `NULL` | `page_title` (client) | yes |
 | `content_group` | The content group the site assigned to the page. Absent when the page has none. | `VARCHAR(255)` | `NULL` | `content_group` (client) | yes |
 | `referer_url` | The URL of the page that referred the visitor to this page, on every event of the page. Absent when the browser sent none. | `VARCHAR(1024)` | `NULL` | `HTTP_REFERER` (client) | yes |
-| `referer_host` | The host name of the referring page. | `VARCHAR(255)` | `NULL` | `referer_host` (event) | yes |
+| `referer_host` | The host name of the referring page, empty when it is one of the site's own. | `VARCHAR(255)` | `NULL` | `referer_host` (event) | yes |
 | `referer_query` | The query string of the referring page's URL. | `VARCHAR(1024)` | `NULL` | `referer_query` (event) | yes |
 | `tagged_source` | The campaign source the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no source tag. | `VARCHAR(255)` | `NULL` | `tagged_source` (event) | yes |
 | `tagged_medium` | The campaign medium the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no medium tag. | `VARCHAR(64)` | `NULL` | `tagged_medium` (event) | yes |

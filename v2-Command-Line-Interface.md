@@ -16,6 +16,9 @@ A switch can also be written `switch=1`.
 
 - [`activate`](#activate) — Installs and activates a module.
 - [`add-site`](#add-site) — Adds a tracked website or app as a Profile, under an existing Property or a new one.
+- [`app-password-create`](#app-password-create) — Makes an application password for a user and prints it.
+- [`app-password-list`](#app-password-list) — Lists a user's application passwords, with the id app-password-revoke takes.
+- [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
 - [`change-password`](#change-password) — Sets a user's password.
 - [`cube-rebuild`](#cube-rebuild) — Rebuilds the reporting cubes from the raw event table, one partition at a time.
 - [`custom-dimension-apply`](#custom-dimension-apply) — Adds the columns of newly registered custom dimensions to the reporting cubes, and drops those of deregistered ones.
@@ -76,6 +79,40 @@ Requires the `edit_sites` capability.
 | `appId=<id>` | Required for an app. Its bundle ID or package name. |
 | `description=<text>` | A description. |
 | `site_family=<text>` | A family name to group it under. |
+
+### app-password-create
+
+Makes an application password for a user and prints it. It is shown once and cannot be retrieved later.
+
+Requires the `edit_users` capability.
+
+| Argument | Description |
+|---|---|
+| `user=<user id>` | Required. The user the password authenticates as. |
+| `name=<name>` | Required. What will use it, so it can be told apart from the user's others. |
+| `scope=read\|full` | read allows GET requests only; full allows everything the user's role can do. Defaults to read. |
+
+### app-password-list
+
+Lists a user's application passwords, with the id app-password-revoke takes.
+
+Requires the `edit_users` capability.
+
+| Argument | Description |
+|---|---|
+| `user=<user id>` | Required. The user whose passwords to list. |
+
+### app-password-revoke
+
+Revokes a user's application password, or all of them. Anything using one stops working immediately.
+
+Requires the `edit_users` capability.
+
+| Argument | Description |
+|---|---|
+| `user=<user id>` | Required. The user the password belongs to. |
+| `id=<id>` | The password's id, from app-password-list. Required unless --all is given. |
+| `--all` | Revoke every application password the user has. |
 
 ### change-password
 
@@ -360,7 +397,7 @@ Publishes the Profiles' tracking bundles that are not current. Saves and cmd=upd
 
 ### reset-secrets
 
-Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values.
+Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values. Every application password stops working, as do signed-in sessions.
 
 Requires the `edit_settings` capability.
 

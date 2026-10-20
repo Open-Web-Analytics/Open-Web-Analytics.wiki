@@ -60,6 +60,7 @@ A report needs a Profile selected, and shows nothing until the Property's report
 | Scroll Depth | `scroll-depth` | How far down page views were scrolled, site-wide and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll` |
 | Site Search | `site-search` | What visitors searched this site for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
 | Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | Rendered by `domstream.reportDomstreams` | — | — |
+| Forms | `forms` | Forms started and submitted, site-wide and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
 
 ### Ecommerce
 

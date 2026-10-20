@@ -49,6 +49,9 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `eventsPerSession` | Events Per Session | The average number of events recorded per session. | `eventCount` ÷ `sessions` | `decimal` |
 | `exitRate` | Exit Rate | The share of page views that were the last in their session. | `exits` ÷ `pageViews` | `percentage` |
 | `exits` | Exits | The number of sessions that ended on a page view. Grouped by page, the number that ended on each. | Count of events where `is_exit` = `1` | `integer` |
+| `formStarts` | Form Starts | The number of times a visitor began filling in a form. | Count of events where `event_type` = `form_start` | `integer` |
+| `formSubmitRate` | Form Submit Rate | Form submits as a share of form starts. | `formSubmits` ÷ `formStarts` | `percentage` |
+| `formSubmits` | Form Submits | The number of times a form was submitted. | Count of events where `event_type` = `form_submit` | `integer` |
 | `newUsers` | New Users | Users whose first session this is. | Distinct `visitor_id` where `prior_sessions` = `0` | `integer` |
 | `pageViews` | Page Views | The total number of pages viewed. | Count of events where `event_type` = `page_view` | `integer` |
 | `pageViewsPerSession` | Pages Per Session | The average number of pages viewed per session. | `pageViews` ÷ `sessions` | `decimal` |
@@ -172,7 +175,7 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `firstSearchTerms` | First Search Terms | The terms the user searched for before the session that acquired them. | `acq_search_terms` | `string` |
 | `firstSource` | First Source | Where the user came from on the session that acquired them. | `acq_source` | `string` |
 | `firstSourceMedium` | First Source / Medium | Where the user came from and how they arrived on the session that acquired them, as one value. | computed | `string` |
-| `referrerHost` | Referring Site | The host the user arrived from, as observed. | `referer_host` | `string` |
+| `referrerHost` | Referring Site | The host the user arrived from, as observed. Empty when it was one of the site's own pages. | `referer_host` | `string` |
 | `sessionAd` | Ad | The ad this session was tagged with. | `ad` | `string` |
 | `sessionCampaign` | Campaign | The campaign this session was tagged with. An untagged session is (direct), (organic), (referral) or (ai-agent), after its medium; a tagged one without a campaign is (not set). | `campaign` | `string` |
 | `sessionChannel` | Channel | What kind of traffic this session was -- Direct, Organic Search, Organic Social, Referral, Email, Paid Search, AI Agent and the rest -- from the channel rules in conf/channels.php. | `channel` | `string` |
