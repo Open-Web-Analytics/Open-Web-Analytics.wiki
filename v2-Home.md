@@ -44,6 +44,7 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 - [[Settings|v2-Settings]]: every setting, its default, constant and scopes
 - [[Command Line Interface|v2-Command-Line-Interface]]: every command and its arguments
 - [[Scheduled Jobs|v2-Scheduled-Jobs]]
+- [[Application Passwords|v2-Application-Passwords]]: credentials for the REST API, each named and revocable
 
 The reference tables on these pages (settings, commands, jobs, reports, metrics, dimensions, events, properties, tracker commands, table columns, channel rules) are generated from the code.
 
@@ -61,5 +62,5 @@ These 2.0 pages are planned. Until they exist, the 1.x page is the closest refer
 | Ecommerce Tracking | [[Ecommerce Tracking]] |
 | Data Retention | [[Keeping An Install Healthy]] |
 | Partitioning | [[Partitioning Fact Tables]] |
-| REST API | [[REST API]] |
+| REST API (application passwords are on [[their own page\|v2-Application-Passwords]]) | [[REST API]] |
 | Module and template changes for developers | [[Development]] |
