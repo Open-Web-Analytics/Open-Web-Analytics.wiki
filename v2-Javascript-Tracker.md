@@ -11,6 +11,28 @@ A command pushed before the tracker has loaded runs once it has, in the order it
 
 > The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
 
+## Browsers that are not tracked
+
+The tracker runs no command and sends nothing when the browser reports one of these:
+
+| Signal | When | Turned off by |
+|---|---|---|
+| Do Not Track | `navigator.doNotTrack` (or the legacy `msDoNotTrack`) is `"1"` | the option `honorPrivacySignals` set to `false` |
+| Global Privacy Control | `navigator.globalPrivacyControl` is `true` | the option `honorPrivacySignals` set to `false` |
+| Automation | `navigator.webdriver` is `true` | `window.owa_track_automated_browsers = true`, set before the tracker loads |
+
+The decision is made in the browser when the tracker loads, before any queued command runs, so a refused browser sends no request and the server never sees it.
+
+`honorPrivacySignals` is read from the queue at that point, so it has to be queued in the tag, before or after the other commands; setting it on a tracker that is already running changes nothing. It works the same in a Profile's bundle and in a [classic tag](v2-Tracking-Tag#the-classic-tag):
+
+```javascript
+owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
+```
+
+It does not admit automated browsers. `owa_track_automated_browsers` is for automating your own site, such as end-to-end tests or synthetic monitoring; a refused automated browser writes one line to the console naming it.
+
+Global Privacy Control is honoured from 2.0. 1.x honours only Do Not Track, with no way to turn it off.
+
 ## Commands
 
 <!-- BEGIN GENERATED: tracker-methods -->
@@ -544,6 +566,7 @@ Set with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | `downloadExtensions` | `["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "rtf", "zip", "gz", "tar", "rar", "7z", "dmg", "pkg", "exe", "mp3", "wav", "mp4", "mov", "avi", "wmv", "epub", "mobi", "key", "pps", "mpeg", "mpg", "mid", "midi", "wma"]` | Extensions a click is treated as downloading. A list rather than "anything with a dot", which reads every /v1.2/ path and every .html as a download. |
 | `features` | `["trackClicks", "trackForms", "trackScroll", "trackSiteSearch", "trackExceptions"]` | The features the tracker starts once the page's queued commands have run: every one but route changes and any a module adds, which a page or its Profile turns on itself. Route changes stay off because a single-page app that sends its own page view per route would count each one twice. A Profile's tracking bundle sets it from the Profile's settings; a page turns one off with disabledFeatures, or replaces the list. |
 | `getRequestCharacterLimit` | `2000` | The longest beacon URL, in characters, sent as a GET. A longer event is sent as a POST body. |
+| `honorPrivacySignals` | `true` | Whether a browser reporting Do Not Track or Global Privacy Control is left untracked; false tracks it. Read from the queue before any command runs, so it has to be queued in the tag; setting it on a tracker that is already running changes nothing. Browsers under automation are refused either way. |
 | `logger_endpoint` | `''` | The URL beacons are sent to. setLoggerEndpoint() sets it; empty means the install's own log.php. |
 | `scrollThresholds` | `[25, 50, 75, 90]` | The depths, as percentages, a page view's scroll is reported at: the deepest one reached, rounded down to a threshold. |
 | `sessionLength` | `1800` | Seconds without an event after which the next event starts a new session. A Profile's tracking bundle sets it from the install's session length. |
