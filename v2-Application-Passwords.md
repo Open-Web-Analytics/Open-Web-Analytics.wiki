@@ -73,15 +73,19 @@ On a development install without TLS, turn off `app_passwords_require_https`.
 
 ### The Authorization header has to reach PHP
 
-Apache running PHP through PHP-FPM (`mod_proxy_fcgi`) or CGI does not pass the `Authorization` header to PHP by default, and every request then answers 401 as if the password were wrong. Either of these fixes it, in the server or virtual host configuration:
+Apache running PHP through PHP-FPM (`mod_proxy_fcgi`), FastCGI or CGI does not pass the `Authorization` header to PHP by default, and every request then answers 401 as if the password were wrong. OWA's own `.htaccess` passes it on:
+
+```apache
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase ^Authorization$ "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+```
+
+That needs Apache to read `.htaccess` with `AllowOverride FileInfo`, which the `api/` rewrite rules in the same file need too. An install that does not use `.htaccess` (`AllowOverride None`) needs that line, or this one, in the server or virtual host configuration:
 
 ```apache
 # Apache 2.4.13 or later
 CGIPassAuth On
-```
-
-```apache
-SetEnvIfNoCase ^Authorization$ "(.+)" HTTP_AUTHORIZATION=$1
 ```
 
 OWA reads the header from `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, or, for Basic auth a server has already parsed, `PHP_AUTH_USER` and `PHP_AUTH_PW`. nginx passes it to PHP-FPM without any setting.
