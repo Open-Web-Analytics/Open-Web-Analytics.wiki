@@ -47,6 +47,11 @@ goals test. The operators are:
 | `not` | is anything other than the value |
 | `gt` / `lt` | is greater / less than the value |
 
+A `regex` value is a pattern without delimiters. It matches anywhere in the
+property, so `/thanks` also matches `/shop/thanks/2`; anchor it with `^` and `$`
+to match the whole value. It ignores case. An `@`, as in an email address, may be
+written as is: before 1.14.2 and 2.0 such a pattern never matched.
+
 A goal event with **no** conditions matches nothing, deliberately — an empty rule
 would otherwise count every event on the site.
 
