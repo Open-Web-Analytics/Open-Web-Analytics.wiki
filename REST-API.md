@@ -46,7 +46,7 @@ or
 
 ``` http://my.domain.com/api/?owa_module=base&owa_version=v1&owa_do=users ```
 
-**NOTES:** the canonical URL should NOT include your API Key. Also, all query string values should be url encoded.
+**NOTES:** the canonical URL is the URL exactly as you will request it, without the signature. If you send your API key as the `owa_apiKey` query string parameter, it is part of that URL, so it is part of the canonical URL too, in the same position. If you send it in the `X-API-KEY` header instead, it is not. All query string values should be url encoded.
 
 ##### Step 2: Generate the signing string
 
@@ -66,7 +66,11 @@ $signing_string = "OWASIGNATURE" . $apiKey . $requestUrl .  date( 'Ymd' ) . $owa
 
 ##### Step 3: Create the signature value
 
-Once the signing string is created, use it to make a hash-based message authentication code (HMAC) by using the SHA256 algorithm. The resulting signature value must then be base-64 encoded.
+Hash the signing string with SHA-256, write the digest as lowercase hexadecimal, and base-64 encode that hexadecimal string. This is not an HMAC: the secret OWA_AUTH_KEY is part of the string being hashed.
+
+```php
+$signature = base64_encode( hash( 'sha256', $signing_string ) );
+```
 
 ##### Step 4
 
