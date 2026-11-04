@@ -45,8 +45,8 @@ day of idle ticks is roughly 95 seconds of CPU.
 
 | Job | Runs | Schedule | What it does |
 |---|---|---|---|
-| `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes -- a table rebuild too slow for the request that registered them. With nothing pending it is one quick read. |
-| `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue -- every beacon when queueing is on, and any whose write failed and is waiting to be retried. A minute with nothing waiting costs a few file checks. |
+| `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. Adding one rebuilds the table, which is too slow for the request that registered it. With nothing pending it is one quick read. |
+| `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. A minute with nothing waiting costs a few file checks. |
 | `fetch-notifications` | `fetch-notifications` | daily, at a time each install derives for itself | Fetches OWA's release announcements for the notifications bell, once a day. |
 | `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. |
 | `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, so reports are at most a few minutes behind. Skips the days that have not changed. |
@@ -79,8 +79,8 @@ install is the authority for when a job next runs.
 - **Nothing is deleted by default.** `rotate-partitions` keeps the event tables
   partitioned ahead of the calendar and merges old periods. It deletes data only
   when the Data Retention settings (`raw_retention_months`, and
-  `cube_retention_months` per Property) say to keep less than everything. It no
-  longer takes a `keep=` argument; a job configured with one is refused. See
+  `cube_retention_months` per Property) say to keep less than everything. It
+  takes no `keep=` argument, and a run given one is refused. See
   [[Upgrading from 1.x|Upgrading-from-1.x#retention]].
 - **The visitor store's expiry is not a separate job.** `partition-rotate`
   deletes a visitor-store row once that visitor was last seen more than 14 months
@@ -122,13 +122,18 @@ Turning a built-in job off is a schedule like any other:
 'fetch-notifications' => array( 'schedule' => 'off' ),
 ```
 
-Three keys, all optional on an existing job:
+The keys an entry can give, all optional on an existing job:
 
-| key | meaning |
+<!-- BEGIN GENERATED: job-config-keys -->
+
+| Key | Meaning |
 |---|---|
-| `command` | the CLI command to run. Required for a job OWA does not register itself. |
-| `schedule` | a cron expression, an `@` alias, or `off`. Required for a new job. |
-| `params` | arguments passed to the command, exactly as on the command line. |
+| `command` | The CLI command to run. Required for a job OWA does not register itself. |
+| `schedule` | A cron expression, an `@` alias, or `off`. Required for a job OWA does not register itself. |
+| `params` | Arguments passed to the command, as `name => value` pairs: `array( 'days' => 3 )` runs the command with `days=3`. |
+| `description` | A sentence for the System Health screen and `schedule-status`. |
+
+<!-- END GENERATED: job-config-keys -->
 
 **The array key is the job's identity; `command` is what runs.** They are separate
 so the same command can be scheduled more than once under different names. The
@@ -151,13 +156,25 @@ change.
 
 A mistake disables **that job and nothing else**.
 
-| case | what happens |
+| Case | What happens |
 |---|---|
-| `command` names something unregistered | refused, named in a notice; other jobs run |
-| `command` is `install`, `update` or `reset-secrets` | refused. These re-run schema installation, change the schema underneath the running process, or rewrite `owa-config.php`. Checked against the *command*, so a different job name cannot get one past. |
-| `schedule` cannot be parsed | that job never runs, and is **never** given a default |
-| new entry missing `command` or `schedule` | refused, named |
-| `schedule` is `off` | still registered and still listed, never due |
+| `command` names something unregistered | Refused, named in a notice. Other jobs run. |
+| `command` is one of the commands below | Refused. Checked against the *command*, so a different job name cannot get one past. |
+| `schedule` cannot be parsed | That job never runs, and is **never** given a default. |
+| New entry missing `command` or `schedule` | Refused, named. |
+| `schedule` is `off` | Still registered and still listed, never due. |
+
+These commands are never scheduled:
+
+<!-- BEGIN GENERATED: job-refused-commands -->
+
+| Command | Why it is refused |
+|---|---|
+| `install` | Re-runs schema installation. |
+| `update` | Changes the schema underneath the running process. |
+| `reset-secrets` | Rewrites owa-config.php. |
+
+<!-- END GENERATED: job-refused-commands -->
 
 `cmd=schedule-status` shows each of these against the job it affects.
 
@@ -165,13 +182,17 @@ A mistake disables **that job and nothing else**.
 
 Standard five-field cron expressions, plus the usual shorthands:
 
-| | |
-|---|---|
-| `@hourly` | `0 * * * *` |
-| `@daily` / `@midnight` | `0 0 * * *` |
-| `@weekly` | `0 0 * * 0` |
-| `@monthly` | `0 0 1 * *` |
-| `@yearly` / `@annually` | `0 0 1 1 *` |
+<!-- BEGIN GENERATED: cron-aliases -->
+
+| Alias | Expression | In words |
+|---|---|---|
+| `@yearly` / `@annually` | `0 0 1 1 *` | yearly, on 1 January |
+| `@monthly` | `0 0 1 * *` | monthly, on the 1st at 00:00 |
+| `@weekly` | `0 0 * * 0` | weekly, on Sunday at 00:00 |
+| `@daily` / `@midnight` | `0 0 * * *` | daily at 00:00 |
+| `@hourly` | `0 * * * *` | hourly, on the hour |
+
+<!-- END GENERATED: cron-aliases -->
 
 All five fields support `*`, a number, a list (`1,3,5`), a range (`1-5`) and a
 step (`*/15`). Day-of-week is `0`–`6` with `0` = Sunday.
@@ -204,9 +225,9 @@ there. A job that processes only
 
 ## A run has a time budget
 
-One `schedule-run` tick starts new jobs for up to **240 seconds**. The budget is
-checked before each job starts, never during one. Jobs still due when it runs out
-stay due and start at the next tick.
+One `schedule-run` tick starts new jobs for a fixed time budget (see
+[Limits](#limits)). The budget is checked before each job starts, never during
+one. Jobs still due when it runs out stay due and start at the next tick.
 
 ## One-off jobs
 
@@ -219,41 +240,87 @@ budget.
 - **A job is claimed with a lease.** If the process running it dies (a fatal
   error, the OOM killer, a reboot), the job is claimed again once its lease
   passes.
-- **Failures are retried with back-off.** By default a job gets 3 attempts,
-  waiting 1, 5 and then 15 minutes. A job that uses up its attempts stays in the
+- **Failures are retried with back-off.** A job gets a fixed number of
+  attempts, with a wait before each retry (see [Limits](#limits)), unless its
+  command declares its own policy. A job that uses up its attempts stays in the
   queue as `failed`, with its error, until you retry or delete it.
 - **Duplicates collapse.** A job queued with a key that is already pending
   updates that job instead of adding another, so ten saves in a minute leave one
   job.
-- **Finished jobs are pruned** by the `prune-job-queue` job: done jobs after 7
-  days, failed ones after 30.
+- **Finished jobs are pruned** by the `prune-job-queue` job, once they are older
+  than the times in [Limits](#limits).
 
-Commands:
+`cmd=jobs` lists the queue's counts and its most recent jobs:
 
-```bash
-php cli.php cmd=jobs                       # counts, and the 50 most recent jobs
-php cli.php cmd=jobs status=failed         # pending | running | failed | done
-php cli.php cmd=jobs-retry id=<id>         # make a failed job due now, attempts cleared
-php cli.php cmd=jobs-retry id=all          # every failed job
-php cli.php cmd=jobs-forget id=<id>        # delete one job, whatever its state
-php cli.php cmd=jobs-prune                 # prune finished jobs now
-```
+<!-- BEGIN GENERATED: cli-jobs -->
+
+| Argument | Description |
+|---|---|
+| `status=<pending\|running\|failed\|done>` | List only jobs in this state. |
+| `limit=<n>` | How many to list. Defaults to 50. |
+
+<!-- END GENERATED: cli-jobs -->
+
+`cmd=jobs-retry` makes a failed job due now, with its attempts cleared:
+
+<!-- BEGIN GENERATED: cli-jobs-retry -->
+
+| Argument | Description |
+|---|---|
+| `id=<id\|all>` | Required. The job to retry, or all for every failed job. |
+
+<!-- END GENERATED: cli-jobs-retry -->
+
+`cmd=jobs-forget` deletes one job, whatever its state:
+
+<!-- BEGIN GENERATED: cli-jobs-forget -->
+
+| Argument | Description |
+|---|---|
+| `id=<id>` | Required. The job to delete. |
+
+<!-- END GENERATED: cli-jobs-forget -->
+
+`cmd=jobs-prune` prunes finished jobs now.
 
 `cmd=schedule-status` also prints the queue's counts, along with anything the
 System Health screen finds wrong with it.
 
+## The System Health screen
+
+**Settings → Instance → System health** shows the scheduler's state alongside the
+rest of the installation's background work. It requires the `edit_modules`
+capability. Its sections include:
+
+- **Scheduler**: whether the dispatcher is running.
+- **Recurring jobs**: each job with its **Schedule**, **Last run**, **Outcome**
+  and **Next** run. Hover over a job's name for its description.
+- **Job queue**: the one-off jobs, and each failed job with its command, attempts
+  and error.
+
+![The System Health screen: scheduler, recurring jobs and job queue](images/v2/scheduled-jobs-system-health.png)
+
 ## Commands
 
-The scheduler is driven by two commands. Their full arguments are on
-[[Command Line Interface|v2-Command-Line-Interface]].
+The scheduler is driven by two commands. Both are also in the
+[[Command Line Interface|v2-Command-Line-Interface]] reference.
 
 ### schedule-run
 
 The dispatcher, and the only one that belongs in cron. Besides running what is
-due, it can run one job now regardless of its schedule (`job=NAME --force`),
-report what would run without running it (`--dry-run`), drop a lock left by a
-process that died (`--force-release job=NAME`), and forget jobs that are no
-longer registered (`--prune-orphans`).
+due, it takes:
+
+<!-- BEGIN GENERATED: cli-schedule-run -->
+
+| Argument | Description |
+|---|---|
+| `--dry-run` | Report what would run, and change nothing. |
+| `job=<name>` | With --force or --force-release: the job to act on. |
+| `--force` | With job=: run the job now, whatever its schedule. |
+| `--force-release` | With job=: drop a lock left by a process that died. |
+| `--prune-orphans` | Forget the state of jobs that are no longer registered. |
+
+<!-- END GENERATED: cli-schedule-run -->
 
 A tick with nothing to do is **silent** and writes nothing.
 
@@ -269,21 +336,33 @@ before it takes effect.
 
 ## Why a job is not running
 
-`schedule-status` works through the possible causes in order and names the first
-that applies:
+`schedule-status` states two causes at the top of its report, because they stop
+every job:
 
-| it reports | meaning |
+| It reports | Meaning |
 |---|---|
-| schema updates pending | the dispatcher refuses every job until `cmd=update` is run |
-| scheduler disabled | `OWA_SCHEDULER_ENABLED` is false |
-| job disabled | its schedule is `off` |
-| orphaned | no longer registered; kept only for its history |
-| running now | a lock is held, since when |
-| lock past its lease | the run holding it died; how to clear it |
-| did not finish | the process was killed mid-run: a fatal error or the OOM killer |
-| failing since… | with the recorded reason; it is retried each tick |
-| refused | the job declined to act, and why |
-| **the dispatcher is not running** | everything else has been excluded. Prints the crontab line to add. |
+| Schema updates are pending | The dispatcher refuses every job until `cmd=update` is run. |
+| The scheduler is disabled | `OWA_SCHEDULER_ENABLED` is false. |
+
+For each job, it then works through the remaining causes in order and prints the
+first that applies on the job's `ACTION` line:
+
+| It reports | Meaning |
+|---|---|
+| Names a command that is not registered | The job can never run. |
+| The schedule cannot be read | The job never runs, and is not given a default. |
+| Running now | A lock is held, and since when. |
+| A lock whose lease expired | The run holding it died. It is taken over at the next tick, or drop it with `--force-release`. |
+| Overdue, never finished | The last run was killed mid-run: a fatal error or the OOM killer. |
+| Overdue, failing since… | With the recorded reason. It is retried at every tick. |
+| Overdue, declined to act | The last run refused, and why. |
+| Overdue, and no job has ever recorded a run | The dispatcher has never run. Prints the crontab line to add. |
+| Overdue, but another job ran recently | The dispatcher is alive and the problem is specific to this job. |
+| Overdue, and nothing above explains it | **The dispatcher does not appear to be running.** Prints the crontab line to check. |
+
+A job whose schedule is `off` is listed and not flagged. A job is not called
+overdue until it is later than the grace in [Limits](#limits). Jobs that are no longer registered
+are listed separately as orphaned (see [Removing a job](#removing-a-job)).
 
 ### Pending schema updates stop every job
 
@@ -298,11 +377,10 @@ stop jobs.
 
 The admin screens warn when the dispatcher has stopped:
 
-- **Never run**: no job has ever recorded a run. This is exact, because the
-  dispatcher writes a state row for every registered job on its first tick.
-- **Stopped**: it has been silent for three intervals of the most frequent
-  registered job, but never less than two hours and never more than 40 days.
-  With `rebuild-cube` every five minutes, that is two hours.
+| Banner | When |
+|---|---|
+| **OWA's Job Scheduler is not running.** | No job has ever recorded a run. This is exact, because the dispatcher writes a state row for every registered job on its first tick. The banner shows the crontab line to add. |
+| **OWA's Job Scheduler may have stopped.** | It has been silent for longer than the window in [Limits](#limits), which is counted in intervals of the most frequent registered job. With the shipped jobs, that is two hours. The banner says when it last ran. |
 
 ## Jobs never overlap themselves
 
@@ -319,8 +397,9 @@ Each lock carries a **lease**, which is a crash-recovery timeout: if the process
 holding it dies, after the lease expires the next tick treats the lock as
 abandoned and takes it over. Nothing enforces the lease against a running job.
 
-The lease is calculated by the command from the work it can see and is **not
-configurable**. To clear a stuck lock deliberately:
+The lease is set by the command, from the work it can see, and is **not
+configurable**. A command that sets none gets the default in
+[Limits](#limits). To clear a stuck lock deliberately:
 
 ```bash
 /path/to/php cli.php cmd=schedule-run --force-release job=rotate-partitions
@@ -358,6 +437,26 @@ If your 1.x installation ran `partition-rotate` or `processEventQueue` from its
 own crontab lines, remove them. The job lock does not cover a command you run
 yourself, so both would run. 1.x's event queue does not exist in 2.0.
 
+## Limits
+
+These are fixed in code and cannot be configured.
+
+<!-- BEGIN GENERATED: job-limits -->
+
+| Limit | Value |
+|---|---|
+| Time one `schedule-run` tick may spend starting jobs | 4 minutes |
+| A job's lock lease when its command sets none | 6 hours |
+| How late a job can be before it is called overdue | one occurrence or 15 minutes, whichever is longer |
+| Silence before the admin banner says the scheduler may have stopped | 3 intervals of the most frequent registered job, at least 2 hours and at most 40 days |
+| Attempts a one-off job gets, unless its command declares its own policy | 3 |
+| Wait before a failed one-off job is retried | 1 minute, then 5 minutes |
+| A one-off job's lease | 5 minutes |
+| How long a done one-off job is kept | 7 days |
+| How long a failed one-off job is kept | 30 days |
+
+<!-- END GENERATED: job-limits -->
+
 ## For developers: registering a job
 
 In a module's `registerJobs()`:
@@ -384,8 +483,8 @@ than a fixed time, so installations sharing a database server do not all start
 at once.
 
 A job **is** a CLI command, so anything scheduled can be run by hand with the
-same name and produce the same output. Every job already has a capability check
-and its own tests.
+same name and produce the same output. The dispatcher applies the command's own
+capability check.
 
 Two rules for anything you register:
 

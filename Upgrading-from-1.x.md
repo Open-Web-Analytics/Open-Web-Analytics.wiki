@@ -1,6 +1,8 @@
-OWA 2.0 stores tracking data differently from 1.x. 1.x kept a star schema: a fact table per kind of event (`owa_request`, `owa_session`, `owa_click`, …) joined to dimension tables. 2.0 writes every event to one table, `owa_event_raw`, and reports from a per-Property cube built from it. Upgrading a 1.x installation therefore includes a **one-time migration** that reads 1.x's history and writes it into the 2.0 tables.
+> **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For updating within 1.x, see [[Updating]].
 
-This page covers what the migration does, how long it takes, and what it needs from your database server.
+OWA 2.0 stores tracking data differently from 1.x. 1.x kept a star schema: a fact table per kind of event (`owa_request`, `owa_session`, `owa_click`, …) joined to dimension tables. 2.0 writes every event to one table, `owa_event_raw`, and reports from a reporting cube per Property built from it. Upgrading a 1.x installation includes a **one-time migration** that reads 1.x's history and writes it into the 2.0 tables.
+
+This page covers what the migration does, how long it takes, what it needs from your database server, and what is different in 2.0 once it has run.
 
 > **Migrate only the history you intend to keep in 2.0.**
 >
@@ -12,20 +14,21 @@ This page covers what the migration does, how long it takes, and what it needs f
 
 | Requirement | Why |
 |---|---|
-| **The last 1.x release (1.14) is installed and its updates have run** | 2.0's update chain starts at the 1.14 schema. It does not carry 1.x's own schema updates. |
+| **The last 1.x release (1.14) is installed and its updates have run** | 2.0's update chain starts at the 1.14 schema. An older installation is refused before anything is applied. |
+| **The server meets 2.0's requirements** | PHP 8.2, and MySQL 8.0.21 or MariaDB 10.11. See [[Technical Requirements\|v2-Technical-Requirements]]. |
 | **1.x's file event queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. Process them on 1.x with `php cli.php cmd=processEventQueue` until the queue is empty. The upgrade refuses until it is. |
 | **A database backup** | The migration never writes to 1.x's tables, but it adds a large amount of data. |
 | **Free disk space on the database server** | See [Storage](#storage). |
 | **Command-line access** | The migration runs only from the CLI. |
-| **The job scheduler's cron entry** | Reports are built by a scheduled job. See [[Scheduled Jobs\|Scheduled-Jobs]]. |
+| **The scheduler's cron entry** | Reports are built by a scheduled job. See [[Scheduled Jobs\|v2-Scheduled-Jobs]]. |
 
-Failed events in `owa_queue_item` are not a reason to wait. They are retries whose 1.x handlers had already failed; the upgrade says how many there are and drops the table.
+Failed events in `owa_queue_item` are not a reason to wait. They are retries whose 1.x handlers had already failed. The upgrade says how many there are and drops the table.
 
 ## Running the upgrade
 
-Deploy the 2.0 code (see [[Updating]]), then run the update from the install directory straight away. Admin and report screens refuse to work until it has completed.
+Deploy the 2.0 code (see [[Updating]]), then run the update from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
 
-You choose how much history to migrate:
+Choose how much history to migrate:
 
 ```bash
 php cli.php cmd=update --all              # everything
@@ -33,7 +36,7 @@ php cli.php cmd=update since=2years       # newer than a cutoff
 php cli.php cmd=update since=20240101
 ```
 
-Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until those are dropped.
+`since=` takes a date (`yyyymmdd`) or a period back from today, such as `2years`, `18m` or `90days`. Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until those are dropped.
 
 When the update needs something from you, it ends with **`Updates paused: one needs …`**. Nothing has failed. Do what the message says and run `cmd=update` again.
 
@@ -43,16 +46,17 @@ When the update needs something from you, it ends with **`Updates paused: one ne
 |---|---|
 | Page views | `owa_request` rows become `page_view` events. The earliest page view of each session also writes `session_start`, and `first_visit` when it is the visitor's first session. |
 | Clicks | `owa_click` rows become `click` events. |
-| Actions | `owa_action_fact` rows become events named after the action. |
+| Actions | `owa_action_fact` rows become custom events named after the action. See [Actions](#actions). |
 | Purchases | `owa_commerce_transaction_fact` rows become `purchase` events, with their line items. |
-| Visitor store | Each visitor's acquisition (how they first arrived), from their first session. |
-| Goal completions | 1.x's recorded goal completions are marked on the migrated events. |
-| Reconciliation | Counts, per site and day, that every 1.x row was either written or refused for a stated reason, with revenue and visitors to match. |
-| Last-touch backfill | Each returning session's prior non-direct touch, used by the attributed-source reports. |
+| Visitor store | Each visitor's acquisition (how they first arrived), from their first session. This step reads all of a site's history, whatever the cutoff. |
+| Goal completions | For each session 1.x recorded as completing a goal, a conversion row named by the goal event, copied from the first migrated event of that session that meets it. |
+| Reconciliation | Checks, per site and day, that every 1.x row was either written or refused for a stated reason, with revenue and visitors to match. Until it holds, the update stays pending and the next run writes what is missing. |
+| Last-touch backfill | Each returning session's prior non-direct touch, which the attributed-source reports read. |
+| Goal event names | Renames each goal event whose name is not an event name. See [Goals](#goals). |
 
 Only sites that still exist are migrated. Rows belonging to a site that has been deleted are left in 1.x's tables.
 
-**Domstream recordings are not migrated.** 2.0 records them in a different format, and 1.x's `owa_domstream` rows are not converted. They stay in that table until it is dropped.
+**Not migrated:** domstream recordings (`owa_domstream`), feed requests (`owa_feed_request`) and ad impressions (`owa_impression`). 2.0 records page interactions in a different format. These rows stay in their tables until those are dropped.
 
 **The migration is resumable.** It works in batches and records its position after each one. An interrupted run continues where it stopped, a finished site is not read again, and a later run must use the same cutoff. To watch progress from another terminal:
 
@@ -63,7 +67,7 @@ FROM owa_migration_progress;
 
 ### Rows that are refused
 
-A 1.x row that cannot identify a visitor, a session, a time or a day is not migrated, and is counted by reason in the update's output and in the reconciliation:
+A 1.x row that cannot identify a visitor, a session, a time or a day is not migrated. Refusals are counted by reason in the update's output and in the reconciliation:
 
 | Reason | The 1.x row has no… |
 |---|---|
@@ -75,17 +79,21 @@ A 1.x row that cannot identify a visitor, a session, a time or a day is not migr
 
 Old 1.x trackers recorded some clicks with no visitor or session id at all, so a large `no_visitor` count on clicks from early years is expected.
 
+The goal completions step counts `goal_not_located` for a completion it cannot place: no migrated event of the session meets the goal event, because the goal was deleted or its condition changed. Nothing is marked for it.
+
 ## After the upgrade: building the reports
 
 2.0's reports read from a cube per Property, and **the cube is built by the scheduler, not by the upgrade**. Until it is built, report screens say so.
 
-The scheduled `rebuild-cube` job creates the cube on its first run and builds it back to the Property's first day of data. That first build covers all migrated history and takes much longer than the daily runs that follow. To build it straight away rather than wait for the job:
+The scheduled `rebuild-cube` job creates the cube on its first run and builds it back to the Property's first day of data. That first build covers all migrated history and takes much longer than the routine runs that follow. To build it straight away rather than wait for the job:
 
 ```bash
 php cli.php cmd=cube-rebuild
 ```
 
-It can be run again at any time; rebuilding a partition twice gives the same result.
+It can be run again at any time; rebuilding a partition twice gives the same result. See [[Reporting Cubes|v2-Reporting-Cubes]].
+
+Replace any 1.x cron lines with the single `schedule-run` entry. See [[Scheduled Jobs|v2-Scheduled-Jobs#remove-old-standalone-cron-lines]].
 
 ## Dropping the 1.x tables
 
@@ -96,9 +104,62 @@ php cli.php cmd=v1-drop          # lists what would be dropped and what it holds
 php cli.php cmd=v1-drop --drop   # drops it
 ```
 
-Rows older than the migration's cutoff, and every 1.x domstream recording, exist only in those tables, so dropping them deletes that history.
+`v1-drop` is refused until the migration has run. Rows older than the migration's cutoff, and everything that is not migrated, exist only in those tables, so dropping them deletes that history.
 
-## How reports compare with 1.x
+## What is different in 2.0
+
+### Reports
+
+| | 1.x | 2.0 |
+|---|---|---|
+| What a report covers | One site | A Property and every Profile in it. The **Profile Name** and **Profile ID** dimensions break a report out by Profile. |
+| When data appears | At request time | After the next cube build, every few minutes. See [[Reporting Cubes\|v2-Reporting-Cubes]]. |
+| Saved custom reports | 1.x metric and dimension names | Rewritten to 2.0's names during the update, each change printed per report. The original definition is kept in the report's `v1_definition`. A report that still does not validate is left as it was and named in the output. |
+| Funnels from before 1.13 | Steps inside a Profile's goals | Funnel visualizations, shared and owned by the first administrator |
+
+These 1.x reports have no 2.0 equivalent: **Products**, **Product SKUs**, **Product Categories**, **Visits To Purchase**, **Days To Purchase**, **Feeds**, **Domains**, **Visitor Recency**, **Visitor Age**, **Inbound Link Text**, **Ad Types** and **Attribution History**. **Action Tracking** and **Action Groups** are replaced by **Events**. For the 2.0 report set, see [[Reports|v2-Reports]].
+
+**Domains** and the **Resolve Host Names** setting (`resolve_hosts`) are gone because 2.0 does not look up or store the visitor's network host. The update drops the column that held it.
+
+### Actions
+
+A 1.x action becomes a custom event named after the action: lowercased, with each run of other characters turned into one underscore, such as `Signup Form Submit` → `signup_form_submit`. A name that would not start with a letter, or that is already an event OWA collects, gets `action_` in front. When the name changed, the original is kept in the event's `action_name` property. The action's group and label become the `group` and `label` properties, and its numeric value the `value` property. To report on them, register them as [[custom dimensions|v2-Custom-Dimensions]].
+
+### Goals
+
+Goal events are set on **Settings → Property → Goal events**. A goal event's conversion is a row of its own, named by the goal event, and the **Goals** report lists conversions by goal event.
+
+**A goal event's name is the event name its conversions carry**: a letter, then up to 39 letters, digits and underscores. The update renames each goal event whose name does not fit. Each run of other characters becomes one underscore, a name that does not start with a letter gets `goal_` in front, and a name already used in the Property or by an event OWA collects gets a number on the end. The update prints each rename, such as `Goal event "Contact form" is now Contact_form.`, and keeps the old names in the `goal_event_names_before_075` setting.
+
+The update also changes goal definitions:
+
+| 1.x | 2.0 |
+|---|---|
+| Goal groups | Removed |
+| Start conditions | Removed. Where a visitor begins a path is a funnel's question. |
+| A condition on a property 2.0 cannot match, such as `page_type` | The goal event is switched off and named in the update's output. Rewrite its condition and switch it back on. |
+
+### Settings
+
+| | 1.x | 2.0 |
+|---|---|---|
+| Install-wide settings screen | **Main Configuration** | **Settings → Server configuration → General** |
+| How long data is kept | No setting | **Data retention** screens. See [Retention](#retention). |
+| **e-commerce Reporting** (`enableEcommerceReporting`) | Per Profile | Per Property. The update turns it on for each Property where any Profile had it on. |
+| **Resolve Host Names** (`resolve_hosts`) | A setting | Removed |
+| Queueing incoming beacons | `queue_events`, `queue_incoming_tracking_events` | `queue_tracker_ingest`. The 1.x names are read only while it is not set. |
+
+Every setting is listed on [[Settings|v2-Settings]].
+
+### Tracking tag
+
+Each Profile has a tracking bundle that carries its tag settings. Tags copied from 1.x keep working, but they load the generic tracker and do not read the Profile's bundle or its tag settings. See [[Tracking Tag|v2-Tracking-Tag#tags-from-1x]].
+
+### Commands
+
+These 1.x commands are not in 2.0: `processEventQueue`, `flush-processed-events`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document`. Run `processEventQueue` on 1.x before the upgrade. For the 2.0 commands, see [[Command Line Interface|v2-Command-Line-Interface]].
+
+### How the numbers compare
 
 | Measure | Compared with 1.x |
 |---|---|
@@ -106,8 +167,8 @@ Rows older than the migration's cutoff, and every 1.x domstream recording, exist
 | Ecommerce: transactions, revenue, tax, shipping | The same. |
 | Sessions | The same or higher. 1.x lost the session row for some sessions while keeping their page views; 2.0 gives each of those a session start. A session made only of actions or clicks also counts. |
 | New and returning visitors | Recomputed: a visitor's first session is their first visit. 1.x's own new-visitor flag and prior-session count were recorded differently by different tracker versions, and some versions did not record them at all. |
-| Pages | Grouped by path, without the query string. |
-| Sources | Classified from each session's referrer and campaign parameters by 2.0's rules, which name the referring host where 1.x often recorded none. |
+| Pages | **Pages** groups by path and query string. 1.x also split each page by its title and page type. |
+| Sources | Classified from each session's referrer and campaign parameters by 2.0's rules, which name the referring host where 1.x often recorded none. See [[Channels and Attribution\|v2-Channels-and-Attribution]]. |
 
 ## Timing
 
@@ -122,7 +183,7 @@ The time grows with the amount of history. As a rough guide, on a small database
 
 Within the update, the page view and click steps take most of the time, followed by reconciliation and the last-touch backfill. The visitor store and goal steps are short.
 
-The upper end of the cube-build rate applies when the database server does not have the memory to hold the event table; see the next section.
+The upper end of the cube-build rate applies when the database server does not have the memory to hold the event table; see [Memory](#memory).
 
 The surest estimate is a rehearsal on a copy of your data; see [Rehearsing on a copy](#rehearsing-on-a-copy).
 
@@ -142,7 +203,7 @@ FROM information_schema.tables
 WHERE table_schema = DATABASE() AND table_name = 'owa_event_raw';
 ```
 
-If the table will be much larger than the buffer pool, the options are:
+If the table will be much larger than the buffer pool, you can:
 
 - **Accept the longer run.** The migration is a one-time job and is correct either way.
 - **Give the database server more memory for the upgrade**, then raise the buffer pool. On a managed database this usually means a larger instance class, which may need a restart.
@@ -151,7 +212,7 @@ Do not raise the buffer pool on a server that is already short of free memory. A
 
 ## Storage
 
-**2.0 stores every event twice**: once in `owa_event_raw`, the record of what was tracked, and once in its Property's cube, the copy the reports read, with each session's values worked out and stamped on every row. 1.x stored a page view once, as a row in `owa_request` plus its share of `owa_session`. That second copy is why 2.0 needs more space for the same history.
+**2.0 stores every event twice**: once in `owa_event_raw`, the record of what was tracked, and once in its Property's cube, the copy the reports read, with each session's values worked out and stamped on every row. 1.x stored a page view once, as a row in `owa_request` plus its share of `owa_session`.
 
 | | Rough size, relative to 1.x's tracking tables* |
 |---|---|
@@ -177,16 +238,17 @@ A full disk stops every database on the server, not only OWA's. On a managed dat
 
 ## Retention
 
-2.0 keeps everything by default. **Nothing is deleted unless you ask for it.** How long data is kept is set on two **Data Retention** settings pages, both for administrators only:
+2.0 keeps everything by default. **Nothing is deleted unless you ask for it.** Two settings decide how long data is kept, both for users with the `edit_settings` capability:
 
 | Window | Where | Blank means | Covers |
 |---|---|---|---|
-| **Keep event data** (months) | Instance settings → Data Retention | keep everything | `owa_event_raw`, the record of every tracked event |
-| **Keep reporting data** (months) | the same page, and each Property's own Data Retention page | the same as event data | that Property's reporting cube |
+| **Keep event data (months)** | **Settings → Server configuration → Data retention** | keep everything | `owa_event_raw`, the record of every tracked event |
+| **Keep reporting data (months)** | The same screen for the install's default, and **Settings → Property → Data retention** for each Property | the same as event data | that Property's reporting cube |
 
 A Property's reporting window can be shorter than the event-data window, never longer: reports are built from event data, so they cannot reach further back than it does.
 
-**Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. Recent history is held a month per partition and older history a year per partition, so a year-long partition goes once all of it is outside the window. Dropping a partition takes milliseconds however much data it holds.
+
+**Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. A partition goes only once all of it is outside the window. Partitions hold a month or less; when a table nears its partition ceiling, months older than `partition_detail_months` (36 by default) are merged into blocks of whole years. Dropping a partition takes milliseconds however much data it holds.
 
 What each change does:
 
@@ -211,7 +273,7 @@ php cli.php cmd=partition-drop older-than=12months property=<id>    # one Proper
 
 `partition-drop` is a manual prune and is not bound by the settings. Reporting months whose event data has been pruned are kept as they are rather than rebuilt empty.
 
-**Migrate to match the window you will set.** The settings pages open once the upgrade has finished, so a window is set straight after it. A migration with `since=2years` followed by a 24-month event window keeps 2.0's tables at their steady-state size from the start; a migration with `--all` followed by the same window writes the older history, then deletes it at the next run.
+**Migrate to match the window you will set.** The settings screens open once the upgrade has finished, so set a window straight after it. A migration with `since=2years` followed by a 24-month event window keeps 2.0's tables at their steady-state size from the start. A migration with `--all` followed by the same window writes the older history, then deletes it at the next run.
 
 See [[Partitioning Fact Tables|Partitioning-Fact-Tables]] for how partitions are kept and merged.
 

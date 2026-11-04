@@ -1,8 +1,66 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Configuration|Configuration]].
 
-A setting has a default in code. Most can be changed on the admin screens; some can only be set in `owa-config.php`. A setting with a **Constant** set in `owa-config.php` takes that value whatever is stored, for as long as the constant is defined.
+Every setting has a default in code. A setting stored in the database can be changed on a settings screen. A setting marked **config only** in the tables below is read from `owa-config.php` or from code, and no screen changes it.
 
-Settings whose **Scopes** go below the install can be overridden per Property or per Profile. On those screens each such field has an override switch: off, it shows the value inherited from the level above; on, the value entered applies at that level and below.
+When a setting's **Constant** is defined in `owa-config.php`, the setting takes the constant's value whatever is stored. Its field on a settings screen is read-only and names the constant.
+
+## Where settings are set
+
+Select **Settings**, the gear at the foot of the navigation rail. The column beside the rail lists the settings screens in groups, widest scope first. You see only the screens your role's capabilities allow.
+
+| Group | Screen | Action (`do=`) | Capability | Settings on it |
+|---|---|---|---|---|
+| **My preferences** | **User profile** | `base.myProfile` | `view_site_list` | Your own account |
+| | **Application passwords** | `base.myAppPasswords` | `view_site_list` | See [[Application Passwords\|v2-Application-Passwords]] |
+| **Server configuration** | **General** | `base.optionsGeneral` | `edit_settings` | **Tracking Request Processing**, **Visitor Announcements**, **Reporting**, **REST API**, and the tracking tag groups |
+| | **Modules** | `base.optionsModules` | `edit_settings` | None: activates and deactivates modules |
+| | **Reporting cubes** | `base.cubeStatus` | `edit_settings` | None: see [[Reporting Cubes\|v2-Reporting-Cubes]] |
+| | **System health** | `base.systemHealth` | `edit_settings` | None: the scheduler, its jobs, the job queue and the tracker intake |
+| | **Data retention** | `base.optionsRetention` | `edit_settings` | `raw_retention_months`, `cube_retention_months` |
+| **Organization** | **Details** | `base.organizationProfile` | `edit_settings` | The Organization's name |
+| | **Users** | `base.users` | `edit_users` | User accounts |
+| **Property** | **Details** | `base.propertyProfile` | `edit_sites` | `attribution_lookback_days`, `campaignUtmParams`, `enableEcommerceReporting`, and the tracking tag groups |
+| | **Goal events** | `base.goalEvents` | `edit_settings` | The Property's goal events |
+| | **Custom dimensions** | `base.customDimensions` | `edit_settings` | See [[Custom Dimensions\|v2-Custom-Dimensions]] |
+| | **Data retention** | `base.propertyRetention` | `edit_settings` | `cube_retention_months` |
+| | **Access** | `base.propertyAccess` | `edit_sites` | Which users can see the Property, and with which capabilities |
+| **Profiles** | one entry per Profile | `base.sitesInvocation` | `edit_sites` | Opens the Profile's page (below) |
+| | **Add profile** | `base.sitesProfile` | `edit_sites` | A new Profile of the Property |
+
+The **Property** and **Profiles** groups are of the Property chosen in the Property chooser.
+
+![The settings column beside the rail](images/v2/settings-column.png)
+
+A Profile's page has three tabs:
+
+| Tab | Action (`do=`) | Settings on it |
+|---|---|---|
+| **Tracking tag** | `base.sitesInvocation` | The tracking tag groups, under **Tracker Settings**. **Save and republish** republishes the Profile's tracking bundle. |
+| **Observation settings** | `base.profileSettings` | `domain_aliases`, `query_string_filters`, `default_page` |
+| **Details** | `base.sitesProfile` | The Profile's name, domain and other details |
+
+The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors** and **Visits and cookies**, plus **Page interaction recording** while the Domstream module is active. See [[Tracking Tag|v2-Tracking-Tag#tag-settings]].
+
+### Module settings screens
+
+The MaxMind GeoIP module has a **GeoIP** screen (`do=maxmind_geoip.optionsGeoip`) with `db_license_key` and `db_edition`. The AWS SQS module has an **AWS SQS** screen (`do=sqs.optionsSqs`) with `region`. Each exists while its module is active. **Neither is listed in the settings column**: open it by its action, for example `index.php?do=maxmind_geoip.optionsGeoip`.
+
+## How a value is inherited
+
+A value applies at the level it is saved at and every level below it: the install, then the Property, then each Profile of the Property. The **Scopes** column in the tables below lists the levels a setting may be stored at. You can set a value below the install only for the settings that a Property or Profile screen shows.
+
+On a Property or Profile screen, each such field has an **Override** switch:
+
+| Switch | The field | The note beneath it |
+|---|---|---|
+| Off | Disabled, showing the value in force | **Currently set at the** *level* **level.** |
+| On | Editable. Saving stores the value at this level, even when it equals the inherited one. | **Overrides the** *level* **level value of** *value*. |
+
+Saving with the switch off removes any value stored at this level. A field with nothing above it to inherit, neither a stored value nor a default, has no switch. A field governed by a constant has no switch either.
+
+![A Property's Details screen with two settings overridden and one inherited](images/v2/settings-override-switch.png)
+
+## Settings reference
 
 > The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
 
@@ -51,9 +109,9 @@ Settings whose **Scopes** go below the install can be overridden per Property or
 | `disableAllEndpoints` | — | `false` | — | — | config only | When true, turns off every entry point: index.php, log.php, api/index.php, cli.php and install.php. |
 | `disabledEndpoints` | — | `[]` | — | — | config only | Entry-point file names to turn off, such as install.php. Empty by default. |
 | `domain_aliases` | — | — | text | install, property, profile | database | **Domain Aliases** — Other domain names to treat as this one. If the domain is www.mydomain.com, an alias of mydomain.com counts both as the same. Separate aliases with commas. |
-| `enableEcommerceReporting` | — | `false` | boolean | install, property, profile | database | **e-commerce Reporting** — Adds e-commerce metrics to reports. |
+| `enableEcommerceReporting` | — | `false` | boolean | install, property | database | **e-commerce Reporting** — Adds e-commerce metrics to reports. |
 | `error_log_file` | — | (empty) | — | — | config only | The path of OWA's error log. Empty uses a file in owa-data/logs/ named errors_ followed by a hash of the instance. |
-| `excluded_ips` | — | (empty) | text | install, property, profile | database | **Excluded IP Addresses** — Enter a comma seperated list of the IP addresses that you wish to exclude from tracking. |
+| `excluded_ips` | — | (empty) | text | install, property, profile | database | **Excluded IP Addresses** — Enter a comma-separated list of the IP addresses that you wish to exclude from tracking. |
 | `feed_subscription_param` | — | `sid` | — | — | config only | The name, after the ns prefix, of the URL parameter that carries a feed subscriber id. It is removed from page URLs before they are stored. Default sid (owa_sid). |
 | `geolocation_lookup` | — | `false` | — | — | config only | Whether OWA resolves a location from each visitor's IP address. Turned on by the Maxmind GeoIP module when it is active. |
 | `geolocation_service` | — | (empty) | — | — | config only | Which geolocation service resolves locations. Set to maxmind by the Maxmind GeoIP module. |
@@ -61,7 +119,7 @@ Settings whose **Scopes** go below the install can be overridden per Property or
 | `log_named_users` | — | `true` | boolean | install, property, profile | database | **Log Requests From Named Users** — Controls the logging of requests made by named users. |
 | `log_robots` | — | `false` | boolean | install, property, profile | database | **Log Requests From Known Robots** — Controls the logging of page requests made by known robots and spiders. Turning this feature on will dramatically increase the number of requests that are processed and logged. |
 | `log_visitor_pii` | — | `true` | — | — | config only | Whether the user_id an event carries is stored. Off removes it before the event is written. |
-| `logo_image_path` | — | `base/i/owa-logo-100w.png` | — | — | config only | The logo shown in the header of OWA's screens, as a path under public/. |
+| `logo_image_path` | — | `base/i/owa-logo.svg` | — | — | config only | The logo shown in the header of OWA's screens, as a path under public/. |
 | `mailer-from` | — | (empty) | — | — | config only | The address OWA's e-mail is sent from. Empty uses owa@ and the host name OWA is served from. |
 | `mailer-fromName` | — | `OWA Server` | — | — | config only | The sender name on OWA's e-mail. Default OWA Server. |
 | `mailer-host` | — | (empty) | — | — | config only | The SMTP server host, used when mailer-use-smtp is on. |
@@ -93,7 +151,6 @@ Settings whose **Scopes** go below the install can be overridden per Property or
 | `raw_retention_months` | — | — | integer; 1–1200; blank: Keep everything | install | database | **Keep event data (months)** — How many months of tracked events to keep. Older months are deleted at the next daily maintenance run and **cannot be recovered**. Reporting data can never reach further back than this. Leave blank to keep everything. |
 | `report_wrapper` | — | `wrapper_default.php` | — | — | config only | The template that wraps OWA's admin and report pages. Default wrapper_default.php. |
 | `reserved_words` | — | `{"do":"action"}` | — | — | config only | Request parameters read under another name, as name => alias. By default a parameter named action is read as do. |
-| `resolve_hosts` | — | `true` | boolean | install, property, profile | database | **Resolve Host Names** — Controls the resolution of host names (e.g. verizon.com) from visitor's raw IP addresses. |
 | `scheduled_jobs` | `OWA_SCHEDULED_JOBS` | `[]` | — | — | config only | Changes to the scheduled jobs, keyed by job name: a different schedule or params, a job turned off, or a job of your own. |
 | `scheduler_enabled` | `OWA_SCHEDULER_ENABLED` | `true` | — | — | config only | Whether schedule-run runs any job. False stops every scheduled job without touching crontab. |
 | `session_length` | — | `1800` | — | — | config only | How long a visitor can be inactive before their next event starts a new session, in seconds. Default 1800 (30 minutes). |
@@ -105,7 +162,7 @@ Settings whose **Scopes** go below the install can be overridden per Property or
 | `tracker_clicks` | — | `true` | boolean | install, property, profile | database | **Track Clicks** — Sends a click event for each click, with the element clicked and where the link led. |
 | `tracker_cookie_domain` | — | (empty) | text; Tracker Cookie Domain is a domain name, such as example.com. | install, property | database | **Tracker Cookie Domain** — The domain the tracker’s cookies are set on, such as example.com to share them across its subdomains. Empty uses the page’s own domain. |
 | `tracker_download_extensions` | — | `pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, rtf, zip, gz, tar, rar, 7z, dmg, pkg, exe, mp3, wav, mp4, mov, avi, wmv, epub, mobi, key, pps, mpeg, mpg, mid, midi, wma` | text; Download File Extensions is a comma-separated list of file extensions, without the dot. | install, property, profile | database | **Download File Extensions** — A click on a link to a file with one of these extensions is a download. Separate them with commas. |
-| `tracker_exceptions` | — | `true` | boolean | install, property, profile | database | **Track JavaScript Errors** — Sends an event for each uncaught JavaScript error on the page. |
+| `tracker_exceptions` | — | `true` | boolean | install, property, profile | database | **Track JavaScript Errors** — Sends an exception event for each uncaught JavaScript error on the page, once per page view for each message, source file and line. The browser's ResizeObserver loop notice is not sent. |
 | `tracker_forms` | — | `true` | boolean | install, property, profile | database | **Track Forms** — Sends an event when a visitor starts and when they submit a form. |
 | `tracker_ingest_drain` | `OWA_TRACKER_INGEST_DRAIN` | `scheduler` | — | — | config only | What ingests queued beacons: scheduler (the drain-tracker-ingest job) or external (a consumer outside OWA). |
 | `tracker_ingest_queue_type` | `OWA_TRACKER_INGEST_QUEUE_TYPE` | `file` | — | — | config only | Where queued beacons wait: file, or sqs with the AWS SQS module active. |
@@ -160,18 +217,17 @@ Every module also stores `is_active` and `schema_version`, which the framework m
 
 ## Constants that are not settings
 
-These are read from `owa-config.php` directly. `owa-config-dist.php` shows each one, commented out.
+The constants paired with a setting are in the **Constant** column above. These others are read from `owa-config.php` directly. `owa-config-dist.php` shows most of them.
 
 | Constant | What it does |
 |---|---|
-| `OWA_DB_TYPE`, `OWA_DB_HOST`, `OWA_DB_PORT`, `OWA_DB_NAME`, `OWA_DB_USER`, `OWA_DB_PASSWORD` | The database connection. `OWA_DB_TYPE` is `mysql`, which uses PDO where `pdo_mysql` is present and mysqli otherwise; `pdo_mysql` or `mysqli` forces one. |
-| `OWA_DB_SQL_MODE` | The session `sql_mode`. Default `STRICT_ALL_TABLES`; `''` restores the permissive mode, `null` leaves the server's. |
-| `OWA_NONCE_KEY`, `OWA_NONCE_SALT`, `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Secrets for nonces and login cookies. `cmd=reset-secrets` replaces them. |
-| `OWA_SECRET` | Salt for the installation-specific hash. |
-| `OWA_DEBUG` | `true` writes debug lines to OWA's error log and has the tracker log to the browser console. |
+| `OWA_DB_SQL_MODE` | The session `sql_mode`. Default `STRICT_ALL_TABLES`. `''` sets the permissive mode; `null` keeps the server's. |
+| `OWA_NONCE_KEY`, `OWA_NONCE_SALT`, `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Secrets for form nonces, login cookies and application passwords. [`reset-secrets`](v2-Command-Line-Interface#reset-secrets) replaces them. |
+| `OWA_SECRET` | Salt for the installation-specific hash, which names the default error log file. |
+| `OWA_DEBUG` | `true` writes debug lines to OWA's error log, routes PHP's own errors there, and has the tracker log to the browser console. |
 | `OWA_LOCALE` | The locale of OWA's user-facing strings. Default English. |
-| `OWA_ACTIVE_MODULES` | Modules to activate from the config file, e.g. `array('sqs')`. |
-| `OWA_USE_STATIC_CONFIG_ONLY` | Skips reading settings from the database at boot, for a logging node configured entirely in the file. |
-| `OWA_SCHEDULED_JOBS` | Retunes, adds or turns off scheduled jobs. See [[Scheduled Jobs\|v2-Scheduled-Jobs]]. |
-| `OWA_MAXMIND_DATA_DIR` | Where the Maxmind GeoIP databases are kept. Default `owa-data/maxmind/`. |
-| `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET` | The SQS tracker-ingest queue's region and credentials. `OWA_SQS_REGION` takes precedence over the stored region. |
+| `OWA_ACTIVE_MODULES` | Modules to activate from the config file, such as `array('sqs')`. |
+| `OWA_MAXMIND_DATA_DIR` | Where the MaxMind GeoIP databases are kept. Default `owa-data/maxmind/`. |
+| `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET` | The tracker-ingest queue's AWS region and credentials. `OWA_SQS_REGION` takes precedence over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. |
+
+How to write `OWA_SCHEDULED_JOBS`, which is paired with `scheduled_jobs`, is on [[Scheduled Jobs|v2-Scheduled-Jobs]].

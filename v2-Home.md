@@ -14,19 +14,20 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 | What reports read | The fact and dimension tables, at request time | A reporting cube per Property, built by the scheduler |
 | Cron | Optional | **Required**. Reports are empty until the scheduler has built a cube |
 | Tracking tag | One generic `owa.tracker.js` for every site | A tracking bundle per Profile, carrying that Profile's settings |
+| What a report covers | One Observation Profile | A Property and every Profile in it. The Profile ID dimension breaks them out |
 | Upgrading | Schema updates on the next request or `cmd=update` | A one-time migration of 1.x history, run from the command line |
 
 ## Getting started
 
-- [[Technical Requirements|v2-Technical-Requirements]]
-- [[Upgrading from 1.x|Upgrading-from-1.x]]
+- [[Technical Requirements|v2-Technical-Requirements]]: the server, PHP, database and browsers 2.0 needs
+- [[Upgrading from 1.x|Upgrading-from-1.x]]: the migration, how long it takes and what it needs
 
 ## How 2.0 stores data
 
 - [[Data Model|v2-Data-Model]]: raw events, the visitor store, and the reporting cube
 - [[Reporting Cubes|v2-Reporting-Cubes]]: how cubes are built, when, and how to check on them
-- [[Custom Dimensions|v2-Custom-Dimensions]]
-- [[Channels and Attribution|v2-Channels-and-Attribution]]
+- [[Custom Dimensions|v2-Custom-Dimensions]]: making a value your site sends reportable for a Property
+- [[Channels and Attribution|v2-Channels-and-Attribution]]: source, medium, campaign and channel, and how a visit is credited
 
 ## Tracking
 
@@ -36,17 +37,17 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 
 ## Reporting
 
-- [[Reports|v2-Reports]]: every report OWA ships
-- [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]
+- [[Reports|v2-Reports]]: reading a report, the date range and Property chooser, custom reports and funnels, capabilities, and every report OWA ships
+- [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]: every metric and dimension, and how to filter by them
 
 ## Running an install
 
 - [[Settings|v2-Settings]]: every setting, its default, constant and scopes
 - [[Command Line Interface|v2-Command-Line-Interface]]: every command and its arguments
-- [[Scheduled Jobs|v2-Scheduled-Jobs]]
+- [[Scheduled Jobs|v2-Scheduled-Jobs]]: the one cron entry, and every job it runs
 - [[Application Passwords|v2-Application-Passwords]]: credentials for the REST API, each named and revocable
 
-The reference tables on these pages (settings, commands, jobs, reports, metrics, dimensions, events, properties, tracker commands, table columns, channel rules) are generated from the code.
+Most reference tables on these pages are generated from the code: settings, commands, jobs, reports, metrics, dimensions, events, properties, tracker commands, table columns, channel rules and site lists among them.
 
 ## Not written yet
 
@@ -61,6 +62,8 @@ These 2.0 pages are planned. Until they exist, the 1.x page is the closest refer
 | Goals and Conversions | [[Conversion Tracking]] |
 | Ecommerce Tracking | [[Ecommerce Tracking]] |
 | Data Retention | [[Keeping An Install Healthy]] |
-| Partitioning | [[Partitioning Fact Tables]] |
+| Partitioning (cube partitions are on [[Reporting Cubes\|v2-Reporting-Cubes]]) | [[Partitioning Fact Tables]] |
+| Organizations, Properties and Profiles | [[Organizations, Properties and Profiles\|Organizations-Properties-and-Profiles]] |
+| Report definitions (the JSON format of a report) | [[Report Definitions]] |
 | REST API (application passwords are on [[their own page\|v2-Application-Passwords]]) | [[REST API]] |
 | Module and template changes for developers | [[Development]] |

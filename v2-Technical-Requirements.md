@@ -1,70 +1,112 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Technical Requirements|Technical-Requirements]].
 
-## What changed from 1.x
+## Summary
 
-| | 1.x | 2.0 |
-|---|---|---|
-| Database server | MySQL 5.7 or later | **MySQL 8.0.21 or later, or MariaDB 10.11 or later**, checked before any table is written |
-| Cron | Recommended | **Required**: reports are built by a scheduled job |
-| Disk space | | Roughly twice as much per event; see [Disk space](#disk-space) |
-| Upgrading | From any earlier 1.x | **From 1.14 only** |
+| Requirement | 2.0 |
+|---|---|
+| PHP | **8.2 or later** |
+| Database server | **MySQL 8.0.21 or later, or MariaDB 10.11 or later** |
+| Web server | Apache HTTP Server 2.4, or another server configured to match OWA's `.htaccess` |
+| Cron | **Required**: one entry, every minute |
+| Disk space | About twice as much per event as 1.x |
+| Upgrading | From 1.14 only. See [[Upgrading from 1.x\|Upgrading-from-1.x]]. |
 
-## Server Operating System
+## Server operating system
 
-OWA should run under UNIX and most Windows operating systems. More extensive
-testing has been done on UNIX.
+OWA runs on Linux and other UNIX systems, and is tested on Linux.
 
-## Web Server
+## Web server
 
-**Apache HTTP Server 2.x** is supported. OWA can run under nginx, but you will
-need to convert the rules in OWA's `.htaccess` file into nginx location rules.
+**Apache HTTP Server 2.4** runs OWA with the `.htaccess` file it ships. The file uses these modules:
+
+| Module | Used for |
+|---|---|
+| `mod_authz_core` | Serving only OWA's entry points (`index.php`, `log.php`, `install.php`, `blank.php`), `api/` and `public/`, and denying the rest of the tree, which includes `owa-config.php` |
+| `mod_rewrite` | The REST API's `api/` URLs |
+| `mod_setenvif` | Passing the `Authorization` header to PHP, for [[application passwords\|v2-Application-Passwords]] |
+| `mod_headers`, or failing that `mod_expires` | `Cache-Control: no-cache` on the tracker files |
+
+Apache reads `.htaccess` only when `AllowOverride` permits it. The access rules need `AuthConfig`, and the rewrite, environment and header rules need `FileInfo`. Set `AllowOverride AuthConfig FileInfo`, or `AllowOverride All`, for OWA's directory.
+
+On nginx or any other server, write the same rules into its configuration:
+
+- serve only the entry points, `api/` and `public/`, and deny every other path
+- send a request for `api/<path>` that matches no file to `api/index.php?owa_rest_params=<path>`, keeping the query string
+- send `Cache-Control: no-cache` for the `.js` files in `public/tracker/` and `public/base/dist/`
 
 ### Cache headers for the tracking tag
 
-Each Profile's tracking bundle (`public/tracker/<site id>.js`) and the generic
-tracker (`public/base/dist/owa.tracker.js`) keep one URL for life, so browsers
-must revalidate them on every page view or a settings change can take days to
-reach returning visitors. OWA's `.htaccess` sends `Cache-Control: no-cache` for
-them. On Apache that needs:
+Each Profile's tracking bundle (`public/tracker/<site id>.js`) and the generic tracker (`public/base/dist/owa.tracker.js`) keep one URL for life. Browsers must revalidate them on every page view, or a settings change can take days to reach returning visitors. OWA's `.htaccess` sends `Cache-Control: no-cache` for them with `mod_headers`. Without `mod_headers` it falls back to `mod_expires`, whose directives also need `Indexes` in `AllowOverride`.
 
-- `AllowOverride` for OWA's directory, so `.htaccess` is read, and
-- `mod_headers`, or failing that `mod_expires`.
-
-On any other server, send `Cache-Control: no-cache` for `public/tracker/` and
-`public/base/dist/` yourself.
-
-OWA checks the header it actually gets back when it publishes a bundle. The
-Tracking Tag screen and the System Health screen both say when it is missing.
+OWA reads back the header it gets when it publishes a bundle. The **Tracking Tag** screen and the **System Health** screen both say when it is missing. See [[Tracking Tag|v2-Tracking-Tag#browser-caching-no-cache-is-required]].
 
 ## PHP
 
-**PHP 8.2 or later** is required.
+**PHP 8.2 or later** is required. OWA is tested on PHP 8.2, 8.3 and 8.4.
 
-### Required PHP Extensions
+### PHP extensions
 
 A database driver, **either** of these:
 
-* `pdo_mysql`
-* `mysqli`
+- `pdo_mysql`
+- `mysqli`
 
 OWA uses `pdo_mysql` where it is present and falls back to `mysqli`.
 
-And these three, which the installer checks individually:
+And these:
+
+<!-- BEGIN GENERATED: php-extensions -->
 
 | Extension | Used for |
-|-----------|----------|
-| `json` | Stored report definitions and API responses. |
-| `mbstring` | Non-ASCII page titles, URLs and search terms. |
+|---|---|
+| `json` | Encoding stored report definitions and API responses. |
+| `mbstring` | Handling non-ASCII page titles, URLs and search terms. |
 | `pcre` | Matching URLs, goal conditions and constraint values. |
 
-The install wizard's first screen checks all of the above, and that the log and
-cache directories are writable, and names anything that is missing.
+<!-- END GENERATED: php-extensions -->
 
-## Databases
+The MaxMind GeoIP module's [`update-geoip-db`](v2-Command-Line-Interface#update-geoip-db) also needs `phar`, to unpack the database it downloads.
 
-**MySQL 8.0.21 or later, or MariaDB 10.11 or later.**
+### What the install wizard checks
 
-These floors come from features the code uses:
+After its welcome screen, the install wizard checks each of these. When one fails, it lists every result with what to do about each failure:
+
+<!-- BEGIN GENERATED: environment-checks -->
+
+| Check | Passes when |
+|---|---|
+| **PHP version** | PHP is 8.2 or later. |
+| **Database driver** | `pdo_mysql` or `mysqli` is loaded. |
+| **PHP extension: json** | `json` is loaded. |
+| **PHP extension: mbstring** | `mbstring` is loaded. |
+| **PHP extension: pcre** | `pcre` is loaded. |
+| **Log directory** | `owa-data/logs/` is writable. |
+| **Cache directory** | `owa-data/caches/` is writable. |
+| **Configuration file** | `owa-config.php` exists and is readable, or its directory is writable so the installer can create it. |
+| **Dependencies** | `vendor/` exists. |
+| **Built assets** | The JavaScript and CSS have been built. |
+
+<!-- END GENERATED: environment-checks -->
+
+When `owa-config.php` exists, the wizard also checks the **Database connection**: OWA connects with the settings in that file.
+
+The **System Health** screen and [`instance-info`](v2-Command-Line-Interface#instance-info) run the same checks on a working installation.
+
+
+## Database server
+
+<!-- BEGIN GENERATED: database-servers -->
+
+| Server | Oldest supported |
+|---|---|
+| MySQL, and servers that report a MySQL version | 8.0.21 |
+| MariaDB | 10.11 |
+
+<!-- END GENERATED: database-servers -->
+
+OWA is tested on MySQL 8.0 and MariaDB 10.11. A MySQL-compatible server that reports a MySQL version, such as Percona Server or Aurora MySQL 3, is held to the MySQL floor.
+
+The floors come from features the code uses:
 
 | Feature | Used for | MySQL |
 |---|---|---|
@@ -72,22 +114,15 @@ These floors come from features the code uses:
 | `CAST(… AS DOUBLE)` | Numeric custom-dimension values | 8.0.17 |
 | `JSON_VALUE` | Custom dimensions in the cube build | 8.0.21 |
 
-MariaDB had these earlier. 10.11 is its oldest long-term release still
-supported.
+MariaDB has all three in 10.11, its oldest long-term release still supported.
 
-The version is checked before anything is written: by the install wizard's
-database step, by schema installation, and before any update runs. On an older
-server the install or upgrade stops with a message naming the version it found.
-**Upgrade the database server before upgrading OWA.**
+The version is checked before anything is written: by the install wizard's database step, by schema installation, and before the schema updates run. On an older server the install or upgrade stops with a message naming the version it found. **Upgrade the database server before upgrading OWA.**
 
 ### SQL mode
 
-OWA sets its own session `sql_mode` on connect, so the server's configured mode
-does not need changing. It defaults to `STRICT_ALL_TABLES`: the database refuses
-a value that does not fit rather than silently trimming or coercing it.
+OWA sets its own session `sql_mode` on connect, so the server's configured mode does not need changing. It defaults to `STRICT_ALL_TABLES`: the database refuses a value that does not fit rather than trimming or coercing it.
 
-If a third-party module starts reporting rejected writes, you can restore the old
-permissive behaviour while you deal with it:
+If a third-party module starts reporting rejected writes, you can set the permissive mode while you deal with it:
 
 ```php
 define( 'OWA_DB_SQL_MODE', '' );
@@ -95,66 +130,48 @@ define( 'OWA_DB_SQL_MODE', '' );
 
 ### Row format
 
-OWA creates its tables with `ROW_FORMAT=DYNAMIC`, stated in the `CREATE TABLE`
-rather than taken from the server's `innodb_default_row_format`. The reporting
-cube has many long text columns, and under `COMPACT` or `REDUNDANT` the server
-refuses to create it. Nothing needs configuring.
+OWA creates its tables with `ROW_FORMAT=DYNAMIC`, stated in each `CREATE TABLE` rather than taken from the server's `innodb_default_row_format`. The reporting cube has many long text columns, and under `COMPACT` or `REDUNDANT` the server refuses to create it. Nothing needs configuring.
 
 ### Partitioning
 
-The event tables and reporting cubes are partitioned by date. This needs no
-configuration. A `rotate-partitions` job keeps partitions ahead of the calendar;
-see [[Scheduled Jobs|v2-Scheduled-Jobs]].
+The event tables and reporting cubes are partitioned by date. This needs no configuration. The `rotate-partitions` job keeps partitions ahead of the calendar; see [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 ### Disk space
 
-2.0 stores every event twice, once in the raw event table and again in its
-Property's reporting cube, so it needs **about twice the space per event** that
-1.x did. An upgrade from 1.x holds 1.x's tables as well until you drop them:
-have about three times the size of 1.x's tracking tables free before starting. See
-[[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how
-to estimate yours.
+2.0 stores every event twice: once in the raw event table and again in its Property's reporting cube. It needs **about twice the space per event** that 1.x did. An upgrade from 1.x keeps 1.x's tables as well until you drop them, so have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
 
-## Scheduled Jobs
+## Scheduled jobs
 
-OWA needs **one cron entry** and the ability to run PHP from a command shell.
+OWA needs **one cron entry** and the ability to run PHP from a shell:
 
 ```
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-**In 2.0 this is not optional.** Reports read a reporting cube that only the
-scheduler builds, so without the cron entry an installation collects data and
-shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+**The cron entry is required.** Reports read a reporting cube that only the scheduler builds, so without it an installation collects data and shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
-Upgrading from 1.x and some maintenance commands also run only from the command
-line.
+The upgrade from 1.x and several maintenance commands run only from the command line. See [[Command Line Interface|v2-Command-Line-Interface]].
 
 ## File system
 
 The user PHP runs as needs to write:
 
-- the log and cache directories (checked by the installer), and
-- `public/tracker/`, where Profiles' tracking bundles are published. Bundles are
-  written by web requests (saving a Profile) and by the scheduler, so both users
-  need write access if they differ.
+- `owa-data/logs/` and `owa-data/caches/`, which the install wizard checks
+- `public/tracker/`, where Profiles' tracking bundles are published
 
-## Web Browsers
+Bundles are written by web requests, such as saving a Profile's tag settings, and by the scheduler. When the web server and cron run as different users, both need write access.
 
-**All modern web browsers** are supported, including Safari, Firefox, Chrome and
-Edge. The tracker is untranspiled modern JavaScript and does not run in Internet
-Explorer.
+## Web browsers
 
-## Development Requirements
+The tracker runs in **all modern browsers**, including Safari, Firefox, Chrome and Edge. It is modern JavaScript and does not run in Internet Explorer.
 
-These are only needed if you plan to install OWA from a Git checkout rather than a
-release package.
+## Installing from a Git checkout
 
-### Composer
+A release package ships `vendor/` and the built JavaScript and CSS. A Git checkout needs both built, in the installation directory:
 
-OWA uses Composer to manage PHP package dependencies.
+| Tool | Version | Command |
+|---|---|---|
+| Composer | 2 | `composer install` |
+| Node.js and npm | Node.js 20 | `npm install`, then `npm run build` |
 
-### npm / webpack
-
-npm and webpack (5 or later) are used to build OWA's JavaScript, including the
-tracker. A release package ships the built files.
+`npm run build` runs webpack 5 and builds the tracker and the assets of the admin and report screens.

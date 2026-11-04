@@ -1,8 +1,278 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Reports|Reports]].
 
-The reports OWA ships, in the order the report navigation shows them. Most are defined as JSON (see [[Report Definitions]]); two are rendered by their own controller.
+This page covers how to find and read a report, how to change what it shows, how to build your own reports and funnels, the capabilities each role has, and every report OWA ships.
 
-A report needs a Profile selected, and shows nothing until the Property's reporting cube exists. See [[Reporting Cubes|v2-Reporting-Cubes]].
+A report is always of one **Property**, and covers every Observation Profile in it. To see one Profile on its own, group or filter by the **Profile ID** or **Profile Name** dimension (see [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]).
+
+Reports read the Property's reporting cube, which the scheduler builds. Until the first build, a report shows a notice in place of its data, with links to the Property's **Observation Profiles** and, if you have `edit_modules`, its **Reporting Cube status**. See [[Reporting Cubes|v2-Reporting-Cubes]].
+
+## Opening a report
+
+Choose a report from the navigation, or open its URL:
+
+```
+index.php?owa_do=base.report&owa_reportId=pages&owa_propertyId=<property id>
+```
+
+| Parameter | What it does |
+|---|---|
+| `owa_reportId` | The report's id, from the [tables below](#reports-owa-ships). A custom report's id is `custom-` followed by its number. |
+| `owa_propertyId` | The Property. Without one, OWA opens the Property you last reported on, if you can still see it, or else the first one you can see. |
+| `owa_siteId` | A Profile's tracking id. Opens the Property that Profile belongs to. |
+| `owa_period` | A predefined period, such as `last_thirty_days`. See [Choosing the date range](#choosing-the-date-range). |
+| `owa_startDate`, `owa_endDate` | A date range, each as `YYYYMMDD`. Give both or neither. |
+
+A period that is not on the list is refused with an error. It is not replaced by the default.
+
+To open a report you need the `view_reports` capability on a Profile of the Property. The **Ecommerce** reports also need `view_reports_ecommerce`.
+
+## The navigation
+
+The navigation has two parts:
+
+- **The rail** down the left edge lists the sections: one per group of reports, then **Custom Reports**, then **Settings** at the foot.
+- **The column** beside the rail lists the reports in the current section. **Overview** opens the section's own report. **Dashboard**, **Realtime** and **Goals** are single reports and have no column.
+
+Hover over another section in the rail to see its reports without leaving the page. The chevron at the top of the column hides it, and your browser remembers the choice.
+
+On a narrow screen the navigation and the Property chooser move into a menu that opens from the menu button in the header.
+
+## Choosing the Property
+
+The Property chooser is in the header, beside the logo. It shows the Organization, the current Property and its domain. Open it to see two columns:
+
+| Column | What it lists |
+|---|---|
+| **Organization** | The Organization, with an **edit** link if you have `edit_settings`. |
+| **Properties** | Every Property you can see, each with an **edit** link if you have `edit_sites`. **add new** creates a Property. |
+
+Choosing a Property opens its **Dashboard**.
+
+## Choosing the date range
+
+The date range control is at the right of the report's title. Open it and choose a period in one of two ways:
+
+- Pick a **Start** and **End** date on the calendars, or type them as `mm-dd-yyyy`, then select **Change Date Range**.
+- Choose one of the **Predefined Periods**. The report reloads at once.
+
+<!-- BEGIN GENERATED: report-periods -->
+
+| Predefined period | `owa_period` | Covers |
+|---|---|---|
+| Today | `today` | Today |
+| Yesterday | `yesterday` | Yesterday |
+| This Week | `this_week` | Sunday to Saturday of the current week |
+| This Month | `this_month` | The current calendar month |
+| This Year | `this_year` | The current calendar year |
+| Last Week | `last_week` | Sunday to Saturday of the previous week |
+| Last Month | `last_month` | The previous calendar month |
+| Last Year | `last_year` | The previous calendar year |
+| Last Seven Days | `last_seven_days` | Today and the six days before it |
+| Last Thirty Days | `last_thirty_days` | Today and the 29 days before it |
+| Same Day Last Week | `same_day_last_week` | The day seven days ago |
+| Same Week Last Year | `same_week_last_year` | The dates of the current week, one year earlier |
+| Same Month Last Year | `same_month_last_year` | The current month, one year earlier |
+
+<!-- END GENERATED: report-periods -->
+
+Days are calendar days in the installation's configured timezone (the `timezone` setting). A report opened with no period shows the `default_reporting_period` setting, which is `last_seven_days` unless you change it. See [[Settings|v2-Settings]].
+
+When the range is a single day, trend charts are drawn by hour.
+
+### "Data as of"
+
+When the range includes today or yesterday, the header shows **Data as of** and the time the cube was last built. Those are the days a scheduled build still rewrites. The line also warns when the scheduled build is not running or the last build stopped on this Property's cube. If you have `edit_modules`, the warning links to the details. See [[Reporting Cubes|v2-Reporting-Cubes]].
+
+## Reading a report
+
+### Overview reports
+
+**Dashboard** and the **Overview** of **Traffic**, **Visitors**, **Content** and **Ecommerce** are made of cards:
+
+- A **trend** across the top: the period's totals for a few metrics, with a chart of one of them.
+- **Table cards**: one metric by one dimension, ten rows, each with a bar against the largest row.
+- **Share charts**: each value of one dimension as its share of one metric. The five largest get a row each, and the rest are summed into **Other**.
+
+A card that summarizes another report has a **View Full Report** link beside its title.
+
+![The Dashboard: the rail, the Property chooser, the date range, the trend card and the cards below it](images/v2/reports-dashboard.png)
+
+### Detail reports
+
+Most other reports show a trend chart with a box per metric under it, then a full-width table.
+
+A report without fixed metrics ("The Property's metric sets" in the tables below) has a tab for each way the Property can be measured:
+
+<!-- BEGIN GENERATED: report-metric-sets -->
+
+| Tab | Shown when | Metrics |
+|---|---|---|
+| **Site Usage** | Always | Sessions, Engagement Rate, Pages Per Session, Average Engagement Time Per Session, Total Users |
+| **Conversions** | The Property has an active goal event | Sessions, Goal Conversions, Goal Conversion Rate Per Session |
+| **e-commerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
+
+<!-- END GENERATED: report-metric-sets -->
+
+### The table
+
+A full-width table is an explorer. Your changes apply to the table on the page and are not saved. Reloading the page or changing the date range returns it to the report's own grouping.
+
+| To | Do this |
+|---|---|
+| Sort | Select a column heading. A metric sorts largest first and a dimension A to Z. Select it again to reverse. |
+| Group by another dimension | Select the first dimension's heading and choose from **Change dimension**. Type in **Search dimensions** to narrow the list. The same panel has **Sort A to Z** and **Sort Z to A**. |
+| Add a second dimension | Select **+** beside the last dimension heading. Select **×** on the second heading to remove it. |
+| Filter the rows | Select **Filter**, choose a **Field**, a **Condition** and a **Value**, then select **Add filter**. |
+| Remove a filter | Select **×** on its chip. |
+| Page through | Use **Rows per page**, **Go to**, and the arrows beside the row count. |
+
+<!-- BEGIN GENERATED: report-table-limits -->
+
+| Control | Offers |
+|---|---|
+| **Rows per page** | 10, 25, 50 or 100 |
+| Dimension pickers in the headings | On a table grouped by up to 2 dimensions |
+
+<!-- END GENERATED: report-table-limits -->
+
+A table that groups by more dimensions than the headings offer, such as **Latest Visits**, has plain headings.
+
+The filter conditions depend on the field:
+
+<!-- BEGIN GENERATED: report-table-conditions -->
+
+| Field | Conditions |
+|---|---|
+| A dimension | **Contains**, **Exactly matches**, **Doesn't match**, **Has a value**, **Is not set** |
+| A metric | **Greater than**, **Less than**, **Equals** |
+
+<!-- END GENERATED: report-table-conditions -->
+
+A row must match every filter. A value cannot contain a comma.
+
+The first row is the **Total** for the period. For a metric that adds up, such as Sessions or Page Views, each row also shows its share of the total.
+
+In some tables a row's value links to a report about it. On **Entry Pages** and **Exit Pages**, a page opens **Page Detail** for that page.
+
+![The Pages report table with the Change dimension panel open](images/v2/reports-table-explorer.png)
+
+### Row actions
+
+Some tables give each row an **Actions** menu beside its first value. An action with a first dimension is offered only while the table is grouped first by that dimension.
+
+<!-- BEGIN GENERATED: report-row-actions -->
+
+| Action | Opens | Needs first dimension | Offered on |
+|---|---|---|---|
+| **Heatmap** (`heatmap`) | The page itself, in a new window, with its clicks drawn over it. | `pagePathPlusQuery` | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Element clicks** (`clicks`) | Dom Clicks for the page's path: clicks by element id and tag. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Previous and next pages** (`paths`) | Page Detail for the page's path: its page views and sessions, and the pages viewed before and after it. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Recordings** (`recordings`) | Recordings, filtered to the page's path. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages**. Needs the Domstream module |
+
+<!-- END GENERATED: report-row-actions -->
+
+### The heatmap
+
+**Heatmap** opens the page at its Profile's domain, with its path and query string, and draws the clicks recorded on that exact page in the report's date range. Each click is drawn on the element it landed on, at the point inside it. A click with no recorded element is drawn at its page position, and only when the window it was made in was as wide as yours.
+
+The page must carry the OWA tracking tag, because the tracker draws the overlay. The link holds a token that lets the page fetch its click data from OWA for a few minutes. Open the heatmap from the report each time rather than saving its address.
+
+## Custom reports
+
+**Custom Reports** in the rail lists the reports and funnels people have built. Its column has **All reports**, then up to ten of your favorites.
+
+A custom report shows the Property chosen in the Property chooser, for the date range in the header, like any other report.
+
+### The Custom Reports list
+
+| Control | What it does |
+|---|---|
+| **All**, **Just mine**, **Favorites** | Which reports to list. An administrator sees every report. Everyone else sees their own and the shared ones. |
+| Star | Adds the report to your favorites, or removes it. Favorites sort to the top and appear in the column. |
+| Column headings | Sort by **Report**, **Type**, **Created by** or **Last updated**. The default is newest first. |
+| **New** | Asks **What do you want to make?**: a **Report** or a **Funnel**. Shown if you have `edit_reports`. |
+
+A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason. Anyone who can view reports can open any custom report from its link, shared or not.
+
+On an open custom report, the star beside the title adds it to your favorites, and the pencil (**Edit report**, or **Edit visualization** on a funnel) opens the editor. Only the report's creator, or a user with `edit_users`, sees the pencil.
+
+### Building a report
+
+You need the `edit_reports` capability, which only the `admin` role has by default. See [Capabilities](#capabilities).
+
+1. Select **New**, then **Report**.
+2. Enter a **Report name**. Turn on **Shared in everyone's list** if everyone should see it in their list.
+3. Select **Add a widget** and choose a type.
+4. In **Widget settings**, choose the widget's **Metrics** and **Dimensions**. Optionally set its **Name**, **Width**, **Height**, **Sort** and **Filters**, the report each row opens (**Rows link to**), and a **Full report link** with its **Link text**.
+5. Select **Apply**. To move a widget in the **Layout**, drag it or use the arrow keys.
+6. Select **Save report**. It is available once the report has a widget.
+
+<!-- BEGIN GENERATED: report-widgets -->
+
+| Widget type | What it draws | Metrics | Dimensions | Width when added |
+|---|---|---|---|---|
+| **Table** (`grid`) | A full-width table. Several metrics and dimensions, and the reader can regroup and filter it. | Up to 4 | Up to 4 | Full, always |
+| **Table card** (`grid-card`) | A narrow table of one metric by one dimension. No controls; its rows can link to the report that details them. | 1 | 1 | Half |
+| **Share chart** (`pie`) | Each value of one dimension as its share of one metric, ranked, with the rest as Other. | 1 | 1 | Half |
+| **Trend chart** (`trend`) | One metric over time as a chart, with a box per metric under it. Always by date; a dimension added to it draws a line per value. | Up to 4 | Date, plus up to 1 more | Full |
+| **Trend card** (`trend-card`) | A half-width trend chart: its totals sit above the chart, it cannot be broken out by a dimension, and it names its own metrics. | Up to 4 | Date only | Half |
+| **Info boxes** (`metric-boxes`) | Totals for the period, one box per metric. | Up to 4 | None | Full |
+
+A report holds up to 10 widgets. Widths are **Third**, **Half**, **Two thirds** and **Full**; heights are **Short** and **Tall**.
+
+<!-- END GENERATED: report-widgets -->
+
+**Delete this report**, at the foot of the editor, deletes the report permanently.
+
+![The report editor with the Widget settings panel open on a trend chart](images/v2/reports-custom-report-editor.png)
+
+### Funnels
+
+A funnel counts how many people reached each step of a path, in order, and where they left. You need the `edit_reports` capability to build one.
+
+1. Select **New**, then **Funnel**.
+2. Enter a **Funnel name**.
+3. Under **Steps**, select **Add a step** for each step. A step is either **Page is** with a path such as `/basket`, or **Event is** with one of the Property's goal events. Drag a step to reorder it.
+4. Optionally add **Filters**. A filter applies to every step.
+5. Check the **Preview**, which counts the sessions that reached each step in the last 30 days.
+6. Select **Save funnel**.
+
+| Rule | Detail |
+|---|---|
+| Steps | One to ten |
+| A **Page is** step | Matches a page view of that exact path. A path with a query string also matches the query string. Enter a path, not a full URL. |
+| An **Event is** step | The goal event must test the page: its URL, its title or its type. A goal event that tests anything else is refused. |
+
+The funnel report draws a bar per step, scaled against the first step, with each step's count, conversion rate and drop-off. **Counting** switches between **Visitors**, which counts each visitor's whole history, and **Visits**, which counts within one visit.
+
+![The funnel builder with three steps and the Preview](images/v2/reports-funnel-builder.png)
+
+## Capabilities
+
+What a user may do follows from their role. These are the defaults; an install changes them with the `capabilities` setting in its config file. A capability that needs access to the Profile is held only on the Profiles the user has been given. An `admin` has access to every Profile.
+
+<!-- BEGIN GENERATED: capabilities -->
+
+| Capability | Roles that have it by default | Needs access to the Profile |
+|---|---|---|
+| `install_schema` | `admin`, `analyst`, `viewer`, `everyone` | No |
+| `view_site_list` | `admin`, `analyst`, `viewer` | No |
+| `view_reports` | `admin`, `analyst`, `viewer` | Yes |
+| `view_reports_ecommerce` | `admin`, `analyst` | Yes |
+| `edit_settings` | `admin` | No |
+| `edit_sites` | `admin` | Yes |
+| `edit_users` | `admin` | No |
+| `edit_modules` | `admin` | No |
+| `edit_reports` | `admin` | No |
+| `edit_own_email` | `admin` | No |
+
+<!-- END GENERATED: capabilities -->
+
+## Reports OWA ships
+
+The reports below are listed in the order the navigation shows them. Most are defined as JSON files in a module's `reports` directory. **Realtime** and **Recordings** are drawn by their own controllers. The JSON format is described on the 1.x [[Report Definitions]] page.
+
+"The Property's metric sets" means the report has the tabs described under [Detail reports](#detail-reports).
 
 > The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
 
@@ -12,55 +282,58 @@ A report needs a Profile selected, and shows nothing until the Property's report
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Dashboard | `dashboard` | The site's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `pagePath`, `newVsReturning`, `attributedChannel`, `sessionSource`, `ipAddress`, `hostName`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
+| Dashboard | `dashboard` | The Property's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `newVsReturning`, `attributedChannel`, `pagePathPlusQuery`, `sessionSource`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
 
 ### Realtime
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Realtime | `realtime` | Activity on the site in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | Rendered by `base.reportRealtime` | — | — |
+| Realtime | `realtime` | Activity on the Property in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | Rendered by `base.reportRealtime` | — | — |
 
 ### Traffic
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Traffic | `traffic` | Where sessions came from: channels, sources, campaigns, countries and landing pages. | `landingPageTitle`, `attributedChannel`, `attributedSource`, `attributedCampaign`, `sessionSource`, `country`, `attributedSourceMedium` | `sessions`, `totalUsers` | — |
-| Channels | `channels` | Sessions by the channel of their attributed source: Direct, Organic Search, Referral, Paid Search and the rest. | `attributedChannel` | The site's metric sets | — |
-| Search Terms | `keywords` | Sessions from organic search by the search terms that brought them. | `sessionSearchTerms` | The site's metric sets | `sessionChannel==Organic Search` |
+| Traffic | `traffic` | Where sessions came from: channels, campaigns, sources, referring sites and landing pages. | `landingPage`, `attributedChannel`, `attributedCampaign`, `attributedSourceMedium`, `sessionSource` | `sessions`, `totalUsers` | — |
+| Channels | `channels` | Sessions by the channel of their attributed source: Direct, Organic Search, Referral, Paid Search and the rest. | `attributedChannel` | The Property's metric sets | — |
+| Search Terms | `keywords` | Sessions from organic search by the search terms that brought them and the search engine. | `sessionSearchTerms`, `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
 | User Acquisition | `user-acquisition` | New and total users by the channel and source / medium that first acquired them. | `firstChannel`, `firstSourceMedium` | `newUsers`, `totalUsers`, `sessions` | — |
-| Search Engines | `search-engines` | Sessions from organic search, by search engine. | `sessionSource` | The site's metric sets | `sessionChannel==Organic Search` |
-| Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The site's metric sets | `sessionMedium==referral` |
-| Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign` | The site's metric sets | `attributedCampaign!=(not set)` |
-| Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The site's metric sets | `attributedAd!=(not set)` |
+| Search Engines | `search-engines` | Sessions from organic search, by search engine. | `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
+| Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The Property's metric sets | `sessionMedium==referral` |
+| Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign`, `attributedSourceMedium` | The Property's metric sets | `attributedCampaign!=(not set)`; `attributedCampaign!~^[(](direct\|organic\|ai-agent\|referral)[)]$` |
+| Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The Property's metric sets | `attributedAd!=(not set)` |
 | Model Comparison | `model-comparison` | Conversions, transactions and revenue credited to the channel that first acquired the user, beside the channel credited by the last touch in the attribution window. | `firstChannel`, `attributedChannel` | `goalConversions`, `transactions`, `transactionRevenue` | — |
-| Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to. | `attributedAd`, `landingPage` | The site's metric sets | — |
+| Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to. | `attributedAd`, `landingPage` | The Property's metric sets | — |
 
 ### Visitors
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Visitors | `visitors` | Users, new users and sessions, by browser, host and number of prior sessions. | `browserType`, `hostName`, `priorSessionCount` | `totalUsers`, `newUsers`, `sessions` | — |
-| Geo-location | `geolocation` | Sessions by the visitor's country. | `country`, `countryCode` | The site's metric sets | — |
-| Domains | `hosts` | Sessions by the host the pages were served from. | `hostName` | The site's metric sets | — |
-| Visitor Loyalty | `visitors-loyalty` | Sessions by how many sessions the visitor had before. | `priorSessionCount` | The site's metric sets | — |
-| Browser Types | `browsers` | Sessions by browser, without its version. | `browserType` | The site's metric sets | — |
-| Operating Systems | `os` | Sessions by operating system, without its version. | `osType` | The site's metric sets | — |
-| Latest Visits | `latest-visits` | Visits by the visitor's address, landing page, source / medium, location and number of prior sessions. | `ipAddress`, `landingPageLocation`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `pageViewsPerSession` | — |
+| Visitors | `visitors` | Users, new users and sessions, by new or returning, device, country, browser, operating system and number of prior sessions. | `newVsReturning`, `deviceType`, `priorSessionCount`, `country`, `browserType`, `osType` | `totalUsers`, `newUsers`, `sessions` | — |
+| Geo-location | `geolocation` | Sessions by the visitor's country. | `country` | The Property's metric sets | — |
+| Languages | `languages` | Sessions by the browser's language. | `language` | The Property's metric sets | — |
+| Visitor Loyalty | `visitors-loyalty` | Sessions by how many sessions the visitor had before. | `priorSessionCount` | The Property's metric sets | — |
+| Device Types | `devices` | Sessions by device type: desktop, mobile or tablet. | `deviceType` | The Property's metric sets | — |
+| Screen Resolutions | `screen-resolutions` | Sessions by screen resolution. | `screenResolution` | The Property's metric sets | — |
+| Browser Types | `browsers` | Sessions by browser, without its version. | `browserType` | The Property's metric sets | — |
+| Operating Systems | `os` | Sessions by operating system, without its version. | `osType` | The Property's metric sets | — |
+| Latest Visits | `latest-visits` | Visits by the visitor's address, landing page, source / medium, location and number of prior sessions. | `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `pageViewsPerSession` | — |
+| Events | `events` | Every event recorded on the Property by name, with its count and the sessions and users that raised it. | `eventName` | `eventCount`, `sessions`, `totalUsers` | — |
 
 ### Content
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Content | `content` | What was viewed: top pages, page titles, content groups, landing pages and clicked elements. | `pageTitle`, `contentGroup`, `landingPage`, `pagePath`, `domElementId` | `sessions`, `pageViews`, `pageViewsPerSession`, `exits`, `eventCount` | — |
-| Pages | `pages` | Page views and sessions by page path, query string, title and content group. | `pagePath`, `pageQuery`, `pageTitle`, `contentGroup` | `pageViews`, `sessions` | — |
+| Content | `content` | What was viewed: top pages, the elements clicked on them, and the pages sessions started and ended on. | `pagePathPlusQuery`, `domElementId`, `landingPage`, `pagePath` | `sessions`, `pageViews`, `pageViewsPerSession`, `eventCount`, `exits` | — |
+| Pages | `pages` | Page views and sessions by page: its path and query string. Each page leads to its heatmap, its element clicks, its recordings and the pages before and after it. | `pagePathPlusQuery` | `pageViews`, `sessions` | — |
 | Page Types | `page-types` | Sessions and page views by content group. | `contentGroup` | `sessions`, `pageViews` | — |
-| Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage`, `landingPageTitle` | `sessions`, `bounceRate`, `engagementRate` | — |
-| Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath`, `pageTitle` | `pageViews`, `exits`, `exitRate` | — |
+| Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage` | `sessions`, `bounceRate`, `engagementRate` | — |
+| Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath` | `pageViews`, `exits`, `exitRate` | — |
 | Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName==click` |
-| Scroll Depth | `scroll-depth` | How far down page views were scrolled, site-wide and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll` |
-| Site Search | `site-search` | What visitors searched this site for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
+| Scroll Depth | `scroll-depth` | How far down page views were scrolled, across the Property and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll` |
+| Site Search | `site-search` | What visitors searched the Property's sites for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
 | Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | Rendered by `domstream.reportDomstreams` | — | — |
-| Forms | `forms` | Forms started and submitted, site-wide and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
+| Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
 
 ### Ecommerce
 
@@ -68,17 +341,17 @@ Requires the `view_reports_ecommerce` capability.
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Ecommerce | `ecommerce` | Transactions, revenue and e-commerce conversion rate, by attributed source. | `attributedSource` | `sessions`, `transactions`, `transactionRevenue`, `ecommerceConversionRate`, `revenuePerSession`, `revenuePerTransaction` | — |
-| Revenue | `revenue` | Transaction revenue by day. | date | `transactionRevenue` | — |
+| Ecommerce | `ecommerce` | Transactions, revenue and e-commerce conversion rate, with revenue by channel, the top orders and revenue by attributed source. | `attributedChannel`, `transactionId`, `attributedSource` | `sessions`, `transactions`, `transactionRevenue`, `ecommerceConversionRate`, `revenuePerSession`, `revenuePerTransaction` | — |
+| Revenue | `revenue` | Transaction revenue by day, and by attributed channel. | `attributedChannel` | `transactionRevenue` | — |
 | Transactions | `transactions` | Each transaction by order id, with its revenue, tax, shipping and refunds. | `transactionId` | `sessions`, `transactions`, `transactionRevenue`, `taxRevenue`, `shippingRevenue`, `refunds`, `refundAmount`, `netRevenue`, `revenuePerSession`, `revenuePerTransaction`, `ecommerceConversionRate` | — |
-| Average Order Value | `avg-order-value` | Average revenue per transaction, by day. | date | `revenuePerTransaction` | — |
-| Conversion Rate | `ecommerce-conversion-rate` | The share of sessions with a transaction, by day. | date | `sessions`, `ecommerceConversionRate` | — |
+| Average Order Value | `avg-order-value` | Average revenue per transaction, by day, and by attributed channel. | `attributedChannel` | `revenuePerTransaction` | — |
+| Conversion Rate | `ecommerce-conversion-rate` | The share of sessions with a transaction, by day, and by attributed channel. | `attributedChannel` | `sessions`, `ecommerceConversionRate` | — |
 
 ### Goals
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Goals | `goals` | Goal conversions and the goal conversion rate per session, by day. | date | `sessions`, `goalConversions`, `goalConversionRatePerSession` | — |
+| Goals | `goals` | Goal conversions and the goal conversion rate per session, by day, and the conversions of each goal event by channel. | `eventName`, `attributedChannel` | `sessions`, `goalConversions`, `goalConversionRatePerSession`, `totalUsers` | — |
 
 ### Reached from other reports
 
@@ -86,9 +359,8 @@ These reports have no navigation entry. They open from a row or link in another 
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to | Linked from |
 |---|---|---|---|---|---|---|
-| Page Detail | `document` | Page views and sessions for one page over the period, with links to its heatmap and its element clicks. | date | `sessions`, `pageViews` | the `pagePath` URL parameter | `dashboard`, `entry-pages`, `exit-pages`, `pages` |
-| Dom Clicks | `dom-clicks` | Clicks on one page, by the id and tag of the element clicked. | `domElementId`, `domElementTag` | `eventCount` | `pagePath==` the `pagePath` URL parameter; `eventName==click` | `document` |
-| Events | `events` | Every event recorded on the site by name, with its count and the sessions and users that raised it. | `eventName` | `eventCount`, `sessions`, `totalUsers` | — | `dashboard` |
-| Sources | `sources` | Sessions by attributed source and medium. | `attributedSourceMedium` | The site's metric sets | — | `ecommerce`, `traffic` |
+| Page Detail | `document` | Page views and sessions for one page over the period, and the pages viewed before and after it. | `previousPagePath`, `nextPagePath` | `sessions`, `pageViews` | the `pagePath` URL parameter | `content`, `dashboard`, `entry-pages`, `exit-pages`, `pages` |
+| Dom Clicks | `dom-clicks` | Clicks on one page, by the id and tag of the element clicked. | `domElementId`, `domElementTag` | `eventCount` | `pagePath==` the `pagePath` URL parameter; `eventName==click` | `content`, `dashboard`, `pages` |
+| Sources | `sources` | Sessions by attributed source and medium. | `attributedSourceMedium` | The Property's metric sets | — | `ecommerce`, `traffic` |
 
 <!-- END GENERATED: reports -->

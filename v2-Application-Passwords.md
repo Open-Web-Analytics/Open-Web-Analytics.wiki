@@ -1,8 +1,8 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[REST API]].
 
-An application password lets a program call OWA's REST API as one of its users. Each user can have any number of them, each with a name, and revoke any one without affecting the others.
+An application password lets a script or another application call OWA's REST API as one of its users, without that user's login password. A user can have any number of them, each with a name, and revoke any one without affecting the others.
 
-The legacy API key still works exactly as it did in 1.x: one key per user, with every request signed using `OWA_AUTH_KEY`. See [[REST API]] for that scheme.
+The legacy API key works as it does in 1.x: one key per user, with every request signed using `OWA_AUTH_KEY`. See [[REST API]] for that scheme.
 
 | | Application password | Legacy API key |
 |---|---|---|
@@ -11,24 +11,40 @@ The legacy API key still works exactly as it did in 1.x: one key per user, with 
 | Needs `OWA_AUTH_KEY` on the client | No | Yes |
 | Access | Read only, or everything the user's role allows | Everything the user's role allows |
 | Revoked | One at a time, by the user, an admin or the CLI | Not revocable |
-| Stored | As an HMAC; OWA cannot show it again | In plain text |
+| Stored | As an HMAC; OWA cannot show it again | In plain text, shown on the user's edit screen |
 | Last use recorded | Date and IP address | No |
 | Works over plain HTTP | Not by default | Yes |
 
 ## Making one
 
-Under **My Preferences → Application Passwords**, give the password a name that says what will use it, choose its access, and select **Add Application Password**. Every role can make passwords for itself.
+1. Select **Settings**, then **Application passwords** under **My preferences**.
+2. Select **Add Application Password**.
+3. In the **Add an application password** dialog, enter a **Name** that says what will use it, and choose its **Access**.
+4. Select **Create**.
+5. Copy the password from the dialog, then select **Done**.
 
-| Access | Allows |
-|---|---|
-| Read only | `GET` and `HEAD` requests. The default. |
-| Read and write | Every request the user's role allows. |
+Every signed-in role can make passwords for itself.
 
-**The password is shown once**, on the page that answers the form. Copy it then: OWA keeps only an HMAC of it, so neither the user nor an admin can see it again. The page is sent with `Cache-Control: no-store`, and the password never appears in a URL. A lost password cannot be recovered; revoke it and make another.
+<!-- BEGIN GENERATED: app-password-access -->
+
+| Access | `scope=` | Allows |
+|---|---|---|
+| **Read only** | `read` | `GET` and `HEAD` requests |
+| **Read and write** | `full` | Every request the user's role allows |
+
+<!-- END GENERATED: app-password-access -->
+
+**Read only** is the default, in the dialog and in `app-password-create`.
+
+**The password is shown once**, in the dialog. OWA keeps only an HMAC of it, so neither the user nor an admin can see it again. A lost password cannot be recovered; revoke it and make another.
+
+The dialog creates the password through `base.myAppPasswordCreateAjax`, which accepts only a signed-in browser session. An application password or an API key cannot be used to make another password. The answer is sent with `Cache-Control: private, no-store`, and the password never appears in a URL.
+
+![The Add an application password dialog showing a new password and its Copy button](images/v2/app-passwords-dialog.png)
 
 A password has no expiry. It acts as its user with whatever role that user has at the moment of each request, so a role change applies to the next request.
 
-From the command line, [`app-password-create`](v2-Command-Line-Interface#app-password-create) makes one for any user and prints it to the terminal. It needs the `edit_users` capability. The password is not written to OWA's log; the log records only its id.
+From the command line, [`app-password-create`](v2-Command-Line-Interface#app-password-create) makes one for any user and prints it to the terminal. It needs the `edit_users` capability, and its access defaults to read only. OWA's log records only the password's id, never the password.
 
 ## Using one
 
@@ -50,7 +66,7 @@ With Basic auth, the user name must be the password's owner.
 
 Only the `Authorization` header is read. A password sent as `apiKey=`, `X-API-KEY` or any other parameter is not recognised. The next and previous page links in a paged result carry no credential; send the header again on each request.
 
-A password is accepted on REST API requests only. It does not sign in to the web interface or the command line.
+A password is accepted on REST API requests only. The admin and report screens accept only a signed-in session, and the command line runs without one.
 
 ### When a request is refused
 
@@ -67,7 +83,7 @@ A Basic auth header whose password is not shaped like an application password is
 
 ### HTTPS behind a proxy
 
-OWA counts a request as HTTPS when PHP sees `HTTPS=on`, or the proxy in front sends `X-Forwarded-Proto: https` or `X-Forwarded-Port: 443`. An install whose proxy terminates TLS and sends neither refuses every application password until the proxy is configured to send one.
+OWA counts a request as HTTPS when PHP sees `HTTPS=on` or `SERVER_PORT` 443, or the proxy in front sends `X-Forwarded-Proto: https` or `X-Forwarded-Port: 443`. An install whose proxy terminates TLS and sends none of these refuses every application password until the proxy is configured to send one.
 
 On a development install without TLS, turn off `app_passwords_require_https`.
 
@@ -81,7 +97,7 @@ Apache running PHP through PHP-FPM (`mod_proxy_fcgi`), FastCGI or CGI does not p
 </IfModule>
 ```
 
-That needs Apache to read `.htaccess` with `AllowOverride FileInfo`, which the `api/` rewrite rules in the same file need too. An install that does not use `.htaccess` (`AllowOverride None`) needs that line, or this one, in the server or virtual host configuration:
+That needs Apache to read `.htaccess`, with `AllowOverride AuthConfig FileInfo` or `All`; see [[Technical Requirements|v2-Technical-Requirements#web-server]]. An install that does not use `.htaccess` (`AllowOverride None`) needs that line, or this one, in the server or virtual host configuration:
 
 ```apache
 # Apache 2.4.13 or later
@@ -92,9 +108,9 @@ OWA reads the header from `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, o
 
 ## Seeing and revoking them
 
-The **My Preferences → Application Passwords** list shows each password's name, access, when it was made, when it was last used and from which IP address. **Revoke** deletes it, and anything using it gets a 401 on its next request.
+The **Application Passwords** screen lists each password's **Name**, **Access**, when it was **Created**, when it was **Last used** and **From** which IP address. **Revoke** asks for confirmation, then deletes the password. Anything using it gets a 401 on its next request.
 
-An admin with the `edit_users` capability sees the same list on that user's edit screen, with a **Revoke** button for each. An admin cannot make a password for another user, and never sees one.
+An admin with the `edit_users` capability sees the same list in the **Application Passwords** section of that user's edit screen (**Settings → Organization → Users**, then the user), with a **Revoke** button for each. An admin cannot make a password for another user on the web screens, and never sees one.
 
 From the command line: [`app-password-list`](v2-Command-Line-Interface#app-password-list) shows a user's passwords with their ids, and [`app-password-revoke`](v2-Command-Line-Interface#app-password-revoke) revokes one by id, or all of them with `--all`.
 
@@ -110,7 +126,7 @@ A password is 44 letters and digits. The first 12 are its id, which is not secre
 
 ## Settings
 
-Both are install-wide, under **Main Configuration → REST API**.
+Both are install-wide, under **REST API** on **Settings → Server configuration → General**.
 
 > The table below is generated from the code. To change it, change the code; an edit to a generated section is overwritten.
 

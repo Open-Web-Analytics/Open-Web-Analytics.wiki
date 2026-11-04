@@ -1,6 +1,56 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Metrics & Dimensions|Metrics-&-Dimensions]].
 
-Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Model|v2-Data-Model]]), so any metric can be broken down by any dimension. Custom dimensions are added per Property and are not listed here; see [[Custom Dimensions|v2-Custom-Dimensions]].
+A **metric** is a number a report measures, such as Sessions or Bounce Rate. A **dimension** is a value a report groups or filters by, such as Page Path or Channel.
+
+Every 2.0 metric and dimension reads the Property's reporting cube (see [[Data Model|v2-Data-Model]]), so you can break any metric down by any dimension. Custom dimensions are registered per Property and are not listed here. See [[Custom Dimensions|v2-Custom-Dimensions]].
+
+## Where you use them
+
+| Where | What you give |
+|---|---|
+| A report's table | Choose a dimension's **Label** from the heading's picker, or filter on a metric or dimension. See [[Reports\|v2-Reports]]. |
+| A custom report widget | Choose by **Label** in **Widget settings**. See [[Reports\|v2-Reports]]. |
+| A report definition or a REST API request | Give the **Name**: `metrics=sessions,bounceRate`, `dimensions=pagePath`, `sort=sessions-` (a trailing `-` sorts descending). |
+
+## Filtering by a dimension or a metric
+
+A filter, or **constraint**, is written `name` + operator + value. Separate several with commas; a row must match all of them.
+
+<!-- BEGIN GENERATED: constraint-operators -->
+
+| Operator | Meaning |
+|---|---|
+| `==` | is |
+| `!=` | is not |
+| `>=` | is at least |
+| `<=` | is at most |
+| `>` | is greater than |
+| `<` | is less than |
+| `=~` | matches the regular expression |
+| `!~` | does not match the regular expression |
+| `=@` | contains |
+| `!@` | does not contain |
+| `==(not set)` | is empty. A report definition's array form writes it as the operator `empty`. |
+| `!=(not set)` | is not empty. A report definition's array form writes it as the operator `notEmpty`. |
+
+<!-- END GENERATED: constraint-operators -->
+
+For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews>10`, `pagePath=~^/blog/`, `pageTitle=@pricing`.
+
+`(not set)` stands for an empty value, so `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`. A value cannot contain a comma.
+
+## Reading the tables
+
+The metrics are grouped as the report editor groups them. Each row gives:
+
+| Column | What it is |
+|---|---|
+| Name | What a report definition, a URL or the REST API uses |
+| Label | What the screens show |
+| Computed as | How the cube rows become the number |
+| Type | How the value is formatted |
+
+The dimensions are grouped by family, the groups the table's dimension picker shows. **Reads** is the cube column the dimension reads, or "computed" when it is derived from other columns at query time.
 
 > The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
 
@@ -27,9 +77,9 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 
 | Name | Label | Description | Computed as | Type |
 |---|---|---|---|---|
-| `goalConversionRatePerSession` | Goal Conversion Rate Per Session | The share of sessions that included a goal conversion. | `goalConversions` ÷ `sessions` | `percentage` |
-| `goalConversionRatePerUser` | Goal Conversion Rate Per User | The share of users who triggered a goal conversion. | `goalConversions` ÷ `totalUsers` | `percentage` |
-| `goalConversions` | Goal Conversions | The number of events that met a goal condition. | Count of events where `is_goal_event` = `1` | `integer` |
+| `goalConversionRatePerSession` | Goal Conversion Rate Per Session | Goal conversions divided by sessions. It counts conversions, not converting sessions, so it can exceed 100%. | `goalConversions` ÷ `sessions` | `percentage` |
+| `goalConversionRatePerUser` | Goal Conversion Rate Per User | Goal conversions divided by users. It counts conversions, not converting users, so it can exceed 100%. | `goalConversions` ÷ `totalUsers` | `percentage` |
+| `goalConversions` | Goal Conversions | The number of goal conversions. Each goal event an event meets is one conversion, so one event can convert on several goal events. | Count of events where `is_goal_event` = `1` | `integer` |
 
 ### Site Usage
 
@@ -40,7 +90,7 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `averageEngagementTimePerUser` | Average Engagement Time Per User | Average time accrued per user, in milliseconds. | `totalEngagementTime` ÷ `totalUsers` | `milliseconds` |
 | `bounceRate` | Bounce Rate | The share of sessions that were not engaged. | `bouncedSessions` ÷ `sessions` | `percentage` |
 | `bouncedSessions` | Bounced Sessions | Sessions that were not engaged. | Distinct `session_id` where `is_engaged_session` = `0` | `integer` |
-| `engagedSessions` | Engaged Sessions | Sessions that lasted ten seconds or more, had two or more page views, or met a goal. | Distinct `session_id` where `is_engaged_session` = `1` | `integer` |
+| `engagedSessions` | Engaged Sessions | Sessions with ten seconds or more of engagement time, two or more page views, or a goal conversion. | Distinct `session_id` where `is_engaged_session` = `1` | `integer` |
 | `engagedSessionsPerUser` | Engaged Sessions Per User | The average number of engaged sessions per user. | `engagedSessions` ÷ `totalUsers` | `decimal` |
 | `engagementRate` | Engagement Rate | The share of sessions that were engaged. | `engagedSessions` ÷ `sessions` | `percentage` |
 | `entrances` | Entrances | The number of sessions that began on a page view. Grouped by page, the number that began on each. | Count of events where `is_entrance` = `1` | `integer` |
@@ -59,7 +109,7 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `scrolledUsers` | Scrolled Users | The number of distinct users who scrolled a page. | Distinct `visitor_id` where `event_type` = `scroll` | `integer` |
 | `sessions` | Sessions | The number of sessions. | Distinct `session_id` | `integer` |
 | `sessionsPerUser` | Sessions Per User | The average number of sessions per user. | `sessions` ÷ `totalUsers` | `decimal` |
-| `totalEngagementTime` | Total Engagement Time | Time accrued on pages, in milliseconds. Includes final-page dwell, which 1.x cannot measure. | Sum of `engagement_msec` | `milliseconds` |
+| `totalEngagementTime` | Total Engagement Time | Time accrued on pages, in milliseconds, including time on the last page of a session. | Sum of `engagement_msec` | `milliseconds` |
 | `totalUsers` | Total Users | The number of distinct users. | Distinct `visitor_id` | `integer` |
 
 <!-- END GENERATED: metrics -->
@@ -78,19 +128,22 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | Name | Label | Description | Reads | Type |
 |---|---|---|---|---|
 | `contentGroup` | Content Group | The grouping the author assigned to the page. | `content_group` | `string` |
-| `fullPageUrl` | Full Page URL | The page's URL without its scheme -- host, path and query string. | computed | `string` |
+| `fullPageUrl` | Full Page URL | The page's URL without its scheme: host, path and query string. | computed | `string` |
 | `hostName` | Host Name | The host the page was served from. | `host` | `string` |
 | `landingPage` | Landing Page | The path of the session's first page. | `landing_page_path` | `string` |
 | `landingPageLocation` | Landing Page URL | The complete URL of the session's first page. | `landing_page_location` | `string` |
 | `landingPagePlusQuery` | Landing Page + Query String | The path of the session's first page with its query string. | computed | `string` |
 | `landingPageQuery` | Landing Page Query | The query string of the session's first page. | `landing_page_query` | `string` |
 | `landingPageTitle` | Landing Page Title | The title of the session's first page. | `landing_page_title` | `string` |
+| `nextPagePath` | Next Page Path | On a page view, the path of the page viewed after it in the session, or (exit) on the last. Empty on the newest page of a session that is still open. | `next_page_path` | `string` |
+| `pageDepth` | Page Depth | Which page of the session the event happened on: 1 for the landing page, 2 for the next, and so on. | `page_depth` | `integer` |
 | `pageLocation` | Page URL | The complete URL of the page, query string included. | `page_location` | `string` |
 | `pagePath` | Page Path | The path of the page, without its host or query string. | `page_path` | `string` |
 | `pagePathPlusQuery` | Page Path + Query String | The path of the page with its query string, as it would be typed. | computed | `string` |
 | `pageQuery` | Page Query | The query string of the page, without its leading question mark. | `page_query` | `string` |
 | `pageReferrer` | Page Referrer | The page the user arrived from. | `referer_url` | `string` |
 | `pageTitle` | Page Title | The title of the page as it was at the time of the event. | `page_title` | `string` |
+| `previousPagePath` | Previous Page Path | On a page view, the path of the page viewed before it in the session, or (entrance) on the first. | `previous_page_path` | `string` |
 
 ### Device
 
@@ -113,19 +166,23 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 
 | Name | Label | Description | Reads | Type |
 |---|---|---|---|---|
+| `anchorX` | Anchor X | How far across the clicked element the click landed, in thousandths of its width. | `anchor_x` | `integer` |
+| `anchorY` | Anchor Y | How far down the clicked element the click landed, in thousandths of its height. | `anchor_y` | `integer` |
 | `clickTarget` | Click Target | Where the click led. | `target_url` | `string` |
 | `clickX` | Click X | How far across the page the click landed, in pixels. | `click_x` | `integer` |
 | `clickY` | Click Y | How far down the page the click landed, in pixels. | `click_y` | `integer` |
 | `domElementId` | Element ID | The id attribute of the element that was clicked. | `element_id` | `string` |
 | `domElementTag` | Element Tag | The tag name of the element that was clicked. | `element_tag` | `string` |
-| `eventName` | Event Name | The name of the event -- page_view, click, session_start. | `event_type` | `string` |
-| `fileExtension` | File Extension | The extension of the downloaded file -- pdf, zip, csv. | `file_extension` | `string` |
+| `elementAnchor` | Element Anchor | The clicked element, as a hash of its place in the page. The heatmap finds the element by it. | `element_anchor` | `integer` |
+| `eventName` | Event Name | The name of the event, such as page_view, click or session_start. | `event_type` | `string` |
+| `fileExtension` | File Extension | The extension of the downloaded file, such as pdf, zip or csv. | `file_extension` | `string` |
 | `fileName` | File Name | The path of the downloaded file. | `file_name` | `string` |
-| `isGoalEvent` | Goal Event | Whether this event met a goal condition. | `is_goal_event` | `boolean` |
+| `isGoalEvent` | Goal Event | Whether this event is a goal event's conversion. | `is_goal_event` | `boolean` |
 | `isOutbound` | Outbound Click | Whether the click went to a host other than the page it was on. | `is_outbound` | `boolean` |
 | `linkDomain` | Link Domain | The host the click led to. | `target_host` | `string` |
 | `scrollDepth` | Scroll Depth | How far down the page the visitor scrolled: the deepest percentage threshold reached on the page view. | `scroll_depth` | `integer` |
 | `searchTerm` | Search Term | What the user searched this site for. | `search_term` | `string` |
+| `viewportWidth` | Viewport Width | The width of the browser window when the click happened, in pixels. | `page_width` | `integer` |
 
 ### Geography
 
@@ -140,23 +197,24 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 
 | Name | Label | Description | Reads | Type |
 |---|---|---|---|---|
-| `siteId` | Site ID | The Profile the event was collected for. | `site_id` | `string` |
+| `profileName` | Profile Name | The name of the Observation Profile the event was collected for, as it was when its day was last built. | `profile_name` | `string` |
+| `siteId` | Profile ID | The tracking id of the Observation Profile the event was collected for. Reports cover every Profile of a Property; this breaks them out. | `site_id` | `string` |
 
 ### Time
 
 | Name | Label | Description | Reads | Type |
 |---|---|---|---|---|
 | `date` | Date | The day the event was recorded, in the configured timezone. | `yyyymmdd` | `yyyymmdd` |
-| `dateHour` | Date + Hour | The day and hour together, as 2026092518 -- one value that sorts chronologically. | computed | `integer` |
+| `dateHour` | Date + Hour | The day and hour together, as 2026092518: one value that sorts chronologically. | computed | `yyyymmddhh` |
 | `day` | Day of Month | The day of the month, 1 to 31. | computed | `integer` |
 | `dayOfWeek` | Day of Week | The day of the week, 1 for Sunday through 7 for Saturday. | computed | `integer` |
 | `dayOfYear` | Day of Year | The day of the year, 1 to 366. | computed | `integer` |
-| `hour` | Hour | The hour of the day, 0 to 23, in the configured timezone. 1.x stored no hour at all. | computed | `integer` |
+| `hour` | Hour | The hour of the day, 0 to 23, in the configured timezone. | computed | `integer` |
 | `minute` | Minute | The minute of the hour, 0 to 59, in the configured timezone. | computed | `integer` |
 | `month` | Month | The month of the year, 1 to 12. | computed | `integer` |
 | `weekOfYear` | Week of Year | The ISO-8601 week of the year: weeks start on Monday and week 1 holds the first Thursday. | computed | `integer` |
 | `year` | Year | The year the event was recorded. | computed | `integer` |
-| `yearMonth` | Year / Month | The year and month together, as 202609 -- one value that sorts chronologically. | computed | `yyyymm` |
+| `yearMonth` | Year / Month | The year and month together, as 202609: one value that sorts chronologically. | computed | `yyyymm` |
 
 ### Traffic source
 
@@ -178,10 +236,10 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 | `referrerHost` | Referring Site | The host the user arrived from, as observed. Empty when it was one of the site's own pages. | `referer_host` | `string` |
 | `sessionAd` | Ad | The ad this session was tagged with. | `ad` | `string` |
 | `sessionCampaign` | Campaign | The campaign this session was tagged with. An untagged session is (direct), (organic), (referral) or (ai-agent), after its medium; a tagged one without a campaign is (not set). | `campaign` | `string` |
-| `sessionChannel` | Channel | What kind of traffic this session was -- Direct, Organic Search, Organic Social, Referral, Email, Paid Search, AI Agent and the rest -- from the channel rules in conf/channels.php. | `channel` | `string` |
+| `sessionChannel` | Channel | What kind of traffic this session was, from the channel rules in conf/channels.php: Direct, Organic Search, Organic Social, Referral, Email, Paid Search, AI Agent and the rest. | `channel` | `string` |
 | `sessionMedium` | Medium | How this session arrived: the tagged medium, else organic, referral, ai-agent or (none) for a direct visit. | `medium` | `string` |
 | `sessionSearchTerms` | Search Terms | The terms the user searched for before this session. | `search_terms` | `string` |
-| `sessionSource` | Source | Where this session came from -- the tag if there was one, otherwise the referring host without a leading www. | `source` | `string` |
+| `sessionSource` | Source | Where this session came from: the tag if there was one, otherwise the referring host without a leading www. | `source` | `string` |
 | `sessionSourceMedium` | Source / Medium | Where this session came from and how it arrived, as one value. | computed | `string` |
 | `taggedCampaign` | Tagged Campaign | The campaign named by the landing URL, as collected. | `tagged_campaign` | `string` |
 | `taggedMedium` | Tagged Medium | The medium named by the landing URL, as collected. | `tagged_medium` | `string` |
@@ -191,7 +249,7 @@ Every 2.0 metric and dimension reads a Property's reporting cube (see [[Data Mod
 
 | Name | Label | Description | Reads | Type |
 |---|---|---|---|---|
-| `isEngagedSession` | Engaged Session | Whether the session was engaged: ten seconds, two page views, or a goal. | `is_engaged_session` | `boolean` |
+| `isEngagedSession` | Engaged Session | Whether the session was engaged: ten seconds or more of engagement time, two or more page views, or a goal conversion. | `is_engaged_session` | `boolean` |
 | `sessionId` | Session ID | The identifier of the session the event belongs to. | `session_id` | `string` |
 
 ### Visitor

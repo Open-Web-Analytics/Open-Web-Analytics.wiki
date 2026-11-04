@@ -1,6 +1,28 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Command Line Interface (CLI)|Command-Line-Interface-(CLI)]].
 
-OWA's administration commands. Run them as the user that owns the installation's files. A command that requires a capability refuses unless the CLI user has it.
+`cli.php` runs OWA's administration commands from a shell. Run it as the user that owns the installation's files, so that what a command writes stays writable by the web server and the scheduler.
+
+## How a command runs
+
+- **Only from a shell.** Requested over HTTP, `cli.php` answers 404.
+- **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which happens only if the `capabilities` setting has been changed.
+- **Not while schema updates are pending.** Every command except `update` and `install` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=update` has run.
+- **Not when the endpoint is off.** `cli.php` does nothing when `disableAllEndpoints` is true or `disabledEndpoints` lists `cli.php`. See [[Settings|v2-Settings]].
+
+An argument is written `name=value` or `--name=value`. A switch is written `--name`.
+
+## Commands you will use most
+
+| Task | Command |
+|---|---|
+| The cron entry: run the scheduled jobs that are due | `php cli.php cmd=schedule-run`, every minute |
+| Apply schema updates after deploying new code | `php cli.php cmd=update` |
+| Check the whole installation | `php cli.php cmd=instance-info` |
+| Find out why a scheduled job is behind | `php cli.php cmd=schedule-status` |
+| Rebuild reports for a range of days | `php cli.php cmd=cube-rebuild from=<yyyymmdd>` |
+| Make an application password for a script | `php cli.php cmd=app-password-create user=<user id> name=<name>` |
+
+## Command reference
 
 > The reference below is generated from the code. To change it, change the code; an edit to a generated section is overwritten.
 
@@ -21,7 +43,7 @@ A switch can also be written `switch=1`.
 - [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
 - [`change-password`](#change-password) — Sets a user's password.
 - [`cube-rebuild`](#cube-rebuild) — Rebuilds the reporting cubes from the raw event table, one partition at a time.
-- [`custom-dimension-apply`](#custom-dimension-apply) — Adds the columns of newly registered custom dimensions to the reporting cubes, and drops those of deregistered ones.
+- [`custom-dimension-apply`](#custom-dimension-apply) — Adds the columns of newly registered custom dimensions to the reporting cubes.
 - [`custom-dimension-deregister`](#custom-dimension-deregister) — Removes a custom dimension from a Property, and drops its cube column with the values in it.
 - [`custom-dimension-list`](#custom-dimension-list) — Lists registered custom dimensions and how many more each Property has room for.
 - [`custom-dimension-register`](#custom-dimension-register) — Registers a collected key as a custom dimension, adding a column to the Property's reporting cube.
@@ -90,7 +112,7 @@ Requires the `edit_users` capability.
 |---|---|
 | `user=<user id>` | Required. The user the password authenticates as. |
 | `name=<name>` | Required. What will use it, so it can be told apart from the user's others. |
-| `scope=read\|full` | read allows GET requests only; full allows everything the user's role can do. Defaults to read. |
+| `scope=read\|full` | read allows GET and HEAD requests only; full allows everything the user's role can do. Defaults to read. |
 
 ### app-password-list
 
@@ -133,22 +155,22 @@ Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
-| `from=<yyyymmdd>` | First date to rebuild. Defaults to yesterday. |
-| `to=<yyyymmdd>` | Last date to rebuild. Defaults to today. |
-| `days=<n>` | The last n days, today included. Instead of from= and to=. |
-| `property=<id>` | Rebuild only this Property's cube. |
-| `--dry-run` | Print the statements a build would run, and run nothing. |
-| `steps=1` | Print per-step timings and counts. |
+| `from=<yyyymmdd>` | First date to rebuild. With no to=, the range runs through today. With no dates at all, the range is yesterday and today, and a cube that is behind is caught up from its oldest unsettled partition. |
+| `to=<yyyymmdd>` | Last date to rebuild, inclusive. With no from=, the range starts today. |
+| `days=<n>` | The last n days, today included. n must be 1 or more. Ignored when from= or to= is given. |
+| `property=<id>` | Rebuild only this Property's cube, whether or not it has collected anything in the range. |
+| `--dry-run` | Print each partition's build statement, and change nothing. Says whether a missing cube would be created. |
+| `steps=1` | After each partition, print the time and row count of every build step. |
 
 ### custom-dimension-apply
 
-Adds the columns of newly registered custom dimensions to the reporting cubes, and drops those of deregistered ones. Runs on the scheduler as apply-custom-dimensions.
+Adds the columns of newly registered custom dimensions to the reporting cubes. Runs on the scheduler as apply-custom-dimensions.
 
 Requires the `edit_modules` capability.
 
 | Argument | Description |
 |---|---|
-| `property=<id>` | Apply only this Property's. Defaults to every cube with something pending. |
+| `property=<id>` | Bring only this Property's cube into line with its registrations, dropping the columns of removed dimensions as well as adding new ones. Without it, only cubes with a registration pending or failed are changed, so a cube whose only change is a removal waits for its next build. |
 
 ### custom-dimension-deregister
 

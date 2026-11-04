@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Javascript Tracker|Javascript-Tracker]].
 
-The tracker is loaded by a Profile's tracking tag (see [[Tracking Tag|v2-Tracking-Tag]]). A tag talks to it through the command queue:
+The tracker is the JavaScript that runs on your pages and sends events to OWA. A Profile's tracking tag loads it (see [[Tracking Tag|v2-Tracking-Tag]]). You talk to it through the command queue, `owa_cmds`:
 
 ```javascript
 owa_cmds.push(['trackPageView']);
@@ -9,7 +9,45 @@ owa_cmds.push(['setOption', 'scrollThresholds', [25, 50, 75, 100]]);
 
 A command pushed before the tracker has loaded runs once it has, in the order it was pushed.
 
-> The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
+## Features the tracker starts
+
+Once the commands queued before it loaded have run, the tracker starts each feature named in its `features` option. A feature the page already started is not started a second time.
+
+| Tag | Features started |
+|---|---|
+| A Profile's bundle tag | The features the Profile's tag settings turn on |
+| A [classic tag](v2-Tracking-Tag#the-classic-tag) | The features the Profile had on when the tag was copied |
+| A hand-written tag or a tag from 1.x | The default list, marked **yes** below |
+
+Each feature, the Profile tag setting that turns it on, and whether it is in the default list:
+
+<!-- BEGIN GENERATED: tracker-features -->
+
+| Setting | Command | Status label | In the default `features` list |
+|---|---|---|---|
+| **Track Page Views** (`tracker_page_views`) | `trackPageView` | Page views | — |
+| **Track Clicks** (`tracker_clicks`) | `trackClicks` | Clicks | yes |
+| **Track Forms** (`tracker_forms`) | `trackForms` | Forms | yes |
+| **Track Scroll Depth** (`tracker_scroll`) | `trackScroll` | Scroll depth | yes |
+| **Track Site Search** (`tracker_site_search`) | `trackSiteSearch` | Site search | yes |
+| **Track JavaScript Errors** (`tracker_exceptions`) | `trackExceptions` | JavaScript errors | yes |
+| **Track Route Changes** (`tracker_route_changes`) | `trackRouteChanges` | Route changes | no |
+| **Record Page Interactions** (`record`, Domstream module) | `trackDomStream` | Page interaction recording | no |
+
+A row marked — in the last column is a hit the tag queues, not a feature the tracker starts.
+
+<!-- END GENERATED: tracker-features -->
+
+Route changes are not in the default list because a single-page app that sends its own page view per route would count each route twice with `trackRouteChanges` on.
+
+Page views are not a feature. Send them with `trackPageView`, which the bundle and classic tags queue for you.
+
+To turn one feature off on a page, set `disabledFeatures`. To replace the list, set `features`. Queue either before the tag:
+
+```javascript
+owa_cmds.push(['setOption', 'disabledFeatures', ['trackScroll']]);
+owa_cmds.push(['setOption', 'features', ['trackClicks', 'trackForms']]);
+```
 
 ## Browsers that are not tracked
 
@@ -21,17 +59,17 @@ The tracker runs no command and sends nothing when the browser reports one of th
 | Global Privacy Control | `navigator.globalPrivacyControl` is `true` | the option `honorPrivacySignals` set to `false` |
 | Automation | `navigator.webdriver` is `true` | `window.owa_track_automated_browsers = true`, set before the tracker loads |
 
-The decision is made in the browser when the tracker loads, before any queued command runs, so a refused browser sends no request and the server never sees it.
+The decision is made in the browser when the tracker loads, before any queued command runs, so a refused browser sends no event and the server never sees it.
 
-`honorPrivacySignals` is read from the queue at that point, so it has to be queued in the tag, before or after the other commands; setting it on a tracker that is already running changes nothing. It works the same in a Profile's bundle and in a [classic tag](v2-Tracking-Tag#the-classic-tag):
+The tracker reads `honorPrivacySignals` from the queue at that point. Queue it in the tag, before or after the other commands. Setting it on a tracker that is already running changes nothing. It works the same under a Profile's bundle tag and a [classic tag](v2-Tracking-Tag#the-classic-tag):
 
 ```javascript
 owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
 ```
 
-It does not admit automated browsers. `owa_track_automated_browsers` is for automating your own site, such as end-to-end tests or synthetic monitoring; a refused automated browser writes one line to the console naming it.
+`honorPrivacySignals` does not admit automated browsers. `owa_track_automated_browsers` is for automating your own site, such as end-to-end tests or synthetic monitoring. A refused automated browser writes one line to the console that names the cause.
 
-Global Privacy Control is honoured from 2.0. 1.x honours only Do Not Track, with no way to turn it off.
+Upgrading from 1.x: 1.x honours only Do Not Track, with no way to turn it off. 2.0 also honours Global Privacy Control.
 
 ## Commands
 
@@ -49,7 +87,7 @@ Global Privacy Control is honoured from 2.0. 1.x honours only Do Not Track, with
 | [`restart`](#restart) | Resume sending after pause(). |
 | [`setApiEndpoint`](#setapiendpoint) | The URL of the install's REST API, used by the overlays that draw report data on the page. |
 | [`setConsentState`](#setconsentstate) | Record what the page's consent state is at this moment. |
-| [`setContentGroup`](#setcontentgroup) | An author-assigned grouping of pages -- section, template, topic. |
+| [`setContentGroup`](#setcontentgroup) | Set the content group of the page's events: an author-assigned grouping such as a section, template or topic. |
 | [`setCookieDomain`](#setcookiedomain) | The domain OWA's cookies are set on. |
 | [`setCurrency`](#setcurrency) | The currency revenue is denominated in, as an ISO 4217 code. |
 | [`setDebug`](#setdebug) | Log what the tracker does to the browser console. |
@@ -62,7 +100,7 @@ Global Privacy Control is honoured from 2.0. 1.x honours only Do Not Track, with
 | [`setPageType`](#setpagetype) | A type for this page, such as `article` or `product`. |
 | [`setSearchQueryParams`](#setsearchqueryparams) | Which query parameters carry a site-search term. |
 | [`setSiteId`](#setsiteid) | The site (Profile) id every event is sent for. |
-| [`setTrackUrlFragments`](#settrackurlfragments) | Make the fragment part of the URL again. |
+| [`setTrackUrlFragments`](#settrackurlfragments) | Keep the #fragment as part of the page's URL. Route changes are then compared with the fragment too. |
 | [`setUserId`](#setuserid) | The site's own id for a logged-in person. |
 | [`setUserProperty`](#setuserproperty) | A custom value describing the visitor. |
 | [`shareStateByLink`](#sharestatebylink) | Navigate to a URL on another domain, carrying this visitor's state on it so the OWA tracker there continues the same visitor and session. |
@@ -198,7 +236,7 @@ Record what the page's consent state is at this moment.
 setContentGroup( value )
 ```
 
-An author-assigned grouping of pages -- section, template, topic.
+Set the content group of the page's events: an author-assigned grouping such as a section, template or topic.
 
 - `value` (string)
 
@@ -334,7 +372,7 @@ The site (Profile) id every event is sent for.
 setTrackUrlFragments( value )
 ```
 
-Make the fragment part of the URL again.
+Keep the #fragment as part of the page's URL. Route changes are then compared with the fragment too.
 
 - `value` (boolean)
 
@@ -382,7 +420,7 @@ Submit a form to another domain, carrying this visitor's state in its action URL
 ### trackClicks
 
 ```js
-trackClicks( handler )
+trackClicks()
 ```
 
 Send a `click` event for each click on the page, and classify clicks on links to other sites and on downloads.
@@ -549,7 +587,7 @@ These still work.
 
 ## Options
 
-Set with `owa_cmds.push(['setOption', '<name>', <value>])`.
+Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 
 <!-- BEGIN GENERATED: tracker-options -->
 
@@ -563,7 +601,7 @@ Set with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | `domstreamMaxSamples` | `200` | Samples per chunk. A chunk is sent early when it reaches this. Provided by the Domstream module. |
 | `domstreamMoveInterval` | `100` | Minimum milliseconds between two pointer samples. Provided by the Domstream module. |
 | `domstreamSampleRate` | `100` | Percent of page loads recorded, 0-100. setDomstreamSampleRate() sets it. Provided by the Domstream module. |
-| `downloadExtensions` | `["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "rtf", "zip", "gz", "tar", "rar", "7z", "dmg", "pkg", "exe", "mp3", "wav", "mp4", "mov", "avi", "wmv", "epub", "mobi", "key", "pps", "mpeg", "mpg", "mid", "midi", "wma"]` | Extensions a click is treated as downloading. A list rather than "anything with a dot", which reads every /v1.2/ path and every .html as a download. |
+| `downloadExtensions` | `["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "rtf", "zip", "gz", "tar", "rar", "7z", "dmg", "pkg", "exe", "mp3", "wav", "mp4", "mov", "avi", "wmv", "epub", "mobi", "key", "pps", "mpeg", "mpg", "mid", "midi", "wma"]` | File extensions, in lower case, that make a clicked link a download: the click also sends a file_download event. |
 | `features` | `["trackClicks", "trackForms", "trackScroll", "trackSiteSearch", "trackExceptions"]` | The features the tracker starts once the page's queued commands have run: every one but route changes and any a module adds, which a page or its Profile turns on itself. Route changes stay off because a single-page app that sends its own page view per route would count each one twice. A Profile's tracking bundle sets it from the Profile's settings; a page turns one off with disabledFeatures, or replaces the list. |
 | `getRequestCharacterLimit` | `2000` | The longest beacon URL, in characters, sent as a GET. A longer event is sent as a POST body. |
 | `honorPrivacySignals` | `true` | Whether a browser reporting Do Not Track or Global Privacy Control is left untracked; false tracks it. Read from the queue before any command runs, so it has to be queued in the tag; setting it on a tracker that is already running changes nothing. Browsers under automation are refused either way. |
@@ -572,6 +610,6 @@ Set with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | `sessionLength` | `1800` | Seconds without an event after which the next event starts a new session. A Profile's tracking bundle sets it from the install's session length. |
 | `siteSearchParams` | `["q", "s", "search", "query", "keyword"]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(), which checks it is an array. |
 | `stateStoreExpirations` | `{}` | How long each state store's cookie lives, in days, by store: `v` (the visitor) and `s` (the session). 0 ends the cookie when the browser closes. A store not named keeps its shipped lifetime. |
-| `trackUrlFragments` | `false` | Whether the #fragment is part of a page's URL. It is not, by default -- see getCurrentUrl(). setTrackUrlFragments() sets it. |
+| `trackUrlFragments` | `false` | Whether the #fragment is kept as part of the page's URL, both in the URL sent and in the URL route changes are compared on. Set it with setTrackUrlFragments(). |
 
 <!-- END GENERATED: tracker-options -->
