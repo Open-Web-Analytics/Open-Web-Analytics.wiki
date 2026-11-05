@@ -125,7 +125,13 @@ The **Reporting cubes** screen shows a registration that is waiting or failed ag
 
 ## Reading a dimension
 
-The cube column is `cd_<key>`, and a user-scoped dimension also has `cd_<key>_set_ts`. Reports, the report grid's dimension pickers and the REST API do not offer custom dimensions. Read them from the cube with SQL, for example:
+Once a dimension is **Reportable**, it is a dimension of its Property's reports. Its name is its cube column, `cd_<key>`, and its label is the one you registered it with, or the key when it has none.
+
+- **Report grid:** choose it in the dimension picker, under **custom**.
+- **Custom reports and funnels:** choose it in the editor's dimension pickers and filters, and as a condition of a funnel step. A custom report belongs to one Property, so its editor offers that Property's dimensions.
+- **REST API:** name it in `dimensions` or `constraints`, for example `dimensions=cd_plan&constraints=cd_plan==pro`, with the Property's `propertyId` or one of its Profiles' `siteId`.
+
+A Property that has not registered the key does not know the name, so a query of it is refused with "not a registered dimension". A user-scoped dimension also has a `cd_<key>_set_ts` column, which is not a dimension. You can also read the cube with SQL, for example:
 
 ```sql
 SELECT cd_plan, COUNT(*) AS page_views

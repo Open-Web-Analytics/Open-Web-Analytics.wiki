@@ -49,10 +49,10 @@ When the update needs something from you, it ends with **`Updates paused: one ne
 | Actions | `owa_action_fact` rows become custom events named after the action. See [Actions](#actions). |
 | Purchases | `owa_commerce_transaction_fact` rows become `purchase` events, with their line items. |
 | Visitor store | Each visitor's acquisition (how they first arrived), from their first session. This step reads all of a site's history, whatever the cutoff. |
-| Goal completions | For each session 1.x recorded as completing a goal, a conversion row named by the goal event, copied from the first migrated event of that session that meets it. |
+| Goal completions | For each session 1.x recorded as completing a goal, a goal event named by its definition, copied from the first migrated event of that session that meets it, with the session's 1.x goal value as its `value`. |
 | Reconciliation | Checks, per site and day, that every 1.x row was either written or refused for a stated reason, with revenue and visitors to match. Until it holds, the update stays pending and the next run writes what is missing. |
 | Last-touch backfill | Each returning session's prior non-direct touch, which the attributed-source reports read. |
-| Goal event names | Renames each goal event whose name is not an event name. See [Goals](#goals). |
+| Goal event names | Renames each goal event definition whose name is not an event name. See [Goals](#goals). |
 
 Only sites that still exist are migrated. Rows belonging to a site that has been deleted are left in 1.x's tables.
 
@@ -115,7 +115,9 @@ php cli.php cmd=v1-drop --drop   # drops it
 | What a report covers | One site | A Property and every Profile in it. The **Profile Name** and **Profile ID** dimensions break a report out by Profile. |
 | When data appears | At request time | After the next cube build, every few minutes. See [[Reporting Cubes\|v2-Reporting-Cubes]]. |
 | Saved custom reports | 1.x metric and dimension names | Rewritten to 2.0's names during the update, each change printed per report. The original definition is kept in the report's `v1_definition`. A report that still does not validate is left as it was and named in the output. |
-| Funnels from before 1.13 | Steps inside a Profile's goals | Funnel visualizations, shared and owned by the first administrator |
+| Funnels from before 1.13 | Steps inside a Profile's goals | Funnel visualizations on the Profile's Property, shared and owned by the first administrator |
+| Funnel steps | A page, or a goal | An event, with optional conditions. A page step becomes a `page_view` with a **Page path** condition, a goal step a copy of its definition's trigger and conditions. The update names any step it cannot convert. |
+| Custom reports and funnels | Seen from every site | Each belongs to one Property: a 1.x funnel to its Profile's Property, any other to the one Property its creator can see, else the first Property. The update prints each. |
 
 These 1.x reports have no 2.0 equivalent: **Products**, **Product SKUs**, **Product Categories**, **Visits To Purchase**, **Days To Purchase**, **Feeds**, **Domains**, **Visitor Recency**, **Visitor Age**, **Inbound Link Text**, **Ad Types** and **Attribution History**. **Action Tracking** and **Action Groups** are replaced by **Events**. For the 2.0 report set, see [[Reports|v2-Reports]].
 
@@ -127,9 +129,9 @@ A 1.x action becomes a custom event named after the action: lowercased, with eac
 
 ### Goals
 
-Goal events are set on **Settings → Property → Goal events**. A goal event's conversion is a row of its own, named by the goal event, and the **Goals** report lists conversions by goal event.
+Goals are set on **Settings → Property → Goal event definitions**. A definition's match is a **goal event**: a row of its own, named by the definition. The **Goals** report lists goal events and their value by definition. A migrated definition counts once per session, as 1.x did; a new one counts every matching event unless set otherwise. See [[Event Properties|v2-Event-Properties#goal-events]].
 
-**A goal event's name is the event name its conversions carry**: a letter, then up to 39 letters, digits and underscores. The update renames each goal event whose name does not fit. Each run of other characters becomes one underscore, a name that does not start with a letter gets `goal_` in front, and a name already used in the Property or by an event OWA collects gets a number on the end. The update prints each rename, such as `Goal event "Contact form" is now Contact_form.`, and keeps the old names in the `goal_event_names_before_075` setting.
+**A definition's name is the event name its goal events carry**: a letter, then up to 39 letters, digits and underscores. The update renames each definition whose name does not fit. Each run of other characters becomes one underscore, a name that does not start with a letter gets `goal_` in front, and a name already used in the Property or by an event OWA collects gets a number on the end. The update prints each rename, such as `Goal event "Contact form" is now Contact_form.`, and keeps the old names in the `goal_event_names_before_075` setting.
 
 The update also changes goal definitions:
 
@@ -137,7 +139,7 @@ The update also changes goal definitions:
 |---|---|
 | Goal groups | Removed |
 | Start conditions | Removed. Where a visitor begins a path is a funnel's question. |
-| A condition on a property 2.0 cannot match, such as `page_type` | The goal event is switched off and named in the update's output. Rewrite its condition and switch it back on. |
+| A condition on a property 2.0 cannot match, such as `page_type` | The definition is switched off and named in the update's output. Rewrite its condition and switch it back on. |
 
 ### Settings
 
@@ -147,6 +149,7 @@ The update also changes goal definitions:
 | How long data is kept | No setting | **Data retention** screens. See [Retention](#retention). |
 | **e-commerce Reporting** (`enableEcommerceReporting`) | Per Profile | Per Property. The update turns it on for each Property where any Profile had it on. |
 | **Resolve Host Names** (`resolve_hosts`) | A setting | Removed |
+| **Default Page** (`default_page`) | Per Profile | Removed. `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names (`directory_index_pages`). A Profile's own default page name is added to the list. |
 | Queueing incoming beacons | `queue_events`, `queue_incoming_tracking_events` | `queue_tracker_ingest`. The 1.x names are read only while it is not set. |
 
 Every setting is listed on [[Settings|v2-Settings]].
@@ -168,6 +171,7 @@ These 1.x commands are not in 2.0: `processEventQueue`, `flush-processed-events`
 | Sessions | The same or higher. 1.x lost the session row for some sessions while keeping their page views; 2.0 gives each of those a session start. A session made only of actions or clicks also counts. |
 | New and returning visitors | Recomputed: a visitor's first session is their first visit. 1.x's own new-visitor flag and prior-session count were recorded differently by different tracker versions, and some versions did not record them at all. |
 | Pages | **Pages** groups by path and query string. 1.x also split each page by its title and page type. |
+| Goal events | The same for migrated definitions, which count once per session as 1.x did. |
 | Sources | Classified from each session's referrer and campaign parameters by 2.0's rules, which name the referring host where 1.x often recorded none. See [[Channels and Attribution\|v2-Channels-and-Attribution]]. |
 
 ## Timing

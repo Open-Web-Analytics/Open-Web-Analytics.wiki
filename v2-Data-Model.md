@@ -27,9 +27,9 @@ The tracker sends one event per beacon, carrying flags such as "this starts a ne
 | A page view that starts a session | `page_view`, `session_start` |
 | A page view that starts a visitor's first session | `page_view`, `session_start`, `first_visit` |
 | Any other event | that event |
-| Any of the above, where an event meets one of the Property's goal events | the rows above, plus one row per goal event met, named by the goal event, with `is_goal_event` = 1 |
+| Any of the above, where an event meets one of the Property's goal event definitions | the rows above, plus a goal event per definition met: a row named by the definition, with `is_goal_event` = 1. A definition that counts once per session adds none when the session already has one. |
 
-The event that met a goal event stays an ordinary row with `is_goal_event` = 0. A goal event's conversions are the rows under its name.
+The event that met a definition stays an ordinary row with `is_goal_event` = 0. A definition's goal events are the rows under its name. See [[Event Properties|v2-Event-Properties#goal-events]].
 
 All of a beacon's rows, its visitor store write and its user properties go in **one transaction**. If any part fails, nothing from that beacon is stored.
 
@@ -87,7 +87,7 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 | `event_seq` | The event's position within its session, counted by the tracker. Absent from older trackers. | `INT` | `NULL` | `event_seq` (client) | yes |
 | `beacon_version` | The format version of the beacon the tracker sent. Absent from trackers older than versioning. | `INT` | `NULL` | `beacon_version` (client) | yes |
 | `page_location` | The full URL of the page, query string included, exactly as the tracker sent it. | `VARCHAR(1024)` | `NULL` | `page_location` (client) | yes |
-| `page_path` | The path of the page's URL, with the Profile's default page name and a trailing slash removed. | `VARCHAR(1024)` | `NULL` | `page_path` (event) | yes |
+| `page_path` | The path of the page's URL, with a directory index page name, such as index.html, and a trailing slash removed. | `VARCHAR(1024)` | `NULL` | `page_path` (event) | yes |
 | `page_query` | The query string of the page's URL, without OWA's own parameters or campaign parameters. | `VARCHAR(1024)` | `NULL` | `page_query` (event) | yes |
 | `page_title` | The page's title. | `VARCHAR(512)` | `NULL` | `page_title` (client) | yes |
 | `content_group` | The content group the site assigned to the page. Absent when the page has none. | `VARCHAR(255)` | `NULL` | `content_group` (client) | yes |
@@ -132,12 +132,13 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 | `search_term` | The site-search term from the results page's URL. | `VARCHAR(255)` | `NULL` | `search_term` (client) | yes |
 | `scroll_depth` | The deepest scroll threshold the visitor reached on the page view, as a percentage of the page. | `TINYINT(4)` | `NULL` | `scroll_depth` (client) | yes |
 | `engagement_msec` | Time the visitor spent on the page since the tracker last reported it, in milliseconds. | `INT` | `NULL` | `engagement_msec` (client) | yes |
-| `is_goal_event` | Whether the event is a goal event's conversion. Set by OWA at ingest. | `TINYINT(1)` | `0` | `is_goal_event` (event) | yes |
+| `is_goal_event` | Whether the event is a goal event. Set by OWA at ingest. | `TINYINT(1)` | `0` | `is_goal_event` (event) | yes |
 | `transaction_id` | The order's transaction id. Required on a purchase or refund. | `VARCHAR(255)` | `NULL` | `ct_order_id` (client) | yes |
 | `revenue` | The order's revenue excluding tax and shipping, in the currency's minor units; on a refund, the amount refunded. Calculated by OWA from the order values. | `BIGINT` | `NULL` | `revenue` (event) | yes |
 | `tax` | The tax on the order, sent in major units (12.50) and stored in the currency's minor units (1250). | `BIGINT` | `NULL` | `ct_tax` (client) | yes |
 | `shipping` | The shipping charge on the order, sent in major units and stored in the currency's minor units. | `BIGINT` | `NULL` | `ct_shipping` (client) | yes |
-| `currency` | The ISO 4217 code of the order's currency. When the tracker sends none, the Property's currency setting. | `CHAR(3)` | `NULL` | `currency` (client) | yes |
+| `currency` | The ISO 4217 code of the order's currency. When the tracker sends none, the Property's currency setting. On a goal event, the currency of its value. | `CHAR(3)` | `NULL` | `currency` (client) | yes |
+| `value` | What a goal event is worth, in minor units of its currency: its definition's value, else the revenue of the purchase that met it. Empty on every other event. | `BIGINT` | `NULL` | `value` (event) | yes |
 | `raw_ua` | The browser's User-Agent header, as received. Browser, operating system and device are derived from it. | `VARCHAR(1024)` | `NULL` | `HTTP_USER_AGENT` (request) | yes |
 | `params` | The event's values that have no column of their own, as a JSON document keyed by name: custom variables and event properties, form and element details, and purchase line items. | `JSON` | `NULL` | `dom_element_class` (client), `dom_element_name` (client), `dom_element_text` (client), `ct_order_source` (client), `coupon` (client), `ct_gateway` (client), `ct_line_items` (client), `form_id` (client), `form_destination` (client), `form_length` (client), `first_field_id` (client), `first_field_name` (client), `first_field_type` (client), `first_field_position` (client), `form_submit_text` (client), `form_name` (client) | yes |
 | `prior_touch_source` | The source of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. | `VARCHAR(255)` | `NULL` | `prior_touch_source` (event) | no |

@@ -108,7 +108,7 @@ A report without fixed metrics ("The Property's metric sets" in the tables below
 | Tab | Shown when | Metrics |
 |---|---|---|
 | **Site Usage** | Always | Sessions, Engagement Rate, Pages Per Session, Average Engagement Time Per Session, Total Users |
-| **Conversions** | The Property has an active goal event | Sessions, Goal Conversions, Goal Conversion Rate Per Session |
+| **Goals** | The Property has an active goal event definition | Sessions, Goal Events, Goal Value, Goal Events Per Session |
 | **e-commerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
 
 <!-- END GENERATED: report-metric-sets -->
@@ -181,7 +181,7 @@ The page must carry the OWA tracking tag, because the tracker draws the overlay.
 
 **Custom Reports** in the rail lists the reports and funnels people have built. Its column has **All reports**, then up to ten of your favorites.
 
-A custom report shows the Property chosen in the Property chooser, for the date range in the header, like any other report.
+A custom report or funnel belongs to the Property it was built on, and the list shows the chosen Property's alone. It shows that Property's data for the date range in the header, like any other report. A link to it that names another Property answers **not found**.
 
 ### The Custom Reports list
 
@@ -192,7 +192,7 @@ A custom report shows the Property chosen in the Property chooser, for the date 
 | Column headings | Sort by **Report**, **Type**, **Created by** or **Last updated**. The default is newest first. |
 | **New** | Asks **What do you want to make?**: a **Report** or a **Funnel**. Shown if you have `edit_reports`. |
 
-A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason. Anyone who can view reports can open any custom report from its link, shared or not.
+A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason. Anyone who can view reports on its Property can open any custom report from its link, shared or not.
 
 On an open custom report, the star beside the title adds it to your favorites, and the pencil (**Edit report**, or **Edit visualization** on a funnel) opens the editor. Only the report's creator, or a user with `edit_users`, sees the pencil.
 
@@ -232,7 +232,7 @@ A funnel counts how many people reached each step of a path, in order, and where
 
 1. Select **New**, then **Funnel**.
 2. Enter a **Funnel name**.
-3. Under **Steps**, select **Add a step** for each step. A step is either **Page is** with a path such as `/basket`, or **Event is** with one of the Property's goal events. Drag a step to reorder it.
+3. Under **Steps**, select **Add a step** for each step. Each step is an event, and optionally conditions it must meet, all or any. A new step starts as a `page_view` with a **Page path** condition. Drag a step, or use the arrow keys, to reorder it.
 4. Optionally add **Filters**. A filter applies to every step.
 5. Check the **Preview**, which counts the sessions that reached each step in the last 30 days.
 6. Select **Save funnel**.
@@ -240,12 +240,12 @@ A funnel counts how many people reached each step of a path, in order, and where
 | Rule | Detail |
 |---|---|
 | Steps | One to ten |
-| A **Page is** step | Matches a page view of that exact path. A path with a query string also matches the query string. Enter a path, not a full URL. |
-| An **Event is** step | The goal event must test the page: its URL, its title or its type. A goal event that tests anything else is refused. |
+| The event | One of OWA's events, or one of the Property's own: the events its sites sent in the last 90 days, or a name you type |
+| Conditions | Only properties the chosen event carries, plus the Property's [[custom dimensions\|v2-Custom-Dimensions]]. A step with no conditions matches every event of that name. |
+| A **Page path** condition | A path such as `/basket`, not a full URL, and with no `?`: test the query string with **Page query**. The path is folded as stored paths are: the trailing slash and a directory index file such as `index.html` are dropped. |
 
-The funnel report draws a bar per step, scaled against the first step, with each step's count, conversion rate and drop-off. **Counting** switches between **Visitors**, which counts each visitor's whole history, and **Visits**, which counts within one visit.
+The funnel report draws a bar per step, scaled against the first step, with each step's count, the share that continued from the step before, and drop-off. Its **Completion Rate** is the share of those who reached the first step that reached the last. **Counting** switches between **Visitors**, which counts each visitor's whole history, and **Visits**, which counts within one visit.
 
-![The funnel builder with three steps and the Preview](images/v2/reports-funnel-builder.png)
 
 ## Capabilities
 
@@ -302,7 +302,7 @@ The reports below are listed in the order the navigation shows them. Most are de
 | Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The Property's metric sets | `sessionMedium==referral` |
 | Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign`, `attributedSourceMedium` | The Property's metric sets | `attributedCampaign!=(not set)`; `attributedCampaign!~^[(](direct\|organic\|ai-agent\|referral)[)]$` |
 | Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The Property's metric sets | `attributedAd!=(not set)` |
-| Model Comparison | `model-comparison` | Conversions, transactions and revenue credited to the channel that first acquired the user, beside the channel credited by the last touch in the attribution window. | `firstChannel`, `attributedChannel` | `goalConversions`, `transactions`, `transactionRevenue` | — |
+| Model Comparison | `model-comparison` | Goal events, their value, transactions and revenue credited to the channel that first acquired the user, beside the channel credited by the last touch in the attribution window. | `firstChannel`, `attributedChannel` | `goalEvents`, `goalValue`, `transactions`, `transactionRevenue` | — |
 | Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to. | `attributedAd`, `landingPage` | The Property's metric sets | — |
 
 ### Visitors
@@ -351,7 +351,7 @@ Requires the `view_reports_ecommerce` capability.
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Goals | `goals` | Goal conversions and the goal conversion rate per session, by day, and the conversions of each goal event by channel. | `eventName`, `attributedChannel` | `sessions`, `goalConversions`, `goalConversionRatePerSession`, `totalUsers` | — |
+| Goals | `goals` | Goal events, their value and goal events per session, by day, and each goal event's count and value by channel. | `eventName`, `attributedChannel` | `sessions`, `goalEvents`, `goalValue`, `goalEventsPerSession`, `totalUsers` | — |
 
 ### Reached from other reports
 

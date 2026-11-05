@@ -186,7 +186,7 @@ Standard five-field cron expressions, plus the usual shorthands:
 
 | Alias | Expression | In words |
 |---|---|---|
-| `@yearly` / `@annually` | `0 0 1 1 *` | yearly, on 1 January |
+| `@yearly` / `@annually` | `0 0 1 1 *` | yearly, on 1 January at 00:00 |
 | `@monthly` | `0 0 1 * *` | monthly, on the 1st at 00:00 |
 | `@weekly` | `0 0 * * 0` | weekly, on Sunday at 00:00 |
 | `@daily` / `@midnight` | `0 0 * * *` | daily at 00:00 |

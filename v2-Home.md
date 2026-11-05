@@ -59,7 +59,7 @@ These 2.0 pages are planned. Until they exist, the 1.x page is the closest refer
 | Configuration guide (the settings reference is [[Settings\|v2-Settings]]) | [[Configuration]] |
 | Updating | [[Updating]] |
 | Campaign Tracking | [[Campaign Tracking]] |
-| Goals and Conversions | [[Conversion Tracking]] |
+| Goal events | [[Conversion Tracking]] |
 | Ecommerce Tracking | [[Ecommerce Tracking]] |
 | Data Retention | [[Keeping An Install Healthy]] |
 | Partitioning (cube partitions are on [[Reporting Cubes\|v2-Reporting-Cubes]]) | [[Partitioning Fact Tables]] |

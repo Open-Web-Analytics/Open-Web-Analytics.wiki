@@ -20,7 +20,7 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 | **Organization** | **Details** | `base.organizationProfile` | `edit_settings` | The Organization's name |
 | | **Users** | `base.users` | `edit_users` | User accounts |
 | **Property** | **Details** | `base.propertyProfile` | `edit_sites` | `attribution_lookback_days`, `campaignUtmParams`, `enableEcommerceReporting`, and the tracking tag groups |
-| | **Goal events** | `base.goalEvents` | `edit_settings` | The Property's goal events |
+| | **Goal event definitions** | `base.goalEventDefinitions` | `edit_settings` | The Property's goal event definitions. See [[Event Properties\|v2-Event-Properties#goal-events]]. |
 | | **Custom dimensions** | `base.customDimensions` | `edit_settings` | See [[Custom Dimensions\|v2-Custom-Dimensions]] |
 | | **Data retention** | `base.propertyRetention` | `edit_settings` | `cube_retention_months` |
 | | **Access** | `base.propertyAccess` | `edit_sites` | Which users can see the Property, and with which capabilities |
@@ -36,7 +36,7 @@ A Profile's page has three tabs:
 | Tab | Action (`do=`) | Settings on it |
 |---|---|---|
 | **Tracking tag** | `base.sitesInvocation` | The tracking tag groups, under **Tracker Settings**. **Save and republish** republishes the Profile's tracking bundle. |
-| **Observation settings** | `base.profileSettings` | `domain_aliases`, `query_string_filters`, `default_page` |
+| **Observation settings** | `base.profileSettings` | `domain_aliases`, `query_string_filters` |
 | **Details** | `base.sitesProfile` | The Profile's name, domain and other details |
 
 The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors** and **Visits and cookies**, plus **Page interaction recording** while the Domstream module is active. See [[Tracking Tag|v2-Tracking-Tag#tag-settings]].
@@ -71,8 +71,8 @@ Saving with the switch off removes any value stored at this level. A field with 
 | Setting | Constant | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|---|
 | `action_url` | — | (empty) | — | — | config only | — |
-| `announce_visitors` | — | `false` | boolean | install, property, profile | database | **Announce New Visitors Via E-mail** — Announces each new visitor to your web site via e-mail. If you have a lot of visitors then you probably want to keep this feature turned off. |
-| `anonymize_ips` | — | `false` | boolean | install, property, profile | database | **Anonymize IP Addresses** — Anonymizes the IP addresses of visitors by removing the last octet from their IP address. |
+| `announce_visitors` | — | `false` | boolean | install, profile | database | **Announce New Visitors Via E-mail** — Announces each new visitor to your web site via e-mail. If you have a lot of visitors then you probably want to keep this feature turned off. |
+| `anonymize_ips` | — | `false` | boolean | install, profile | database | **Anonymize IP Addresses** — Anonymizes the IP addresses of visitors by removing the last octet from their IP address. |
 | `app_ns` | — | (empty) | — | — | config only | The prefix on the parameter names in OWA's own admin and report URLs. Empty by default, so they read do=base.reportingHome. |
 | `app_passwords_enabled` | — | `true` | boolean | install | database | **Allow Application Passwords** — Whether REST API requests can authenticate with an application password, which each user makes under My Preferences. Off refuses every one; the passwords are kept and work again when it is turned back on. The legacy API key is not affected. |
 | `app_passwords_require_https` | — | `true` | boolean | install | database | **Application Passwords Need HTTPS** — Whether an application password is refused on a request that did not arrive over HTTPS. Turn off only on a development install without TLS. |
@@ -83,7 +83,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `cacheType` | — | (empty) | — | — | config only | Which object cache backend is in use: file or memcached. Set by the File Cache or Memcached Cache module when it is active; empty means none. |
 | `cache_dir` | `OWA_CACHE_DIR` | — | — | — | config only | — |
 | `cache_objects` | `OWA_CACHE_OBJECTS` | `false` | — | — | config only | Whether OWA keeps looked-up objects, such as parsed user agents, in its object cache between requests. Off by default; the File Cache module turns it on. |
-| `campaignKeys` | — | `[]` | — | install, property, profile | database | Renames the URL parameters campaign tags are read from, as role => parameter name. The roles are source, medium, campaign, search_terms, ad and ad_type; a role not named keeps its ns-prefixed name, such as owa_source. |
+| `campaignKeys` | — | `[]` | map | install, property, profile | database | **Campaign Parameter Names** — Renames the URL parameters campaign tags are read from, as role=parameter pairs separated by commas, such as source=src, medium=channel. The roles are source, medium, campaign, search_terms and ad; a role not named keeps its ns-prefixed name, such as owa_source. |
 | `campaignUtmParams` | — | `true` | boolean | install, property | database | **Read utm_ Campaign Parameters** — Reads utm_source, utm_medium, utm_campaign, utm_term and utm_content from a landing URL as well as OWA’s own owa_ parameters. When a URL carries both, the owa_ value is used. Applies to visits recorded after the change. |
 | `capabilities` | — | `{"admin":["install_schema","view_site_list","view_reports","view_reports_ecommerce","edit_settings","edit_sites","edit_users","edit_modules","edit_reports","edit_own_email"],"analyst":["install_schema","view_site_list","view_reports","view_reports_ecommerce"],"viewer":["install_schema","view_site_list","view_reports"],"everyone":["install_schema"]}` | — | — | config only | Which capabilities each user role has, as role => list of capabilities. |
 | `capabilitiesThatRequireSiteAccess` | — | `["view_reports","view_reports_ecommerce","edit_sites"]` | — | — | config only | The capabilities a user holds only on the sites they have been given access to, rather than on every site. |
@@ -92,7 +92,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `cookie_persistence` | — | `true` | — | — | config only | Whether the cookies OWA's server sets, such as the login cookie, outlast the browser session. Off makes them session cookies. |
 | `cube_rebuild_window_days` | — | `7` | — | — | config only | How many recent days of the reporting cube stay in daily partitions that partition-rotate will not merge, so events arriving late for those days are cheap to rebuild. Default 7. |
 | `cube_retention_months` | — | — | integer; 1–1200; blank: Same as event data | install, property | database | **Keep reporting data (months)** — How many months reports can show. Shortening it removes older months from reports only: they are rebuilt from the event data if it is lengthened again, as far back as event data is kept. Leave blank to keep as much as event data. |
-| `currencyISO3` | — | `USD` | text | install, property | database | **Currency** — The ISO 4217 code revenue is recorded and reported in, such as USD or EUR. A purchase that names no currency is recorded in this one. |
+| `currencyISO3` | — | `USD` | text; Currency is a three-letter ISO 4217 code, such as USD. | install, property | database | **Currency** — The ISO 4217 code revenue is recorded and reported in, such as USD or EUR. A purchase that names no currency is recorded in this one. |
 | `currencyLocal` | — | `en_US` | — | — | config only | The locale revenue is formatted with in reports, such as en_US. |
 | `data_dir` | `OWA_DATA_DIR` | — | — | — | config only | — |
 | `db_force_new_connections` | — | `true` | — | — | config only | — |
@@ -104,20 +104,20 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `db_type` | `OWA_DB_TYPE` | (empty) | — | — | config only | The database driver: mysql (PDO where available, otherwise mysqli), mysqli or pdo_mysql. |
 | `db_user` | `OWA_DB_USER` | (empty) | — | — | config only | The user name OWA connects to the database as. |
 | `default_cache_expiration_period` | — | `604800` | — | — | config only | How long a parsed user agent stays in the object cache, in seconds. Default 604800 (7 days). |
-| `default_page` | — | (empty) | text | install, property, profile | database | **Default Page** — The page your web server serves when a URL names none (e.g. index.html), so www.domain.com and www.domain.com/index.html count as one page. |
 | `default_reporting_period` | — | `last_seven_days` | — | — | config only | The date range a report shows when none is chosen. Default last_seven_days. |
+| `directory_index_pages` | — | `["index.html","index.htm","index.php","default.htm","default.html","default.aspx","default.asp"]` | — | install | database | The file names a web server serves for a directory, as a list or separated by commas. A page path whose last segment is one of them, in any case, is recorded without it, so /store/index.html and /store are one page. Applies to events recorded after the change; paths already stored keep theirs. |
 | `disableAllEndpoints` | — | `false` | — | — | config only | When true, turns off every entry point: index.php, log.php, api/index.php, cli.php and install.php. |
 | `disabledEndpoints` | — | `[]` | — | — | config only | Entry-point file names to turn off, such as install.php. Empty by default. |
-| `domain_aliases` | — | — | text | install, property, profile | database | **Domain Aliases** — Other domain names to treat as this one. If the domain is www.mydomain.com, an alias of mydomain.com counts both as the same. Separate aliases with commas. |
+| `domain_aliases` | — | — | text | install, profile | database | **Domain Aliases** — Other domain names to treat as this one. If the domain is www.mydomain.com, an alias of mydomain.com counts both as the same. Separate aliases with commas. |
 | `enableEcommerceReporting` | — | `false` | boolean | install, property | database | **e-commerce Reporting** — Adds e-commerce metrics to reports. |
 | `error_log_file` | — | (empty) | — | — | config only | The path of OWA's error log. Empty uses a file in owa-data/logs/ named errors_ followed by a hash of the instance. |
-| `excluded_ips` | — | (empty) | text | install, property, profile | database | **Excluded IP Addresses** — Enter a comma-separated list of the IP addresses that you wish to exclude from tracking. |
+| `excluded_ips` | — | (empty) | text | install, profile | database | **Excluded IP Addresses** — Enter a comma-separated list of the IP addresses that you wish to exclude from tracking. |
 | `feed_subscription_param` | — | `sid` | — | — | config only | The name, after the ns prefix, of the URL parameter that carries a feed subscriber id. It is removed from page URLs before they are stored. Default sid (owa_sid). |
 | `geolocation_lookup` | — | `false` | — | — | config only | Whether OWA resolves a location from each visitor's IP address. Turned on by the Maxmind GeoIP module when it is active. |
 | `geolocation_service` | — | (empty) | — | — | config only | Which geolocation service resolves locations. Set to maxmind by the Maxmind GeoIP module. |
 | `link_template` | — | `%s?%s` | — | — | config only | The sprintf format OWA builds its own links with: the URL, then the query string. Default %s?%s. |
-| `log_named_users` | — | `true` | boolean | install, property, profile | database | **Log Requests From Named Users** — Controls the logging of requests made by named users. |
-| `log_robots` | — | `false` | boolean | install, property, profile | database | **Log Requests From Known Robots** — Controls the logging of page requests made by known robots and spiders. Turning this feature on will dramatically increase the number of requests that are processed and logged. |
+| `log_named_users` | — | `true` | boolean | install, profile | database | **Log Requests From Named Users** — Controls the logging of requests made by named users. |
+| `log_robots` | — | `false` | boolean | install | database | **Log Requests From Known Robots** — Controls the logging of page requests made by known robots and spiders. Turning this feature on will dramatically increase the number of requests that are processed and logged. |
 | `log_visitor_pii` | — | `true` | — | — | config only | Whether the user_id an event carries is stored. Off removes it before the event is written. |
 | `logo_image_path` | — | `base/i/owa-logo.svg` | — | — | config only | The logo shown in the header of OWA's screens, as a path under public/. |
 | `mailer-from` | — | (empty) | — | — | config only | The address OWA's e-mail is sent from. Empty uses owa@ and the host name OWA is served from. |
@@ -133,7 +133,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `memcachedServers` | — | `[]` | — | — | config only | — |
 | `modules` | — | `["base"]` | — | — | config only | — |
 | `nonce_expiration_period` | — | `7200` | — | — | config only | The length, in seconds, of the time window a form nonce is issued for. Default 7200 (2 hours). |
-| `notice_email` | — | (empty) | text | install, property, profile | database | **Notice E-mail Address** — This is the e-mail address that new visitor e-mails will be sent to. |
+| `notice_email` | — | (empty) | text | install, profile | database | **Notice E-mail Address** — This is the e-mail address that new visitor e-mails will be sent to. |
 | `ns` | — | `owa_` | — | — | config only | The prefix on OWA's cookie names and on the URL parameters it reads from tracked pages, such as owa_source and owa_state. Default owa_. Changing it orphans every existing cookie and campaign link. |
 | `numGoals` | — | `15` | — | — | config only | How many goal slots the funnel visualization offers. Default 15. |
 | `owa_news_url` | — | `https://api.github.com/repositories/3891123/releases?page=1&per_page=5` | — | — | config only | The URL fetch-notifications reads OWA release notifications from. |
@@ -144,7 +144,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `plugin_dir` | — | — | — | — | config only | — |
 | `public_path` | `OWA_PUBLIC_PATH` | (empty) | — | — | config only | The filesystem path of OWA's public/ directory. Empty uses public/ inside the OWA directory. |
 | `public_url` | `OWA_PUBLIC_URL` | (empty) | — | — | config only | The URL of the OWA directory, ending in a slash. Links, assets and tracker URLs are built from it. |
-| `query_string_filters` | — | (empty) | text | install, property, profile | database | **URL Parameters** — This setting controls the URL parameters that OWA should ignore when processing requests. This is useful for avoiding duplicate URLs due to the use of tracking or others state parameters in your URLs. Parameter names should be separated by comma. |
+| `query_string_filters` | — | (empty) | text | install, profile | database | **URL Parameters** — This setting controls the URL parameters that OWA should ignore when processing requests. This is useful for avoiding duplicate URLs due to the use of tracking or others state parameters in your URLs. Parameter names should be separated by comma. |
 | `queue_events` | `OWA_QUEUE_EVENTS` | `false` | — | — | config only | The 1.x name for queueing incoming beacons. Read only when queue_tracker_ingest is not set. |
 | `queue_incoming_tracking_events` | — | — | — | install | database | A stored 1.x name for queueing incoming beacons. Read only when queue_tracker_ingest is not set. |
 | `queue_tracker_ingest` | `OWA_QUEUE_TRACKER_INGEST` | — | — | install | database | Whether log.php queues each beacon for the drain-tracker-ingest job instead of writing it at once. Not set falls back to the 1.x names queue_events and queue_incoming_tracking_events. |
@@ -158,7 +158,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `source_param` | — | `source` | — | — | config only | — |
 | `start_page` | — | `base.reportingHome` | — | — | config only | The screen OWA opens after login, and when index.php is requested with no action. Default base.reportingHome. |
 | `theme` | — | (empty) | — | — | config only | A directory under the themes directory whose templates override module templates. Empty uses none. |
-| `timezone` | `OWA_TIMEZONE` | `America/Los_Angeles` | timezone | install, property, profile | database | **Reporting Timezone** — This is the timezone that should be used to generate statistics for a specific time period. **Changing this is not retroactive.** Each request is filed under a calendar day when it is recorded, using the timezone set at that moment. Data already collected keeps the day boundaries it was recorded with, so a change applies only to traffic from this point on — and reports spanning the change will mix the two. Depending on how far the zones are apart, a day boundary can move by up to 21 hours. |
+| `timezone` | `OWA_TIMEZONE` | `America/Los_Angeles` | timezone | install | database | **Reporting Timezone** — This is the timezone that should be used to generate statistics for a specific time period. **Changing this is not retroactive.** Each request is filed under a calendar day when it is recorded, using the timezone set at that moment. Data already collected keeps the day boundaries it was recorded with, so a change applies only to traffic from this point on — and reports spanning the change will mix the two. Depending on how far the zones are apart, a day boundary can move by up to 21 hours. |
 | `tracker_clicks` | — | `true` | boolean | install, property, profile | database | **Track Clicks** — Sends a click event for each click, with the element clicked and where the link led. |
 | `tracker_cookie_domain` | — | (empty) | text; Tracker Cookie Domain is a domain name, such as example.com. | install, property | database | **Tracker Cookie Domain** — The domain the tracker’s cookies are set on, such as example.com to share them across its subdomains. Empty uses the page’s own domain. |
 | `tracker_download_extensions` | — | `pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, rtf, zip, gz, tar, rar, 7z, dmg, pkg, exe, mp3, wav, mp4, mov, avi, wmv, epub, mobi, key, pps, mpeg, mpg, mid, midi, wma` | text; Download File Extensions is a comma-separated list of file extensions, without the dot. | install, property, profile | database | **Download File Extensions** — A click on a link to a file with one of these extensions is a download. Separate them with commas. |

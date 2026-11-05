@@ -26,7 +26,6 @@ OWA reads tags from the URL the session landed on. It reads its own parameters a
 | `campaign` | `owa_campaign` | `utm_campaign` | `tagged_campaign` |
 | `search_terms` | `owa_search_terms` | `utm_term` | `tagged_search_terms` |
 | `ad` | `owa_ad` | `utm_content` | `tagged_ad` |
-| `ad_type` | `owa_ad_type` | — | not stored |
 
 <!-- END GENERATED: campaign-parameters -->
 
@@ -269,7 +268,7 @@ The reports under **Traffic** in the report navigation use these values as follo
 | **Referring Web Sites** | Source, for sessions with medium `referral` | Session |
 | **Campaigns** | Attributed Campaign and Attributed Source / Medium, for tagged campaigns only | Attributed |
 | **Ad Performance** | Attributed Ad, for sessions credited to an ad | Attributed |
-| **Model Comparison** | Goal conversions, transactions and revenue by First Channel (**First Visit**) beside the same by Attributed Channel (**Last Touch in Window**) | Both |
+| **Model Comparison** | Goal events, goal value, transactions and revenue by First Channel (**First Visit**) beside the same by Attributed Channel (**Last Touch in Window**) | Both |
 | **Creative Performance** | Attributed Ad and Landing Page | Attributed |
 
 ![The Channels report](images/v2/channels-report.png)

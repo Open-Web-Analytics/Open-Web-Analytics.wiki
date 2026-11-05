@@ -10,28 +10,38 @@ These are OWA's first-class events. Each has a fixed meaning and a fixed set of 
 
 | Event | Description | Properties beyond those on every event |
 |---|---|---|
-| `click` | An element on the page was clicked, including a middle-click on a link. Sent when trackClicks is on. | `anchor_x`, `anchor_y`, `click_x`, `click_y`, `dom_element_class`, `dom_element_id`, `dom_element_name`, `dom_element_tag`, `dom_element_text`, `element_anchor`, `engagement_msec`, `is_goal_event`, `is_outbound`, `page_height`, `page_width`, `target_host`, `target_url` |
-| `file_download` | A clicked link fetched a file whose extension is in the downloadExtensions option. Sent beside the click when trackClicks is on. | `dom_element_id`, `dom_element_text`, `engagement_msec`, `file_extension`, `file_name`, `is_goal_event`, `target_host`, `target_url` |
+| `click` | An element on the page was clicked, including a middle-click on a link. Sent when trackClicks is on. | `anchor_x`, `anchor_y`, `click_x`, `click_y`, `dom_element_class`, `dom_element_id`, `dom_element_name`, `dom_element_tag`, `dom_element_text`, `element_anchor`, `engagement_msec`, `is_goal_event`, `is_outbound`, `page_height`, `page_width`, `target_host`, `target_url`, `value` |
+| `exception` | An uncaught JavaScript error, with its message, source file and line as the custom properties description, source and line. Sent once per page view for each message, source and line when trackExceptions is on; the browser's ResizeObserver loop notice is not sent. | `engagement_msec`, `is_goal_event`, `value` |
+| `file_download` | A clicked link fetched a file whose extension is in the downloadExtensions option. Sent beside the click when trackClicks is on. | `dom_element_id`, `dom_element_text`, `engagement_msec`, `file_extension`, `file_name`, `is_goal_event`, `target_host`, `target_url`, `value` |
 | `first_visit` | A visitor was seen for the first time. Not sent by the tracker: OWA creates it at ingest beside the event that created the visitor. | `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms` |
-| `form_start` | The visitor began filling in a form: the first change to one of its fields, or a submit with no change before it. Sent once per form per page when trackForms is on. | `engagement_msec`, `first_field_id`, `first_field_name`, `first_field_position`, `first_field_type`, `form_destination`, `form_id`, `form_length`, `form_name`, `is_goal_event` |
-| `form_submit` | A form was submitted. Sent when trackForms is on. | `engagement_msec`, `form_destination`, `form_id`, `form_length`, `form_name`, `form_submit_text`, `is_goal_event` |
-| `page_view` | A page was viewed. Sent by the trackPageView command, and again on each in-page route change when trackRouteChanges is on. | `engagement_msec`, `is_goal_event`, `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms` |
-| `purchase` | An order was completed. Sent by the trackPurchase command, which requires a transaction id, or by the older addTransaction and trackTransaction pair. | `coupon`, `ct_gateway`, `ct_line_items`, `ct_order_id`, `ct_order_source`, `ct_shipping`, `ct_tax`, `ct_total`, `ct_value`, `currency`, `engagement_msec`, `is_goal_event`, `revenue` |
-| `refund` | An order, or some of its items, was refunded. Sent by the trackRefund command, which requires the transaction id of the purchase. | `coupon`, `ct_line_items`, `ct_order_id`, `ct_shipping`, `ct_tax`, `ct_value`, `currency`, `engagement_msec`, `is_goal_event`, `revenue` |
-| `scroll` | How far down the page the visitor scrolled: one event per page view, at the deepest threshold reached, and only after a scroll. Sent at once on reaching the last threshold, otherwise when the page is hidden or left. Sent when trackScroll is on; the thresholds are the scrollThresholds option (25, 50, 75 and 90 percent by default). | `engagement_msec`, `is_goal_event`, `scroll_depth` |
+| `form_start` | The visitor began filling in a form: the first change to one of its fields, or a submit with no change before it. Sent once per form per page when trackForms is on. | `engagement_msec`, `first_field_id`, `first_field_name`, `first_field_position`, `first_field_type`, `form_destination`, `form_id`, `form_length`, `form_name`, `is_goal_event`, `value` |
+| `form_submit` | A form was submitted. Sent when trackForms is on. | `engagement_msec`, `form_destination`, `form_id`, `form_length`, `form_name`, `form_submit_text`, `is_goal_event`, `value` |
+| `page_view` | A page was viewed. Sent by the trackPageView command, and again on each in-page route change when trackRouteChanges is on. | `engagement_msec`, `is_goal_event`, `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms`, `value` |
+| `purchase` | An order was completed. Sent by the trackPurchase command, which requires a transaction id, or by the older addTransaction and trackTransaction pair. | `coupon`, `ct_gateway`, `ct_line_items`, `ct_order_id`, `ct_order_source`, `ct_shipping`, `ct_tax`, `ct_total`, `ct_value`, `currency`, `engagement_msec`, `is_goal_event`, `revenue`, `value` |
+| `refund` | An order, or some of its items, was refunded. Sent by the trackRefund command, which requires the transaction id of the purchase. | `coupon`, `ct_line_items`, `ct_order_id`, `ct_shipping`, `ct_tax`, `ct_value`, `currency`, `engagement_msec`, `is_goal_event`, `revenue`, `value` |
+| `scroll` | How far down the page the visitor scrolled: one event per page view, at the deepest threshold reached, and only after a scroll. Sent at once on reaching the last threshold, otherwise when the page is hidden or left. Sent when trackScroll is on; the thresholds are the scrollThresholds option (25, 50, 75 and 90 percent by default). | `engagement_msec`, `is_goal_event`, `scroll_depth`, `value` |
 | `session_start` | A session began. Not sent by the tracker: OWA creates it at ingest beside the event that started the session, usually a page_view. | `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms` |
-| `user_engagement` | Time spent on the page that no other event has reported yet, sent when the page is hidden or left. Sent automatically; less than a second is not sent on its own. | `engagement_msec`, `is_goal_event` |
-| `view_search_results` | A site-search results page was viewed, recognised by a search term in one of the siteSearchParams query parameters (q, s, search, query and keyword by default). Sent by the trackSiteSearch command, and on each in-page route change when trackRouteChanges is on. | `engagement_msec`, `is_goal_event`, `search_term` |
+| `user_engagement` | Time spent on the page that no other event has reported yet, sent when the page is hidden or left. Sent automatically; less than a second is not sent on its own. | `engagement_msec`, `is_goal_event`, `value` |
+| `view_search_results` | A site-search results page was viewed, recognised by a search term in one of the siteSearchParams query parameters (q, s, search, query and keyword by default). Sent by the trackSiteSearch command, and on each in-page route change when trackRouteChanges is on. | `engagement_msec`, `is_goal_event`, `search_term`, `value` |
 
 Every event carries: `HTTP_REFERER`, `HTTP_USER_AGENT`, `beacon_version`, `browser_type`, `browser_version`, `city`, `consent_state`, `content_group`, `country`, `country_code`, `device_brand`, `device_model`, `device_type`, `event_seq`, `event_type`, `fsts`, `host`, `ip_address`, `is_new_session_start`, `is_new_visitor_created`, `language`, `num_prior_sessions`, `os`, `os_version`, `page_location`, `page_path`, `page_query`, `page_title`, `psts`, `referer_host`, `referer_query`, `screen_resolution`, `session_id`, `site_id`, `state`, `sts`, `ts`, `user_id`, `visitor_id`, `yyyymmdd`.
 
 <!-- END GENERATED: event-types -->
 
-### Goal conversions
+### Goal events
 
-When an event meets one of the Property's goal events (**Settings** > **Property** > **Goal events**), OWA adds a row of its own at ingest. The row is named by the goal event and has `is_goal_event` = 1. The event that met the goal event stays an ordinary row with `is_goal_event` = 0, so each conversion is counted once. An event that meets two goal events adds two rows.
+A **goal event definition** (**Settings** > **Property** > **Goal event definitions**) names a trigger event, optional conditions, how often it counts and a value. When an event meets a definition, OWA adds a **goal event** at ingest: a row of its own, named by the definition, with `is_goal_event` = 1. The event that met it stays an ordinary row with `is_goal_event` = 0, so each goal event is counted once. An event that meets two definitions adds two goal events.
 
-Goal events are judged when the event arrives. A goal event you define today does not mark earlier events.
+| How often | What it adds |
+|---|---|
+| **Once per event** | A goal event for every event that matches. A new definition counts this way. |
+| **Once per session** | A goal event for the first match in a session, and none for the rest of it. Definitions migrated from 1.x count this way. |
+
+A goal event's `value`, in minor units with its `currency`, is its definition's value in the Property's currency. When the definition has no value and a purchase met it, the goal event carries the purchase's revenue and currency. Otherwise it has no value. The **Goal Value** metric adds them up.
+
+A definition is triggered by one of OWA's events, such as `page_view` or `click`, or by an event of your own sent with `trackCustomEvent`. The builder offers the custom events the Property's sites sent in the last 90 days, and **Another event of yours** takes any other name. A definition on one of OWA's events needs at least one condition. A definition on your own event needs none: every one of those events is a goal event. A definition cannot have the same name as the event that triggers it, and `exception` cannot trigger one.
+
+Goal events are made when the event arrives. A definition you create today does not mark earlier events.
 
 ### Custom events
 
@@ -48,7 +58,7 @@ A name starts with a letter and has up to 40 letters, digits and underscores. Th
 | Refused when the name | Value |
 |---|---|
 | Does not match | `/^[A-Za-z][A-Za-z0-9_]{0,39}$/` |
-| Is a first-class event | `click`, `file_download`, `first_visit`, `form_start`, `form_submit`, `page_view`, `purchase`, `refund`, `scroll`, `session_start`, `user_engagement`, `view_search_results` |
+| Is a first-class event | `click`, `exception`, `file_download`, `first_visit`, `form_start`, `form_submit`, `page_view`, `purchase`, `refund`, `scroll`, `session_start`, `user_engagement`, `view_search_results` |
 | Is an event a tracker module sends | `domstream` (Domstream module) |
 | Starts with | `owa_` |
 
@@ -88,7 +98,7 @@ Names are case-sensitive: `my_event` and `My_Event` are two events. Reports grou
 | `ct_tax` | `o_tax` | column `tax` | `purchase`, `refund` | integer | no | The tax on the order, sent in major units (12.50) and stored in the currency's minor units (1250). |
 | `ct_total` | `o_tot` | — | `purchase` | integer | no | The order total including tax and shipping, in major units, as the older addTransaction command sends it. Revenue is derived from it when no ct_value is sent. |
 | `ct_value` | `o_val` | — | `purchase`, `refund` | integer | no | The order's value excluding tax and shipping, in major units, as trackPurchase and trackRefund send it. |
-| `currency` | `o_cur` | column `currency` | `purchase`, `refund` | string | no | The ISO 4217 code of the order's currency. When the tracker sends none, the Property's currency setting. |
+| `currency` | `o_cur` | column `currency` | `purchase`, `refund` | string | no | The ISO 4217 code of the order's currency. When the tracker sends none, the Property's currency setting. On a goal event, the currency of its value. |
 | `dom_element_class` | `el_cl` | `params.element_class` | `click` | string | no | The class attribute of the clicked element. Absent when it has none. |
 | `dom_element_id` | `el_id` | column `element_id` | `click`, `file_download` | string | no | The id of the clicked element, or of the link containing it. Absent when it has none. |
 | `dom_element_name` | `el_nm` | `params.element_name` | `click` | string | no | The name attribute of the clicked element. Absent when it has none. |
@@ -151,10 +161,10 @@ Names are case-sensitive: `my_event` and `My_Event` are two events. Reports grou
 | `device_model` | `HTTP_USER_AGENT` | column `device_model` | every event | string | no | The device's model, from the user agent. |
 | `device_type` | `HTTP_USER_AGENT` | column `device_type` | every event | string | no | desktop, mobile or tablet, from the user agent. Absent when the device cannot be identified. |
 | `host` | `page_location` | column `host` | every event | string | yes | The host name of the page, taken from its URL. |
-| `is_goal_event` | `event_type` | column `is_goal_event` | every event | boolean | no | Whether the event is a goal event's conversion. Set by OWA at ingest. |
+| `is_goal_event` | `event_type` | column `is_goal_event` | every event | boolean | no | Whether the event is a goal event. Set by OWA at ingest. |
 | `os` | `HTTP_USER_AGENT` | column `os` | every event | string | yes | The operating system's name, from the user agent. |
 | `os_version` | `HTTP_USER_AGENT` | column `os_version` | every event | string | no | The operating system's version, from the user agent. |
-| `page_path` | `page_location` | column `page_path` | every event | string | no | The path of the page's URL, with the Profile's default page name and a trailing slash removed. |
+| `page_path` | `page_location` | column `page_path` | every event | string | no | The path of the page's URL, with a directory index page name, such as index.html, and a trailing slash removed. |
 | `page_query` | `page_location` | column `page_query` | every event | string | no | The query string of the page's URL, without OWA's own parameters or campaign parameters. |
 | `prior_touch_ad` | `visitor_id` | column `prior_touch_ad` | `page_view`, `session_start`, `first_visit` | string | no | The ad of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
 | `prior_touch_campaign` | `visitor_id` | column `prior_touch_campaign` | `page_view`, `session_start`, `first_visit` | string | no | The campaign of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
@@ -172,6 +182,7 @@ Names are case-sensitive: `my_event` and `My_Event` are two events. Reports grou
 | `tagged_source` | `page_location` | column `tagged_source` | `page_view`, `session_start`, `first_visit` | string | no | The campaign source the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no source tag. |
 | `tagged_terms` | `page_location` | column `tagged_search_terms` | `page_view`, `session_start`, `first_visit` | string | no | The search terms the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no terms tag. |
 | `target_host` | `target_url` | column `target_host` | `click`, `file_download` | string | no | The host name of the clicked link's URL. |
+| `value` | `revenue` | column `value` | every event | integer | no | What a goal event is worth, in minor units of its currency. Set by OWA at ingest, on goal events only. |
 | `yyyymmdd` | `ts` | column `yyyymmdd` | every event | integer | yes | The date the event was received, as YYYYMMDD in the install's timezone. |
 
 <!-- END GENERATED: event-properties -->

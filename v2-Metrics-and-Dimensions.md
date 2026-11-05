@@ -77,9 +77,10 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 
 | Name | Label | Description | Computed as | Type |
 |---|---|---|---|---|
-| `goalConversionRatePerSession` | Goal Conversion Rate Per Session | Goal conversions divided by sessions. It counts conversions, not converting sessions, so it can exceed 100%. | `goalConversions` ÷ `sessions` | `percentage` |
-| `goalConversionRatePerUser` | Goal Conversion Rate Per User | Goal conversions divided by users. It counts conversions, not converting users, so it can exceed 100%. | `goalConversions` ÷ `totalUsers` | `percentage` |
-| `goalConversions` | Goal Conversions | The number of goal conversions. Each goal event an event meets is one conversion, so one event can convert on several goal events. | Count of events where `is_goal_event` = `1` | `integer` |
+| `goalEvents` | Goal Events | The number of goal events. An event that meets several goal event definitions adds one for each. | Count of events where `is_goal_event` = `1` | `integer` |
+| `goalEventsPerSession` | Goal Events Per Session | The average number of goal events per session. | `goalEvents` ÷ `sessions` | `decimal` |
+| `goalEventsPerUser` | Goal Events Per User | The average number of goal events per user. | `goalEvents` ÷ `totalUsers` | `decimal` |
+| `goalValue` | Goal Value | The total value of the goal events: each goal event definition's value, or the revenue of the purchase that met it. | Sum of `value` where `is_goal_event` = `1` | `currency` |
 
 ### Site Usage
 
@@ -90,7 +91,7 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 | `averageEngagementTimePerUser` | Average Engagement Time Per User | Average time accrued per user, in milliseconds. | `totalEngagementTime` ÷ `totalUsers` | `milliseconds` |
 | `bounceRate` | Bounce Rate | The share of sessions that were not engaged. | `bouncedSessions` ÷ `sessions` | `percentage` |
 | `bouncedSessions` | Bounced Sessions | Sessions that were not engaged. | Distinct `session_id` where `is_engaged_session` = `0` | `integer` |
-| `engagedSessions` | Engaged Sessions | Sessions with ten seconds or more of engagement time, two or more page views, or a goal conversion. | Distinct `session_id` where `is_engaged_session` = `1` | `integer` |
+| `engagedSessions` | Engaged Sessions | Sessions with ten seconds or more of engagement time, two or more page views, or a goal event. | Distinct `session_id` where `is_engaged_session` = `1` | `integer` |
 | `engagedSessionsPerUser` | Engaged Sessions Per User | The average number of engaged sessions per user. | `engagedSessions` ÷ `totalUsers` | `decimal` |
 | `engagementRate` | Engagement Rate | The share of sessions that were engaged. | `engagedSessions` ÷ `sessions` | `percentage` |
 | `entrances` | Entrances | The number of sessions that began on a page view. Grouped by page, the number that began on each. | Count of events where `is_entrance` = `1` | `integer` |
@@ -177,7 +178,7 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 | `eventName` | Event Name | The name of the event, such as page_view, click or session_start. | `event_type` | `string` |
 | `fileExtension` | File Extension | The extension of the downloaded file, such as pdf, zip or csv. | `file_extension` | `string` |
 | `fileName` | File Name | The path of the downloaded file. | `file_name` | `string` |
-| `isGoalEvent` | Goal Event | Whether this event is a goal event's conversion. | `is_goal_event` | `boolean` |
+| `isGoalEvent` | Goal Event | Whether this event is a goal event. | `is_goal_event` | `boolean` |
 | `isOutbound` | Outbound Click | Whether the click went to a host other than the page it was on. | `is_outbound` | `boolean` |
 | `linkDomain` | Link Domain | The host the click led to. | `target_host` | `string` |
 | `scrollDepth` | Scroll Depth | How far down the page the visitor scrolled: the deepest percentage threshold reached on the page view. | `scroll_depth` | `integer` |
@@ -249,7 +250,7 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 
 | Name | Label | Description | Reads | Type |
 |---|---|---|---|---|
-| `isEngagedSession` | Engaged Session | Whether the session was engaged: ten seconds or more of engagement time, two or more page views, or a goal conversion. | `is_engaged_session` | `boolean` |
+| `isEngagedSession` | Engaged Session | Whether the session was engaged: ten seconds or more of engagement time, two or more page views, or a goal event. | `is_engaged_session` | `boolean` |
 | `sessionId` | Session ID | The identifier of the session the event belongs to. | `session_id` | `string` |
 
 ### Visitor
