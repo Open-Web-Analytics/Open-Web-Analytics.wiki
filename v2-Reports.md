@@ -246,6 +246,8 @@ A funnel counts how many people reached each step of a path, in order, and where
 
 The funnel report draws a bar per step, scaled against the first step, with each step's count, the share that continued from the step before, and drop-off. Its **Completion Rate** is the share of those who reached the first step that reached the last. **Counting** switches between **Visitors**, which counts each visitor's whole history, and **Visits**, which counts within one visit.
 
+![The funnel builder with three page_view steps and the Preview](images/v2/reports-funnel-builder.png)
+
 
 ## Capabilities
 
