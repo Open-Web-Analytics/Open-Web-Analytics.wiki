@@ -147,6 +147,8 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 | `prior_touch_ad` | The ad of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. | `VARCHAR(255)` | `NULL` | `prior_touch_ad` (event) | no |
 | `prior_touch_referer_host` | The referring host of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. | `VARCHAR(255)` | `NULL` | `prior_touch_referer_host` (event) | no |
 | `prior_touch_ts` | When the returning visitor's most recent non-direct visit before this session happened, as a Unix timestamp in microseconds, from the visitor store. Absent when there was none. | `BIGINT` | `NULL` | `prior_touch_ts` (event) | no |
+| `spam_score` | The beacon's spam score: the points of the spam rules it met, added up. 0.0 when it met none; empty on rows stored before spam detection. Not carried into the cube. | `DECIMAL(6,1)` | `NULL` | `spam_score` (event) | no |
+| `spam_rules` | The spam rules the beacon met, each with its points, highest first, as NAME=points. Empty when it met none. Not carried into the cube. | `VARCHAR(255)` | `NULL` | `spam_rules` (event) | no |
 
 <!-- END GENERATED: raw-columns -->
 

@@ -12,10 +12,10 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 |---|---|---|---|---|
 | **My preferences** | **User profile** | `base.myProfile` | `view_site_list` | Your own account |
 | | **Application passwords** | `base.myAppPasswords` | `view_site_list` | See [[Application Passwords\|v2-Application-Passwords]] |
-| **Server configuration** | **General** | `base.optionsGeneral` | `edit_settings` | **Tracking Request Processing**, **Visitor Announcements**, **Reporting**, **REST API**, and the tracking tag groups |
-| | **Modules** | `base.optionsModules` | `edit_settings` | None: activates and deactivates modules |
-| | **Reporting cubes** | `base.cubeStatus` | `edit_settings` | None: see [[Reporting Cubes\|v2-Reporting-Cubes]] |
-| | **System health** | `base.systemHealth` | `edit_settings` | None: the scheduler, its jobs, the job queue and the tracker intake |
+| **Server configuration** | **General** | `base.optionsGeneral` | `edit_settings` | **Tracking Request Processing** (including spam detection: see [[Spam Detection\|v2-Spam-Detection]]), **Visitor Announcements**, **Reporting**, **REST API**, and the tracking tag groups |
+| | **Modules** | `base.optionsModules` | `edit_modules` | None: activates and deactivates modules |
+| | **Reporting cubes** | `base.cubeStatus` | `edit_modules` | None: see [[Reporting Cubes\|v2-Reporting-Cubes]] |
+| | **System health** | `base.systemHealth` | `edit_modules` | None: the scheduler, its jobs, the job queue, tracker ingest and spam blocks |
 | | **Data retention** | `base.optionsRetention` | `edit_settings` | `raw_retention_months`, `cube_retention_months` |
 | **Organization** | **Details** | `base.organizationProfile` | `edit_settings` | The Organization's name |
 | | **Users** | `base.users` | `edit_users` | User accounts |
@@ -117,7 +117,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `geolocation_service` | — | (empty) | — | — | config only | Which geolocation service resolves locations. Set to maxmind by the Maxmind GeoIP module. |
 | `link_template` | — | `%s?%s` | — | — | config only | The sprintf format OWA builds its own links with: the URL, then the query string. Default %s?%s. |
 | `log_named_users` | — | `true` | boolean | install, profile | database | **Log Requests From Named Users** — Controls the logging of requests made by named users. |
-| `log_robots` | — | `false` | boolean | install | database | **Log Requests From Known Robots** — Controls the logging of page requests made by known robots and spiders. Turning this feature on will dramatically increase the number of requests that are processed and logged. |
 | `log_visitor_pii` | — | `true` | — | — | config only | Whether the user_id an event carries is stored. Off removes it before the event is written. |
 | `logo_image_path` | — | `base/i/owa-logo.svg` | — | — | config only | The logo shown in the header of OWA's screens, as a path under public/. |
 | `mailer-from` | — | (empty) | — | — | config only | The address OWA's e-mail is sent from. Empty uses owa@ and the host name OWA is served from. |
@@ -156,6 +155,8 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `session_length` | — | `1800` | — | — | config only | How long a visitor can be inactive before their next event starts a new session, in seconds. Default 1800 (30 minutes). |
 | `site_id` | — | (empty) | — | — | config only | — |
 | `source_param` | — | `source` | — | — | config only | — |
+| `spam_detection` | — | `normal` | select; one of `Normal`, `Strict` | install | database | **Spam Detection** — **Normal** blocks requests whose user agent names a robot or crawler. **Strict** also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL. |
+| `spam_threshold` | — | `5` | text; Spam Threshold is a number of at least 0.1 with at most one decimal place, or blank. | install | database | **Spam Threshold** — A request whose spam score reaches this number is not recorded. Leave blank to record every request; each one still gets a score. |
 | `start_page` | — | `base.reportingHome` | — | — | config only | The screen OWA opens after login, and when index.php is requested with no action. Default base.reportingHome. |
 | `theme` | — | (empty) | — | — | config only | A directory under the themes directory whose templates override module templates. Empty uses none. |
 | `timezone` | `OWA_TIMEZONE` | `America/Los_Angeles` | timezone | install | database | **Reporting Timezone** — This is the timezone that should be used to generate statistics for a specific time period. **Changing this is not retroactive.** Each request is filed under a calendar day when it is recorded, using the timezone set at that moment. Data already collected keeps the day boundaries it was recorded with, so a change applies only to traffic from this point on — and reports spanning the change will mix the two. Depending on how far the zones are apart, a day boundary can move by up to 21 hours. |

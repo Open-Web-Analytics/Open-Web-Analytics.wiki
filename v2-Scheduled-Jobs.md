@@ -288,7 +288,7 @@ System Health screen finds wrong with it.
 
 ## The System Health screen
 
-**Settings → Instance → System health** shows the scheduler's state alongside the
+**Settings → Server configuration → System health** shows the scheduler's state alongside the
 rest of the installation's background work. It requires the `edit_modules`
 capability. Its sections include:
 

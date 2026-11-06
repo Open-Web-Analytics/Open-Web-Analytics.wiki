@@ -151,6 +151,7 @@ The update also changes goal definitions:
 | **Resolve Host Names** (`resolve_hosts`) | A setting | Removed |
 | **Default Page** (`default_page`) | Per Profile | Removed. `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names (`directory_index_pages`). A Profile's own default page name is added to the list. |
 | Queueing incoming beacons | `queue_events`, `queue_incoming_tracking_events` | `queue_tracker_ingest`. The 1.x names are read only while it is not set. |
+| **Log Requests From Known Robots** (`log_robots`) | A setting | Removed. Each request gets a spam score, and one whose score reaches **Spam Threshold** is not recorded. Off: 2.0 blocks the same robots. On: the update leaves **Spam Threshold** blank, which blocks nothing. See [[Spam Detection\|v2-Spam-Detection]]. |
 
 Every setting is listed on [[Settings|v2-Settings]].
 

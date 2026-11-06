@@ -43,6 +43,7 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 ## Running an install
 
 - [[Settings|v2-Settings]]: every setting, its default, constant and scopes
+- [[Spam Detection|v2-Spam-Detection]]: the spam score, the threshold, and what a blocked request leaves behind
 - [[Command Line Interface|v2-Command-Line-Interface]]: every command and its arguments
 - [[Scheduled Jobs|v2-Scheduled-Jobs]]: the one cron entry, and every job it runs
 - [[Application Passwords|v2-Application-Passwords]]: credentials for the REST API, each named and revocable
