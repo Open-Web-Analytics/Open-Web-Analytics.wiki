@@ -252,6 +252,7 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 |---|---|---|---|---|
 | `isEngagedSession` | Engaged Session | Whether the session was engaged: ten seconds or more of engagement time, two or more page views, or a goal event. | `is_engaged_session` | `boolean` |
 | `sessionId` | Session ID | The identifier of the session the event belongs to. | `session_id` | `string` |
+| `sessionStartTime` | Visit Start | When the session started, to the second, in the configured timezone. | `session_start_ts` | `datetime` |
 
 ### Visitor
 

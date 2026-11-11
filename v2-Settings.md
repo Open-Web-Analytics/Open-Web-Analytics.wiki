@@ -17,6 +17,8 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 | | **Reporting cubes** | `base.cubeStatus` | `edit_modules` | None: see [[Reporting Cubes\|v2-Reporting-Cubes]] |
 | | **System health** | `base.systemHealth` | `edit_modules` | None: the scheduler, its jobs, the job queue, tracker ingest and spam blocks |
 | | **Data retention** | `base.optionsRetention` | `edit_settings` | `raw_retention_months`, `cube_retention_months` |
+| | **GeoIP** | `maxmind_geoip.optionsGeoip` | the admin role | `db_license_key`, `db_edition`. While the MaxMind GeoIP module is active |
+| | **AWS SQS** | `sqs.optionsSqs` | the admin role | `region`. While the AWS SQS module is active |
 | **Organization** | **Details** | `base.organizationProfile` | `edit_settings` | The Organization's name |
 | | **Users** | `base.users` | `edit_users` | User accounts |
 | **Property** | **Details** | `base.propertyProfile` | `edit_sites` | `attribution_lookback_days`, `campaignUtmParams`, `enableEcommerceReporting`, and the tracking tag groups |
@@ -27,7 +29,7 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 | **Profiles** | one entry per Profile | `base.sitesInvocation` | `edit_sites` | Opens the Profile's page (below) |
 | | **Add profile** | `base.sitesProfile` | `edit_sites` | A new Profile of the Property |
 
-The **Property** and **Profiles** groups are of the Property chosen in the Property chooser.
+The **Property** and **Profiles** groups are of the Property chosen in the Property chooser. The gear keeps the Property and the date range you were reporting on: saving a setting returns you to its screen with both, and the reports in the rail open on the same Property and date range.
 
 ![The settings column beside the rail](images/v2/settings-column.png)
 
@@ -43,7 +45,7 @@ The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**,
 
 ### Module settings screens
 
-The MaxMind GeoIP module has a **GeoIP** screen (`do=maxmind_geoip.optionsGeoip`) with `db_license_key` and `db_edition`. The AWS SQS module has an **AWS SQS** screen (`do=sqs.optionsSqs`) with `region`. Each exists while its module is active. **Neither is listed in the settings column**: open it by its action, for example `index.php?do=maxmind_geoip.optionsGeoip`.
+The MaxMind GeoIP module's **GeoIP** screen and the AWS SQS module's **AWS SQS** screen are listed under **Server configuration** while their module is active, for users with the admin role. A module's settings screen is built from the settings it registers, like Base's.
 
 ## How a value is inherited
 

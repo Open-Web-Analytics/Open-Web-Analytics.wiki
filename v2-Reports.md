@@ -50,10 +50,14 @@ Choosing a Property opens its **Dashboard**.
 
 ## Choosing the date range
 
-The date range control is at the right of the report's title. Open it and choose a period in one of two ways:
+The date range button is at the right of the report's title and shows the current period. Select it to open the panel:
 
-- Pick a **Start** and **End** date on the calendars, or type them as `mm-dd-yyyy`, then select **Change Date Range**.
-- Choose one of the **Predefined Periods**. The report reloads at once.
+- On the left, the predefined periods: the **Relative** ones, counted from today, then **Custom date range** under **Fixed**.
+- On the right, the **Start date** and **End date** above a calendar. A predefined period's dates are shown and cannot be changed. With **Custom date range**, type the dates or select a start day and then an end day on the calendar.
+
+Select **Apply** to show the report for that period, or **Cancel** to leave it as it was. On a phone the panel opens as a sheet from the bottom of the screen.
+
+![The date range panel: the predefined periods, and the start and end dates above the calendar](images/v2/reports-period-picker.png)
 
 <!-- BEGIN GENERATED: report-periods -->
 
@@ -61,17 +65,17 @@ The date range control is at the right of the report's title. Open it and choose
 |---|---|---|
 | Today | `today` | Today |
 | Yesterday | `yesterday` | Yesterday |
-| This Week | `this_week` | Sunday to Saturday of the current week |
-| This Month | `this_month` | The current calendar month |
-| This Year | `this_year` | The current calendar year |
-| Last Week | `last_week` | Sunday to Saturday of the previous week |
-| Last Month | `last_month` | The previous calendar month |
-| Last Year | `last_year` | The previous calendar year |
-| Last Seven Days | `last_seven_days` | Today and the six days before it |
-| Last Thirty Days | `last_thirty_days` | Today and the 29 days before it |
-| Same Day Last Week | `same_day_last_week` | The day seven days ago |
-| Same Week Last Year | `same_week_last_year` | The dates of the current week, one year earlier |
-| Same Month Last Year | `same_month_last_year` | The current month, one year earlier |
+| This week (Sun – today) | `this_week` | Sunday of the current week to today |
+| Last 7 days | `last_seven_days` | Today and the six days before it |
+| Last week (Sun – Sat) | `last_week` | Sunday to Saturday of the previous week |
+| Last 28 days | `last_28_days` | Today and the 27 days before it |
+| Last 30 days | `last_thirty_days` | Today and the 29 days before it |
+| This month | `this_month` | The 1st of the current month to today |
+| Last month | `last_month` | The previous calendar month |
+| Last 90 days | `last_90_days` | Today and the 89 days before it |
+| Quarter to date | `quarter_to_date` | The first day of the current quarter to today |
+| This year (Jan – today) | `this_year` | 1 January of the current year to today |
+| Last calendar year | `last_year` | The previous calendar year |
 
 <!-- END GENERATED: report-periods -->
 
@@ -94,6 +98,8 @@ When the range includes today or yesterday, the header shows **Data as of** and 
 - **Share charts**: each value of one dimension as its share of one metric. The five largest get a row each, and the rest are summed into **Other**.
 
 A card that summarizes another report has a **View Full Report** link beside its title.
+
+The Dashboard ends with **Most Recent Visits**, a table of the ten latest visits, newest first: when each started (**Visit Start**), the visitor's address, landing page, source / medium, location and prior sessions. Its full report is **Latest Visits**.
 
 ![The Dashboard: the rail, the Property chooser, the date range, the trend card and the cards below it](images/v2/reports-dashboard.png)
 
@@ -165,6 +171,7 @@ Some tables give each row an **Actions** menu beside its first value. An action 
 | Action | Opens | Needs first dimension | Offered on |
 |---|---|---|---|
 | **Heatmap** (`heatmap`) | The page itself, in a new window, with its clicks drawn over it. | `pagePathPlusQuery` | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Heatmap** (`pathHeatmap`) | The page at the path, in a new window, with the clicks of every query string of it drawn over it. | `pagePath` | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
 | **Element clicks** (`clicks`) | Dom Clicks for the page's path: clicks by element id and tag. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
 | **Previous and next pages** (`paths`) | Page Detail for the page's path: its page views and sessions, and the pages viewed before and after it. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
 | **Recordings** (`recordings`) | Recordings, filtered to the page's path. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages**. Needs the Domstream module |
@@ -173,9 +180,9 @@ Some tables give each row an **Actions** menu beside its first value. An action 
 
 ### The heatmap
 
-**Heatmap** opens the page at its Profile's domain, with its path and query string, and draws the clicks recorded on that exact page in the report's date range. Each click is drawn on the element it landed on, at the point inside it. A click with no recorded element is drawn at its page position, and only when the window it was made in was as wide as yours.
+**Heatmap** opens the page at its Profile's domain and draws the clicks recorded on it in the report's date range. On a table grouped by **Page Path**, as **Pages** and **Top Content** are, it opens the path with no query string and draws the clicks of every query string of it, so a link's tracking parameters, such as an email's subscriber id, do not split one page's clicks. On a table grouped by **Page Path + Query String**, it opens that exact page and draws only its clicks. Each click is drawn on the element it landed on, at the point inside it. A click with no recorded element is drawn at its page position, and only when the window it was made in was as wide as yours.
 
-The page must carry the OWA tracking tag, because the tracker draws the overlay. The link holds a token that lets the page fetch its click data from OWA for a few minutes. Open the heatmap from the report each time rather than saving its address.
+The page must carry the OWA tracking tag, because the tracker draws the overlay, and be served from the domain of one of the Property's Profiles; `www.example.com` and `example.com` count as the same domain. The link holds a token that lets the page fetch its click data from OWA for a few minutes. Open the heatmap from the report each time rather than saving its address.
 
 ## Custom reports
 
@@ -284,7 +291,7 @@ The reports below are listed in the order the navigation shows them. Most are de
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Dashboard | `dashboard` | The Property's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `newVsReturning`, `attributedChannel`, `pagePathPlusQuery`, `sessionSource`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
+| Dashboard | `dashboard` | The Property's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `newVsReturning`, `attributedChannel`, `pagePath`, `sessionSource`, `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
 
 ### Realtime
 
@@ -319,15 +326,15 @@ The reports below are listed in the order the navigation shows them. Most are de
 | Screen Resolutions | `screen-resolutions` | Sessions by screen resolution. | `screenResolution` | The Property's metric sets | — |
 | Browser Types | `browsers` | Sessions by browser, without its version. | `browserType` | The Property's metric sets | — |
 | Operating Systems | `os` | Sessions by operating system, without its version. | `osType` | The Property's metric sets | — |
-| Latest Visits | `latest-visits` | Visits by the visitor's address, landing page, source / medium, location and number of prior sessions. | `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `pageViewsPerSession` | — |
+| Latest Visits | `latest-visits` | Visits, the most recent first: when each started, the visitor's address, landing page, source / medium, location and number of prior sessions. | `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `pageViewsPerSession` | — |
 | Events | `events` | Every event recorded on the Property by name, with its count and the sessions and users that raised it. | `eventName` | `eventCount`, `sessions`, `totalUsers` | — |
 
 ### Content
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Content | `content` | What was viewed: top pages, the elements clicked on them, and the pages sessions started and ended on. | `pagePathPlusQuery`, `domElementId`, `landingPage`, `pagePath` | `sessions`, `pageViews`, `pageViewsPerSession`, `eventCount`, `exits` | — |
-| Pages | `pages` | Page views and sessions by page: its path and query string. Each page leads to its heatmap, its element clicks, its recordings and the pages before and after it. | `pagePathPlusQuery` | `pageViews`, `sessions` | — |
+| Content | `content` | What was viewed: top pages, the elements clicked on them, and the pages sessions started and ended on. | `pagePath`, `domElementId`, `landingPage` | `sessions`, `pageViews`, `pageViewsPerSession`, `eventCount`, `exits` | — |
+| Pages | `pages` | Page views and sessions by page path, every query string of a path counted as that path. Each page leads to its heatmap, its element clicks, its recordings and the pages before and after it. | `pagePath` | `pageViews`, `sessions` | — |
 | Page Types | `page-types` | Sessions and page views by content group. | `contentGroup` | `sessions`, `pageViews` | — |
 | Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage` | `sessions`, `bounceRate`, `engagementRate` | — |
 | Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath` | `pageViews`, `exits`, `exitRate` | — |
