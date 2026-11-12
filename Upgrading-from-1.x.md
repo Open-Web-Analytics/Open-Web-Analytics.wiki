@@ -108,6 +108,8 @@ php cli.php cmd=v1-drop --drop   # drops it
 
 ## What is different in 2.0
 
+This section covers what the upgrade changes in an existing installation. For an overview of 2.0 as a whole, see [[Changes from 1.x|v2-Changes-from-1.x]].
+
 ### Reports
 
 | | 1.x | 2.0 |

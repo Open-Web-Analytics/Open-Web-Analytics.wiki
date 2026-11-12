@@ -19,6 +19,7 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 
 ## Getting started
 
+- [[Changes from 1.x|v2-Changes-from-1.x]]: the major differences from 1.x, area by area
 - [[Technical Requirements|v2-Technical-Requirements]]: the server, PHP, database and browsers 2.0 needs
 - [[Upgrading from 1.x|Upgrading-from-1.x]]: the migration, how long it takes and what it needs
 
