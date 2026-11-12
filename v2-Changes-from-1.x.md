@@ -31,7 +31,6 @@ See [[Data Model|v2-Data-Model]], [[Reporting Cubes|v2-Reporting-Cubes]] and [[C
 | Engagement | Visit length from the times of its page views | Engagement time sent by the tracker, and **Engaged Sessions** and **Engagement Rate** metrics |
 | Privacy signals | Do Not Track honoured | Do Not Track and Global Privacy Control honoured, and both can be turned off with `honorPrivacySignals`. Automated browsers are not tracked |
 | Spam and robots | **Log Requests From Known Robots** (`log_robots`) | A **spam score** for every request. One whose score reaches the **Spam Threshold** is not recorded |
-| Ingest | Optional file event queue | Written to the database by `log.php` as each beacon arrives, or queued for the `drain-tracker-ingest` job when `queue_tracker_ingest` is on |
 
 Tags copied from 1.x keep working. They load the generic tracker, so they do not read the Profile's bundle or its tag settings.
 
@@ -81,11 +80,24 @@ See [[Event Properties|v2-Event-Properties#goal-events]] and [[Upgrading from 1.
 | Cron | Optional | **Required**: the one `schedule-run` entry, every minute. Without it, no cube is built and reports stay empty |
 | Checking on an install | `cmd=instance-info` | The same command, and the **System Health** and **Reporting Cubes** screens |
 | Settings | **Main Configuration** and a settings screen per Profile | One **Settings** area, with screens grouped from the server down to a Profile |
-| How long data is kept | No setting | **Data retention** windows for event data and for each Property's reports |
 | Credentials for the REST API | One API key per user, signed with `OWA_AUTH_KEY` | **Application passwords**: any number per user, each named and revocable, sent in the `Authorization` header. The 1.x key still works |
 | Upgrading | Schema updates from the browser or `cmd=update` | From 1.14 only, with a one-time migration of 1.x history run from the command line |
 
-See [[Technical Requirements|v2-Technical-Requirements]], [[Scheduled Jobs|v2-Scheduled-Jobs]], [[Settings|v2-Settings]], [[Command Line Interface|v2-Command-Line-Interface]] and [[Application Passwords|v2-Application-Passwords]].
+See [[Technical Requirements|v2-Technical-Requirements]], [[Settings|v2-Settings]], [[Command Line Interface|v2-Command-Line-Interface]] and [[Application Passwords|v2-Application-Passwords]].
+
+## Queues, jobs and partitions
+
+1.x added the job scheduler, date partitioning of the fact tables, and a file queue for incoming beacons. 2.0 depends on all three, and uses each for more.
+
+| | 1.x | 2.0 |
+|---|---|---|
+| Scheduled jobs | Two: `rotate-partitions` monthly and `fetch-notifications` daily. Draining the event queue was left for the administrator to schedule | Seven, among them the cube build every five minutes, the tracker-ingest drain every minute and `rotate-partitions` daily. Without the scheduler, reports do not update |
+| One-off jobs | None | The `owa_job_queue` table, for work to run once: republishing tracking bundles after a change that affects several Profiles, or rebuilding a cube after its retention window was lengthened. `schedule-run` drains it, with a lease on each job, retries with back-off, and duplicates collapsed into one. `cmd=jobs` lists it |
+| Incoming beacons | Written at once, or to an optional file queue that `processEventQueue` drained when the administrator scheduled it. An event whose handler failed waited in a database retry queue, `owa_queue_item` | Written at once, or to the **tracker-ingest** queue when `queue_tracker_ingest` is on. The queue is on disk, or in AWS SQS with the AWS SQS module. A beacon whose write fails goes to the queue and is retried with back-off, six attempts over about seven hours, then kept in a dead-letter queue that `replay-tracker-ingest` tries once more each day. `owa_queue_item` is gone |
+| Partitioned tables | The seven fact tables, on MySQL. An installation from before partitioning converts with a command | `owa_event_raw` and every reporting cube, with no conversion. A cube keeps about two months of daily partitions around today, so a build replaces one day's partition |
+| How long data is kept | Everything, unless a `keep` value is added to `rotate-partitions` in `OWA_SCHEDULED_JOBS` | Everything, unless a **Data retention** window is set on screen: one for event data, and one for each Property's reports. `rotate-partitions` applies them by dropping whole partitions |
+
+See [[Scheduled Jobs|v2-Scheduled-Jobs]], [[Reporting Cubes|v2-Reporting-Cubes#partitions]], [[Settings|v2-Settings]] and [[Upgrading from 1.x|Upgrading-from-1.x#retention]].
 
 ## Removed in 2.0
 

@@ -148,7 +148,7 @@ The update also changes goal definitions:
 | | 1.x | 2.0 |
 |---|---|---|
 | Install-wide settings screen | **Main Configuration** | **Settings → Server configuration → General** |
-| How long data is kept | No setting | **Data retention** screens. See [Retention](#retention). |
+| How long data is kept | A `keep` value for `rotate-partitions` in `OWA_SCHEDULED_JOBS`, in `owa-config.php` | **Data retention** screens. See [Retention](#retention). |
 | **e-commerce Reporting** (`enableEcommerceReporting`) | Per Profile | Per Property. The update turns it on for each Property where any Profile had it on. |
 | **Resolve Host Names** (`resolve_hosts`) | A setting | Removed |
 | **Default Page** (`default_page`) | Per Profile | Removed. `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names (`directory_index_pages`). A Profile's own default page name is added to the list. |
