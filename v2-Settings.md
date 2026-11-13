@@ -119,7 +119,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `geolocation_service` | — | (empty) | — | — | config only | Which geolocation service resolves locations. Set to maxmind by the Maxmind GeoIP module. |
 | `link_template` | — | `%s?%s` | — | — | config only | The sprintf format OWA builds its own links with: the URL, then the query string. Default %s?%s. |
 | `log_named_users` | — | `true` | boolean | install, profile | database | **Log Requests From Named Users** — Controls the logging of requests made by named users. |
-| `log_visitor_pii` | — | `true` | — | — | config only | Whether the user_id an event carries is stored. Off removes it before the event is written. |
+| `log_visitor_pii` | — | `true` | — | — | config only | Whether a visitor's identity is stored: the user_id an event carries, and the display name and email address set with setUserName() or sent by a 1.x tracker. Off removes them as a beacon arrives, before it is queued, and from events migrated from 1.x. |
 | `logo_image_path` | — | `base/i/owa-logo.svg` | — | — | config only | The logo shown in the header of OWA's screens, as a path under public/. |
 | `mailer-from` | — | (empty) | — | — | config only | The address OWA's e-mail is sent from. Empty uses owa@ and the host name OWA is served from. |
 | `mailer-fromName` | — | `OWA Server` | — | — | config only | The sender name on OWA's e-mail. Default OWA Server. |
@@ -144,7 +144,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `plugin_dir` | — | — | — | — | config only | — |
 | `public_path` | `OWA_PUBLIC_PATH` | (empty) | — | — | config only | The filesystem path of OWA's public/ directory. Empty uses public/ inside the OWA directory. |
 | `public_url` | `OWA_PUBLIC_URL` | (empty) | — | — | config only | The URL of the OWA directory, ending in a slash. Links, assets and tracker URLs are built from it. |
-| `query_string_filters` | — | (empty) | text | install, profile | database | **URL Parameters** — This setting controls the URL parameters that OWA should ignore when processing requests. This is useful for avoiding duplicate URLs due to the use of tracking or others state parameters in your URLs. Parameter names should be separated by comma. |
+| `query_string_filters` | — | (empty) | text | install, profile | database | **URL Parameters** — URL parameters OWA removes before storing a page's URL, its referring URL and a clicked link's URL, and leaves out of the page query string reports group by. Use it for session, state or personal parameters in your URLs. Campaign tags are still read from a URL before its parameters are removed. Applies to events recorded after a change. Parameter names should be separated by comma. |
 | `queue_events` | `OWA_QUEUE_EVENTS` | `false` | — | — | config only | The 1.x name for queueing incoming beacons. Read only when queue_tracker_ingest is not set. |
 | `queue_incoming_tracking_events` | — | — | — | install | database | A stored 1.x name for queueing incoming beacons. Read only when queue_tracker_ingest is not set. |
 | `queue_tracker_ingest` | `OWA_QUEUE_TRACKER_INGEST` | — | — | install | database | Whether log.php queues each beacon for the drain-tracker-ingest job instead of writing it at once. Not set falls back to the 1.x names queue_events and queue_incoming_tracking_events. |

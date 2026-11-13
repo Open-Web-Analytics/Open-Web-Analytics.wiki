@@ -52,6 +52,7 @@ For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews
 | A backreference, such as `\1` |
 | A repeated group that itself contains a repeat, such as `(a+)+` or `(\w*)*` |
 | A repeat of more than 100, such as `{101}` |
+| Written with syntax MySQL does not run: `[[:<:]]` or `[[:>:]]` (use `\b`), a branch reset `(?\|`, `\K`, recursion such as `(?R)`, `(?1)` or `(?&name)`, a conditional `(?(`, a verb such as `(*FAIL)`, `(?P` or `(?'name'` groups, `\g` or `\k` references, `\C`, `\N`, `\o`, inline flags other than `i`, `m`, `s` and `x`, or an unescaped `[` or `&&` inside a character class |
 
 A report query that runs for more than 60 seconds is stopped.
 

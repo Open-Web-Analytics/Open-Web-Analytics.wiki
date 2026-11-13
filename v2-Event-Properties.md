@@ -81,7 +81,7 @@ Names are case-sensitive: `my_event` and `My_Event` are two events. Reports grou
 
 | Property | Wire key | Stored in | Events | Type | Required | Description |
 |---|---|---|---|---|---|---|
-| `HTTP_REFERER` | `p_r` | column `referer_url` | every event | url | no | The URL of the page that referred the visitor to this page, on every event of the page. Absent when the browser sent none. |
+| `HTTP_REFERER` | `p_r` | column `referer_url` | every event | url | no | The URL of the page that referred the visitor to this page, on every event of the page, without the parameters named in the query_string_filters setting. Absent when the browser sent none. |
 | `anchor_x` | `el_ax` | column `anchor_x` | `click` | integer | no | Where across the clicked element the click landed, in thousandths of its width. |
 | `anchor_y` | `el_ay` | column `anchor_y` | `click` | integer | no | Where down the clicked element the click landed, in thousandths of its height. |
 | `beacon_version` | `_v` | column `beacon_version` | every event | integer | no | The format version of the beacon the tracker sent. Absent from trackers older than versioning. |
@@ -125,7 +125,7 @@ Names are case-sensitive: `my_event` and `My_Event` are two events. Reports grou
 | `is_outbound` | `el_lo` | column `is_outbound` | `click` | boolean | no | Whether the clicked link leads off the site, decided by the tracker. |
 | `num_prior_sessions` | `v_nps` (older trackers: `nps`) | column `prior_sessions` | every event | integer | yes | How many sessions the visitor had before this one; 0 on a first visit. |
 | `page_height` | `p_h` | column `page_height` | `click` | integer | no | The height of the browser window when the click happened, in pixels. |
-| `page_location` | `p_l` (older trackers: `page_url`) | column `page_location` | every event | url | no | The full URL of the page, query string included, exactly as the tracker sent it. |
+| `page_location` | `p_l` (older trackers: `page_url`) | column `page_location` | every event | url | no | The full URL of the page, query string included, as the tracker sent it, without the parameters named in the query_string_filters setting. |
 | `page_title` | `p_t` | column `page_title` | every event | string | yes | The page's title. |
 | `page_width` | `p_w` | column `page_width` | `click` | integer | no | The width of the browser window when the click happened, in pixels. |
 | `psts` | `s_pts` | column `prior_session_start_ts` | every event | integer | no | When the visitor's previous session started, as a Unix timestamp in seconds from the visitor's clock. Absent on a visitor's first session. |
@@ -173,7 +173,7 @@ Names are case-sensitive: `my_event` and `My_Event` are two events. Reports grou
 | `prior_touch_source` | `visitor_id` | column `prior_touch_source` | `page_view`, `session_start`, `first_visit` | string | no | The source of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
 | `prior_touch_ts` | `visitor_id` | column `prior_touch_ts` | `page_view`, `session_start`, `first_visit` | integer | no | When the returning visitor's most recent non-direct visit before this session happened, as a Unix timestamp in microseconds, from the visitor store. Absent when there was none. |
 | `referer_host` | `HTTP_REFERER` | column `referer_host` | every event | string | no | The host name of the referring page, empty when it is one of the site's own. |
-| `referer_query` | `HTTP_REFERER` | column `referer_query` | every event | string | no | The query string of the referring page's URL. |
+| `referer_query` | `HTTP_REFERER` | column `referer_query` | every event | string | no | The query string of the referring page's URL, without the parameters named in the query_string_filters setting. |
 | `revenue` | `ct_value`, `ct_total`, `ct_tax`, `ct_shipping`, `ct_line_items`, `ct_order_id` | column `revenue` | `purchase`, `refund` | integer | no | The order's revenue excluding tax and shipping, in the currency's minor units; on a refund, the amount refunded. Calculated by OWA from the order values. |
 | `spam_rules` | `HTTP_USER_AGENT`, `page_location`, `site_id` | column `spam_rules` | every event | string | no | The spam rules the beacon met, each with its points, highest first, as NAME=points. Empty when it met none. Set by OWA at ingest. |
 | `spam_score` | `HTTP_USER_AGENT`, `page_location`, `site_id` | column `spam_score` | every event | string | no | The beacon's spam score: the sum of the points of the spam rules it met, 0.0 when it met none. Set by OWA at ingest. A beacon whose score reaches the spam threshold is not stored. |

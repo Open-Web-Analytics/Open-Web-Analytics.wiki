@@ -62,6 +62,7 @@ And these:
 | `json` | Encoding stored report definitions and API responses. |
 | `mbstring` | Handling non-ASCII page titles, URLs and search terms. |
 | `pcre` | Matching URLs, goal conditions and constraint values. |
+| `zlib` | Compressing and reading session recordings. |
 
 <!-- END GENERATED: php-extensions -->
 
@@ -76,10 +77,12 @@ After its welcome screen, the install wizard checks each of these. When one fail
 | Check | Passes when |
 |---|---|
 | **PHP version** | PHP is 8.2 or later. |
-| **Database driver** | `pdo_mysql` or `mysqli` is loaded. |
+| **64-bit PHP** | PHP is a 64-bit build. |
+| **Database driver** | `pdo_mysql`, or `mysqli` built with mysqlnd, is loaded. |
 | **PHP extension: json** | `json` is loaded. |
 | **PHP extension: mbstring** | `mbstring` is loaded. |
 | **PHP extension: pcre** | `pcre` is loaded. |
+| **PHP extension: zlib** | `zlib` is loaded. |
 | **Log directory** | `owa-data/logs/` is writable. |
 | **Cache directory** | `owa-data/caches/` is writable. |
 | **Configuration file** | `owa-config.php` exists and is readable, or its directory is writable so the installer can create it. |

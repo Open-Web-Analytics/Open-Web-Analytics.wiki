@@ -68,9 +68,9 @@ A switch can also be written `switch=1`.
 - [`reset-secrets`](#reset-secrets) — Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values.
 - [`schedule-run`](#schedule-run) — Runs every scheduled job that is due.
 - [`schedule-status`](#schedule-status) — Reports what the scheduler is doing and, for a job that is behind, the first cause that explains it.
-- [`strings-extract`](#strings-extract) — Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() calls in the code, and reports calls whose text is not a literal.
+- [`strings-extract`](#strings-extract) — Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() and CoreAPI::tn() calls in the code and the OWA.l() and OWA.ln() calls in the reporting JavaScript.
 - [`tracker-ingest-provision`](#tracker-ingest-provision) — Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
-- [`tracker-ingest-replay`](#tracker-ingest-replay) — Sends the tracker-ingest dead letters that decode back to the intake.
+- [`tracker-ingest-replay`](#tracker-ingest-replay) — Sends the tracker-ingest dead letters that decode back to the intake, and deletes those older than raw_retention_months.
 - [`update`](#update) — Applies pending schema updates for every module, in order.
 - [`update-geoip-db`](#update-geoip-db) — Downloads the MaxMind GeoLite2 database that IP lookups resolve against.
 - [`update-ua-regexes`](#update-ua-regexes) — Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
@@ -408,6 +408,7 @@ Requires the `edit_modules` capability.
 |---|---|
 | `queues=<name>[,<name>...]` | The queues to prune. Defaults to every registered queue. |
 | `interval=<seconds>` | Age beyond which an archive is deleted. Defaults to 86400. |
+| `scheduled=1` | Set by the scheduler. Deletes only archives older than raw_retention_months, and none when it is not set; interval= is ignored. |
 
 ### publish-trackers
 
@@ -456,11 +457,11 @@ Requires the `edit_modules` capability.
 
 ### strings-extract
 
-Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() calls in the code, and reports calls whose text is not a literal.
+Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() and CoreAPI::tn() calls in the code and the OWA.l() and OWA.ln() calls in the reporting JavaScript. Also writes conf/strings/script-keys.php, the keys the JavaScript uses, and reports calls whose text is not a literal.
 
 | Argument | Description |
 |---|---|
-| `check=1` | Report whether the catalogue is current, and write nothing. |
+| `check=1` | Report whether the catalogue and the key list are current, and write nothing. |
 
 ### tracker-ingest-provision
 
@@ -476,7 +477,7 @@ Takes no arguments.
 
 ### tracker-ingest-replay
 
-Sends the tracker-ingest dead letters that decode back to the intake. Runs on the scheduler daily as replay-tracker-ingest.
+Sends the tracker-ingest dead letters that decode back to the intake, and deletes those older than raw_retention_months. Runs on the scheduler daily as replay-tracker-ingest.
 
 Requires the `edit_modules` capability.
 
