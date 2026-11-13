@@ -97,7 +97,6 @@ Upgrading from 1.x: 1.x honours only Do Not Track, with no way to turn it off. 2
 | [`setLoggerEndpoint`](#setloggerendpoint) | The URL beacons are sent to, when that is not the install's own log.php. |
 | [`setOption`](#setoption) | Set a tracker option. The options are listed under Tracker options. |
 | [`setPageTitle`](#setpagetitle) | The title reported for this page, in place of the document's title. |
-| [`setPageType`](#setpagetype) | A type for this page, such as `article` or `product`. |
 | [`setSearchQueryParams`](#setsearchqueryparams) | Which query parameters carry a site-search term. |
 | [`setSiteId`](#setsiteid) | The site (Profile) id every event is sent for. |
 | [`setTrackUrlFragments`](#settrackurlfragments) | Keep the #fragment as part of the page's URL. Route changes are then compared with the fragment too. |
@@ -336,16 +335,6 @@ The title reported for this page, in place of the document's title.
 
 - `title` (string)
 
-### setPageType
-
-```js
-setPageType( type )
-```
-
-A type for this page, such as `article` or `product`.
-
-- `type` (string)
-
 ### setSearchQueryParams
 
 ```js
@@ -580,6 +569,7 @@ These still work.
 |---|---|
 | `addOrganicSearchEngine( domain, query_param, prepend )` | Nothing. The server recognises search engines from conf/searchengines.php. |
 | `setCustomVar( slot, name, value, scope )` | Use setEventProperty() or setUserProperty(). |
+| `setPageType( type )` | Use setContentGroup( value ). |
 | `setUserName( value )` | Use setUserProperty('user_name', value). |
 | `trackAction( action_group, action_name, action_label, numeric_value )` | Use trackCustomEvent( name, { eps_*: ... } ). |
 
