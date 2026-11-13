@@ -174,6 +174,8 @@ These 1.x commands are not in 2.0: `processEventQueue`, `flush-processed-events`
 | Sessions | The same or higher. 1.x lost the session row for some sessions while keeping their page views; 2.0 gives each of those a session start. A session made only of actions or clicks also counts. |
 | New and returning visitors | Recomputed: a visitor's first session is their first visit. 1.x's own new-visitor flag and prior-session count were recorded differently by different tracker versions, and some versions did not record them at all. |
 | Pages | **Pages** groups by path and query string. 1.x also split each page by its title and page type. |
+| Page types | A page's 1.x page type becomes its content group, which **Page Types** groups by. |
+| Text values | 1.x stored page titles, URLs, campaign names and the like HTML-escaped, as `Caf&eacute;`. They are migrated as the text they were, so a title from 1.x and the same title recorded by 2.0 are one value. |
 | Goal events | The same for migrated definitions, which count once per session as 1.x did. |
 | Sources | Classified from each session's referrer and campaign parameters by 2.0's rules, which name the referring host where 1.x often recorded none. See [[Channels and Attribution\|v2-Channels-and-Attribution]]. |
 
