@@ -107,3 +107,5 @@ See [[Scheduled Jobs|v2-Scheduled-Jobs]], [[Reporting Cubes|v2-Reporting-Cubes#p
 | **Default Page** (`default_page`) | `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names |
 | Feed and ad impression tracking | Not carried into 2.0. Their 1.x rows are not migrated |
 | `processEventQueue`, `flush-processed-events`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document` | Each worked on 1.x's tables or its event queue |
+| The `owa_*` class names (`owa_coreAPI`, `owa_entity`, `owa_module` and the rest) and their alias bridge, `owa_compat_aliases.php` | 1.x kept the old names resolving for one major version. Code that uses one gets "class not found" on 2.0: use the namespaced class, such as `\OWA\Core\CoreAPI`. On 1.14, `define('OWA_DISABLE_COMPAT_BRIDGE', true);` shows which names a module or integration still uses |
+| `queue.php` and the RemoteQueue module | Replaced by the tracker-ingest queue: on disk, or in AWS SQS with the AWS SQS module, where a logging node queues beacons for the reporting install to drain |
