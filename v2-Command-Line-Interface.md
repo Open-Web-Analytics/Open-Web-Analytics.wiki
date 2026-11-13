@@ -253,11 +253,12 @@ Takes no arguments.
 
 ### install
 
-Installs OWA: applies the database schema, creates the admin user and adds the first tracked website. owa-config.php must exist first. The admin user's password is set to the database password from owa-config.php.
+Installs OWA: applies the database schema, creates the admin user and adds the first tracked website. owa-config.php must exist first.
 
 | Argument | Description |
 |---|---|
 | `user_id=<name>` | Required. The admin account's user name. |
+| `password=<password>` | Required. The admin account's password, at least 6 characters. |
 | `email_address=<email>` | Required. The admin account's email address, used for password recovery. |
 | `domain=<url>` | Required. The domain of the first website to track. |
 | `description=<text>` | A description of the first website. |

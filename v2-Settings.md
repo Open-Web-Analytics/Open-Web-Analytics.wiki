@@ -136,7 +136,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `nonce_expiration_period` | — | `7200` | — | — | config only | The length, in seconds, of the time window a form nonce is issued for. Default 7200 (2 hours). |
 | `notice_email` | — | (empty) | text | install, profile | database | **Notice E-mail Address** — This is the e-mail address that new visitor e-mails will be sent to. |
 | `ns` | — | `owa_` | — | — | config only | The prefix on OWA's cookie names and on the URL parameters it reads from tracked pages, such as owa_source and owa_state. Default owa_. Changing it orphans every existing cookie and campaign link. |
-| `numGoals` | — | `15` | — | — | config only | How many goal slots the funnel visualization offers. Default 15. |
 | `owa_news_url` | — | `https://api.github.com/repositories/3891123/releases?page=1&per_page=5` | — | — | config only | The URL fetch-notifications reads OWA release notifications from. |
 | `owa_user_agent` | — | `Open Web Analytics Bot master` | — | — | config only | The User-Agent header OWA sends on its own outbound HTTP requests. |
 | `partition_detail_months` | `OWA_PARTITION_DETAIL_MONTHS` | `36` | — | — | config only | How many recent months of a partitioned table keep their fine-grained partitions before partition-rotate may merge older ones. Default 36. |

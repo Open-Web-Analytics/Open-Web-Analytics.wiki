@@ -39,6 +39,26 @@ For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews
 
 `(not set)` stands for an empty value, so `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`. A value cannot contain a comma.
 
+### Regular expressions
+
+`=~` and `!~` run the pattern in the database, against every row in the period. MySQL and MariaDB match by backtracking, so some patterns can take far longer than the rest of the query on a row that almost matches. A filter whose pattern could do that is refused with an error, rather than run or dropped:
+
+<!-- BEGIN GENERATED: regex-limits -->
+
+| A pattern is refused when it is |
+|---|
+| Longer than 256 characters |
+| Not a valid regular expression |
+| A backreference, such as `\1` |
+| A repeated group that itself contains a repeat, such as `(a+)+` or `(\w*)*` |
+| A repeat of more than 100, such as `{101}` |
+
+A report query that runs for more than 60 seconds is stopped.
+
+<!-- END GENERATED: regex-limits -->
+
+Anchors, alternation, character classes and bounded repeats are unaffected: `^/blog/`, `\.pdf$`, `^form_(start|submit)$` and `^[(](direct|organic)[)]$` all run. Since a value cannot contain a comma, a repeat takes one count, such as `{3}`.
+
 ## Reading the tables
 
 The metrics are grouped as the report editor groups them. Each row gives:
