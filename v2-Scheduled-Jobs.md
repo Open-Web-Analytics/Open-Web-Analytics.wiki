@@ -51,8 +51,11 @@ day of idle ticks is roughly 95 seconds of CPU.
 | `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. |
 | `prune-tracker-ingest-archive` | `prune-event-queue-archives scheduled=1` | daily, at a time each install derives for itself | Deletes the tracking intake's archived batch files older than raw_retention_months, the window event data is kept for. Deletes nothing when that is not set. |
 | `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, so reports are at most a few minutes behind. Skips the days that have not changed. |
+| `refresh-geoip-db` | `update-geoip-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. The check does not count against the MaxMind account's download limit. Does nothing until a MaxMind licence key is set. |
 | `replay-tracker-ingest` | `tracker-ingest-replay scheduled=1` | daily, at a time each install derives for itself | Gives each beacon in the tracker-ingest dead-letter queue one more try, once: one that failed during an outage longer than the retries gets ingested after all. One already replayed is kept for cmd=tracker-ingest-replay: in the file queue until it is replayed, in AWS SQS for the queue's fourteen-day retention, after which SQS deletes it. One older than raw_retention_months is deleted instead. |
 | `rotate-partitions` | `partition-rotate` | daily, at a time each install derives for itself | Keeps the event and reporting tables partitioned ahead of the calendar, and merges old periods so the tables stay within the server's open-file limit. Deletes nothing unless told to keep less history (raw_retention_months, and cube_retention_months per Property). |
+
+`refresh-geoip-db` runs while the `maxmind_geoip` module is active.
 
 <!-- END GENERATED: jobs -->
 

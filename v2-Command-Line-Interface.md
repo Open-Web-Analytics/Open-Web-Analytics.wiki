@@ -602,6 +602,7 @@ Available while the `maxmind_geoip` module is active.
 | `edition=<name>` | The edition to download: GeoLite2-City, GeoLite2-Country. Defaults to the one the module reads. |
 | `--force` | Download even when the local copy is as new as MaxMind's. |
 | `--dry-run` | Report what would be downloaded, and write nothing. |
+| `scheduled=1` | Set by the scheduler. Skips quietly without a licence key, counts an already current copy as success, never downloads when MaxMind's update check fails while a local copy exists, and waits a day after a download that did not install. |
 
 ### update-ua-regexes
 
