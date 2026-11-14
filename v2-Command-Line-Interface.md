@@ -68,6 +68,7 @@ A switch can also be written `switch=1`.
 - [`reset-secrets`](#reset-secrets) — Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values.
 - [`schedule-run`](#schedule-run) — Runs every scheduled job that is due.
 - [`schedule-status`](#schedule-status) — Reports what the scheduler is doing and, for a job that is behind, the first cause that explains it.
+- [`server-check`](#server-check) — Prints this server's role, what it serves, the tracking queue backend and anything owa-config.php is missing for the role.
 - [`strings-extract`](#strings-extract) — Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() and CoreAPI::tn() calls in the code and the OWA.l() and OWA.ln() calls in the reporting JavaScript.
 - [`tracker-ingest-provision`](#tracker-ingest-provision) — Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
 - [`tracker-ingest-replay`](#tracker-ingest-replay) — Sends the tracker-ingest dead letters that decode back to the intake, and deletes those older than raw_retention_months.
@@ -82,6 +83,8 @@ Installs and activates a module.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`, `console`.
+
 | Argument | Description |
 |---|---|
 | `module=<name>` | Required. The module's name. |
@@ -91,6 +94,8 @@ Requires the `edit_modules` capability.
 Adds a tracked website or app as a Profile, under an existing Property or a new one.
 
 Requires the `edit_sites` capability.
+
+Runs on server roles: `full`, `worker`, `console`.
 
 | Argument | Description |
 |---|---|
@@ -108,6 +113,8 @@ Makes an application password for a user and prints it. It is shown once and can
 
 Requires the `edit_users` capability.
 
+Runs on server roles: `full`, `worker`, `console`.
+
 | Argument | Description |
 |---|---|
 | `user=<user id>` | Required. The user the password authenticates as. |
@@ -120,6 +127,8 @@ Lists a user's application passwords, with the id app-password-revoke takes.
 
 Requires the `edit_users` capability.
 
+Runs on server roles: `full`, `worker`, `console`.
+
 | Argument | Description |
 |---|---|
 | `user=<user id>` | Required. The user whose passwords to list. |
@@ -129,6 +138,8 @@ Requires the `edit_users` capability.
 Revokes a user's application password, or all of them. Anything using one stops working immediately.
 
 Requires the `edit_users` capability.
+
+Runs on server roles: `full`, `worker`, `console`.
 
 | Argument | Description |
 |---|---|
@@ -142,6 +153,8 @@ Sets a user's password.
 
 Requires the `edit_settings` capability.
 
+Runs on server roles: `full`, `worker`, `console`.
+
 | Argument | Description |
 |---|---|
 | `user=<user id>` | Required. The user name of the account. |
@@ -152,6 +165,8 @@ Requires the `edit_settings` capability.
 Rebuilds the reporting cubes from the raw event table, one partition at a time. With no property=, covers every existing cube and every Property with raw events in the range, creating a cube on a Property's first data. Dates select partitions, so a range is widened to the whole partitions it touches.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -168,6 +183,8 @@ Adds the columns of newly registered custom dimensions to the reporting cubes. R
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `property=<id>` | Bring only this Property's cube into line with its registrations, dropping the columns of removed dimensions as well as adding new ones. Without it, only cubes with a registration pending or failed are changed, so a cube whose only change is a removal waits for its next build. |
@@ -177,6 +194,8 @@ Requires the `edit_modules` capability.
 Removes a custom dimension from a Property, and drops its cube column with the values in it. The collected values stay in the raw events, so registering again and rebuilding brings them back.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -190,6 +209,8 @@ Lists registered custom dimensions and how many more each Property has room for.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `property=<id>` | List only this Property's. Defaults to every Property that has one. |
@@ -199,6 +220,8 @@ Requires the `edit_modules` capability.
 Registers a collected key as a custom dimension, adding a column to the Property's reporting cube. Existing rows are not backfilled; rebuild the range with cube-rebuild to fill them.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -216,24 +239,31 @@ Deactivates a module.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`, `console`.
+
 | Argument | Description |
 |---|---|
 | `module=<name>` | Required. The module's name. |
 
 ### drain-tracker-ingest
 
-Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out. Runs on the scheduler every minute.
+Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out. First forwards any beacons the queue refused and the file queue kept. Runs on the scheduler every minute.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`, `collector`.
 
 | Argument | Description |
 |---|---|
 | `seconds=<n>` | Time budget in seconds. Defaults to 45. |
-| `scheduled=1` | Set by the scheduler. A scheduled run refuses when tracker_ingest_drain is external. |
+| `forward_only=1` | Only forward the beacons the file queue kept to the tracker-ingest queue, without ingesting. For a collector, from cron. |
+| `scheduled=1` | Set by the scheduler. A scheduled run reports only when it did something. |
 
 ### fetch-notifications
 
 Fetches OWA's release announcements and stores the new ones as notifications. Runs on the scheduler daily as fetch-notifications.
+
+Runs on server roles: `full`, `worker`.
 
 ```bash
 php cli.php cmd=fetch-notifications
@@ -245,6 +275,8 @@ Takes no arguments.
 
 Empties OWA's object cache.
 
+Runs on server roles: `full`, `worker`, `console`.
+
 ```bash
 php cli.php cmd=flush-cache
 ```
@@ -254,6 +286,8 @@ Takes no arguments.
 ### install
 
 Installs OWA: applies the database schema, creates the admin user and adds the first tracked website. owa-config.php must exist first.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -270,6 +304,8 @@ Deprecated: does the same as activate.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `module=<name>` | Required. The module's name. |
@@ -279,6 +315,8 @@ Requires the `edit_modules` capability.
 Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error. Exits 0 whatever it finds unless strict=1.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `collector`, `worker`, `console`, `api`.
 
 | Argument | Description |
 |---|---|
@@ -291,6 +329,8 @@ Lists the one-off job queue.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `status=<pending\|running\|failed\|done>` | List only jobs in this state. |
@@ -302,6 +342,8 @@ Deletes one job from the one-off job queue.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `id=<id>` | Required. The job to delete. |
@@ -311,6 +353,8 @@ Requires the `edit_modules` capability.
 Deletes finished one-off jobs: done ones after 7 days, failed ones after 30. Runs on the scheduler as prune-job-queue.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 ```bash
 php cli.php cmd=jobs-prune
@@ -324,6 +368,8 @@ Makes a failed one-off job due now, with its attempts cleared.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `id=<id\|all>` | Required. The job to retry, or all for every failed job. |
@@ -333,6 +379,8 @@ Requires the `edit_modules` capability.
 Drops partitions holding only data older than a cutoff. A partition that straddles the cutoff is kept, and the command reports the date before which data no longer exists. Not bound by the retention settings.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -349,6 +397,8 @@ Partitions the event tables of an installation that predates partitioning, with 
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `granularity=<monthly\|half-month\|quarter-month>` | Partition size. Defaults to what each table is on, or monthly. |
@@ -362,6 +412,8 @@ Requires the `edit_modules` capability.
 Changes the partition granularity of the event tables, one month at a time. On a reporting cube the daily front is left to partition-rotate.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -377,6 +429,8 @@ Requires the `edit_modules` capability.
 Adds the partitions ahead, merges old periods, and drops what the retention settings say not to keep. Runs on the scheduler daily as rotate-partitions. How much is kept comes from the retention settings, not from an argument.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -394,6 +448,8 @@ Reports how each partitioned table is laid out: what it covers, at what granular
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `table=<name>` | Report only this table. |
@@ -404,6 +460,8 @@ Deletes archived files of the file-based event queues.
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `queues=<name>[,<name>...]` | The queues to prune. Defaults to every registered queue. |
@@ -413,6 +471,8 @@ Requires the `edit_modules` capability.
 ### publish-trackers
 
 Publishes the Profiles' tracking bundles that are not current. Saves and cmd=update publish on their own; run it after a change neither sees, such as a config-file constant.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -425,6 +485,8 @@ Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-co
 
 Requires the `edit_settings` capability.
 
+Runs on server roles: `full`, `worker`.
+
 ```bash
 php cli.php cmd=reset-secrets
 ```
@@ -436,6 +498,8 @@ Takes no arguments.
 Runs every scheduled job that is due. The one command that belongs in cron, every minute.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -451,13 +515,31 @@ Reports what the scheduler is doing and, for a job that is behind, the first cau
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`, `console`.
+
 | Argument | Description |
 |---|---|
 | `format=markdown` | Print the registered jobs as a Markdown table instead. |
 
+### server-check
+
+Prints this server's role, what it serves, the tracking queue backend and anything owa-config.php is missing for the role. On a collector, sends a test message to the queue and receives and deletes it, and with OWA_TRACKING_URL set requests its own log.php through it. Exits 1 when something is missing or a test fails.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `collector`, `worker`, `console`, `api`.
+
+```bash
+php cli.php cmd=server-check
+```
+
+Takes no arguments.
+
 ### strings-extract
 
 Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() and CoreAPI::tn() calls in the code and the OWA.l() and OWA.ln() calls in the reporting JavaScript. Also writes conf/strings/script-keys.php, the keys the JavaScript uses, and reports calls whose text is not a literal.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -468,6 +550,8 @@ Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() 
 Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 ```bash
 php cli.php cmd=tracker-ingest-provision
@@ -481,6 +565,8 @@ Sends the tracker-ingest dead letters that decode back to the intake, and delete
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `scheduled=1` | Set by the scheduler. Replays only dead letters not replayed before. |
@@ -488,6 +574,8 @@ Requires the `edit_modules` capability.
 ### update
 
 Applies pending schema updates for every module, in order. When an update needs a choice from the operator, it stops and says what to run.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
@@ -504,6 +592,8 @@ Downloads the MaxMind GeoLite2 database that IP lookups resolve against. Needs a
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 Available while the `maxmind_geoip` module is active.
 
 | Argument | Description |
@@ -519,6 +609,8 @@ Downloads the latest user-agent patterns OWA identifies browsers and crawlers wi
 
 Requires the `edit_modules` capability.
 
+Runs on server roles: `full`, `worker`.
+
 | Argument | Description |
 |---|---|
 | `--dry-run` | Report what would be downloaded, and write nothing. |
@@ -528,6 +620,8 @@ Requires the `edit_modules` capability.
 Reports the 1.x tracking tables and what they hold; with --drop, drops them. Refused until the 1.x history migration has run.
 
 Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|

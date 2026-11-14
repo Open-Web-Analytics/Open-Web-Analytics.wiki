@@ -141,6 +141,12 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 | `tracker_visitor_cookie_days` | `364` | integer; 0–400 | install, property | database | **Visitor Cookie Lifetime (days)** — How long the visitor cookie lasts after a visitor’s last visit. **0 ends it when the browser closes**: every browser session is then a new visitor, so returning visitors and attribution across visits are mostly lost. At most 400, the longest a browser keeps a cookie. |
 | `tracker_cookie_domain` | (empty) | text; Tracker Cookie Domain is a domain name, such as example.com. | install, property | database | **Tracker Cookie Domain** — The domain the tracker’s cookies are set on, such as example.com to share them across its subdomains. Empty uses the page’s own domain. |
 
+**Privacy signals** — Browsers that ask not to be tracked, with Do Not Track or Global Privacy Control.
+
+| Setting | Default | Type | Scopes | Stored in | Description |
+|---|---|---|---|---|---|
+| `tracker_honor_privacy_signals` | `true` | boolean | install, property, profile | database | **Honor Privacy Signals** — Leaves a browser that sends Do Not Track or Global Privacy Control untracked, and erases OWA’s cookies in it. Off, those browsers are tracked like any other. In some jurisdictions honoring Global Privacy Control is a legal requirement, so turning this off is the site owner’s decision. |
+
 **Page interaction recording** — Pointer movement, clicks and key presses, recorded so a visit can be played back.
 
 | Setting | Default | Type | Scopes | Stored in | Description |

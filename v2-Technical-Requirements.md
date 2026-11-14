@@ -83,8 +83,9 @@ After its welcome screen, the install wizard checks each of these. When one fail
 | **PHP extension: mbstring** | `mbstring` is loaded. |
 | **PHP extension: pcre** | `pcre` is loaded. |
 | **PHP extension: zlib** | `zlib` is loaded. |
-| **Log directory** | `owa-data/logs/` is writable. |
-| **Cache directory** | `owa-data/caches/` is writable. |
+| **Data directory** | The data directory exists: `owa-data/` in the OWA directory, or `OWA_DATA_DIR`. |
+| **Log directory** | `logs/` in the data directory is writable. |
+| **Cache directory** | The cache directory is writable: `caches/` in the data directory, or `OWA_CACHE_DIR`. |
 | **Configuration file** | `owa-config.php` exists and is readable, or its directory is writable so the installer can create it. |
 | **Dependencies** | `vendor/` exists. |
 | **Built assets** | The JavaScript and CSS have been built. |
