@@ -152,7 +152,7 @@ The update also changes goal definitions:
 | **e-commerce Reporting** (`enableEcommerceReporting`) | Per Profile | Per Property. The update turns it on for each Property where any Profile had it on. |
 | **Resolve Host Names** (`resolve_hosts`) | A setting | Removed |
 | **Default Page** (`default_page`) | Per Profile | Removed. `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names (`directory_index_pages`). A Profile's own default page name is added to the list. |
-| Queueing incoming beacons | `queue_events`, `queue_incoming_tracking_events` | `OWA_QUEUE_TRACKING_EVENTS`. 1.x's `OWA_QUEUE_EVENTS` is read while it is not set. A stored 1.x value is not read. |
+| Queueing incoming beacons | `OWA_QUEUE_EVENTS` | `OWA_QUEUE_TRACKING_EVENTS`. `OWA_QUEUE_EVENTS` is still read while it is not set. |
 | A logging server that reads no stored settings | `OWA_USE_STATIC_CONFIG_ONLY` | `OWA_SERVER_ROLE` set to `collector`. The 1.x constant is still read. See [[Server Roles\|v2-Server-Roles]]. |
 | **Log Requests From Known Robots** (`log_robots`) | A setting | Removed. Each request gets a spam score, and one whose score reaches **Spam Threshold** is not recorded. Off: 2.0 blocks the same robots. On: the update leaves **Spam Threshold** blank, which blocks nothing. See [[Spam Detection\|v2-Spam-Detection]]. |
 
