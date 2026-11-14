@@ -54,7 +54,7 @@ Before you choose Strict behind such a layer, pass `log.php` through it unchange
 
 ## Queued beacons
 
-With `queue_tracker_ingest` on, the headers travel with each beacon in the queue, and scoring happens when the queue is drained. A drain writes its counts to `owa_spam_block` once per run.
+With `OWA_QUEUE_TRACKING_EVENTS` set, or on a collector, the headers travel with each beacon in the queue, and scoring happens when the queue is drained. A drain writes its counts to `owa_spam_block` once per run.
 
 ## For developers
 

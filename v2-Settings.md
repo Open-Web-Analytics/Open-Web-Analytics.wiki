@@ -223,8 +223,10 @@ The constants paired with a setting are in the **Constant** column above. These 
 | `OWA_SECRET` | Salt for the installation-specific hash, which names the default error log file. |
 | `OWA_DEBUG` | `true` writes debug lines to OWA's error log, routes PHP's own errors there, and has the tracker log to the browser console. |
 | `OWA_LOCALE` | The locale of OWA's user-facing strings. Default English. |
-| `OWA_ACTIVE_MODULES` | Modules to activate from the config file, such as `array('sqs')`. |
 | `OWA_MAXMIND_DATA_DIR` | Where the MaxMind GeoIP databases are kept. Default `owa-data/maxmind/`. |
-| `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET` | The tracker-ingest queue's AWS region and credentials. `OWA_SQS_REGION` takes precedence over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. |
+| `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-and-workers-on-aws-sqs]]. |
+| `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET`, `OWA_SQS_TOKEN` | The queue's AWS region and credentials. The region is read from `OWA_SQS_QUEUE_URL`; `OWA_SQS_REGION` takes precedence over it and over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. `OWA_SQS_TOKEN` is the session token of temporary credentials. |
+
+`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL`, `OWA_DATA_DIR` and `OWA_CACHE_DIR` are paired with settings, so they are in the table above. The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are on [[Server Roles|v2-Server-Roles#1x-constants]].
 
 How to write `OWA_SCHEDULED_JOBS`, which is paired with `scheduled_jobs`, is on [[Scheduled Jobs|v2-Scheduled-Jobs]].
