@@ -50,7 +50,6 @@ A switch can also be written `switch=1`.
 - [`deactivate`](#deactivate) — Deactivates a module.
 - [`drain-tracker-ingest`](#drain-tracker-ingest) — Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out.
 - [`fetch-notifications`](#fetch-notifications) — Fetches OWA's release announcements and stores the new ones as notifications.
-- [`flush-cache`](#flush-cache) — Empties OWA's object cache.
 - [`install`](#install) — Installs OWA: applies the database schema, creates the admin user and adds the first tracked website.
 - [`install-module`](#install-module) — Deprecated: does the same as activate.
 - [`instance-info`](#instance-info) — Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error.
@@ -267,18 +266,6 @@ Runs on server roles: `full`, `worker`.
 
 ```bash
 php cli.php cmd=fetch-notifications
-```
-
-Takes no arguments.
-
-### flush-cache
-
-Empties OWA's object cache.
-
-Runs on server roles: `full`, `worker`, `console`.
-
-```bash
-php cli.php cmd=flush-cache
 ```
 
 Takes no arguments.

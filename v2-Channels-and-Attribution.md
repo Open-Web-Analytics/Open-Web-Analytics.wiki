@@ -147,13 +147,13 @@ The shipped rules, in evaluation order:
 | 2 | Cross-network | campaign contains `cross-network` |
 | 3 | Paid Shopping | (source is on the `shopping` site list **or** campaign matches `^(.*(([^a-df-z]\|^)shop\|shopping).*)$`) **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 4 | Paid Search | source is on the `search` site list **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
-| 5 | Paid Social | source is on the `social` site list **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
+| 5 | Paid Social | (source is on the `social` site list **or** source is `ig` **or** source starts with `ig_text_`) **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 6 | Paid Video | source is on the `video` site list **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 7 | Display | medium is one of `display`, `banner`, `expandable`, `interstitial`, `cpm` |
 | 8 | Paid Other | medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 9 | AI Agent | medium is one of `ai-agent`, `ai-assistant` **or** source is on the `ai` site list |
 | 10 | Organic Shopping | source is on the `shopping` site list **or** campaign matches `^(.*(([^a-df-z]\|^)shop\|shopping).*)$` |
-| 11 | Organic Social | source is on the `social` site list **or** medium is one of `social`, `social-network`, `social-media`, `sm`, `social network`, `social media` |
+| 11 | Organic Social | (source is on the `social` site list **or** source is `ig` **or** source starts with `ig_text_`) **or** medium is one of `social`, `social-network`, `social-media`, `sm`, `social network`, `social media` |
 | 12 | Organic Video | source is on the `video` site list **or** medium contains `video` |
 | 13 | Organic Search | source is on the `search` site list **or** medium is `organic` |
 | 14 | Referral | medium is one of `referral`, `app`, `link` |
@@ -193,7 +193,7 @@ The entries each list ships with:
 | List | File | Entries |
 |---|---|---|
 | `search` | `conf/searchengines.php` | `google` (`q`), `yahoo` (`p`), `msn` (`q`), `bing` (`q`), `images.google` (`q`), `images.search.yahoo.com` (`p`), `aol` (`q`), `lycos` (`query`), `ask` (`q`), `altavista` (`q`), `netscape` (`query`), `cnn` (`query`), `about` (`terms`), `mamma` (`q`), `daum` (`q`), `eniro` (`search_word`), `naver` (`query`), `pchome` (`q`), `alltheweb` (`q`), `voila` (`rdata`), `virgilio` (`qs`), `live` (`q`), `baidu` (`wd`), `alice` (`qs`), `yandex` (`text`), `najdi` (`q`), `mama` (`query`), `seznam` (`q`), `search` (`q`), `wp` (`szukaj`), `onet` (`qt`), `szukacz` (`q`), `yam` (`k`), `kvasir` (`q`), `sesam` (`q`), `ozu` (`q`), `terra` (`query`), `mynet` (`q`), `ekolay` (`q`), `rambler` (`words`), `duckduckgo` (`q`), `search.brave.com` (`q`), `com.google.android.googlequicksearchbox` (`q`) |
-| `social` | `conf/socialnetworks.php` | `facebook`, `twitter`, `pinterest`, `instagram`, `linkedin`, `t.co`, `x.com`, `reddit`, `tiktok`, `threads.net`, `bsky.app`, `mastodon.social`, `tumblr`, `quora`, `snapchat`, `whatsapp`, `lnkd.in` |
+| `social` | `conf/socialnetworks.php` | `facebook`, `twitter`, `pinterest`, `instagram`, `linkedin`, `t.co`, `x.com`, `reddit`, `tiktok`, `threads.net`, `threads.com`, `com.laurencedawson.reddit_sync`, `bsky.app`, `mastodon.social`, `tumblr`, `quora`, `snapchat`, `whatsapp`, `lnkd.in` |
 | `ai` | `conf/aiassistants.php` | `chatgpt.com`, `chat.openai.com`, `gemini.google.com`, `claude.ai`, `copilot.microsoft.com`, `chat.deepseek.com`, `grok.com` |
 | `video` | `conf/videosites.php` | `youtube`, `youtu.be`, `vimeo`, `dailymotion`, `twitch.tv`, `wistia`, `ted.com` |
 | `shopping` | `conf/shoppingsites.php` | `amazon`, `ebay`, `etsy`, `walmart`, `aliexpress`, `shopping.google.com`, `target.com` |

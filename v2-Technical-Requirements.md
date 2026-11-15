@@ -85,7 +85,6 @@ After its welcome screen, the install wizard checks each of these. When one fail
 | **PHP extension: zlib** | `zlib` is loaded. |
 | **Data directory** | The data directory exists: `owa-data/` in the OWA directory, or `OWA_DATA_DIR`. |
 | **Log directory** | `logs/` in the data directory is writable. |
-| **Cache directory** | The cache directory is writable: `caches/` in the data directory, or `OWA_CACHE_DIR`. |
 | **Configuration file** | `owa-config.php` exists and is readable, or its directory is writable so the installer can create it. |
 | **Dependencies** | `vendor/` exists. |
 | **Built assets** | The JavaScript and CSS have been built. |
@@ -160,7 +159,7 @@ The upgrade from 1.x and several maintenance commands run only from the command 
 
 The user PHP runs as needs to write:
 
-- `owa-data/logs/` and `owa-data/caches/`, which the install wizard checks
+- `owa-data/logs/`, which the install wizard checks
 - `public/tracker/`, where Profiles' tracking bundles are published
 
 Bundles are written by web requests, such as saving a Profile's tag settings, and by the scheduler. When the web server and cron run as different users, both need write access.

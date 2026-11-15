@@ -82,9 +82,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `async_log_dir` | — | (empty) | — | — | config only | The directory the file event queue writes its batch files to. Empty uses owa-data/logs/. |
 | `attribution_lookback_days` | — | `90` | integer; 0–365 | install, property | database | **Attribution lookback (days)** — How far back a session that arrives directly takes the visitor’s last campaign, search or referral visit as its attributed source. A change reaches past reports when their days are rebuilt (cube-rebuild). |
 | `base_url` | — | (empty) | — | — | config only | — |
-| `cacheType` | — | (empty) | — | — | config only | Which object cache backend is in use: file or memcached. Set by the File Cache or Memcached Cache module when it is active; empty means none. |
-| `cache_dir` | `OWA_CACHE_DIR` | — | — | — | config only | The directory of the file cache. Set by OWA_CACHE_DIR; defaults to caches/ in the data directory. |
-| `cache_objects` | `OWA_CACHE_OBJECTS` | `false` | — | — | config only | Whether OWA keeps looked-up objects, such as parsed user agents, in its object cache between requests. Off by default; the File Cache module turns it on. |
 | `campaignKeys` | — | `[]` | map | install, property, profile | database | **Campaign Parameter Names** — Renames the URL parameters campaign tags are read from, as role=parameter pairs separated by commas, such as source=src, medium=channel. The roles are source, medium, campaign, search_terms and ad; a role not named keeps its ns-prefixed name, such as owa_source. |
 | `campaignUtmParams` | — | `true` | boolean | install, property | database | **Read utm_ Campaign Parameters** — Reads utm_source, utm_medium, utm_campaign, utm_term and utm_content from a landing URL as well as OWA’s own owa_ parameters. When a URL carries both, the owa_ value is used. Applies to visits recorded after the change. |
 | `capabilities` | — | `{"admin":["install_schema","view_site_list","view_reports","view_reports_ecommerce","edit_settings","edit_sites","edit_users","edit_modules","edit_reports","edit_own_email"],"analyst":["install_schema","view_site_list","view_reports","view_reports_ecommerce"],"viewer":["install_schema","view_site_list","view_reports"],"everyone":["install_schema"]}` | — | — | config only | Which capabilities each user role has, as role => list of capabilities. |
@@ -105,7 +102,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `db_port` | `OWA_DB_PORT` | `3306` | — | — | config only | The port the database server listens on. Default 3306. |
 | `db_type` | `OWA_DB_TYPE` | `mysql` | — | — | config only | The database driver: mysql (PDO where available, otherwise mysqli), mysqli or pdo_mysql. Default mysql. |
 | `db_user` | `OWA_DB_USER` | (empty) | — | — | config only | The user name OWA connects to the database as. |
-| `default_cache_expiration_period` | — | `604800` | — | — | config only | How long a parsed user agent stays in the object cache, in seconds. Default 604800 (7 days). |
 | `default_reporting_period` | — | `last_seven_days` | — | — | config only | The date range a report shows when none is chosen. Default last_seven_days. |
 | `directory_index_pages` | — | `["index.html","index.htm","index.php","default.htm","default.html","default.aspx","default.asp"]` | — | install | database | The file names a web server serves for a directory, as a list or separated by commas. A page path whose last segment is one of them, in any case, is recorded without it, so /store/index.html and /store are one page. Applies to events recorded after the change; paths already stored keep theirs. |
 | `disableAllEndpoints` | — | `false` | — | — | config only | When true, turns off every entry point: index.php, log.php, api/index.php, cli.php and install.php. |
@@ -130,8 +126,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `mailer-use-smtp` | — | `false` | — | — | config only | Whether OWA sends e-mail through an SMTP server instead of PHP's mail(). Off by default. |
 | `mailer-username` | — | (empty) | — | — | config only | The user name for the SMTP server, used with mailer-password. |
 | `maxCustomVars` | — | `5` | — | — | config only | How many numbered custom variables (cv1, cv2 and so on) a beacon may carry. Default 5. |
-| `memcachedPersistantConnections` | — | `true` | — | — | config only | — |
-| `memcachedServers` | — | `[]` | — | — | config only | — |
 | `modules` | — | `["base"]` | — | — | config only | — |
 | `nonce_expiration_period` | — | `7200` | — | — | config only | The length, in seconds, of the time window a form nonce is issued for. Default 7200 (2 hours). |
 | `notice_email` | — | (empty) | text; Notice E-mail Address is an e-mail address, or several separated by commas. | install, profile | database | **Notice E-mail Address** — The e-mail address new visit announcements are sent to. Separate several with commas. |
@@ -195,13 +189,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `ws_license_key` | — | — | install | database | The licence key for the MaxMind web service lookup. Also used to download the database when db_license_key is empty. |
 | `ws_user_name` | — | — | install | database | The MaxMind account id for the web service lookup. |
 
-### `memcachedCache`
-
-| Setting | Scopes | Stored in | Description |
-|---|---|---|---|
-| `memcachedPersistantConnections` | install | database | Whether the connection to memcached is kept open and reused across requests. |
-| `memcachedServers` | install | database | The memcached servers to use, as host:port strings. A server with no port uses 11211. |
-
 ### `sqs`
 
 | Setting | Type | Scopes | Stored in | Description |
@@ -227,6 +214,6 @@ The constants paired with a setting are in the **Constant** column above. These 
 | `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-and-workers-on-aws-sqs]]. |
 | `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET`, `OWA_SQS_TOKEN` | The queue's AWS region and credentials. The region is read from `OWA_SQS_QUEUE_URL`; `OWA_SQS_REGION` takes precedence over it and over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. `OWA_SQS_TOKEN` is the session token of temporary credentials. |
 
-`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL`, `OWA_DATA_DIR` and `OWA_CACHE_DIR` are paired with settings, so they are in the table above. The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are on [[Server Roles|v2-Server-Roles#1x-constants]].
+`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` and `OWA_DATA_DIR` are paired with settings, so they are in the table above. The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are on [[Server Roles|v2-Server-Roles#1x-constants]].
 
 How to write `OWA_SCHEDULED_JOBS`, which is paired with `scheduled_jobs`, is on [[Scheduled Jobs|v2-Scheduled-Jobs]].
