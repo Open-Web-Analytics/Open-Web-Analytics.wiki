@@ -159,7 +159,9 @@ Prunes archived event queue files/records older than a given interval.
 
 This command will install OWA by applying the database schema, creating the admin user, and adding a first tracked website. You must create OWA's [[configuration|Configuration]] file manually before running this command.
 
-The admin user's password is set to the **database password** from your configuration file. Change it after logging in, with [`change-password`](#change-password) or from the admin interface.
+The admin user's password is the one you pass in `password=`. Without it, a random password is generated and printed once; change it after logging in, with [`change-password`](#change-password) or from the admin interface. (Before 1.14.8 the admin password was set to the database password from your configuration file.)
+
+The admin user, the first website and the install-complete flag are saved together: if any of them fails, nothing is saved and you can run the command again.
 
 #### Arguments
 
@@ -167,6 +169,7 @@ The admin user's password is set to the **database password** from your configur
 |------------------|-------------|
 |`user_id`         | Required. The user name for the admin account you will log in with. There is no default — omit it and the account is created with an empty user name that you cannot log in as.|
 |`email_address`   | Required. This is the email address of the admin user. This is used in password recovery.|
+|`password`        | Optional. The admin user's password, at least 6 characters. Without it a random password is generated and printed once.|
 |`domain`          | Required. This is the domain of the first web site that you want to track.|
 
 ```bash
