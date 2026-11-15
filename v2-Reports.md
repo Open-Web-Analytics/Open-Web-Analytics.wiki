@@ -65,16 +65,16 @@ Select **Apply** to show the report for that period, or **Cancel** to leave it a
 |---|---|---|
 | Today | `today` | Today |
 | Yesterday | `yesterday` | Yesterday |
-| This week (Sun – today) | `this_week` | Sunday of the current week to today |
+| This week (Sun – Sat) | `this_week` | Sunday to Saturday of the current week |
 | Last 7 days | `last_seven_days` | Today and the six days before it |
 | Last week (Sun – Sat) | `last_week` | Sunday to Saturday of the previous week |
 | Last 28 days | `last_28_days` | Today and the 27 days before it |
 | Last 30 days | `last_thirty_days` | Today and the 29 days before it |
-| This month | `this_month` | The 1st of the current month to today |
+| This month | `this_month` | The current calendar month |
 | Last month | `last_month` | The previous calendar month |
 | Last 90 days | `last_90_days` | Today and the 89 days before it |
-| Quarter to date | `quarter_to_date` | The first day of the current quarter to today |
-| This year (Jan – today) | `this_year` | 1 January of the current year to today |
+| This quarter | `quarter_to_date` | The current calendar quarter |
+| This year | `this_year` | The current calendar year |
 | Last calendar year | `last_year` | The previous calendar year |
 
 <!-- END GENERATED: report-periods -->
@@ -94,10 +94,10 @@ When the range includes today or yesterday, the header shows **Data as of** and 
 **Dashboard** and the **Overview** of **Traffic**, **Visitors**, **Content** and **Ecommerce** are made of cards:
 
 - A **trend** across the top: the period's totals for a few metrics, with a chart of one of them.
-- **Table cards**: one metric by one dimension, ten rows, each with a bar against the largest row.
+- **Table cards**: one metric by one dimension, ten rows, each with a bar against the largest row. Above the rows, the card says what it counts and any filter of its own (for example "Sessions by Source, where Medium is referral"), then the metric's total over every row, not only the ten shown. When the report is compared, the change sits beside the total.
 - **Share charts**: each value of one dimension as its share of one metric. The five largest get a row each, and the rest are summed into **Other**.
 
-A card that summarizes another report has a **View Full Report** link beside its title.
+A table card that summarizes another report has a **Full report** link at its foot. Other widgets have a **View Full Report** link beside their title.
 
 The Dashboard ends with **Most Recent Visits**, a table of the ten latest visits, newest first: when each started (**Visit Start**), the visitor's address, landing page, source / medium, location and prior sessions. Its full report is **Latest Visits**.
 
