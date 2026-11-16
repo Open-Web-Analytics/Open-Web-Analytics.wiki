@@ -6,10 +6,21 @@
 
 - **Only from a shell.** Requested over HTTP, `cli.php` answers 404.
 - **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which happens only if the `capabilities` setting has been changed.
-- **Not while schema updates are pending.** Every command except `update` and `install` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=update` has run.
+- **Not while schema updates are pending.** On a server with a database, every command except `update` and `install` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=update` has run.
+- **Only on its server roles.** Each command below lists the [[server roles|v2-Server-Roles]] it runs on. On any other it is refused and exits 1. `server-check` and `instance-info` run on every role.
 - **Not when the endpoint is off.** `cli.php` does nothing when `disableAllEndpoints` is true or `disabledEndpoints` lists `cli.php`. See [[Settings|v2-Settings]].
 
 An argument is written `name=value` or `--name=value`. A switch is written `--name`.
+
+A command takes only the arguments its reference below lists. Given any other, it does nothing, names the argument, and exits 2.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | The command did what it was asked, or declined on purpose and said why. |
+| 1 | The command failed, this server's role does not run it, or schema updates are pending. |
+| 2 | The command line is wrong: no `cmd=`, a command that does not exist, an argument the command does not take, or a value it cannot read. |
 
 ## Commands you will use most
 
@@ -424,6 +435,7 @@ Runs on server roles: `full`, `worker`.
 | `months-ahead=<n>` | How many months of future partitions to keep. Defaults to 12. |
 | `granularity=<monthly\|half-month\|quarter-month>` | Granularity for new lead partitions. Defaults to what each table is on. |
 | `table=<name>` | Rotate only this table. |
+| `--force` | Proceed when a table would go over the partition ceiling. |
 | `--dry-run` | Report what a run would do now, and change nothing. |
 | `raw-months=<n>` | With --dry-run: what keeping n months of raw events would do. |
 | `cube-months=<n>` | With --dry-run: what keeping n months in the cubes would do. |

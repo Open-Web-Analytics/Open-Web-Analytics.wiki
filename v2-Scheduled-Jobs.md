@@ -346,7 +346,7 @@ every job:
 | It reports | Meaning |
 |---|---|
 | Schema updates are pending | The dispatcher refuses every job until `cmd=update` is run. |
-| The scheduler is disabled | `OWA_SCHEDULER_ENABLED` is false. |
+| This server does not run the scheduler | Its [[server role\|v2-Server-Roles]] is not `full` or `worker`. |
 
 For each job, it then works through the remaining causes in order and prints the
 first that applies on the job's `ACTION` line:
@@ -358,7 +358,7 @@ first that applies on the job's `ACTION` line:
 | Running now | A lock is held, and since when. |
 | A lock whose lease expired | The run holding it died. It is taken over at the next tick, or drop it with `--force-release`. |
 | Overdue, never finished | The last run was killed mid-run: a fatal error or the OOM killer. |
-| Overdue, failing since… | With the recorded reason. It is retried at every tick. |
+| Overdue, failing since… | With the recorded reason. Each retry waits longer than the last, from a minute up to an hour. |
 | Overdue, declined to act | The last run refused, and why. |
 | Overdue, and no job has ever recorded a run | The dispatcher has never run. Prints the crontab line to add. |
 | Overdue, but another job ran recently | The dispatcher is alive and the problem is specific to this job. |
@@ -386,12 +386,11 @@ The admin screens warn when the dispatcher has stopped:
 | **OWA's Job Scheduler is not running.** | No job has ever recorded a run. This is exact, because the dispatcher writes a state row for every registered job on its first tick. The banner shows the crontab line to add. |
 | **OWA's Job Scheduler may have stopped.** | It has been silent for longer than the window in [Limits](#limits), which is counted in intervals of the most frequent registered job. With the shipped jobs, that is two hours. The banner says when it last ran. |
 
-## Jobs never overlap themselves
+## A job does not overlap itself while its lease holds
 
 Each job takes its own lock while it runs. If a job is still working when the
-next tick arrives, that tick **skips it** and never starts a second copy. The
-occurrence stays unsatisfied, so the job runs at the first tick after the lock
-clears.
+next tick arrives, that tick **skips it**. The occurrence stays unsatisfied, so
+the job runs at the first tick after the lock clears.
 
 Locks are per job, so a long cube build never blocks `rotate-partitions`. Two
 runs of `cube-rebuild` (scheduled and by hand, say) cannot collide on a cube
@@ -399,7 +398,11 @@ either: each takes that cube's lock, and the second skips it.
 
 Each lock carries a **lease**, which is a crash-recovery timeout: if the process
 holding it dies, after the lease expires the next tick treats the lock as
-abandoned and takes it over. Nothing enforces the lease against a running job.
+abandoned and takes it over. Nothing enforces the lease against a running job,
+so a run that outlives its lease without calling `heartbeat()` can overlap the
+next one. The lease of `drain-tracker-ingest` is twice its time budget. The
+lease of `cube-rebuild` is ten minutes, renewed after each partition, and a
+second run skips a cube whose own build lock is held.
 
 The lease is set by the command, from the work it can see, and is **not
 configurable**. A command that sets none gets the default in
@@ -427,13 +430,12 @@ stale it is due, and runs **once**.
 
 ## Turning the whole scheduler off
 
-```php
-define( 'OWA_SCHEDULER_ENABLED', false );
-```
+Remove the `schedule-run` line from crontab. **Reports stop advancing while it
+is off.** To stop one job, give it the schedule `off` in `OWA_SCHEDULED_JOBS`.
 
-Stops every job without touching crontab, for a migration or an incident.
-`schedule-status` says so at the top of its report. **Reports stop advancing
-while it is off.**
+The scheduler runs on a server whose [[role|v2-Server-Roles]] is `full` or
+`worker`. On any other, `cmd=schedule-run` is refused and exits 1, and
+`schedule-status` says so at the top of its report.
 
 ## Remove old standalone cron lines
 
@@ -501,8 +503,13 @@ To report an outcome rather than silently succeeding:
 
 ```php
 return $this->refuse( 'nothing to do, and here is why' );   // declined; occurrence consumed
-return $this->fail( 'it went wrong' );                      // failed; stays due, retried
+return $this->fail( 'it went wrong' );                      // failed; stays due, retried; exit code 1
+return $this->usageError( 'from= takes yyyymmdd' );          // failed; exit code 2
 ```
+
+A command takes only the arguments its `usage()` declares. From `cli.php`,
+any other argument is refused, and the command does nothing and exits 2. A job
+whose `params` name one is recorded as failed and not run.
 
 A command that says nothing is recorded as `ok`.
 
