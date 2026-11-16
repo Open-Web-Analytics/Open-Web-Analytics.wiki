@@ -2,18 +2,7 @@
 
 An application password lets a script or another application call OWA's REST API as one of its users, without that user's login password. A user can have any number of them, each with a name, and revoke any one without affecting the others.
 
-The legacy API key works as it does in 1.x: one key per user, with every request signed using `OWA_AUTH_KEY`. See [[REST API]] for that scheme.
-
-| | Application password | Legacy API key |
-|---|---|---|
-| How many | Any number per user, each named | One per user |
-| Sent as | The `Authorization` header only | `X-API-KEY` header or `apiKey=` parameter, plus a signature |
-| Needs `OWA_AUTH_KEY` on the client | No | Yes |
-| Access | Read only, or everything the user's role allows | Everything the user's role allows |
-| Revoked | One at a time, by the user, an admin or the CLI | Not revocable |
-| Stored | As an HMAC; OWA cannot show it again | In plain text, shown on the user's edit screen |
-| Last use recorded | Date and IP address | No |
-| Works over plain HTTP | Not by default | Yes |
+2.0 does not accept the 1.x API key. A request that carries an API key or a request signature, as the `apiKey` or `signature` parameter (with or without the `owa_` prefix) or the `X-API-KEY` or `X-SIGNATURE` header, gets a **401** whose message names application passwords, even if it also carries a valid application password or a signed-in session. A script or integration that called the 1.x API with a key, such as a WordPress plugin making server-side calls, needs an application password in the `Authorization` header instead.
 
 ## Making one
 
@@ -38,7 +27,7 @@ Every signed-in role can make passwords for itself.
 
 **The password is shown once**, in the dialog. OWA keeps only an HMAC of it, so neither the user nor an admin can see it again. A lost password cannot be recovered; revoke it and make another.
 
-The dialog creates the password through `base.myAppPasswordCreateAjax`, which accepts only a signed-in browser session. An application password or an API key cannot be used to make another password. The answer is sent with `Cache-Control: private, no-store`, and the password never appears in a URL.
+The dialog creates the password through `base.myAppPasswordCreateAjax`, which accepts only a signed-in browser session. An application password cannot be used to make another password. The answer is sent with `Cache-Control: private, no-store`, and the password never appears in a URL.
 
 ![The Add an application password dialog showing a new password and its Copy button](images/v2/app-passwords-dialog.png)
 
@@ -64,13 +53,13 @@ curl -u "<user name>:<password>" \
 
 With Basic auth, the user name must be the password's owner.
 
-Only the `Authorization` header is read. A password sent as `apiKey=`, `X-API-KEY` or any other parameter is not recognised. The next and previous page links in a paged result carry no credential; send the header again on each request.
+Only the `Authorization` header is read. A password sent in any other parameter or header is not recognised, and one sent as `apiKey` or `X-API-KEY` is refused as an API key. The next and previous page links in a paged result carry no credential; send the header again on each request.
 
 A password is accepted on REST API requests only. The admin and report screens accept only a signed-in session, and the command line runs without one.
 
 ### When a request is refused
 
-A request whose `Authorization` header carries an application password either authenticates with it or gets a **401**. It does not fall back to the API key or to a signed-in session. It is refused when:
+A request whose `Authorization` header carries an application password either authenticates with it or gets a **401**. It does not fall back to a signed-in session. It is refused when:
 
 - application passwords are turned off (`app_passwords_enabled`)
 - the request did not arrive over HTTPS and `app_passwords_require_https` is on
@@ -136,7 +125,7 @@ Both are install-wide, under **REST API** on **Settings → Server configuration
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
-| `app_passwords_enabled` | `true` | boolean | install | database | **Allow Application Passwords** — Whether REST API requests can authenticate with an application password, which each user makes under My Preferences. Off refuses every one; the passwords are kept and work again when it is turned back on. The legacy API key is not affected. |
+| `app_passwords_enabled` | `true` | boolean | install | database | **Allow Application Passwords** — Whether REST API requests can authenticate with an application password, which each user makes under My Preferences. Off refuses every one; the passwords are kept and work again when it is turned back on. |
 | `app_passwords_require_https` | `true` | boolean | install | database | **Application Passwords Need HTTPS** — Whether an application password is refused on a request that did not arrive over HTTPS. Turn off only on a development install without TLS. |
 
 <!-- END GENERATED: settings-rest_api -->

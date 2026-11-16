@@ -68,5 +68,5 @@ These 2.0 pages are planned. Until they exist, the 1.x page is the closest refer
 | Partitioning (cube partitions are on [[Reporting Cubes\|v2-Reporting-Cubes]]) | [[Partitioning Fact Tables]] |
 | Organizations, Properties and Profiles | [[Organizations, Properties and Profiles\|Organizations-Properties-and-Profiles]] |
 | Report definitions (the JSON format of a report) | [[Report Definitions]] |
-| REST API (application passwords are on [[their own page\|v2-Application-Passwords]]) | [[REST API]] |
+| REST API (2.0 signs requests in with [[application passwords\|v2-Application-Passwords]] only; the 1.x page's API key and signature are refused) | [[REST API]] |
 | Module and template changes for developers | [[Development]] |

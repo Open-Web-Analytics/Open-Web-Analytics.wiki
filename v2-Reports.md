@@ -199,7 +199,7 @@ A custom report or funnel belongs to the Property it was built on, and the list 
 | Column headings | Sort by **Report**, **Type**, **Created by** or **Last updated**. The default is newest first. |
 | **New** | Asks **What do you want to make?**: a **Report** or a **Funnel**. Shown if you have `edit_reports`. |
 
-A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason. Anyone who can view reports on its Property can open any custom report from its link, shared or not.
+A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason. A custom report or funnel opens for its author, for administrators (`edit_users`), and for anyone else who can view reports on its Property only while it is shared. To anyone else it is not found. Turning sharing off closes it to them again, links already sent included.
 
 On an open custom report, the star beside the title adds it to your favorites, and the pencil (**Edit report**, or **Edit visualization** on a funnel) opens the editor. Only the report's creator, or a user with `edit_users`, sees the pencil.
 
@@ -208,7 +208,7 @@ On an open custom report, the star beside the title adds it to your favorites, a
 You need the `edit_reports` capability, which only the `admin` role has by default. See [Capabilities](#capabilities).
 
 1. Select **New**, then **Report**.
-2. Enter a **Report name**. Turn on **Shared in everyone's list** if everyone should see it in their list.
+2. Enter a **Report name**. Turn on **Shared in everyone's list** if everyone who can view reports on the Property should see it in their list and open it.
 3. Select **Add a widget** and choose a type.
 4. In **Widget settings**, choose the widget's **Metrics** and **Dimensions**. Optionally set its **Name**, **Width**, **Height**, **Sort** and **Filters**, the report each row opens (**Rows link to**), and a **Full report link** with its **Link text**.
 5. Select **Apply**. To move a widget in the **Layout**, drag it or use the arrow keys.
