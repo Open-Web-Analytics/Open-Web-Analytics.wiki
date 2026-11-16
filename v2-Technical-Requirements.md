@@ -31,8 +31,55 @@ Apache reads `.htaccess` only when `AllowOverride` permits it. The access rules 
 On nginx or any other server, write the same rules into its configuration:
 
 - serve only the entry points, `api/` and `public/`, and deny every other path
+- serve `index.php` for the installation's root URL
 - send a request for `api/<path>` that matches no file to `api/index.php?owa_rest_params=<path>`, keeping the query string
+- redirect the 1.x tracker paths `modules/base/js/owa.tracker-combined-min.js` and `modules/base/dist/owa.tracker.js` to `public/base/dist/owa.tracker.js` with a **301**, keeping the scheme the browser used
 - send `Cache-Control: no-cache` for the `.js` files in `public/tracker/` and `public/base/dist/`
+
+### nginx
+
+The same rules for an installation at the root of its host. For one under a path such as `/owa/`, put that path in front of each location and target, and set `root` to the directory that holds the installation's directory. The `fastcgi_pass` address is your PHP-FPM pool's.
+
+```nginx
+root /path/to/owa;
+
+# The entry points, and api/index.php.
+location ~ ^/(?:api/)?(?:index|log|install|blank)\.php$ {
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_pass unix:/run/php-fpm/www.sock;
+}
+
+# The 1.x tracker paths that older tags load.
+location ~ ^/modules/base/(?:js/owa\.tracker-combined-min|dist/owa\.tracker)\.js$ {
+    absolute_redirect off;
+    return 301 /public/base/dist/owa.tracker.js;
+}
+
+# The root URL.
+location = / {
+    rewrite ^ /index.php last;
+}
+
+# The REST API.
+location /api/ {
+    rewrite ^/api/(.*)$ /api/index.php?owa_rest_params=$1 last;
+}
+
+# The built assets. The tracker and the Profiles' bundles are revalidated on every page view.
+location /public/ {
+    location ~ ^/public/(?:tracker|base/dist)/[^/]+\.js$ {
+        add_header Cache-Control "no-cache";
+    }
+}
+
+# Everything else, owa-config.php included.
+location / {
+    deny all;
+}
+```
+
+`absolute_redirect off` sends the redirect as a path, so the browser keeps its own scheme when a proxy in front of nginx terminates TLS. nginx passes the `Authorization` header to PHP-FPM without any setting.
 
 ### Cache headers for the tracking tag
 

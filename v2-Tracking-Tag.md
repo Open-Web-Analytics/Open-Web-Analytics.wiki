@@ -308,7 +308,7 @@ A run of `cmd=publish-trackers` that publishes a bundle, and any run more than a
 
 Tags copied from 1.x keep working after the upgrade. They set `owa_baseUrl`, queue their own commands and load the generic tracker, so they do not read the Profile's bundle or its tag settings.
 
-- **Old tracker paths.** Older tags load the tracker from `modules/base/js/owa.tracker-combined-min.js` or `modules/base/dist/owa.tracker.js`. OWA's `.htaccess` redirects both to `public/base/dist/owa.tracker.js` with a 301. On a web server that does not read `.htaccess`, add the same redirects.
+- **Old tracker paths.** Older tags load the tracker from `modules/base/js/owa.tracker-combined-min.js` or `modules/base/dist/owa.tracker.js`. OWA's `.htaccess` redirects both to `public/base/dist/owa.tracker.js` with a 301. On a web server that does not read `.htaccess`, add the same redirects; [[Technical Requirements|v2-Technical-Requirements#nginx]] has them for nginx.
 - **Features.** After the tag's own commands have run, the tracker starts its default features, the **yes** rows of the table under [Status](#status), with the tracker's default thresholds, download extensions and search parameters. A feature the tag already started is not started a second time. Route changes and page interaction recording run only if the tag asks for them.
 - **Cookies.** The cookie lifetimes and the cookie domain are the tracker's defaults (364 days, the page's own domain) unless the tag sets them.
 
