@@ -16,7 +16,7 @@ This page covers what the migration does, how long it takes, what it needs from 
 |---|---|
 | **The last 1.x release (1.14) is installed and its updates have run** | 2.0's update chain starts at the 1.14 schema. An older installation is refused before anything is applied. |
 | **The server meets 2.0's requirements** | PHP 8.2, and MySQL 8.0.21 or MariaDB 10.11. See [[Technical Requirements\|v2-Technical-Requirements]]. |
-| **1.x's file event queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. Process them on 1.x with `php cli.php cmd=processEventQueue` until the queue is empty. The upgrade refuses until it is. |
+| **Queueing is off on 1.x, and its queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. If 1.x queues beacons (`OWA_QUEUE_EVENTS` in `owa-config.php`), turn it off, then run `php cli.php cmd=processEventQueue` on 1.x until the queue is empty, and only then deploy 2.0. Lines still in 1.x's queue when the update runs are moved to an archive file in the queue directory, `update062-v1-queue-<date>-<time>.txt`, which the update names; they are not ingested. |
 | **A database backup** | The migration never writes to 1.x's tables, but it adds a large amount of data. |
 | **Free disk space on the database server** | See [Storage](#storage). |
 | **Command-line access** | The migration runs only from the CLI. |
@@ -27,6 +27,8 @@ Failed events in `owa_queue_item` are not a reason to wait. They are retries who
 ## Running the upgrade
 
 Deploy the 2.0 code (see [[Updating]]), then run the update from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
+
+**Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and a request it cannot store is not kept to retry. The step takes seconds, so keep the window short: run `cmd=update` straight after the code is in place. Queueing on 1.x does not cover the window, since 2.0 does not read 1.x's queue.
 
 Choose how much history to migrate:
 
@@ -120,6 +122,7 @@ This section covers what the upgrade changes in an existing installation. For an
 | Funnels from before 1.13 | Steps inside a Profile's goals | Funnel visualizations on the Profile's Property, shared and owned by the first administrator |
 | Funnel steps | A page, or a goal | An event, with optional conditions. A page step becomes a `page_view` with a **Page path** condition, a goal step a copy of its definition's trigger and conditions. The update names any step it cannot convert. |
 | Custom reports and funnels | Seen from every site | Each belongs to one Property: a 1.x funnel to its Profile's Property, any other to the one Property its creator can see, else the first Property. The update prints each. |
+| Predefined periods | Included `last_half_hour`, `last_hour`, `last_24_hours`, `time_range`, `same_day_last_week`, `same_week_last_year` and `same_month_last_year` | None of these. A report link naming one of the last three opens on the default period; any other request naming one is refused. See [[Reports\|v2-Reports#choosing-the-date-range]]. |
 
 These 1.x reports have no 2.0 equivalent: **Products**, **Product SKUs**, **Product Categories**, **Visits To Purchase**, **Days To Purchase**, **Feeds**, **Domains**, **Visitor Recency**, **Visitor Age**, **Inbound Link Text**, **Ad Types** and **Attribution History**. **Action Tracking** and **Action Groups** are replaced by **Events**. For the 2.0 report set, see [[Reports|v2-Reports]].
 
@@ -154,6 +157,7 @@ The update also changes goal definitions:
 | **Default Page** (`default_page`) | Per Profile | Removed. `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names (`directory_index_pages`). A Profile's own default page name is added to the list. |
 | Queueing incoming beacons | `OWA_QUEUE_EVENTS` | `OWA_QUEUE_TRACKING_EVENTS`. `OWA_QUEUE_EVENTS` is still read while it is not set. |
 | A logging server that reads no stored settings | `OWA_USE_STATIC_CONFIG_ONLY` | `OWA_SERVER_ROLE` set to `collector`. The 1.x constant is still read. See [[Server Roles\|v2-Server-Roles]]. |
+| Turning the scheduler off | `OWA_SCHEDULER_ENABLED` set to `false` | Not read. The scheduler runs on a server whose role is `full` or `worker`; remove the `schedule-run` cron line to stop it. See [[Scheduled Jobs\|v2-Scheduled-Jobs#turning-the-whole-scheduler-off]]. |
 | **Log Requests From Known Robots** (`log_robots`) | A setting | Removed. Each request gets a spam score, and one whose score reaches **Spam Threshold** is not recorded. Off: 2.0 blocks the same robots. On: the update leaves **Spam Threshold** blank, which blocks nothing. See [[Spam Detection\|v2-Spam-Detection]]. |
 
 Every setting is listed on [[Settings|v2-Settings]].
@@ -164,7 +168,15 @@ Each Profile has a tracking bundle that carries its tag settings. Tags copied fr
 
 ### Commands
 
-These 1.x commands are not in 2.0: `processEventQueue`, `flush-processed-events`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document`. Run `processEventQueue` on 1.x before the upgrade. For the 2.0 commands, see [[Command Line Interface|v2-Command-Line-Interface]].
+These 1.x commands are not in 2.0: `processEventQueue`, `flush-processed-events`, `flush-cache`, `clear-field-values`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document`. Run `processEventQueue` on 1.x before the upgrade.
+
+A command now exits 1 when it fails and 2 when its command line is wrong, and refuses an argument it does not take. A cron line or script that passes one stops working until the argument is removed. For the 2.0 commands and exit codes, see [[Command Line Interface|v2-Command-Line-Interface]].
+
+### Signing in and the REST API
+
+The REST API accepts **application passwords**, sent in the `Authorization` header. A request that carries a 1.x API key or request signature is refused with a 401. See [[Application Passwords|v2-Application-Passwords]].
+
+A sign-in ends one to two days after its last request. Signing out, or changing or resetting a password, ends every session of that user, on every device. Every user signs in again once after the upgrade.
 
 ### How the numbers compare
 
