@@ -38,7 +38,7 @@ A Profile's page has three tabs:
 | Tab | Action (`do=`) | Settings on it |
 |---|---|---|
 | **Tracking tag** | `base.sitesInvocation` | The tracking tag groups, under **Tracker Settings**. **Save and republish** republishes the Profile's tracking bundle. |
-| **Observation settings** | `base.profileSettings` | `domain_aliases`, `query_string_filters` |
+| **Observation settings** | `base.profileSettings` | `query_string_filters`, under **Page URLs** |
 | **Details** | `base.sitesProfile` | The Profile's name, domain and other details |
 
 The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors** and **Visits and cookies**, plus **Page interaction recording** while the Domstream module is active. See [[Tracking Tag|v2-Tracking-Tag#tag-settings]].
@@ -73,6 +73,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | Setting | Constant | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|---|
 | `action_url` | — | (empty) | — | — | config only | — |
+| `additionalCss` | — | — | — | — | config only | Stylesheets added to every report page after OWA's own, as paths under public/ such as base/css/my-theme.css. None by default. |
 | `announce_visitors` | — | `false` | boolean | install, profile | database | **Announce New Visitors Via E-mail** — Announces each new visitor to your web site via e-mail. If you have a lot of visitors then you probably want to keep this feature turned off. |
 | `anonymize_ips` | — | `false` | boolean | install, profile | database | **Anonymize IP Addresses** — Anonymizes the IP addresses of visitors by removing the last octet from their IP address. |
 | `app_passwords_enabled` | — | `true` | boolean | install | database | **Allow Application Passwords** — Whether REST API requests can authenticate with an application password, which each user makes under My Preferences. Off refuses every one; the passwords are kept and work again when it is turned back on. |
@@ -86,7 +87,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `campaignUtmParams` | — | `true` | boolean | install, property | database | **Read utm_ Campaign Parameters** — Reads utm_source, utm_medium, utm_campaign, utm_term and utm_content from a landing URL as well as OWA’s own owa_ parameters. When a URL carries both, the owa_ value is used. Applies to visits recorded after the change. |
 | `capabilities` | — | `{"admin":["install_schema","view_site_list","view_reports","view_reports_ecommerce","edit_settings","edit_sites","edit_users","edit_modules","edit_reports","edit_own_email"],"analyst":["install_schema","view_site_list","view_reports","view_reports_ecommerce"],"viewer":["install_schema","view_site_list","view_reports"],"everyone":["install_schema"]}` | — | — | config only | Which capabilities each user role has, as role => list of capabilities. |
 | `capabilitiesThatRequireSiteAccess` | — | `["view_reports","view_reports_ecommerce","edit_sites"]` | — | — | config only | The capabilities a user holds only on the sites they have been given access to, rather than on every site. |
-| `clean_query_string` | — | `true` | — | — | config only | — |
 | `config_file` | — | — | — | — | config only | The path of the configuration file OWA reads at boot. Defaults to owa-config.php in the OWA directory. |
 | `cookie_persistence` | — | `true` | — | — | config only | Whether the cookies OWA's server sets, such as the login cookie, outlast the browser session. Off makes them session cookies. |
 | `cube_rebuild_window_days` | — | `7` | — | — | config only | How many recent days of the reporting cube stay in daily partitions that partition-rotate will not merge, so events arriving late for those days are cheap to rebuild. Default 7. |
@@ -106,7 +106,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `directory_index_pages` | — | `["index.html","index.htm","index.php","default.htm","default.html","default.aspx","default.asp"]` | — | install | database | The file names a web server serves for a directory, as a list or separated by commas. A page path whose last segment is one of them, in any case, is recorded without it, so /store/index.html and /store are one page. Applies to events recorded after the change; paths already stored keep theirs. |
 | `disableAllEndpoints` | — | `false` | — | — | config only | When true, turns off every entry point: index.php, log.php, api/index.php, cli.php and install.php. |
 | `disabledEndpoints` | — | `[]` | — | — | config only | Entry-point file names to turn off, such as install.php. Empty by default. |
-| `domain_aliases` | — | — | text | install, profile | database | **Domain Aliases** — Other domain names to treat as this one. If the domain is www.mydomain.com, an alias of mydomain.com counts both as the same. Separate aliases with commas. |
 | `enableEcommerceReporting` | — | `false` | boolean | install, property | database | **e-commerce Reporting** — Adds e-commerce metrics to reports. |
 | `error_log_file` | — | (empty) | — | — | config only | The path of OWA's error log. Empty uses a file in owa-data/logs/ named errors_ followed by a hash of the instance. |
 | `excluded_ips` | — | (empty) | text | install, profile | database | **Excluded IP Addresses** — Enter a comma-separated list of the IP addresses that you wish to exclude from tracking. |
@@ -146,7 +145,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `server_role` | `OWA_SERVER_ROLE` | `full` | — | — | config only | What this server does, set by OWA_SERVER_ROLE: full (everything; the default), collector (receives beacons and queues them, with no database), worker (the CLI and the scheduler), console (the admin and report screens) or api (the REST API). A comma list combines roles, such as console,api. |
 | `session_length` | — | `1800` | — | — | config only | How long a visitor can be inactive before their next event starts a new session, in seconds. Default 1800 (30 minutes). |
 | `site_id` | — | (empty) | — | — | config only | — |
-| `source_param` | — | `source` | — | — | config only | — |
 | `spam_detection` | — | `normal` | select; one of `Normal`, `Strict` | install | database | **Spam Detection** — **Normal** blocks requests whose user agent names a robot or crawler. **Strict** also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL. |
 | `spam_threshold` | — | `5` | text; Spam Threshold is a number of at least 0.1 with at most one decimal place, or blank. | install | database | **Spam Threshold** — A request whose spam score reaches this number is not recorded. Leave blank to record every request; each one still gets a score. |
 | `start_page` | — | `base.reportingHome` | — | — | config only | The screen OWA opens after login, and when index.php is requested with no action. Default base.reportingHome. |

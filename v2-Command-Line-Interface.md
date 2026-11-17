@@ -69,7 +69,6 @@ A switch can also be written `switch=1`.
 - [`jobs-prune`](#jobs-prune) — Deletes finished one-off jobs: done ones after 7 days, failed ones after 30.
 - [`jobs-retry`](#jobs-retry) — Makes a failed one-off job due now, with its attempts cleared.
 - [`partition-drop`](#partition-drop) — Drops partitions holding only data older than a cutoff.
-- [`partition-init`](#partition-init) — Partitions the event tables of an installation that predates partitioning, with a lead of future partitions.
 - [`partition-reorganize`](#partition-reorganize) — Changes the partition granularity of the event tables, one month at a time.
 - [`partition-rotate`](#partition-rotate) — Adds the partitions ahead, merges old periods, and drops what the retention settings say not to keep.
 - [`partition-status`](#partition-status) — Reports how each partitioned table is laid out: what it covers, at what granularity, how much of the partition ceiling it uses, what is in the catch-all and how long the lead lasts.
@@ -388,22 +387,6 @@ Runs on server roles: `full`, `worker`.
 | `table=<name>` | Drop only from this table. |
 | `--force` | Proceed when every historical partition of a table would be dropped. |
 | `--dry-run` | Report what would be dropped, and change nothing. |
-
-### partition-init
-
-Partitions the event tables of an installation that predates partitioning, with a lead of future partitions. A table already partitioned is skipped. The first run rewrites every table it converts.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `granularity=<monthly\|half-month\|quarter-month>` | Partition size. Defaults to what each table is on, or monthly. |
-| `months-ahead=<n>` | How many months of future partitions to keep. Defaults to 12. |
-| `table=<name>` | Partition only this table. |
-| `--force` | Proceed when the plan needs more partitions than the ceiling allows. |
-| `--dry-run` | Report the plan, and change nothing. |
 
 ### partition-reorganize
 
