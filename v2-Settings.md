@@ -72,7 +72,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 
 | Setting | Constant | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|---|
-| `action_url` | — | (empty) | — | — | config only | — |
 | `additionalCss` | — | — | — | — | config only | Stylesheets added to every report page after OWA's own, as paths under public/ such as base/css/my-theme.css. None by default. |
 | `announce_visitors` | — | `false` | boolean | install, profile | database | **Announce New Visitors Via E-mail** — Announces each new visitor to your web site via e-mail. If you have a lot of visitors then you probably want to keep this feature turned off. |
 | `anonymize_ips` | — | `false` | boolean | install, profile | database | **Anonymize IP Addresses** — Anonymizes the IP addresses of visitors by removing the last octet from their IP address. |
@@ -82,7 +81,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `assets_url` | `OWA_ASSETS_URL` | (empty) | — | — | config only | Where the built static files under public/ are served from, set by OWA_ASSETS_URL: the report screens' scripts, styles, fonts and images, the tracker and its chunks, and the Profiles' tracking bundles. Empty is the public URL followed by public/. |
 | `async_log_dir` | — | (empty) | — | — | config only | The directory the file event queue writes its batch files to. Empty uses owa-data/logs/. |
 | `attribution_lookback_days` | — | `90` | integer; 0–365 | install, property | database | **Attribution lookback (days)** — How far back a session that arrives directly takes the visitor’s last campaign, search or referral visit as its attributed source. A change reaches past reports when their days are rebuilt (cube-rebuild). |
-| `base_url` | — | (empty) | — | — | config only | — |
 | `campaignKeys` | — | `[]` | map | install, property, profile | database | **Campaign Parameter Names** — Renames the URL parameters campaign tags are read from, as role=parameter pairs separated by commas, such as source=src, medium=channel. The roles are source, medium, campaign, search_terms and ad; a role not named keeps its ns-prefixed name, such as owa_source. |
 | `campaignUtmParams` | — | `true` | boolean | install, property | database | **Read utm_ Campaign Parameters** — Reads utm_source, utm_medium, utm_campaign, utm_term and utm_content from a landing URL as well as OWA’s own owa_ parameters. When a URL carries both, the owa_ value is used. Applies to visits recorded after the change. |
 | `capabilities` | — | `{"admin":["install_schema","view_site_list","view_reports","view_reports_ecommerce","edit_settings","edit_sites","edit_users","edit_modules","edit_reports","edit_own_email"],"analyst":["install_schema","view_site_list","view_reports","view_reports_ecommerce"],"viewer":["install_schema","view_site_list","view_reports"],"everyone":["install_schema"]}` | — | — | config only | Which capabilities each user role has, as role => list of capabilities. |
@@ -133,7 +131,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `owa_user_agent` | — | `Open Web Analytics Bot master` | — | — | config only | The User-Agent header OWA sends on its own outbound HTTP requests. |
 | `partition_detail_months` | `OWA_PARTITION_DETAIL_MONTHS` | `36` | — | — | config only | How many recent months of a partitioned table keep their fine-grained partitions before partition-rotate may merge older ones. Default 36. |
 | `partition_max_partitions` | `OWA_PARTITION_MAX_PARTITIONS` | `0` | — | — | config only | The most partitions partition-rotate lets one table hold. 0 uses the built-in ceiling of 400. |
-| `password_length` | — | `4` | — | — | config only | — |
 | `public_path` | `OWA_PUBLIC_PATH` | (empty) | — | — | config only | The filesystem path of OWA's public/ directory. Empty uses public/ inside the OWA directory. |
 | `public_url` | `OWA_PUBLIC_URL` | (empty) | — | — | config only | The URL of the OWA directory, ending in a slash. Links, assets and tracker URLs are built from it. |
 | `query_string_filters` | — | (empty) | text | install, profile | database | **URL Parameters** — URL parameters OWA removes before storing a page's URL, its referring URL and a clicked link's URL, and leaves out of the page query string reports group by. Use it for session, state or personal parameters in your URLs. Campaign tags are still read from a URL before its parameters are removed. Applies to events recorded after a change. Parameter names should be separated by comma. |
@@ -144,7 +141,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `scheduled_jobs` | `OWA_SCHEDULED_JOBS` | `[]` | — | — | config only | Changes to the scheduled jobs, keyed by job name: a different schedule or params, a job turned off, or a job of your own. |
 | `server_role` | `OWA_SERVER_ROLE` | `full` | — | — | config only | What this server does, set by OWA_SERVER_ROLE: full (everything; the default), collector (receives beacons and queues them, with no database), worker (the CLI and the scheduler), console (the admin and report screens) or api (the REST API). A comma list combines roles, such as console,api. |
 | `session_length` | — | `1800` | — | — | config only | How long a visitor can be inactive before their next event starts a new session, in seconds. Default 1800 (30 minutes). |
-| `site_id` | — | (empty) | — | — | config only | — |
 | `spam_detection` | — | `normal` | select; one of `Normal`, `Strict` | install | database | **Spam Detection** — **Normal** blocks requests whose user agent names a robot or crawler. **Strict** also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL. |
 | `spam_threshold` | — | `5` | text; Spam Threshold is a number of at least 0.1 with at most one decimal place, or blank. | install | database | **Spam Threshold** — A request whose spam score reaches this number is not recorded. Leave blank to record every request; each one still gets a score. |
 | `start_page` | — | `base.reportingHome` | — | — | config only | The screen OWA opens after login, and when index.php is requested with no action. Default base.reportingHome. |
