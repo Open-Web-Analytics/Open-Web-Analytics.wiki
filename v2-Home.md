@@ -50,6 +50,10 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 - [[Server Roles|v2-Server-Roles]]: splitting an install across servers, collectors on AWS SQS, and the tracking queue
 - [[Application Passwords|v2-Application-Passwords]]: credentials for the REST API, each named and revocable
 
+## Extending OWA
+
+- [[Writing a Module|v2-Writing-a-Module]]: a module's files, worked through with an example module that adds a settings screen and a report
+
 Most reference tables on these pages are generated from the code: settings, commands, jobs, reports, metrics, dimensions, events, properties, tracker commands, table columns, channel rules and site lists among them.
 
 ## Not written yet
