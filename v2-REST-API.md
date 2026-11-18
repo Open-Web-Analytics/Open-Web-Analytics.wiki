@@ -23,7 +23,7 @@ Path segments after the route name fill the route's parameters in order: `api/ba
 - Every parameter can be written with or without the `owa_` prefix: `owa_siteId` and `siteId` are the same parameter. When a request carries both spellings, the prefixed one is used.
 - `GET` reads the query string. `POST` reads the query string and a form-encoded body (`application/x-www-form-urlencoded` or `multipart/form-data`). `DELETE` reads the query string and a URL-encoded body.
 - A JSON request body is not read.
-- Parameter values are stripped of HTML tags on arrival.
+- Parameter values are stripped of HTML tags on arrival: a `<` followed by a letter, `/`, `!` or `?`, to the next `>`, and comments. Any other `<`, as in `pageViews<5`, is kept.
 
 ## Authentication
 

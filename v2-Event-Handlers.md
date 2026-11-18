@@ -81,7 +81,7 @@ A handler that throws an exception stops the dispatch, and the exception reaches
 | `base.install_settings_saved` | Install-level settings were saved, once for each module whose settings changed | `module`, `keys` |
 | `base.new_user_account` | An admin added a user. Base's handler mails the invitation and sets `mail_sent` to `true` | the user's `user_id`, `email_address`, `real_name`, `role`, and `temp_passkey` |
 | `base.reset_password` | Someone asked for a password reset | `email_address` |
-| `base.set_password` | A user set a new password from a reset link | `key`, `password`, `ip`, `user_id` |
+| `base.set_password` | A user set a new password from a reset link. The password is already saved; Base's handler sends the confirmation mail | `ip`, `user_id` |
 | `base.new_session` | A beacon that started a session was stored | the beacon's properties |
 | `base.new_visitor` | A beacon from a new visitor was stored | the beacon's properties |
 | `base.new_page_view` | A page view was stored | the beacon's properties |

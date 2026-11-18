@@ -115,7 +115,7 @@ $this->set( 'maxmind_geoip', 'ws_user_name', '123456' );
 $this->set( 'maxmind_geoip', 'ws_license_key', 'your-key-here' );
 ```
 
-The web service client is the `geoip2/geoip2` Composer package, which OWA does not install. Without it, each lookup writes a notice to the error log beginning **The Maxmind web service lookup needs the geoip2/geoip2 package, which is not installed.**, and records no location. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
+The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/geoip/v2.1/city/<ip>`) itself, with the account id and licence key as HTTP basic auth and a 3-second timeout. Nothing more needs installing. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
 
 No screen offers these settings.
 

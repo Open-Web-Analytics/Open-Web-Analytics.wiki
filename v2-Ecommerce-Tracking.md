@@ -123,7 +123,7 @@ A purchase or refund can be sent to `log.php` from your server, for example from
 | `v_id`, `s_id` | The visitor id and session id of the visit the order belongs to. An event without both is dropped |
 | `o_id` | The transaction id |
 | `o_val`, `o_tax`, `o_shp`, `o_cur` | Value, tax, shipping and currency, in major units |
-| `o_items` | The line items as JSON text, such as `[{"item_id":"SKU-1","price":19.99,"quantity":2}]` |
+| `o_items` | The line items as JSON text, such as `[{"item_id":"SKU-1","price":19.99,"quantity":2}]`, or as bracketed keys: `o_items[0][item_id]=SKU-1&o_items[0][price]=19.99` |
 
 ```
 https://analytics.example.com/log.php?e_t=purchase&site=REPLACE_WITH_YOUR_SITE_ID&v_id=5193824766512093847&s_id=7340012938475610234&o_id=T-1001&o_val=59.98&o_tax=4.90&o_shp=5.99&o_cur=USD&o_items=%5B%7B%22item_id%22%3A%22SKU-1%22%2C%22price%22%3A19.99%2C%22quantity%22%3A2%7D%5D

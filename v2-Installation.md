@@ -131,17 +131,11 @@ php cli.php cmd=schedule-status
 
 Until the scheduler has run, every admin screen shows **OWA's Job Scheduler is not running.** See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
-## 4. Publish the first Profile's tracking bundle
+## 4. Check the first Profile's tracking bundle
 
-The tag OWA gives you loads the Profile's **tracking bundle**, `public/tracker/<site id>.js`. **Neither the wizard nor `cmd=install` publishes it**, so the tag answers 404 until it is published. Do one of these:
+The tag OWA gives you loads the Profile's **tracking bundle**, `public/tracker/<site id>.js`. The install publishes it. When it cannot be written then (no tracker build manifest, or `public/tracker/` not writable), a publish is queued and the scheduler writes it once the cause is fixed.
 
-```bash
-php cli.php cmd=publish-trackers
-```
-
-or sign in, open the Profile's **Tracking tag** tab, and choose **Save and republish**. The tab's **Tracker** row reads **Published** with a time once the file is written. **Waiting to publish.** means it is not.
-
-The same applies to a Profile added with `cmd=add-site` or the REST API. A Profile added under **Settings → Profiles → Add profile** is published at once.
+Sign in and open the Profile's **Tracking tag** tab. The **Tracker** row reads **Published** with a time once the file is written. **Waiting to publish.** means it is not: fix the cause, then run `php cli.php cmd=publish-trackers` or choose **Save and republish**.
 
 ## 5. Add the tag to your site
 

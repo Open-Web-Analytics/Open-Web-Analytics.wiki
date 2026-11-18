@@ -85,7 +85,7 @@ A server sending on a visitor's behalf forwards the visitor's user agent, langua
 - **Encode each value once.** OWA URL-decodes every value a second time after PHP has decoded the request, so a value containing `%` followed by two hex digits is decoded again.
 - **Flags** (`s_new`, `v_new`): send `1`, or leave the key out. Any other non-empty value, `false` included, sets the flag.
 - **Amounts** are in major units, such as `59.98`.
-- **Line items** (`o_items`) are JSON text.
+- **Line items** (`o_items`) are JSON text, or bracketed keys as the tracker sends them (`o_items[0][item_id]=…`).
 
 ### What is dropped
 
@@ -118,7 +118,7 @@ The 1.x property names `page_url`, `nps`, `user_name` and `email_address` are re
 
 ## The OWA PHP SDK
 
-The [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) sends 1.x-format beacons. Against 2.0, **page views and purchases without line items are recorded; actions, feeds, line items and delayed transactions are not.** Its REST client works with an application password.
+The [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) sends 1.x-format beacons. Against 2.0, **page views and purchases are recorded; actions, feeds and delayed transactions are not.** Its REST client works with an application password.
 
 This was determined by comparing what the SDK sends (its source at commit `600cfb9`, October 2026) with what 2.0's `log.php` admits. It has not been run against a 2.0 server.
 
@@ -135,7 +135,7 @@ This was determined by comparing what the SDK sends (its source at commit `600cf
 | `trackAction()` | `track.action` | **Refused.** Send a custom event with `trackEvent()` instead |
 | `trackSyndicationFeed()` | `base.feed_request` | **Refused.** 2.0 has no feed tracking |
 | `addTransaction()` and `trackTransaction()`, no line items | `ecommerce.transaction` | Recorded as `purchase`. Revenue is the total less tax and shipping. City, state and country are dropped |
-| The same with `addTransactionLineItem()` | Line items as a PHP array (`owa_ct_line_items[0][li_sku]=…`) | **Not recorded.** 2.0 expects the line items as JSON text, and the purchase fails at ingest |
+| The same with `addTransactionLineItem()` | Line items as bracketed keys (`owa_ct_line_items[0][li_sku]=…`) | Recorded as `purchase`. Each line item keeps the SDK's 1.x keys (`li_sku`, `li_product_name`, …); 2.0's own are `item_id`, `item_name`, `price` and `quantity` |
 | `addTransaction()` with a session id, for a delayed transaction | A stateless event with `original_session_id` | **Dropped.** It carries no visitor id or session id, and 2.0 does not read `original_session_id` |
 | `trackStatelessEvent()` | The event's own properties and the site id | Dropped unless the event sets `visitor_id` and `session_id` itself |
 | The `trafficAttributionMode` and `campaignAttributionWindow` options | An `attribs` property | Dropped. Attribution is worked out by the server: see [[Channels and Attribution\|v2-Channels-and-Attribution]] |
@@ -150,4 +150,4 @@ The SDK forwards the visitor's user agent, language and address as request heade
 |---|---|
 | The tag loaded the generic `owa.tracker.js` | The tag loads the Profile's tracking bundle. A 1.x tag still works |
 | `owa_`-prefixed long names on the wire | Short wire keys. The old names are still read |
-| The PHP SDK sent page views, actions, feed requests and transactions | Page views and purchases without line items are recorded. See the table above |
+| The PHP SDK sent page views, actions, feed requests and transactions | Page views and purchases are recorded. See the table above |

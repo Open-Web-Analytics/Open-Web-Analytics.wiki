@@ -70,7 +70,7 @@ Deleting either one archives it: the row gets an `archived_date`. Nothing else i
 
 Events an archived Profile collected stay in `owa_event_raw`, and cube builds of its Property still include them.
 
-There is no restore screen or command. The confirmation says an administrator can restore it: that means clearing `archived_date` on the row in `owa_site` (and `owa_property`) in the database. Its grants and settings come back with it. Its tracking bundle is published again by `cmd=publish-trackers`.
+There is no restore screen or command. To restore one, clear `archived_date` on its row in `owa_site` (and `owa_property`) in the database. Its grants and settings come back with it. Its tracking bundle is published again by `cmd=publish-trackers`.
 
 ## Related
 

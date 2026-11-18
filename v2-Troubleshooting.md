@@ -44,7 +44,7 @@ Open a tracked page with the browser's network inspector.
 
 | Cause | Fix |
 |---|---|
-| The Profile was created by the install wizard, `cmd=install`, `cmd=add-site` or the REST API. None of them publishes a bundle | `php cli.php cmd=publish-trackers`, or **Save and republish** on the Profile's **Tracking tag** tab |
+| The bundle could not be written when the Profile was created or saved (no tracker build manifest, or `public/tracker/` not writable), and the queued publish has not run | Fix the cause, then `php cli.php cmd=publish-trackers`, or **Save and republish** on the Profile's **Tracking tag** tab |
 | The code was replaced with a fresh release package and `public/tracker/` was not carried across | `php cli.php cmd=publish-trackers`. See [[Updating\|v2-Updating]] |
 | The tracker has not been built. The **Tracker** row reads **Not published: the tracker has not been built on this installation.** | `npm run build` on a Git checkout, then `cmd=publish-trackers` |
 | `public/tracker/` is not writable by the user that publishes | Make it writable by the web server user and the cron user. `cmd=publish-trackers` reports each bundle it could not write |
