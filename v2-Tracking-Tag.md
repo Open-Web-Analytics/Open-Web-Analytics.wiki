@@ -2,7 +2,7 @@
 
 Every Observation Profile that observes a website has its own **tracking bundle**: one static JavaScript file that holds the Profile's tracker settings and the tracker itself. The tag on your pages loads the bundle, so a setting you change in OWA reaches your pages without pasting the tag again.
 
-You manage the bundle on the Profile's **Tracking Tag** screen: you check its status, choose what it records and copy its tag there. See [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]] for how Profiles relate to Properties.
+You manage the bundle on the Profile's **Tracking Tag** screen: you check its status, choose what it records and copy its tag there. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]] for how Profiles relate to Properties.
 
 ## Adding the tag to your site
 
@@ -63,7 +63,7 @@ The **Status** section at the top of the Tracking Tag screen tells you whether t
 |---|---|
 | **Published** *date and time* | The file on disk matches the Profile's current settings and the current tracker build |
 | **Waiting to publish.** | The file is missing, or it does not match the current settings or tracker build. When a save could not write the file, a publish is queued for the scheduler. If the row stays, check `php cli.php cmd=jobs`, or run `php cli.php cmd=publish-trackers` |
-| **Not published: the tracker has not been built on this installation.** | There is no tracker build manifest (`modules/Base/build/owa.tracker.manifest.json`). A packaged release ships it. A git checkout needs the JavaScript build first (see [[Installing from Github\|Installing-from-Github]]) |
+| **Not published: the tracker has not been built on this installation.** | There is no tracker build manifest (`modules/Base/build/owa.tracker.manifest.json`). A packaged release ships it. A git checkout needs the JavaScript build first (see [[Installation\|v2-Installation]]) |
 
 The **Tracking** row's labels, and the tag setting that turns each one on:
 

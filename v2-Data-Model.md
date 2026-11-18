@@ -250,11 +250,37 @@ Two values mean "no value" in a cube, and reports label them differently:
 
 ## Which cube a Profile's data goes into
 
-Tracking is collected per Observation Profile, and raw records each event's Profile as `site_id`. A cube belongs to a **Property**, and a build fills it with the raw rows of every Profile under that Property. (The tiers are described on [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].)
+Tracking is collected per Observation Profile, and raw records each event's Profile as `site_id`. A cube belongs to a **Property**, and a build fills it with the raw rows of every Profile under that Property. (The tiers are described on [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].)
 
 The Profile-to-Property mapping is read at build time, not stored on raw rows. If a Profile is moved to another Property, its history moves with it on the next rebuild of the affected days. The same holds for `profile_name`: a renamed Profile shows its new name on the days rebuilt after the rename.
 
 Raw rows whose `site_id` matches no Profile belong to no cube. `cmd=cube-rebuild` counts them and prints the number.
+
+## Other tables
+
+The tables that hold no tracking data. Each is declared by an [[entity|v2-Entities]] of the module named.
+
+| Table | Module | Holds |
+|---|---|---|
+| `owa_organization` | Base | The Organization. An installation has one |
+| `owa_property` | Base | One row per Property |
+| `owa_site` | Base | One row per Observation Profile, keyed by its `site_id` |
+| `owa_site_user` | Base | Which users are granted which Profile. A grant to any Profile of a Property grants the Property |
+| `owa_user` | Base | User accounts |
+| `owa_app_password` | Base | [[Application passwords\|v2-Application-Passwords]]: a hash of each, never the password |
+| `owa_setting` | Base | Every stored setting, one row per setting and scope. See [[Settings\|v2-Settings]] |
+| `owa_goal_event_definition`, `owa_goal_event_definition_condition` | Base | Goal event definitions and their conditions |
+| `owa_custom_dimension` | Base | The [[custom dimensions\|v2-Custom-Dimensions]] each Property has registered, and whether each column is on the cube yet |
+| `owa_custom_report`, `owa_custom_report_favorite` | Base | Custom reports and funnels, and which users starred them |
+| `owa_notification`, `owa_notification_state` | Base | The notifications bell: each notification, and what each user has read or dismissed |
+| `owa_spam_block` | Base | Beacons [[spam detection\|v2-Spam-Detection]] blocked, per day, Profile and rule. The only record that a blocked beacon arrived. Never pruned |
+| `owa_scheduled_job` | Base | One row per scheduled job: the occurrence its last run satisfied, when it last ran and finished, the outcome and message, and run and failure counts. No schedule or arguments: those are read from the code and `OWA_SCHEDULED_JOBS` at each tick. A row exists once the scheduler has run the job |
+| `owa_job_lock` | Base | One row per scheduled job running now. The row is the lock: its primary key, the job's name, stops a second run starting until the lock's lease expires |
+| `owa_job_queue` | Base | One-off jobs for the scheduler to run once: the command and its arguments, status, attempts and back-off, lease and last error. Finished ones are deleted by the `prune-job-queue` job |
+| `owa_migration_progress`, `owa_migration_tally`, `owa_migration_day_visitor` | Base | The 1.x history migration: how far it got, and what it wrote, for checking. See [[Upgrading from 1.x\|Upgrading-from-1.x]] |
+| `owa_domstream_chunk`, `owa_domstream_payload` | Domstream | Session recordings: one row per chunk the recorder sent, and its samples, compressed. Partitioned by `yyyymmdd`, as raw is |
+
+How the scheduler uses its three tables is on [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 ## What happened to 1.x's tables
 

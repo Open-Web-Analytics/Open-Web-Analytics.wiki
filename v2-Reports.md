@@ -154,7 +154,7 @@ The filter conditions depend on the field:
 
 <!-- END GENERATED: report-table-conditions -->
 
-A row must match every filter. A value cannot contain a comma.
+A row must match every filter. A value can contain a comma.
 
 The first row is the **Total** for the period. For a metric that adds up, such as Sessions or Page Views, each row also shows its share of the total.
 
@@ -279,7 +279,7 @@ What a user may do follows from their role. These are the defaults; an install c
 
 ## Reports OWA ships
 
-The reports below are listed in the order the navigation shows them. Most are defined as JSON files in a module's `reports` directory. **Realtime** and **Recordings** are drawn by their own controllers. The JSON format is described on the 1.x [[Report Definitions]] page.
+The reports below are listed in the order the navigation shows them. Most are defined as JSON files in a module's `reports` directory. **Realtime** and **Recordings** are drawn by their own controllers. The JSON format is described on [[Report Definitions|v2-Report-Definitions]].
 
 "The Property's metric sets" means the report has the tabs described under [Detail reports](#detail-reports).
 

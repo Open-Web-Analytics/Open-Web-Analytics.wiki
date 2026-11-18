@@ -1,0 +1,119 @@
+> **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Tracking Event Pipeline|Tracking-Event-Pipeline]].
+
+This page follows one tracking request from the browser to the rows it becomes in `owa_event_raw`, and on to the reporting cube. The tables are described on [[Data Model|v2-Data-Model]], and every property on [[Event Properties|v2-Event-Properties]].
+
+## Overview
+
+| Stage | Where | What happens |
+|---|---|---|
+| 1. Send | The tracker, the PHP SDK, or any HTTP client | A request to `log.php` carrying one event |
+| 2. Answer | `log.php` | The response is sent and closed before OWA loads |
+| 3. Request | `log.php` | The request's parameters become an event. Only parameters a request may set are kept |
+| 4. Edge | `CoreAPI::logEvent()` | The event is named, stamped with what the server saw, and checked. It is ingested now or queued |
+| 5. Queue | The tracker-ingest queue | Optional. A queued event is ingested by the `drain-tracker-ingest` job |
+| 6. Property | `base.processRequest` | Values are cleaned to their declared types, and derived properties are worked out |
+| 7. Store | `EventRawHandlers` | The spam score, the extra events, then one transaction writes the rows and the visitor store |
+| 8. Build | The `rebuild-cube` job | The Property's reporting cube is built from the new rows |
+
+## 1. Send
+
+The [[Javascript Tracker|v2-Javascript-Tracker]] sends each event as one request, under short wire keys such as `e_t` (event name), `site`, `v_id` and `s_id`. Other clients may send the same keys, the long property names, or 1.x's `owa_`-prefixed names. See [[Invocation|v2-Invocation]].
+
+## 2. Answer
+
+`log.php` answers first: a 1×1 GIF to a `GET`, a redirect to `blank.php` to a `POST`. It ends the response with `fastcgi_finish_request()` (or LiteSpeed's equivalent, else a flush), then loads OWA and ingests the event. The client is never told whether the event was stored.
+
+`log.php` runs on servers whose [[role|v2-Server-Roles]] is `full` or `collector`. The `disabledEndpoints` and `disableAllEndpoints` settings turn it off: it still answers, and ingests nothing.
+
+## 3. Request
+
+1. Each parameter is read under its own name, with or without the `owa_` prefix, and URL-decoded a second time.
+2. The event name is `e_t`, else `event_type`.
+3. The parameters are filtered against an allowlist. Kept: a property some event declares, under its wire key or its long name; a 1.x spelling OWA still translates; and a custom property under `eps_`, `epn_`, `vps_` or `vpn_` with a legal name. Everything else is dropped. A property the server derives, such as `ip_address` or `revenue`, cannot be set by a request.
+
+## 4. Edge
+
+In order:
+
+| Step | What happens |
+|---|---|
+| 1.x names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`. Older property spellings, and the tracker's short wire keys, become the long names |
+| Event name check | The name must be one of OWA's or a module's events, or a legal custom name. `session_start` and `first_visit` are refused: only the server creates them. Any other name is dropped |
+| Named users | With **Log Requests From Named Users** (`log_named_users`) off for the Profile, a request from a browser signed in to OWA is dropped |
+| The edge stamp | The IP address, user agent, language, request headers for spam scoring, and `ts`, the time of receipt in microseconds. These come from the request, and are the last values that can be read from it |
+| Visitor identity | With `log_visitor_pii` off, `user_id` and the visitor's name and email are removed |
+| Excluded IPs | A request from an address in **Excluded IP Addresses** (`excluded_ips`) is dropped |
+| Unknown site | An event whose site id the install does not have is dropped |
+
+The event is then queued, if the server queues, or ingested at once.
+
+## 5. Queue
+
+A server queues every event when `OWA_QUEUE_TRACKING_EVENTS` is `true` or its role is `collector`. The `drain-tracker-ingest` job ingests the queue every minute, from stage 6. When an event ingested at once fails to be written, it is queued and retried. See [[Server Roles|v2-Server-Roles#the-tracking-queue]] and [[Scheduled Jobs|v2-Scheduled-Jobs]].
+
+A queued event keeps the edge stamp from stage 4, including `ts`, so its time is the time it arrived.
+
+## 6. Property
+
+The event goes to the processor registered for its name: `base.processRequest` for OWA's events and every custom event. A module may register its own: the Domstream module's `domstream` events go to its own processor and tables, and none of the stages below apply to them.
+
+`base.processRequest`:
+
+1. Cleans each property to its declared type (integer, string, URL, JSON, boolean). Properties no module declares are cleaned as text.
+2. Splits 1.x custom variables (`cv1` to `cv5`, as `name=value`) into named values.
+3. Works out the derived properties: browser, operating system and device from the user agent; location from the IP address; `host`, `page_path` and `page_query` from the page URL; `referer_host`; the landing page's campaign tags (`tagged_*`); the visitor's previous non-direct visit (`prior_touch_*`) from the visitor store; `revenue` in minor units; and `yyyymmdd` from `ts`.
+4. Removes the **URL Parameters** (`query_string_filters`) from the page URL and referrer it stores.
+5. Passes the event through the `post_processed_tracking_event` filter, then dispatches it as `tracking.<event name>`.
+
+## 7. Store
+
+`EventRawHandlers` listens for every `tracking.*` event.
+
+1. **Spam score.** The request is scored against the spam rules. One whose score reaches the **Spam Threshold** writes nothing, and is counted in `owa_spam_block`. See [[Spam Detection|v2-Spam-Detection]].
+2. **The set of events.** The incoming event is handed to the `tracking_events_pre_save` filter as a list. OWA's callbacks, by priority:
+
+   | Priority | Callback | Adds or removes |
+   |---|---|---|
+   | 10 | `MaterializedEvents` | Adds `session_start` when the event carries `is_new_session_start`, and `first_visit` when it carries `is_new_visitor_created` |
+   | 50 | `PurchaseDeduplication` | Removes a `purchase` whose transaction id the Profile already has |
+   | 100 | `GoalMarking` | Adds a goal event for each goal event definition an event in the set meets. See [[Goals\|v2-Goals]] |
+
+3. **Rows.** Each event becomes a row. An event with no site id, visitor id, session id or time is dropped, with a notice in the error log: `v2 ingest: dropping an event, it carries no visitor id.`
+4. **Already stored?** A row's id is derived from its site, visitor, session, time, name and sequence number, so a beacon delivered twice derives the same ids. When the first row's id is already in `owa_event_raw`, nothing is written.
+5. **One transaction** writes every row, and the visitor store (`owa_visitor_acquisition`): the visitor's acquisition, from their first session; the user properties (`vps_`, `vpn_`); and the visitor's last non-direct visit, from a session's landing event with tags or a referrer. If any write fails, none is kept, and the event is queued to retry.
+6. **After the commit**:
+   - a row for a day before yesterday queues a `cube-rebuild` job for that day and Property, five minutes later, since the routine build covers only yesterday and today;
+   - `base.new_session`, `base.new_visitor` and `base.new_page_view` are announced to listeners, such as visitor notification emails.
+
+## 8. Build
+
+The `rebuild-cube` job runs every five minutes and builds each Property's reporting cube from `owa_event_raw`. Reports read the cube, so an event appears in them after the next build. **Realtime** reads `owa_event_raw` directly. See [[Reporting Cubes|v2-Reporting-Cubes]].
+
+Source, medium, campaign, channel and attribution are worked out in the build, not at ingest, so a corrected rule reaches past days when they are rebuilt. See [[Channels and Attribution|v2-Channels-and-Attribution]].
+
+## Filter points
+
+A module can change an event at each stage through these filters. See [[Filters|v2-Filters]].
+
+| Filter | Stage | Value passed |
+|---|---|---|
+| `ingest.request.pre` | Request | The decoded parameters, before the allowlist |
+| `ingest.request.post` | Request | The event, before `logEvent()` |
+| `ingest.edge.pre` | Edge | The event, before the edge stamp |
+| `ingest.edge.post` | Edge | The event, stamped and checked, before it is queued or processed |
+| `ingest.property.pre` | Property | The event, before any property is worked out |
+| `ingest.property.post` | Property | The event, every property worked out |
+| `post_processed_tracking_event` | Property | The event, before it is dispatched |
+| `tracking_events_pre_save` | Store | The list of events the beacon will be stored as |
+
+A callback on `tracking_events_pre_save` decides from the events and the site's configuration only. A retried beacon runs it again and must produce the same set.
+
+## Changes from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| Handlers wrote fact and dimension rows to a table per event type | One handler writes every event to `owa_event_raw` |
+| Sessions were rows, updated as page views arrived | A session is an id on each event. `session_start` is a row added beside the event that starts one |
+| `base.first_page_request`, `base.page_request_logged`, `base.session_update` and `base.feed_request` | Not raised. `base.new_session`, `base.new_visitor` and `base.new_page_view` are announced after a beacon is stored |
+| An optional event queue drained by `processEventQueue`, and a retry queue in `owa_queue_item` | The tracker-ingest queue, drained every minute by the scheduler |
+| Robots dropped by user agent | A spam score for every request |

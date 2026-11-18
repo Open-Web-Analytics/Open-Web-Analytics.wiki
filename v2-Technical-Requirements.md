@@ -89,7 +89,7 @@ OWA reads back the header it gets when it publishes a bundle. The **Tracking Tag
 
 ## PHP
 
-**PHP 8.2 or later** is required. OWA is tested on PHP 8.2, 8.3 and 8.4.
+**PHP 8.2 or later** is required. OWA is tested on PHP 8.2, 8.3, 8.4 and 8.5.
 
 ### PHP extensions
 

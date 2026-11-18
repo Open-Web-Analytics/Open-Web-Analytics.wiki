@@ -1,0 +1,113 @@
+> **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Configuration]].
+
+OWA reads its configuration from two places: `owa-config.php` in OWA's directory, and the `owa_setting` table. Every setting, its default, its constant and the screen that changes it are listed on [[Settings|v2-Settings]].
+
+## How a value is decided
+
+For each setting, the first of these that has a value wins:
+
+| | Source | Changed by |
+|---|---|---|
+| 1 | A **constant** in `owa-config.php`, such as `OWA_TIMEZONE` | Editing the file |
+| 2 | A **stored value** in `owa_setting`, at the Profile, Property or install level | A settings screen, or code that persists it |
+| 3 | The **default** a module declares | Code |
+
+**A constant wins over the database.** While a constant governs a setting, nothing is stored for it and its field on a settings screen is read-only and names the constant. Remove the constant and the stored value, if there is one, applies again.
+
+Settings marked **config only** on [[Settings|v2-Settings]] are never stored. A screen does not show them, and `owa-config.php` is the only place to change them: see [Setting a config-only setting](#setting-a-config-only-setting).
+
+## owa-config.php
+
+The install wizard writes it from `owa-config-dist.php`, with the database details, the public URL and four new random keys and salts. You can also write it yourself by copying `owa-config-dist.php`: the wizard then skips its database screen, and `cmd=install` requires it. The wizard never overwrites an existing file.
+
+`owa-config-dist.php` documents every constant it shows. The `.htaccess` OWA ships denies web access to the file.
+
+### What a server needs
+
+| Constant | Needed on |
+|---|---|
+| `OWA_DB_HOST`, `OWA_DB_NAME`, `OWA_DB_USER`, `OWA_DB_PASSWORD` | Every server but a collector |
+| `OWA_DB_PORT` | Optional. 3306 by default |
+| `OWA_DB_TYPE` | Optional. `mysql` uses `pdo_mysql` where it is loaded and `mysqli` otherwise. `pdo_mysql` or `mysqli` pins one |
+| `OWA_NONCE_KEY`, `OWA_NONCE_SALT`, `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Every server but a collector. See [Keys and salts](#keys-and-salts) |
+| `OWA_PUBLIC_URL` | Every server but a collector. The URL of OWA's directory, ending in a slash. Links, mail, tracking bundles and REST API requests are built from it |
+
+A server missing a required one answers every request with HTTP 503 and writes one line to the error log naming it. A collector needs `OWA_SERVER_ROLE` and a queue instead; see [[Server Roles|v2-Server-Roles]].
+
+### Constants you may want
+
+| Constant | Default | What it does |
+|---|---|---|
+| `OWA_TIMEZONE` | `America/Los_Angeles` | The zone each event's calendar day is worked out in. Set it before any data arrives: **a change is not retroactive**. Any PHP timezone identifier, `UTC` included; an unknown one is ignored |
+| `OWA_DATA_DIR` | `owa-data/` in OWA's directory | Where OWA writes its error log, the file queue, and downloaded user-agent patterns and GeoIP data |
+| `OWA_TRACKING_URL` | The public URL | Where browsers send beacons, such as a collector |
+| `OWA_ASSETS_URL` | The public URL followed by `public/` | Where the built files and tracking bundles are served from, such as a CDN |
+| `OWA_DEBUG` | Off | `true` writes debug lines to the error log, sends PHP's own errors there, and has the tracker log to the browser console. See [[Troubleshooting\|v2-Troubleshooting#debug-logging]] |
+| `OWA_SCHEDULED_JOBS` | — | Retunes, adds or turns off scheduled jobs. See [[Scheduled Jobs\|v2-Scheduled-Jobs]] |
+| `OWA_SERVER_ROLE` | `full` | What this server serves. See [[Server Roles\|v2-Server-Roles]] |
+| `OWA_QUEUE_TRACKING_EVENTS` | Off | Queue every beacon for the scheduler instead of writing it as it arrives |
+| `OWA_DB_SQL_MODE` | `STRICT_ALL_TABLES` | The session `sql_mode` |
+| `OWA_LOCALE` | English | The language of the user interface |
+
+Changing `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG` changes what each tracking bundle holds. Run `php cli.php cmd=publish-trackers` afterwards. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
+
+Every constant, with the setting it governs, is on [[Settings|v2-Settings]]. The 1.x constants 2.0 no longer reads are under [1.x constants](#1x-constants).
+
+### Keys and salts
+
+| Constant | Used for |
+|---|---|
+| `OWA_NONCE_KEY`, `OWA_NONCE_SALT` | Form nonces, and the tokens a heatmap link carries |
+| `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Sign-in sessions and application passwords |
+
+The wizard generates them. Keep them secret. To replace all four:
+
+```bash
+php cli.php cmd=reset-secrets
+```
+
+**Every application password stops working, and every user is signed out.** See [[Command Line Interface|v2-Command-Line-Interface#reset-secrets]].
+
+### Setting a config-only setting
+
+`owa-config.php` is included from inside OWA's settings object, so `$this` in the file is that object. Use `$this->set( module, key, value )` for a setting that has no constant and no screen:
+
+```php
+// Send mail through an SMTP server instead of PHP's mail().
+$this->set( 'base', 'mailer-use-smtp', true );
+$this->set( 'base', 'mailer-host', 'smtp.example.com' );
+$this->set( 'base', 'mailer-port', 587 );
+$this->set( 'base', 'mailer-smtpAuth', true );
+$this->set( 'base', 'mailer-username', 'owa@example.com' );
+$this->set( 'base', 'mailer-password', '<password>' );
+$this->set( 'base', 'mailer-from', 'owa@example.com' );
+
+// Write OWA's log somewhere other than owa-data/logs/.
+$this->set( 'base', 'error_log_file', '/var/log/owa/owa.log' );
+
+// Let the analyst role build custom reports.
+$this->addCapabilityToRole( 'analyst', 'edit_reports' );
+```
+
+Use `$this->set()` only for config-only settings. For a setting a screen changes, use the screen, or its constant where it has one.
+
+## Where stored settings live
+
+Every stored value is one row of `owa_setting`: a module, a key, a value, and the level it applies at (`install`, `property` or `profile`, with that Property's or Profile's id). A value set at one level applies to every level below it unless overridden there. See [[Settings|v2-Settings#how-a-value-is-inherited]].
+
+Each module declares its settings in its `settings.php`: the default, whether it can be stored, the levels it can be stored at, and its label and description. The settings screens and the reference on [[Settings|v2-Settings]] are built from those declarations. A setting not declared storable is never read from the database. See [[Settings API|v2-Settings-API]] for declaring settings and reading them in code.
+
+1.x kept every install-wide setting in one serialized row of `owa_configuration` and each Profile's in `owa_site.settings`. The upgrade moves both into `owa_setting` and drops `owa_configuration`.
+
+## 1.x constants
+
+| Constant | In 2.0 |
+|---|---|
+| `OWA_ERROR_HANDLER`, `OWA_LOG_PHP_ERRORS` | Not read. Set `OWA_DEBUG` to `true` |
+| `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` | Not read. 2.0 has no object cache beyond the request |
+| `OWA_SCHEDULER_ENABLED` | Not read. The server role decides; remove the cron line to stop the scheduler |
+| `OWA_QUEUE_EVENTS` | Still read while `OWA_QUEUE_TRACKING_EVENTS` is not set. Rename it |
+| `OWA_USE_STATIC_CONFIG_ONLY` | Still read. Set `OWA_SERVER_ROLE` instead |
+| `OWA_REMOTE_EVENT_QUEUE_ENDPOINT` | Not read. Collectors queue to AWS SQS; see [[Server Roles\|v2-Server-Roles]] |
+
+`php cli.php cmd=server-check` and the **System health** screen name `OWA_QUEUE_EVENTS`, `OWA_USE_STATIC_CONFIG_ONLY` and `OWA_SCHEDULER_ENABLED` when the file still defines them. They do not mention the others.

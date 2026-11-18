@@ -64,7 +64,7 @@ A name starts with a letter and has up to 40 letters, digits and underscores. Th
 
 <!-- END GENERATED: custom-event-names -->
 
-Names are case-sensitive: `my_event` and `My_Event` are two events. Reports group custom events by the **Event Name** dimension like any other.
+Names are compared without regard to case, as the column's collation compares them: `my_event` and `My_Event` group as one event. Send one spelling. Reports group custom events by the **Event Name** dimension like any other.
 
 ### Other events the tracker sends
 
@@ -72,6 +72,21 @@ Names are case-sensitive: `my_event` and `My_Event` are two events. Reports grou
 |---|---|---|
 | `exception` | `trackExceptions`, for an uncaught script error. Sent once per page view for each message, source file and line. The browser's "ResizeObserver loop" notice is not sent | `eps_description` (the message, up to 255 characters), `eps_source` (the script's URL, up to 255 characters), `epn_line` |
 | `domstream` | `trackDomStream`, from the Domstream module: one event per chunk of a page interaction recording | Stored by the Domstream module in its own tables, not in `owa_event_raw` |
+
+### Event names from 1.x
+
+A 1.x tracker still cached in a browser, or a client written for 1.x, sends 1.x's event names. Three are renamed as they arrive. The rest are refused:
+
+| 1.x event | In 2.0 |
+|---|---|
+| `base.page_request` | `page_view` |
+| `dom.click` | `click` |
+| `ecommerce.transaction` | `purchase` |
+| `track.action` | Refused. A 2.0 action is a custom event named for the action: see [[Action Tracking\|v2-Action-Tracking]] |
+| `base.feed_request` | Refused. 2.0 has no feed tracking |
+| `dom.stream` | Refused. The Domstream module's event is `domstream` |
+
+The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#beacons-in-the-1x-format]].
 
 ## Properties
 

@@ -26,7 +26,7 @@ Failed events in `owa_queue_item` are not a reason to wait. They are retries who
 
 ## Running the upgrade
 
-Deploy the 2.0 code (see [[Updating]]), then run the update from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
+Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run the update from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
 
 **Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and a request it cannot store is not kept to retry. The step takes seconds, so keep the window short: run `cmd=update` straight after the code is in place. Queueing on 1.x does not cover the window, since 2.0 does not read 1.x's queue.
 
@@ -270,7 +270,7 @@ A full disk stops every database on the server, not only OWA's. On a managed dat
 A Property's reporting window can be shorter than the event-data window, never longer: reports are built from event data, so they cannot reach further back than it does.
 
 
-**Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. A partition goes only once all of it is outside the window. Partitions hold a month or less; when a table nears its partition ceiling, months older than `partition_detail_months` (36 by default) are merged into blocks of whole years. Dropping a partition takes milliseconds however much data it holds.
+**Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. A partition goes only once all of it is outside the window. Partitions hold a month or less; on each run, months older than `partition_detail_months` (36 by default) are merged into blocks of whole years. Dropping a partition takes milliseconds however much data it holds.
 
 What each change does:
 
@@ -297,7 +297,7 @@ php cli.php cmd=partition-drop older-than=12months property=<id>    # one Proper
 
 **Migrate to match the window you will set.** The settings screens open once the upgrade has finished, so set a window straight after it. A migration with `since=2years` followed by a 24-month event window keeps 2.0's tables at their steady-state size from the start. A migration with `--all` followed by the same window writes the older history, then deletes it at the next run.
 
-See [[Partitioning Fact Tables|Partitioning-Fact-Tables]] for how partitions are kept and merged.
+See [[Partitioning|v2-Partitioning]] for how partitions are kept and merged.
 
 ## Rehearsing on a copy
 

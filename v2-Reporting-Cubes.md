@@ -122,7 +122,7 @@ Users with the `edit_modules` capability get a **details** link to that cube's p
 
 ## The Reporting Cubes screen
 
-**Settings → Instance → Reporting cubes** lists every cube, and every Property that has collected but has no cube yet, worst first. It requires the `edit_modules` capability. It is read-only. Where something needs doing, it names the command.
+**Settings → Server configuration → Reporting cubes** lists every cube, and every Property that has collected but has no cube yet, worst first. It requires the `edit_modules` capability. It is read-only. Where something needs doing, it names the command.
 
 ![The Reporting Cubes list](images/v2/reporting-cubes-list.png)
 
@@ -170,7 +170,7 @@ Two partition states need action:
 - **Rows in the catch-all** (**Action needed**). The dated partitions ran out and rows landed in the final `MAXVALUE` partition, which no build can rebuild. Run `cmd=partition-rotate` and check that its job runs.
 - **Today is not in a daily partition** (**Attention**). Every build then rewrites a whole period. `cmd=partition-rotate` carves the daily front back.
 
-`partition-reorganize` leaves a cube's daily front alone and refuses `granularity=daily` for a cube. See the 1.x [[Partitioning Fact Tables|Partitioning-Fact-Tables]] page for the partition commands in general.
+`partition-reorganize` leaves a cube's daily front alone and refuses `granularity=daily` for a cube. See [[Partitioning|v2-Partitioning]] for the partition commands in general.
 
 ## Adding columns to a cube
 
@@ -204,7 +204,7 @@ ALTER TABLE owa_event_<property id> FORCE;
    php cli.php cmd=cube-rebuild
    ```
 
-**"Data as of" is old, or carries a warning.** Open **Settings → Instance → Reporting cubes**. The **Last build** check shows where the run stopped and why. `cmd=schedule-status` shows the same message for the `rebuild-cube` job. Once the cause is fixed, the next scheduled run resumes from that partition.
+**"Data as of" is old, or carries a warning.** Open **Settings → Server configuration → Reporting cubes**. The **Last build** check shows where the run stopped and why. `cmd=schedule-status` shows the same message for the `rebuild-cube` job. Once the cause is fixed, the next scheduled run resumes from that partition.
 
 **A build fails with "built N rows from M raw rows. Not swapped."** The live cube is unchanged. Rerun with `steps=1` to see which step misbehaved, and report it with the output.
 

@@ -1,0 +1,77 @@
+> **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[File System Permissions|File-System-Permissions]].
+
+Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) that runs `index.php`, `log.php` and `api/`, and the **CLI user** whose crontab runs `cli.php cmd=schedule-run`. They can be the same account. When they are not, several paths must be writable by both.
+
+## What each account needs
+
+| Path | Web server user | CLI user | Why |
+|---|---|---|---|
+| The OWA directory | read | read | The code. Neither account needs to write to it, except as below |
+| `owa-config.php` | read | read | Database credentials and keys. The installer writes it with mode `0750` |
+| The directory holding `owa-config.php` | write, while installing | write, for `cmd=reset-secrets` | The installer creates the file. `reset-secrets` writes `owa-config.php.tmp` beside it and renames it over the original |
+| `cli.php` | **none** | read | See [cli.php](#cliphp) |
+| The data directory, `owa-data/` or `OWA_DATA_DIR` | write | write | Below |
+| `owa-data/logs/` and everything under it | write | write | The error log and the file queue |
+| `owa-data/ua-parser/` | read | write | `cmd=update-ua-regexes` writes the user-agent patterns |
+| `owa-data/maxmind/` or `OWA_MAXMIND_DATA_DIR` | read | write | `cmd=update-geoip-db` and the `refresh-geoip-db` job write the GeoLite2 database |
+| `public/tracker/` | write | write | The Profiles' tracking bundles |
+| The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
+
+On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa-data/logs/`: it holds the file queue that keeps beacons while AWS SQS does not answer, which the CLI user's `drain-tracker-ingest forward_only=1` sends on.
+
+## The data directory
+
+`owa-data/` in the OWA directory, or the directory `OWA_DATA_DIR` names in `owa-config.php`. The installer checks that `owa-data/` exists and that its `logs/` is writable by the web server user. The other subdirectories are created on first use, after installation.
+
+| Under the data directory | Written by | When |
+|---|---|---|
+| `logs/errors_<hash>.txt` | Both | Any notice or error. The name embeds a hash derived from the install, and changes when `cmd=reset-secrets` replaces the keys. `error_log_file` names another path |
+| `logs/events.txt`, `logs/unprocessed/`, `processing/`, `delayed/`, `archive/` and `dead-letter/` | Both | The file queue. `log.php` appends beacons; `drain-tracker-ingest` moves batches through the rest. A beacon whose database write fails is queued here too, so they are used when queueing is off as well. `async_log_dir` names another directory |
+| `ua-parser/regexes.php` | CLI | `cmd=update-ua-regexes` |
+| `maxmind/<edition>.mmdb` | CLI | `cmd=update-geoip-db`, while the MaxMind GeoIP module is active |
+
+`cmd=instance-info` and the installer's environment check report the data directory and log directory as writable or not. `instance-info` also checks the error log.
+
+## When the two accounts differ
+
+OWA creates the error log with mode `0664`, so a file created by either account stays writable by the other through the group. **Directories OWA creates are mode `0755`**: the file queue's subdirectories, `public/tracker/`, `ua-parser/` and `maxmind/`. A directory created by one account is not writable by the other.
+
+1. Put both accounts in one group, such as the web server's.
+2. Create the directories before the first request and the first cron run:
+
+   ```bash
+   cd /path/to/owa
+   mkdir -p owa-data/logs/{unprocessed,processing,delayed,archive} \
+            owa-data/logs/dead-letter/{unprocessed,processing,delayed,archive} \
+            owa-data/ua-parser owa-data/maxmind public/tracker
+   chgrp -R www-data owa-data public/tracker
+   chmod -R g+rwX owa-data public/tracker
+   find owa-data public/tracker -type d -exec chmod g+s {} +
+   ```
+
+   Use your web server's group in place of `www-data`. The setgid bit makes new files take the directory's group.
+3. Run `php cli.php cmd=instance-info` as the CLI user.
+
+Running the cron entry as the web server user avoids this, at the cost of giving that account `cli.php`.
+
+## cli.php
+
+`cli.php` runs every command as an administrator, with no sign-in: anyone who can run it has full control of the install, including its users and data. Make it readable only by the CLI user:
+
+```bash
+chmod 0700 cli.php
+```
+
+Requested over HTTP, `cli.php` answers **404** and runs nothing.
+
+## Keeping files off the web
+
+The `.htaccess` in the OWA directory denies every request except `index.php`, `log.php`, `install.php`, `blank.php`, `api/` and `public/`. It takes effect only on Apache with `AllowOverride All` for the OWA directory. On nginx or any server that does not read `.htaccess`, deny `owa-config.php`, `cli.php`, `owa-data/` and the code directories in the server configuration, or set `OWA_DATA_DIR` to a directory outside the document root.
+
+On a shared server, make `owa-config.php` unreadable by other accounts: `0750`, or `0640`, with the web server's group.
+
+## Related
+
+- [[Server Roles|v2-Server-Roles]]: which server writes which queue
+- [[Data Retention|v2-Data-Retention]]: what the archive directories keep, and for how long
+- [[MaxMind GeoIP|v2-MaxMind-GeoIP]]: the GeoLite2 database directory

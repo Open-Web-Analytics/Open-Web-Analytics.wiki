@@ -21,7 +21,7 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 | | **AWS SQS** | `sqs.optionsSqs` | the admin role | `region`. While the AWS SQS module is active |
 | **Organization** | **Details** | `base.organizationProfile` | `edit_settings` | The Organization's name |
 | | **Users** | `base.users` | `edit_users` | User accounts |
-| **Property** | **Details** | `base.propertyProfile` | `edit_sites` | `attribution_lookback_days`, `campaignUtmParams`, `enableEcommerceReporting`, and the tracking tag groups |
+| **Property** | **Details** | `base.propertyProfile` | `edit_sites` | `attribution_lookback_days`, `campaignUtmParams`, `campaignKeys`, `enableEcommerceReporting`, `currencyISO3`, and the tracking tag groups |
 | | **Goal event definitions** | `base.goalEventDefinitions` | `edit_settings` | The Property's goal event definitions. See [[Event Properties\|v2-Event-Properties#goal-events]]. |
 | | **Custom dimensions** | `base.customDimensions` | `edit_settings` | See [[Custom Dimensions\|v2-Custom-Dimensions]] |
 | | **Data retention** | `base.propertyRetention` | `edit_settings` | `cube_retention_months` |
@@ -38,7 +38,7 @@ A Profile's page has three tabs:
 | Tab | Action (`do=`) | Settings on it |
 |---|---|---|
 | **Tracking tag** | `base.sitesInvocation` | The tracking tag groups, under **Tracker Settings**. **Save and republish** republishes the Profile's tracking bundle. |
-| **Observation settings** | `base.profileSettings` | `query_string_filters`, under **Page URLs** |
+| **Observation settings** | `base.profileSettings` | `query_string_filters` under **Page URLs**; `campaignKeys` under **Campaign parameters**; `anonymize_ips`, `excluded_ips`, `log_named_users` under **Privacy and exclusions**; `announce_visitors`, `notice_email` under **Visitor announcements** |
 | **Details** | `base.sitesProfile` | The Profile's name, domain and other details |
 
 The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors** and **Visits and cookies**, plus **Page interaction recording** while the Domstream module is active. See [[Tracking Tag|v2-Tracking-Tag#tag-settings]].

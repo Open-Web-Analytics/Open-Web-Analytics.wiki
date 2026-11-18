@@ -19,13 +19,19 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 
 ## Getting started
 
+- [[Features|v2-Features]]: what 2.0 does
 - [[Changes from 1.x|v2-Changes-from-1.x]]: the major differences from 1.x, area by area
 - [[Technical Requirements|v2-Technical-Requirements]]: the server, PHP, database and browsers 2.0 needs
+- [[Installation|v2-Installation]]: a new install from a release or a git checkout
 - [[Upgrading from 1.x|Upgrading-from-1.x]]: the migration, how long it takes and what it needs
+- [[Configuration|v2-Configuration]]: `owa-config.php`, its constants, and which value wins
+- [[Updating|v2-Updating]]: moving a 2.0 install to a newer release
+- [[Troubleshooting|v2-Troubleshooting]]: install problems, nothing recorded, empty reports
+- [[Support|v2-Support]]: where to ask, and reporting a security problem
 
 ## How 2.0 stores data
 
-- [[Data Model|v2-Data-Model]]: raw events, the visitor store, and the reporting cube
+- [[Data Model|v2-Data-Model]]: raw events, the visitor store, the reporting cube, and every other table
 - [[Reporting Cubes|v2-Reporting-Cubes]]: how cubes are built, when, and how to check on them
 - [[Custom Dimensions|v2-Custom-Dimensions]]: making a value your site sends reportable for a Property
 - [[Channels and Attribution|v2-Channels-and-Attribution]]: source, medium, campaign and channel, and how a visit is credited
@@ -34,43 +40,55 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 
 - [[Tracking Tag|v2-Tracking-Tag]]: Profile bundles, and what happens to 1.x tags
 - [[Javascript Tracker|v2-Javascript-Tracker]]: every command and option
+- [[Ways to Send Events|v2-Invocation]]: the tag, direct HTTP to `log.php`, and the PHP SDK
 - [[Event Properties|v2-Event-Properties]]: event types, what each property is and where it is stored
+- [[Action Tracking|v2-Action-Tracking]]: actions as custom events
+- [[Campaign Tracking|v2-Campaign-Tracking]]: tagging links with campaign parameters
+- [[Goals|v2-Goals]]: goal event definitions and funnels
+- [[Ecommerce Tracking|v2-Ecommerce-Tracking]]: purchases, refunds and what is stored
+- [[Tracking Event Pipeline|v2-Tracking-Event-Pipeline]]: from `log.php` to the cube, stage by stage
+- [[Integration Plugins|v2-Integration-Plugins]]: WordPress and MediaWiki
 
 ## Reporting
 
-- [[Reports|v2-Reports]]: reading a report, the date range and Property chooser, custom reports and funnels, capabilities, and every report OWA ships
+- [[Reports|v2-Reports]]: reading a report, the date range and Property chooser, capabilities, and every report OWA ships
+- [[Custom Reports|v2-Custom-Reports]]: building, sharing and managing your own reports
+- [[Report Widgets|v2-Report-Widgets]]: the widget types and the rules a saved widget is checked against
+- [[Report Definitions|v2-Report-Definitions]]: the JSON format of a shipped report
 - [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]: every metric and dimension, and how to filter by them
+- [[REST API|v2-REST-API]]: routes, credentials, responses and errors
+- [[Data Access API|v2-Data-Access-API]]: result sets over REST and from PHP
 
 ## Running an install
 
+- [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]]: the three tiers, and which settings live where
 - [[Settings|v2-Settings]]: every setting, its default, constant and scopes
-- [[Spam Detection|v2-Spam-Detection]]: the spam score, the threshold, and what a blocked request leaves behind
+- [[User Permissions|v2-User-Permissions]]: roles, capabilities and Property access
+- [[Application Passwords|v2-Application-Passwords]]: credentials for the REST API, each named and revocable
 - [[Command Line Interface|v2-Command-Line-Interface]]: every command and its arguments
 - [[Scheduled Jobs|v2-Scheduled-Jobs]]: the one cron entry, and every job it runs
+- [[Data Retention|v2-Data-Retention]]: what 2.0 keeps, what prunes it, and the refreshes
+- [[Partitioning|v2-Partitioning]]: which tables are partitioned and how the rotate job keeps them
+- [[Spam Detection|v2-Spam-Detection]]: the spam score, the threshold, and what a blocked request leaves behind
+- [[Notifications|v2-Notifications]]: the bell, and where its messages come from
 - [[Server Roles|v2-Server-Roles]]: splitting an install across servers, collectors on AWS SQS, and the tracking queue
-- [[Application Passwords|v2-Application-Passwords]]: credentials for the REST API, each named and revocable
+- [[File System Permissions|v2-File-System-Permissions]]: what the web user and the CLI user each need
+- [[MaxMind GeoIP|v2-MaxMind-GeoIP]]: the GeoIP database or web service
 
 ## Extending OWA
 
+- [[Development|v2-Development]]: a development checkout, the build, code style and static analysis
+- [[Testing|v2-Testing]]: PHPUnit, Jest, Playwright and CI
+- [[Git and Github|v2-Git-and-Github]]: branches, pull requests and the release packager
+- [[Framework Overview|v2-Framework-Overview]]: boot, the service layer, and what replaced the 1.x globals
 - [[Writing a Module|v2-Writing-a-Module]]: a module's files, worked through with an example module that adds a settings screen and a report
+- [[Settings API|v2-Settings-API]]: reading and writing settings from code
+- [[Entities|v2-Entities]]: declaring, loading and saving entities
+- [[Database Access|v2-Database-Access]]: drivers, the query builder and table DDL
+- [[Schema Updater|v2-Schema-Updater]]: update classes, `up()` and `down()`
+- [[Declaring Metrics|v2-Declaring-Metrics]]: `config/metrics.php`
+- [[Event Handlers|v2-Event-Handlers]]: listening for events, and adding a tracking event
+- [[Filters|v2-Filters]]: every filter 2.0 fires
+- [[Third Party Modules|v2-Third-Party-Modules]]: adding a module that does not ship with OWA
 
 Most reference tables on these pages are generated from the code: settings, commands, jobs, reports, metrics, dimensions, events, properties, tracker commands, table columns, channel rules and site lists among them.
-
-## Not written yet
-
-These 2.0 pages are planned. Until they exist, the 1.x page is the closest reference, and the [[Upgrading from 1.x|Upgrading-from-1.x]] page lists what differs.
-
-| Planned page | 1.x page |
-|---|---|
-| Installation | [[Installation]] |
-| Configuration guide (the settings reference is [[Settings\|v2-Settings]]) | [[Configuration]] |
-| Updating | [[Updating]] |
-| Campaign Tracking | [[Campaign Tracking]] |
-| Goal events | [[Conversion Tracking]] |
-| Ecommerce Tracking | [[Ecommerce Tracking]] |
-| Data Retention | [[Keeping An Install Healthy]] |
-| Partitioning (cube partitions are on [[Reporting Cubes\|v2-Reporting-Cubes]]) | [[Partitioning Fact Tables]] |
-| Organizations, Properties and Profiles | [[Organizations, Properties and Profiles\|Organizations-Properties-and-Profiles]] |
-| Report definitions (the JSON format of a report) | [[Report Definitions]] |
-| REST API (2.0 signs requests in with [[application passwords\|v2-Application-Passwords]] only; the 1.x page's API key and signature are refused) | [[REST API]] |
-| Module and template changes for developers | [[Development]] |

@@ -46,6 +46,14 @@ The queue is the file queue under the data directory's `logs/`, unless a queue m
 
 On a `full` server with `OWA_SQS_QUEUE_URL` but not `OWA_QUEUE_TRACKING_EVENTS`, beacons are still written as they arrive, and only one whose write fails is queued.
 
+`log.php` appends to `events.txt` in the file queue's directory (`async_log_dir`, the data directory's `logs/` by default). The drain moves batches through `unprocessed/` and `processing/` beside it, and a beacon that fails every retry goes to `dead-letter/`. The web server user and the CLI user both write there: see [[File System Permissions|v2-File-System-Permissions]]. To drain by hand:
+
+```
+php cli.php cmd=drain-tracker-ingest
+```
+
+It runs until the queue is empty or its time budget, 45 seconds unless `seconds=` says otherwise, runs out. Processed batches are kept in `archive/`; [[Data Retention|v2-Data-Retention]] says for how long.
+
 1.x's `OWA_QUEUE_EVENTS` is read while `OWA_QUEUE_TRACKING_EVENTS` is not set.
 
 ## Collectors and workers on AWS SQS

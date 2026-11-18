@@ -17,7 +17,7 @@ This page lists the major differences between OWA 1.x and 2.0, area by area, wit
 
 See [[Data Model|v2-Data-Model]], [[Reporting Cubes|v2-Reporting-Cubes]] and [[Custom Dimensions|v2-Custom-Dimensions]].
 
-**Reports are of a Property.** A 1.x report covered one Observation Profile. A 2.0 report covers a Property and every Profile in it. The **Profile ID** and **Profile Name** dimensions break it out by Profile. See [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].
+**Reports are of a Property.** A 1.x report covered one Observation Profile. A 2.0 report covers a Property and every Profile in it. The **Profile ID** and **Profile Name** dimensions break it out by Profile. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
 
 **Data appears after the next cube build.** A new event is in the reports within about five minutes. **Realtime** reads incoming events directly. A report says how current it is under **Data as of**.
 

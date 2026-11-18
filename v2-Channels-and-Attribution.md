@@ -33,8 +33,8 @@ OWA reads tags from the URL the session landed on. It reads its own parameters a
 - **`utm_` parameters** are read while **Read utm_ Campaign Parameters** (`campaignUtmParams`) is on. It is on by default. Set it for the installation under **Tracking Request Processing** on **Settings** > **Server configuration** > **General**, or for one Property on its **Details** screen.
 - **When a URL carries both** conventions for the same role, the `owa_` value is used.
 - **An empty parameter** (`owa_campaign=`) counts as absent.
-- **Other parameter names.** The `campaignKeys` setting renames the parameter a role is read from, as role => parameter name, with the roles in the table above. A role it does not name keeps its `owa_` name. It has no screen. See [[Settings|v2-Settings]].
-- **Ad type** is read and removed from the page query.
+- **Other parameter names.** The `campaignKeys` setting renames the parameter a role is read from, as role => parameter name, with the roles in the table above. A role it does not name keeps its `owa_` name. It is set on the Property's **Details** screen and on a Profile's **Campaign parameters** group. See [[Settings|v2-Settings]].
+- **Ad type** (`owa_ad_type`) is not recorded. It is still removed from the page query.
 
 ### Click ids
 
@@ -168,7 +168,7 @@ The shipped rules, in evaluation order:
 
 ### Changing the rules
 
-The shipped rules are in `conf/channels.php`. To change them, copy that file into the data directory (`owa-data/` by default, see `OWA_DATA_DIR` on [[Configuration]]) under the same name, and edit the copy.
+The shipped rules are in `conf/channels.php`. To change them, copy that file into the data directory (`owa-data/` by default, see `OWA_DATA_DIR` on [[Configuration|v2-Configuration]]) under the same name, and edit the copy.
 
 - The data-directory file **replaces** the shipped one. It is not merged, because a merge could only append rules after the existing ones.
 - A rule's channel name must be 1 to 32 characters and may not be `Unassigned`. A rule OWA cannot read stops the build with an error that names the rule.
@@ -275,4 +275,4 @@ The reports under **Traffic** in the report navigation use these values as follo
 
 ![The Model Comparison report](images/v2/channels-model-comparison.png)
 
-The **Dashboard**'s Channels card and the **Ecommerce** report's Revenue by Channel and Revenue by Source cards also use the attributed values. You can use any of the dimensions above in a custom report or through the [[REST API]].
+The **Dashboard**'s Channels card and the **Ecommerce** report's Revenue by Channel and Revenue by Source cards also use the attributed values. You can use any of the dimensions above in a custom report or through the [[REST API|v2-REST-API]].

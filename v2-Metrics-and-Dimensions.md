@@ -37,7 +37,7 @@ A filter, or **constraint**, is written `name` + operator + value. Separate seve
 
 For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews>10`, `pagePath=~^/blog/`, `pageTitle=@pricing`.
 
-`(not set)` stands for an empty value, so `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`. A value cannot contain a comma.
+`(not set)` stands for an empty value, so `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`. A comma in a value is written `%2C` and a `%` as `%25`, so the comma does not end the filter; any other `%` is read as itself.
 
 ### Regular expressions
 
@@ -58,7 +58,7 @@ A report query that runs for more than 60 seconds is stopped.
 
 <!-- END GENERATED: regex-limits -->
 
-Anchors, alternation, character classes and bounded repeats are unaffected: `^/blog/`, `\.pdf$`, `^form_(start|submit)$` and `^[(](direct|organic)[)]$` all run. Since a value cannot contain a comma, a repeat takes one count, such as `{3}`.
+Anchors, alternation, character classes and bounded repeats are unaffected: `^/blog/`, `\.pdf$`, `^form_(start|submit)$` and `^[(](direct|organic)[)]$` all run. A repeat with two counts writes its comma as `%2C`: `{2%2C4}`.
 
 ## Reading the tables
 

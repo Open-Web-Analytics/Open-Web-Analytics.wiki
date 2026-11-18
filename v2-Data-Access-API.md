@@ -1,0 +1,257 @@
+> **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Data Access API|Data-Access-API]].
+
+A **result set** is one or more metrics, optionally broken down by dimensions, over a date range, read from a Property's [[reporting cube|v2-Reporting-Cubes]]. Every report widget fetches its data as a result set. Outside the screens, ask for one through the [[REST API|v2-REST-API]] or from PHP.
+
+## From the REST API
+
+`GET base/v1/reports`, with the parameters below:
+
+```bash
+curl -H "Authorization: Bearer <password>" \
+  "https://owa.example.com/api/base/v1/reports?propertyId=3&metrics=sessions,pageViews&dimensions=pagePath&period=last_seven_days&sort=pageViews-&resultsPerPage=10"
+```
+
+The request needs the `view_reports` capability on a Profile of the Property. Authentication, the response envelope and the status codes are on [[REST API|v2-REST-API]].
+
+## From PHP
+
+Inside a booted OWA, build the query with `\OWA\Module\Base\Classes\ResultSetManager`:
+
+```php
+require_once '/path/to/owa/owa.php';
+
+$owa = owa::singleton();
+
+$rsm = new \OWA\Module\Base\Classes\ResultSetManager;
+
+$rsm->metrics = $rsm->metricsStringToArray( 'sessions,pageViews' );
+$rsm->setDimensions( $rsm->dimensionsStringToArray( 'pagePath' ) );
+$rsm->setPropertyId( '3' );
+$rsm->setTimePeriod( 'last_seven_days' );
+$rsm->setConstraints( $rsm->constraintsStringToArray( 'deviceType==mobile' ) );
+$rsm->setSorts( $rsm->sortStringToArray( 'pageViews-' ) );
+$rsm->setLimit( 10 );
+
+$rs = $rsm->getResults();
+
+foreach ( $rs->getResultsRows() as $row ) {
+
+    echo $row['pagePath']['value'], ' ', $row['pageViews']['formatted_value'], "\n";
+}
+```
+
+| Call | REST parameter |
+|---|---|
+| `$rsm->metrics = $rsm->metricsStringToArray( … )` | `metrics` |
+| `setDimensions( dimensionsStringToArray( … ) )` | `dimensions` |
+| `setPropertyId( … )` | `propertyId` |
+| `setSiteId( … )` | `siteId` |
+| `setTimePeriod( $period, $startDate, $endDate )` | `period`, `startDate`, `endDate`. For a range, pass `'date_range'` and both dates |
+| `setConstraints( constraintsStringToArray( … ) )` | `constraints` |
+| `setSegment( … )` | `segment` |
+| `setSorts( sortStringToArray( … ) )` | `sort` |
+| `setLimit( … )`, `setPage( … )` | `resultsPerPage`, `page` |
+
+PHP calls are not checked against any user's capabilities, and the period is not validated. `getResults()` returns the result set object described [below](#the-result-set).
+
+## Request parameters
+
+| Parameter | Default | |
+|---|---|---|
+| `metrics` | — | **Required.** Comma-separated metric names |
+| `dimensions` | None: the totals alone | Comma-separated dimension names |
+| `propertyId` | See [Which Property](#which-property) | The Property whose cube is read |
+| `siteId` | — | A Profile's tracking id: only that Profile's events are counted. `site_id` is the same parameter |
+| `period` | `today` | A predefined period, or `date_range` |
+| `startDate`, `endDate` | — | `YYYYMMDD`, both or neither |
+| `compare` | — | A comparison period. See [Comparing two periods](#comparing-two-periods) |
+| `compareStartDate`, `compareEndDate` | — | The comparison's dates, `YYYYMMDD` |
+| `constraints` | — | Filters, comma-separated. See [Constraints](#constraints) |
+| `segment` | — | See [Segments](#segments) |
+| `sort` | Unsorted | Comma-separated names; a trailing `-` sorts descending |
+| `resultsPerPage` | 25, or every interval of the period when grouped by date | Rows per page, 1 to 1,000 |
+| `page` | 1 | The page of rows |
+| `rowValues` | — | A JSON object of a dimension name to a list of up to 25 of its values: only those rows are returned. The dimension must be one of `dimensions`, and not `date`, `dateHour`, `yearMonth` or `year` |
+
+Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to four of each.
+
+## Which Property
+
+A result set reads one Property's cube, which holds every Profile of the Property.
+
+| The request names | Reads | Counts |
+|---|---|---|
+| `propertyId` | That Property | Every Profile of it |
+| `siteId` | That Profile's Property | That Profile only |
+| Both | `propertyId`'s Property | Only `siteId`'s events |
+| Neither | For an administrator, the Property last reported on in that browser, else the first one. Anyone else is refused | Every Profile of it |
+
+The capability check is made against the Property: access to any Profile of it is access to the Property. A `siteId` parameter replaces a `siteId` written in `constraints`.
+
+A Property's [[custom dimensions|v2-Custom-Dimensions]] can be named once it is known, from `propertyId` or `siteId`.
+
+Until the Property's first cube build, the request answers **409**, with the reason in `data.notReady`: `state` (`scheduler` when the scheduled jobs are not running, `waiting` when the first build has not run, `no_property`), `headline`, `message`, `cron` and `property_id`.
+
+## Dates and periods
+
+`period` is one of these, or `date_range`:
+
+<!-- BEGIN GENERATED: report-periods -->
+
+| Predefined period | `owa_period` | Covers |
+|---|---|---|
+| Today | `today` | Today |
+| Yesterday | `yesterday` | Yesterday |
+| This week (Sun – Sat) | `this_week` | Sunday to Saturday of the current week |
+| Last 7 days | `last_seven_days` | Today and the six days before it |
+| Last week (Sun – Sat) | `last_week` | Sunday to Saturday of the previous week |
+| Last 28 days | `last_28_days` | Today and the 27 days before it |
+| Last 30 days | `last_thirty_days` | Today and the 29 days before it |
+| This month | `this_month` | The current calendar month |
+| Last month | `last_month` | The previous calendar month |
+| Last 90 days | `last_90_days` | Today and the 89 days before it |
+| This quarter | `quarter_to_date` | The current calendar quarter |
+| This year | `this_year` | The current calendar year |
+| Last calendar year | `last_year` | The previous calendar year |
+
+<!-- END GENERATED: report-periods -->
+
+| The request gives | The range |
+|---|---|
+| Nothing | `today` |
+| `period` | That period |
+| `startDate` and `endDate` | That range, as `date_range`, whatever `period` says |
+| One date and a predefined `period` | The period. The date is ignored |
+| One date and no `period`, or `period=date_range` without both dates | Refused |
+
+Days are calendar days in the install's `timezone`. A range is refused when a date is not eight digits ("The start date "…" is not a date. Dates are yyyymmdd."), or when it starts after it ends. A period not on the list is refused with `"<period>" is not an allowed value. Allowed: …`
+
+### Comparing two periods
+
+`compare` puts a second period's numbers beside the first's:
+
+| `compare` | The comparison |
+|---|---|
+| `previous_period` | The same number of days, just before. A range of whole calendar months steps back whole months |
+| `previous_period_dow` | Moved back by the length rounded up to whole weeks, so weekdays line up |
+| `previous_year` | The same dates a year earlier; 29 February becomes the 28th |
+| `previous_year_dow` | 364 days earlier, the same weekdays |
+| `date_range` | `compareStartDate` to `compareEndDate`. Those two dates without `compare` mean the same |
+
+A "this week", "this month" or similar period is compared over the whole of it, not only the days so far.
+
+The result set then carries `compare` (`compare`, `startDate`, `endDate` and the comparison's `aggregates`), and every metric cell gains `compare_value`, `compare_formatted_value` and `change`, which is `(value − compare_value) / compare_value`, or `null` when either is missing or the comparison is zero. Rows are matched on their dimension values; `date`, `dateHour`, `yearMonth` and `year` are matched by position in the period instead. A grouped result set also lists, after its own rows, the groups only the comparison has.
+
+## Constraints
+
+A constraint is a name, an operator and a value, such as `deviceType==mobile`. Separate several with commas; a row must match all of them.
+
+<!-- BEGIN GENERATED: constraint-operators -->
+
+| Operator | Meaning |
+|---|---|
+| `==` | is |
+| `!=` | is not |
+| `>=` | is at least |
+| `<=` | is at most |
+| `>` | is greater than |
+| `<` | is less than |
+| `=~` | matches the regular expression |
+| `!~` | does not match the regular expression |
+| `=@` | contains |
+| `!@` | does not contain |
+| `==(not set)` | is empty. A report definition's array form writes it as the operator `empty`. |
+| `!=(not set)` | is not empty. A report definition's array form writes it as the operator `notEmpty`. |
+
+<!-- END GENERATED: constraint-operators -->
+
+| Rule | |
+|---|---|
+| A constraint on a dimension | Filters the events counted |
+| A constraint on a metric | Filters the rows, by the metric's value for each row |
+| The same name twice | Both apply: `pagePath=@/blog,pagePath!@/blog/tag` is the blog without its tag pages |
+| A name that is not a metric or a dimension | Refused. The query is not run without it |
+| A constraint with no value, such as `source==` | Refused |
+| A clause with no operator | Refused: "… is not a constraint: it needs a name, an operator and a value." |
+| `(not set)` | Only a dimension can be tested for it, with `==` or `!=` |
+
+A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `constraints` value is URL-encoded as well, so a comma inside a value travels as `%252C`.
+
+`=~` and `!~` run in the database, and a pattern that could run for too long is refused: see [[Metrics and Dimensions|v2-Metrics-and-Dimensions#regular-expressions]]. A query that runs for more than 60 seconds is stopped.
+
+## Segments
+
+`segment` is a constraints string on dimensions, optionally after `dynamic::`, such as `dynamic::deviceType==mobile`. Only the cube rows that match it, within the period and the `siteId`, are read; the result set's own constraints apply on top. A name in it that is not a dimension or a metric is refused. `id::` segments do not exist in 2.0 and are refused.
+
+## Sort
+
+`sort` lists names from the request's `metrics` and `dimensions`, in order of precedence: `sort=date-,sessions`. A trailing `-` sorts descending. A name not among the request's metrics or dimensions is ignored.
+
+## Pages
+
+| | |
+|---|---|
+| Rows per page | `resultsPerPage`: 25 when not given; at most 1,000. A result set grouped by `date`, `dateHour`, `yearMonth` or `year` without `resultsPerPage` returns every interval of the period |
+| Page | `page`, from 1 |
+| What is counted | The query reads up to ten pages ahead of the page asked for. `resultsTotal` is the rows found from this page's first row to the end of that window, not the whole result; `total_pages` and `more` follow from it |
+| Links | `self`, `next` and `previous` are REST URLs for this page and its neighbours, carrying every parameter but no credential |
+
+## The result set
+
+`data` on the REST API, or the object `getResults()` returns:
+
+| Field | |
+|---|---|
+| `aggregates` | The totals over every row, metric name => cell |
+| `resultsRows` | The rows of this page, each name => cell. Empty without dimensions |
+| `resultsReturned` | Rows in `resultsRows` |
+| `resultsPerPage`, `page`, `total_pages`, `more` | Paging. See [Pages](#pages) |
+| `resultsTotal` | Rows found within the read-ahead window |
+| `sortColumn`, `sortOrder` | The last sort applied, `asc` or `desc` |
+| `labels` | Name => label for each metric and dimension |
+| `timePeriod` | `period`, `startDate`, `endDate`, `startTime`, `endTime`, `label`, `currentHour`, `axisEndDate` |
+| `asOf` | When the cube rows read were built, Unix time; `null` with no rows |
+| `self`, `next`, `previous`, `base_url`, `queryParams` | The request as REST URLs and parameters |
+| `relatedDimensions`, `relatedMetrics` | What could be added to this query, by group |
+| `compare` | The comparison, when `compare` was asked for |
+| `notReady` | Why the Property has no cube yet, or `null` |
+| `guid` | A hash of the result set, which changes when its content does |
+| `errors`, `request_errors` | See [Errors](#errors) |
+
+A cell:
+
+```json
+{
+    "result_type": "metric",
+    "name": "pageViews",
+    "value": 1234,
+    "formatted_value": "1,234",
+    "label": "Page Views",
+    "data_type": "integer"
+}
+```
+
+`result_type` is `metric` or `dimension`. A dimension whose value is empty has `formatted_value` "(not set)"; one the pipeline could not resolve has "(unknown)".
+
+## Errors
+
+| | Over REST |
+|---|---|
+| A missing `metrics`, a bad period or range, a bad `compare` | 422, with the message in `error` |
+| `request_errors`: an unknown metric or dimension (`"<name>" cannot be queried here.`), a refused constraint or segment, a bad `rowValues` | 422. The query is not run, and `data` carries the messages |
+| `errors`: messages that did not stop the query | Returned with the result set, 201 |
+| The Property has no cube yet | 409, with `data.notReady` |
+
+## 1.x parameters
+
+| 1.x | 2.0 |
+|---|---|
+| `limit` | `resultsPerPage`. `limit` is not read |
+| `offset` | Not read. Use `page` |
+| `format` | Not read. The response is JSON |
+| `startTime`, `endTime` | Use `startDate` and `endDate` |
+| `segment=id::<n>` | Refused |
+| `apiKey`, `signature` | Refused. See [[Application Passwords\|v2-Application-Passwords]] |
+| 1.x metric and dimension names | 2.0's names, on [[Metrics and Dimensions\|v2-Metrics-and-Dimensions]] |
+
+See also [[REST API|v2-REST-API]] · [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] · [[Reports|v2-Reports]]
