@@ -22,11 +22,11 @@ An address with no match, or a missing database, leaves the fields empty, which 
 3. **Set the key** on **Settings → Server configuration → GeoIP**, which appears once the module is active, or in `owa-config.php`:
 
    ```php
-   $this->set( 'maxmind_geoip', 'db_license_key', 'your-key-here' );
-   $this->set( 'maxmind_geoip', 'db_edition', 'GeoLite2-City' );
+   define( 'OWA_MAXMIND_LICENSE_KEY', 'your-key-here' );
+   define( 'OWA_MAXMIND_EDITION', 'GeoLite2-City' );
    ```
 
-   These are `$this->set()` calls, not `define()`: `owa-config.php` is included from inside the settings object. A value set there is used in place of any value saved on the screen.
+   A constant wins over a value saved on the screen, and the screen shows its field fixed.
 4. **Download the database**:
 
    ```bash
@@ -110,9 +110,9 @@ The GeoLite2 licence requires the data to be kept up to date. MaxMind publish up
 Instead of the local database, the module can query MaxMind's paid GeoIP2 web service on each lookup, set in `owa-config.php`:
 
 ```php
-$this->set( 'maxmind_geoip', 'lookup_method', 'geoip_city_isp_org_web_service' );
-$this->set( 'maxmind_geoip', 'ws_user_name', '123456' );
-$this->set( 'maxmind_geoip', 'ws_license_key', 'your-key-here' );
+define( 'OWA_MAXMIND_LOOKUP_METHOD', 'geoip_city_isp_org_web_service' );
+define( 'OWA_MAXMIND_WS_USER_NAME', '123456' );
+define( 'OWA_MAXMIND_WS_LICENSE_KEY', 'your-key-here' );
 ```
 
 The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/geoip/v2.1/city/<ip>`) itself, with the account id and licence key as HTTP basic auth and a 3-second timeout. Nothing more needs installing. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
@@ -128,7 +128,7 @@ No screen offers these settings.
 | *path* **is not writable by** *user* | The account running the command cannot write the database directory |
 | **No command named "update-geoip-db".** | The module is not active. The command exists only while it is |
 
-`cmd=instance-info` reports the database's age, and warns when it is over 60 days old or missing.
+`cmd=instance-info` reports the age of the configured edition's file, and warns when it is over 60 days old or missing.
 
 ## From 1.x
 
@@ -137,6 +137,7 @@ No screen offers these settings.
 | **Options → GeoIP** | **Settings → Server configuration → GeoIP** |
 | `refresh-geoip-db` added by hand to `OWA_SCHEDULED_JOBS` | Registered by the module. Remove the 1.x entry; an entry with the same name retunes the module's job |
 | `cmd=repair-geo-encoding` for double-encoded place names | Removed. The 1.x migration repairs them as it copies each row |
+| `$this->set( 'maxmind_geoip', … )` in `owa-config.php` | The `OWA_MAXMIND_` constants above. A file still using `$this` stops OWA; see [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
 
 ## Related
 

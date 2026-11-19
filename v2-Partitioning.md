@@ -152,9 +152,15 @@ Each partition is a file. OWA holds a table to **400 partitions** by default. A 
 |---|---|---|---|
 | `partition_detail_months` | `OWA_PARTITION_DETAIL_MONTHS` | `36` | Months kept at the table's own granularity before merging into year blocks |
 | `partition_max_partitions` | `OWA_PARTITION_MAX_PARTITIONS` | `0`, which is 400 | The ceiling |
-| `cube_rebuild_window_days` | — | `7` | How many recent days of a cube stay in daily partitions that `partition-rotate` will not merge. Set with `$this->set( 'base', 'cube_rebuild_window_days', 14 );` |
+| `cube_rebuild_window_days` | `OWA_CUBE_REBUILD_WINDOW_DAYS` | `7` | How many recent days of a cube stay in daily partitions that `partition-rotate` will not merge |
 
-All three are config only, set in `owa-config.php`. Raise the ceiling only after checking the database server's `innodb_open_files`. To fit under it, lower `OWA_PARTITION_DETAIL_MONTHS` or use a coarser granularity.
+All three are config only, set by their constants in `owa-config.php`:
+
+```php
+define( 'OWA_CUBE_REBUILD_WINDOW_DAYS', 14 );
+```
+
+Raise the ceiling only after checking the database server's `innodb_open_files`. To fit under it, lower `OWA_PARTITION_DETAIL_MONTHS` or use a coarser granularity.
 
 ## From 1.x
 

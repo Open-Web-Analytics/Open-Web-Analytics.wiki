@@ -261,6 +261,7 @@ A setting the module stores is an entry under `settings`. From `modules/MaxmindG
 | `storable` | A value can be stored. Without it the setting is a constant in code, and is never read from the database |
 | `autoload` | Read at boot. Without it the setting is read the first time something asks for it |
 | `type`, `label`, `description`, `options` | How a settings screen draws it. A setting without them is on no screen |
+| `config_constant` | The constant that sets it from `owa-config.php`, such as `OWA_MAXMIND_LICENSE_KEY` in `modules/MaxmindGeoip/settings.php`. The name must start with `OWA_`. A setting that is not storable needs one to be changeable outside code: `owa-config.php` defines constants only |
 
 Read a setting with `\OWA\Core\CoreAPI::getSetting( 'hello', 'key' )`.
 

@@ -232,7 +232,7 @@ The tags as collected are also available, unclassified, as the Tagged Source, Ta
 
 ### First visit
 
-The first-visit values come from the visitor store, which records the session that acquired each user. They are read by the same rules as the session's own values, so a user's First Source is exactly what the Source of their first session was.
+The first-visit values come from the visitor store, which records the landing of each user's first session: the tags and the referrer of the beacon that raised `first_visit`. A user whose landing never arrived shows **(unknown)**. They are read by the same rules as the session's own values, so a user's First Source is exactly what the Source of their first session was.
 
 ### Attributed: the last non-direct visit
 

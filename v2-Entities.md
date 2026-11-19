@@ -138,18 +138,18 @@ An entity may define `<column>GetFilter( $value )` and `<column>SetFilter( $valu
 
 An ignored value leaves the column as it was. Handlers rely on this: `set( 'medium', $maybeEmpty )` keeps the existing value when there is none to replace it. `set()` cannot store `NULL`.
 
-`set()` marks a column as changed only when the new value differs from the old one by PHP's loose comparison (`!=`). `0` set over `NULL` is not a change, so `update()` does not write it.
+`set()` marks a column as changed when the new value differs from the old one by PHP's loose comparison (`!=`), or when one of the two is `NULL` and the other is not. `0` set over `NULL` is a change; `'1'` over `1` is not.
 
-## Clearing a text value
+## Clearing a value
 
-To empty a text column on purpose, such as a description field the user cleared on an edit form, use `clear()`:
+To empty a column on purpose, such as a description field the user cleared on an edit form, use `clear()`:
 
 ```php
 $entity->clear( 'description' );
 $entity->update();
 ```
 
-`clear()` stores `''` and marks the column changed, so `update()` writes it. It writes `''` on a nullable column too, and on a numeric column, where strict SQL mode refuses it: it is for text columns.
+`clear()` stores the column's empty value and marks it changed, so `update()` writes it. The empty value is what `create()` writes for a column never set: `NULL` on a nullable column, `0` on a numeric one, `''` on a text one.
 
 ## Saving
 

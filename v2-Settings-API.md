@@ -59,7 +59,7 @@ The module's install values with each level's own values laid over them, nearest
 
 It sets the value for the rest of the request and stores it when the request ends. To store it now, call `\OWA\Core\CoreAPI::configSingleton()->save()`.
 
-`CoreAPI::persistSetting()` returns nothing. `\OWA\Core\CoreAPI::configSingleton()->persistSetting()` returns `false` when it refuses, which it does, with a notice in the error log, when:
+`CoreAPI::persistSetting()` returns `true` when the value is now the setting's, and `false` when it refuses, which it does, with a notice in the error log, when:
 
 | Refused when | Notice |
 |---|---|
@@ -77,7 +77,7 @@ A value equal to the declared default is not stored, and a stored copy is remove
 \OWA\Core\CoreAPI::setScopedSetting( 'profile', $siteId, 'base', 'anonymize_ips', false );
 ```
 
-Stored at once. It returns `false` when the setting is not declared for that scope (`Refusing to store <module>.<name> at <scope> scope: it is declared for <scopes>.`) or the value breaks the declaration's rule.
+Stored at once. It returns `false` when no module declares the setting (`Refusing to store <module>.<name> at <scope> scope: no module declares it.`), when it is not declared for that scope (`Refusing to store <module>.<name> at <scope> scope: it is declared for <scopes>.`), or when the value breaks the declaration's rule.
 
 A scoped value is stored whatever it is, including `false` or a value equal to the default, because it is what stops the level inheriting. A Profile set to `false` overrides its Property's `true`.
 
@@ -103,6 +103,8 @@ A setting with a constant, such as `OWA_TIMEZONE` for `base.timezone`, takes the
 - its field on a settings screen is read-only and names the constant.
 
 The **Constant** column on [[Settings|v2-Settings]] lists them. No setting with a constant can be stored for a Property or Profile.
+
+A module gives its own setting a constant by declaring `config_constant` (see below). `owa-config.php` defines constants only, so a setting that is not storable and has no `config_constant` can be changed only in code.
 
 What decides a setting's install value, lowest first:
 
@@ -133,6 +135,7 @@ A module declares every setting it stores in `modules/<Dir>/settings.php`, which
 | `keys` | A `map`'s names. Typed as `name=value` pairs, each name must be one of these |
 | `secret` | The field is drawn empty, not with the stored value |
 | `internal` | State OWA keeps for itself. Left out of the [[Settings\|v2-Settings]] reference |
+| `config_constant` | The constant in `owa-config.php` that sets it, such as `OWA_MAXMIND_LICENSE_KEY`; it must start with `OWA_`. A config-only setting needs one to be changeable from the file. Defined, it wins as any constant does |
 
 `is_active` and `schema_version` are added to every module and need no declaration.
 

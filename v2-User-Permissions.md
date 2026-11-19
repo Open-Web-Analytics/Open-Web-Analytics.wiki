@@ -19,11 +19,11 @@ The CLI runs every command as an administrator. Who can run `cli.php` is control
 | Role | Who |
 |---|---|
 | `admin` | Administrators. Access to every Property |
-| `analyst` | Reports, including e-commerce reports, on the Properties they are granted |
+| `analyst` | Reports on the Properties they are granted. By default the same capabilities as `viewer` |
 | `viewer` | Reports on the Properties they are granted |
-| `everyone` | Every request, signed in or not |
+| `everyone` | Every request, signed in or not. Not a role a user account can have |
 
-A role is chosen for each user on **Settings → Organization → Users**, which needs `edit_users`. The role list there is every role the `capabilities` setting names.
+A role is chosen for each user on **Settings → Organization → Users**, which needs `edit_users`. The role list there is every role the `capabilities` setting names except `everyone`. Adding or editing a user with any other role is refused with **A user's role is one of: %s.**
 
 ## Capabilities
 
@@ -51,8 +51,7 @@ These are the defaults. **Needs access to the Profile** means the user holds the
 |---|---|
 | `install_schema` | The installer. Held by `everyone` |
 | `view_site_list` | What any signed-in user needs: the reporting home, your own **User profile** and **Application passwords**, the custom reports list, notifications and the `sites` REST route |
-| `view_reports` | Reading reports, Realtime and recordings of a Property, and the `reports` REST route |
-| `view_reports_ecommerce` | The **Ecommerce** section of the report navigation. It is not checked when an e-commerce report is opened by its URL, which needs only `view_reports` |
+| `view_reports` | Reading reports, e-commerce reports included, Realtime and recordings of a Property, and the `reports` REST route |
 | `edit_settings` | **Server configuration → General**, **Data retention**, **GeoIP** and **AWS SQS**, the Organization's details, and a Property's goal event definitions, custom dimensions and reporting retention |
 | `edit_sites` | Adding, editing and deleting Properties and Profiles, a Property's **Access** screen, and a Profile's tracking tag and observation settings |
 | `edit_users` | **Users**: adding, editing and deleting user accounts, and revoking another user's application passwords |
@@ -66,35 +65,30 @@ Which custom reports a user sees in the list also depends on who made them and w
 
 Access is granted per Property, on **Property → Access** (`edit_sites`). It covers every Profile of the Property. A user granted any one Profile of a Property, as an upgraded install can have, sees the whole Property. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles#access]].
 
-The capabilities checked against access are those in `capabilitiesThatRequireSiteAccess`: `view_reports`, `view_reports_ecommerce` and `edit_sites` by default. A user's other capabilities hold on every Property. An `analyst` with no grants can sign in and sees no Property.
+The capabilities checked against access are those in `capabilitiesThatRequireSiteAccess`: `view_reports` and `edit_sites`. A user's other capabilities hold on every Property. An `analyst` with no grants can sign in and sees no Property.
 
 ## Changing roles and capabilities
 
-The `capabilities` and `capabilitiesThatRequireSiteAccess` settings are **config only**: they are read from `owa-config.php` and never from the database, and no screen changes them. `owa-config.php` is included from inside the settings object, so `$this` there is that object.
-
-Add a capability to a role, creating the role if it does not exist:
+The `capabilities` and `capabilitiesThatRequireSiteAccess` settings are **config only**: no screen changes them. `OWA_ROLE_CAPABILITIES` in `owa-config.php` adds capabilities to the roles OWA ships, as role => list of capabilities:
 
 ```php
-// Analysts may add and edit Properties and Profiles, on the Properties they are granted.
-$this->addCapabilityToRole( 'analyst', 'edit_sites' );
-
-// A new role.
-$this->addCapabilityToRole( 'editor', [ 'install_schema', 'view_site_list', 'view_reports', 'edit_reports' ] );
+// Analysts may add and edit Properties and Profiles, and build custom reports.
+define( 'OWA_ROLE_CAPABILITIES', [ 'analyst' => [ 'edit_sites', 'edit_reports' ] ] );
 ```
 
-The third argument, `true`, also adds the capability to `capabilitiesThatRequireSiteAccess`; pass a single capability with it, not a list. `edit_sites` is already there.
+- **It only adds.** Nothing can be taken away from a role; give the user a lower role instead.
+- **A role must exist.** A role the constant names that OWA does not have, or a value that is not a list of capability names, stops OWA: every request is refused with HTTP 503 and the error log says `OWA_ROLE_CAPABILITIES names the role %1$s, which does not exist. The roles are %2$s.` No role can be created.
+- **Site access is unchanged.** Whether a capability is held only on granted Properties follows `capabilitiesThatRequireSiteAccess`, which the constant does not change. `edit_sites` given to `analyst` holds on the Properties they are granted; `edit_reports` holds on every Property.
+- `view_reports_ecommerce`, a 1.x capability, is ignored with a notice: `OWA_ROLE_CAPABILITIES names %s, which OWA no longer has; ignored. Remove it from owa-config.php.`
 
-Take a capability away, or replace a role's list, by setting the whole array:
+A capability given to `everyone` is held by every request without signing in, on every Property:
 
 ```php
-$caps = $this->get( 'base', 'capabilities' );
-$caps['analyst'] = array_values( array_diff( $caps['analyst'], [ 'view_reports_ecommerce' ] ) );
-$this->set( 'base', 'capabilities', $caps );
+// Every Property's reports are public.
+define( 'OWA_ROLE_CAPABILITIES', [ 'everyone' => [ 'view_site_list', 'view_reports' ] ] );
 ```
 
-A capability given to `everyone` is held by every request without signing in, on every Property. Giving `everyone` `view_site_list` and `view_reports` makes every Property's reports public.
-
-1.x's `removeCapabilityFromRole()` does not exist in 2.0.
+1.x's `$this->addCapabilityToRole()` in `owa-config.php` stops OWA in 2.0; see [[Configuration|v2-Configuration#a-file-that-uses-this]]. `removeCapabilityFromRole()` does not exist.
 
 ## Your own account
 

@@ -37,7 +37,7 @@ A filter, or **constraint**, is written `name` + operator + value. Separate seve
 
 For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews>10`, `pagePath=~^/blog/`, `pageTitle=@pricing`.
 
-`(not set)` stands for an empty value, so `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`. A comma in a value is written `%2C` and a `%` as `%25`, so the comma does not end the filter; any other `%` is read as itself.
+`(not set)` stands for an empty value, so `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`; on a metric it is refused. A metric calculated from others, such as a ratio, cannot be constrained on at all. A comma in a value is written `%2C` and a `%` as `%25`, so the comma does not end the filter; any other `%` is read as itself.
 
 ### Regular expressions
 

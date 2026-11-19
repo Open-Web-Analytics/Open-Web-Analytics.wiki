@@ -160,7 +160,7 @@ A row holds three things, each with its own write rule:
 
 | Part | Columns | Write rule |
 |---|---|---|
-| **Acquisition** | `acq_source`, `acq_medium`, `acq_campaign`, `acq_ad`, `acq_search_terms`, `acq_referer_url`, `acq_referer_host`, `acq_ts` | Written once, from the visitor's first session, and never changed. Any event of that session may write it; the first to arrive wins. |
+| **Acquisition** | `acq_source`, `acq_medium`, `acq_campaign`, `acq_ad`, `acq_search_terms`, `acq_referer_url`, `acq_referer_host`, `acq_ts` | Written once, by the landing of the visitor's first session (the beacon that raises `first_visit`), and never changed. No other event writes it. |
 | **Last non-direct touch** | `last_touch_source`, `last_touch_medium`, `last_touch_campaign`, `last_touch_ad`, `last_touch_referer_host`, `last_touch_ts` | Replaced by every later session that arrives with campaign tags or a referrer, unless a newer touch is already stored. |
 | **User-scoped properties** | `properties` (JSON) | Last value wins, ordered by event time, so a late beacon cannot overwrite a newer value. |
 
@@ -168,7 +168,7 @@ Acquisition is stored as collected (the tags and the referring host), not as a c
 
 When a returning visitor starts a session, ingest copies their last touch onto that session's first raw rows as `prior_touch_*`. The cube reads it from there to fill the `attributed_*` columns (see [[Channels and Attribution|v2-Channels-and-Attribution]]). It is copied at ingest because the store keeps only the latest touch, and a rebuild a year later would otherwise find a touch that came after the session.
 
-A visitor whose first session was never seen, for example because they first arrived before 2.0 and their 1.x history was not migrated, has no acquisition. Their cube rows show **(unknown)** in the acquisition columns. A first visit with no tags and no referrer is recorded as **direct**, not as unknown.
+A visitor whose first landing was never seen, for example because its beacon was lost, or because they first arrived before 2.0 and their 1.x history was not migrated, has no acquisition. Their cube rows show **(unknown)** in the acquisition columns. A first visit with no tags and no referrer is recorded as **direct**, not as unknown.
 
 ### When rows are removed
 

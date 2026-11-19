@@ -81,7 +81,7 @@ A custom report is checked when it is saved and each time it is opened. A widget
 | At most four metrics, and four dimensions | `Widget <n> names 5 metrics; the most is 4.` |
 | A table card or share chart has exactly one metric and one dimension | `Widget <n> is a Share chart, which draws one metric. This one names 2 metrics.` |
 | A trend is over **Date** first | `Widget <n> is a Trend chart, which is always over date; this one starts with "…".` |
-| A trend adds at most one dimension, a trend card none | `Widget <n> is a Trend chart: one metric over date and at most one more dimension. This one names 2 more.` |
+| A trend adds at most one dimension, a trend card none | `Widget <n> is a Trend chart: one metric over date and at most one more dimension. This one names 2 more.`, or `Widget <n> is a Trend card: one metric over date and no other dimension. This one names 1 more.` |
 | A trend is not broken out by time | `Widget <n> cannot be broken out by "…": time is already its axis.` |
 | A chart's metric is one of the widget's metrics | `Widget <n> charts …, which it does not measure. Its metrics: ….` |
 | Rows link to a registered report about the row's dimension | `Widget <n> links to report "…", which is not registered.` |

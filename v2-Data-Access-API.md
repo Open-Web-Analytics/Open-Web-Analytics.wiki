@@ -64,6 +64,7 @@ PHP calls are not checked against any user's capabilities, and the period is not
 | `siteId` | — | A Profile's tracking id: only that Profile's events are counted. `site_id` is the same parameter |
 | `period` | `today` | A predefined period, or `date_range` |
 | `startDate`, `endDate` | — | `YYYYMMDD`, both or neither |
+| `startTime`, `endTime` | — | Unix seconds, both or neither. See [Dates and periods](#dates-and-periods) |
 | `compare` | — | A comparison period. See [Comparing two periods](#comparing-two-periods) |
 | `compareStartDate`, `compareEndDate` | — | The comparison's dates, `YYYYMMDD` |
 | `constraints` | — | Filters, comma-separated. See [Constraints](#constraints) |
@@ -84,9 +85,9 @@ A result set reads one Property's cube, which holds every Profile of the Propert
 | `propertyId` | That Property | Every Profile of it |
 | `siteId` | That Profile's Property | That Profile only |
 | Both | `propertyId`'s Property | Only `siteId`'s events |
-| Neither | For an administrator, the Property last reported on in that browser, else the first one. Anyone else is refused | Every Profile of it |
+| Neither | Over REST, nothing: refused with a 422, `Name the Property with propertyId, or a Profile with siteId.`, whoever asks | — |
 
-The capability check is made against the Property: access to any Profile of it is access to the Property. A `siteId` parameter replaces a `siteId` written in `constraints`.
+The REST API never infers the Property, and never reads or writes the last-Property cookie (`lpr`) the report screens use. The capability check is made against the Property: access to any Profile of it is access to the Property. A `siteId` parameter replaces a `siteId` written in `constraints`.
 
 A Property's [[custom dimensions|v2-Custom-Dimensions]] can be named once it is known, from `propertyId` or `siteId`.
 
@@ -121,6 +122,7 @@ Until the Property's first cube build, the request answers **409**, with the rea
 | Nothing | `today` |
 | `period` | That period |
 | `startDate` and `endDate` | That range, as `date_range`, whatever `period` says |
+| `startTime` and `endTime`, without both dates | Events whose time is from `startTime` to the end of the second `endTime`, whatever `period` says |
 | One date and a predefined `period` | The period. The date is ignored |
 | One date and no `period`, or `period=date_range` without both dates | Refused |
 
@@ -169,11 +171,12 @@ A constraint is a name, an operator and a value, such as `deviceType==mobile`. S
 |---|---|
 | A constraint on a dimension | Filters the events counted |
 | A constraint on a metric | Filters the rows, by the metric's value for each row |
+| A constraint on a calculated metric, such as a ratio | Refused: `"<name>" is calculated from other metrics, so it cannot be constrained on.` |
 | The same name twice | Both apply: `pagePath=@/blog,pagePath!@/blog/tag` is the blog without its tag pages |
 | A name that is not a metric or a dimension | Refused. The query is not run without it |
 | A constraint with no value, such as `source==` | Refused |
 | A clause with no operator | Refused: "… is not a constraint: it needs a name, an operator and a value." |
-| `(not set)` | Only a dimension can be tested for it, with `==` or `!=` |
+| `(not set)` | Only a dimension can be tested for it, with `==` or `!=`. On a metric it is refused: `<name> is a metric; only a dimension can be (not set).` |
 
 A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `constraints` value is URL-encoded as well, so a comma inside a value travels as `%252C`.
 
@@ -181,7 +184,7 @@ A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `con
 
 ## Segments
 
-`segment` is a constraints string on dimensions, optionally after `dynamic::`, such as `dynamic::deviceType==mobile`. Only the cube rows that match it, within the period and the `siteId`, are read; the result set's own constraints apply on top. A name in it that is not a dimension or a metric is refused. `id::` segments do not exist in 2.0 and are refused.
+`segment` is a constraints string on dimensions, optionally after `dynamic::`, such as `dynamic::deviceType==mobile`. Only the cube rows that match it, within the period and the `siteId`, are read; the result set's own constraints apply on top. A name in it that is not a dimension or a metric is refused, and so is a metric: `"<name>" is a metric; a segment can select only on dimensions.` `id::` segments do not exist in 2.0 and are refused: `A saved segment (id::) is not supported. Send its conditions as dynamic::.`
 
 ## Sort
 
@@ -239,7 +242,8 @@ A cell:
 |---|---|
 | A missing `metrics`, a bad period or range, a bad `compare` | 422, with the message in `error` |
 | `request_errors`: an unknown metric or dimension (`"<name>" cannot be queried here.`), a refused constraint or segment, a bad `rowValues` | 422. The query is not run, and `data` carries the messages |
-| `errors`: messages that did not stop the query | Returned with the result set, 201 |
+| Neither `propertyId` nor `siteId` | 422, with the message in `error` |
+| `errors`: messages that did not stop the query | Returned with the result set, 200 |
 | The Property has no cube yet | 409, with `data.notReady` |
 
 ## 1.x parameters
@@ -249,7 +253,6 @@ A cell:
 | `limit` | `resultsPerPage`. `limit` is not read |
 | `offset` | Not read. Use `page` |
 | `format` | Not read. The response is JSON |
-| `startTime`, `endTime` | Use `startDate` and `endDate` |
 | `segment=id::<n>` | Refused |
 | `apiKey`, `signature` | Refused. See [[Application Passwords\|v2-Application-Passwords]] |
 | 1.x metric and dimension names | 2.0's names, on [[Metrics and Dimensions\|v2-Metrics-and-Dimensions]] |

@@ -30,7 +30,17 @@ Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run the update from the
 
 **Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and a request it cannot store is not kept to retry. The step takes seconds, so keep the window short: run `cmd=update` straight after the code is in place. Queueing on 1.x does not cover the window, since 2.0 does not read 1.x's queue.
 
-Choose how much history to migrate:
+### owa-config.php
+
+2.0 reads only constants from `owa-config.php`. A file with a 1.x `$this->set()` or `$this->addCapabilityToRole()` is not read, and every request is refused until it is changed: screens and REST answer 503, `cli.php` exits 1, and **`log.php` drops every beacon**. Change the file as soon as the 2.0 code is in place:
+
+1. Run `php cli.php cmd=update`. With such a file it stops before applying anything and prints each line and the constant that replaces it, such as `owa-config.php line 12: $this->set( 'base', 'mailer-host', … ). Replace it with define( 'OWA_MAILER_HOST', … );`.
+2. Replace each line it names. Put every role grant in one `OWA_ROLE_CAPABILITIES`, which the output writes out, and leave `view_reports_ecommerce` out of it: 2.0 has no such capability, and `view_reports` covers the e-commerce reports.
+3. Run `cmd=update` again.
+
+See [[Configuration|v2-Configuration#a-file-that-uses-this]] and [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]].
+
+### Choosing how much history to migrate
 
 ```bash
 php cli.php cmd=update --all              # everything
@@ -158,6 +168,10 @@ The update also changes goal definitions:
 | Queueing incoming beacons | `OWA_QUEUE_EVENTS` | `OWA_QUEUE_TRACKING_EVENTS`. `OWA_QUEUE_EVENTS` is still read while it is not set. |
 | A logging server that reads no stored settings | `OWA_USE_STATIC_CONFIG_ONLY` | `OWA_SERVER_ROLE` set to `collector`. The 1.x constant is still read. See [[Server Roles\|v2-Server-Roles]]. |
 | Turning the scheduler off | `OWA_SCHEDULER_ENABLED` set to `false` | Not read. The scheduler runs on a server whose role is `full` or `worker`; remove the `schedule-run` cron line to stop it. See [[Scheduled Jobs\|v2-Scheduled-Jobs#turning-the-whole-scheduler-off]]. |
+| A config-only setting, such as the mailer or the error log path | `$this->set()` in `owa-config.php` | Its constant, such as `OWA_MAILER_HOST` or `OWA_ERROR_LOG_FILE`. See [owa-config.php](#owa-configphp). |
+| Adding capabilities to a role | `$this->addCapabilityToRole()` in `owa-config.php` | `OWA_ROLE_CAPABILITIES`. A role that does not exist is refused; none can be created or have a capability taken away. |
+| **Ecommerce** reports | `view_reports_ecommerce` | `view_reports`. A grant that still names it is ignored, with a notice. |
+| 1.x debug switches | `OWA_ERROR_HANDLER`, `OWA_LOG_PHP_ERRORS` | `OWA_DEBUG`. `cmd=server-check` names the old ones. |
 | **Log Requests From Known Robots** (`log_robots`) | A setting | Removed. Each request gets a spam score, and one whose score reaches **Spam Threshold** is not recorded. Off: 2.0 blocks the same robots. On: the update leaves **Spam Threshold** blank, which blocks nothing. See [[Spam Detection\|v2-Spam-Detection]]. |
 
 Every setting is listed on [[Settings|v2-Settings]].

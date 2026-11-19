@@ -27,9 +27,11 @@ The [[Javascript Tracker|v2-Javascript-Tracker]] sends each event as one request
 
 ## 3. Request
 
-1. Each parameter is read under its own name, with or without the `owa_` prefix, and URL-decoded a second time.
+1. Each parameter is read under its own name, with or without the `owa_` prefix. A 2.0 beacon (`_v` 2 or later) is URL-decoded once, by PHP, so a title or property holding `%25` is stored with it. A 1.x-format beacon, with no `_v` (a cached 1.x tag, or the PHP SDK), is decoded a second time, as 1.x did.
 2. The event name is `e_t`, else `event_type`.
 3. The parameters are filtered against an allowlist. Kept: a property some event declares, under its wire key or its long name; a 1.x spelling OWA still translates; and a custom property under `eps_`, `epn_`, `vps_` or `vpn_` with a legal name. Everything else is dropped. A property the server derives, such as `ip_address` or `revenue`, cannot be set by a request.
+
+A 2.0 beacon's URLs (`page_location`, `HTTP_REFERER`, `target_url`, `form_destination`) are stored with the path percent-decoded once and the scheme, host, query and fragment as the browser sent them: `/caf%C3%A9/a%20b?q=a%20b` is stored as `/café/a b?q=a%20b`. In the path, `%3F`, `%23`, a control character and a byte that is not part of a valid UTF-8 character stay encoded. `page_path` follows the path; `page_query`, `referer_query` and the campaign tags are read from the query as sent. Titles and every other value are stored as the page had them.
 
 ## 4. Edge
 
@@ -80,7 +82,7 @@ The event goes to the processor registered for its name: `base.processRequest` f
 
 3. **Rows.** Each event becomes a row. An event with no site id, visitor id, session id or time is dropped, with a notice in the error log: `v2 ingest: dropping an event, it carries no visitor id.`
 4. **Already stored?** A row's id is derived from its site, visitor, session, time, name and sequence number, so a beacon delivered twice derives the same ids. When the first row's id is already in `owa_event_raw`, nothing is written.
-5. **One transaction** writes every row, and the visitor store (`owa_visitor_acquisition`): the visitor's acquisition, from their first session; the user properties (`vps_`, `vpn_`); and the visitor's last non-direct visit, from a session's landing event with tags or a referrer. If any write fails, none is kept, and the event is queued to retry.
+5. **One transaction** writes every row, and the visitor store (`owa_visitor_acquisition`): the visitor's acquisition, from the landing of their first session (the beacon that raises `first_visit`); the user properties (`vps_`, `vpn_`); and the visitor's last non-direct visit, from a session's landing event with tags or a referrer. If any write fails, none is kept, and the event is queued to retry.
 6. **After the commit**:
    - a row for a day before yesterday queues a `cube-rebuild` job for that day and Property, five minutes later, since the routine build covers only yesterday and today;
    - `base.new_session`, `base.new_visitor` and `base.new_page_view` are announced to listeners, such as visitor notification emails.

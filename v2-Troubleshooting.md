@@ -91,6 +91,7 @@ An event that reached `log.php` is not stored when:
 
 | Cause | How to tell | Fix |
 |---|---|---|
+| `owa-config.php` uses `$this` | PHP's error log has `OWA: owa-config.php is not read: it uses $this …` | Replace each line it names with its constant. See [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
 | The tag's site id is not a Profile of this installation | With `OWA_DEBUG` on, the log has `Not logging event: site id "…" is not registered on this installation.` | Copy the tag again from the Profile's **Tracking tag** tab. Look for a site id cut short by a CMS field |
 | The visitor's IP address is in **Excluded IP Addresses** (`excluded_ips`) | With `OWA_DEBUG` on: `Not logging event. IP address found in exclusion list.` | Remove it, at the install or Profile level |
 | The browser is signed in to OWA and **Log Requests From Named Users** (`log_named_users`) is off | With `OWA_DEBUG` on: `Not logging named user.` | Sign out, or turn the setting on |
@@ -135,7 +136,9 @@ See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 | Symptom | Cause and fix |
 |---|---|
 | Every admin screen opens **Open Web Analytics Updater** | An update is pending, possibly only a new tracker build. Run `php cli.php cmd=update`, or **Apply updates** |
-| HTTP 503 on every request | A setting the server's role needs is missing from `owa-config.php`, or `OWA_SERVER_ROLE` names no role. The error log names the cause; `php cli.php cmd=server-check` too. See [[Server Roles\|v2-Server-Roles#what-a-server-refuses]] |
+| HTTP 503 on every request, and `owa-config.php is not read: it uses $this` in PHP's error log and from any `cli.php` command | `owa-config.php` still has a 1.x `$this->set()` or `$this->addCapabilityToRole()`. The message names each line and the constant that replaces it. See [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
+| HTTP 503 on every request, `OWA_ROLE_CAPABILITIES names the role …, which does not exist` in the error log | `OWA_ROLE_CAPABILITIES` names a role OWA does not have. See [[User Permissions\|v2-User-Permissions#changing-roles-and-capabilities]] |
+| HTTP 503 on every request, otherwise | A setting the server's role needs is missing from `owa-config.php`, or `OWA_SERVER_ROLE` names no role. The error log names the cause; `php cli.php cmd=server-check` too. See [[Server Roles\|v2-Server-Roles#what-a-server-refuses]] |
 | HTTP 404 on `index.php` | The server's role does not serve the admin screens, such as a collector |
 
 ## Debug logging
@@ -157,7 +160,7 @@ ls -lt /path/to/owa/owa-data/logs/errors_*.txt
 To write the log elsewhere, set it in `owa-config.php`:
 
 ```php
-$this->set( 'base', 'error_log_file', '/var/log/owa/owa.log' );
+define( 'OWA_ERROR_LOG_FILE', '/var/log/owa/owa.log' );
 ```
 
 Notices and errors are written by default. Commands run from `cli.php` also print them. The web server user and the cron user both write the file, so it must be writable by both: `cmd=instance-info` checks it.

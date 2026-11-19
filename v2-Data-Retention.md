@@ -57,10 +57,10 @@ php cli.php cmd=partition-rotate --dry-run cube-months=6 property=<id>    # a 6-
 | Notifications | `owa_notification` | Nothing | See [[Notifications\|v2-Notifications]] |
 | The error log | `owa-data/logs/errors_<hash>.txt` | Nothing | Rotate it with your system's log rotation |
 
-With `raw_retention_months` blank and `archive_old_events` on, which is the default, every processed batch of the file queue stays in `archive/`. That includes beacons queued only because their database write failed. To prune it without a retention window, run `cmd=prune-event-queue-archives interval=<seconds>`, from a job of your own in `OWA_SCHEDULED_JOBS` or by hand, or set `archive_old_events` to `false` in `owa-config.php` so processed batches are deleted:
+With `raw_retention_months` blank and `archive_old_events` on, which is the default, every processed batch of the file queue stays in `archive/`. That includes beacons queued only because their database write failed. To prune it without a retention window, run `cmd=prune-event-queue-archives interval=<seconds>`, from a job of your own in `OWA_SCHEDULED_JOBS` or by hand, or set `archive_old_events` off in `owa-config.php` so processed batches are deleted:
 
 ```php
-$this->set( 'base', 'archive_old_events', false );
+define( 'OWA_ARCHIVE_OLD_EVENTS', false );
 ```
 
 The jobs are on [[Scheduled Jobs|v2-Scheduled-Jobs]]; each runs only while the `schedule-run` cron entry does.
@@ -72,7 +72,7 @@ Two lookups read data files that age. Neither fails when stale: they keep answer
 | Data | Refreshed by | Scheduled? | `instance-info` warns |
 |---|---|---|---|
 | User-agent patterns, `owa-data/ua-parser/regexes.php` | `cmd=update-ua-regexes` | **No** | When the file is over 180 days old, or was never downloaded |
-| GeoLite2 database, while the MaxMind GeoIP module is active | `cmd=update-geoip-db` | **Yes**: `refresh-geoip-db`, weekly, once a licence key is set | When `GeoLite2-City.mmdb` is missing or over 60 days old |
+| GeoLite2 database, while the MaxMind GeoIP module is active | `cmd=update-geoip-db` | **Yes**: `refresh-geoip-db`, weekly, once a licence key is set | When the configured edition's file, such as `GeoLite2-City.mmdb`, is missing or over 60 days old |
 
 ### User-agent patterns
 

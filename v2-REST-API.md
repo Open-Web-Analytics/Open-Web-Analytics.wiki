@@ -16,12 +16,12 @@ A route is a module, a version and a name, such as `base/v1/sites`. Three URL fo
 
 The path form needs the rewrite rule in OWA's own `.htaccess`, which turns `api/<path>` into `api/index.php?owa_rest_params=<path>`. On a server that does not read `.htaccess`, use one of the other two.
 
-Path segments after the route name fill the route's parameters in order: `api/base/v1/users/<user_id>` is the same request as `api/base/v1/users?user_id=<user_id>`.
+Path segments after the route name fill the route's parameters in order: `api/base/v1/users/<user_id>` is the same request as `api/base/v1/users?user_id=<user_id>`. A segment past the route's parameters, such as `api/base/v1/sites/x`, names no route and answers 401. A trailing slash names nothing.
 
 ## Parameters
 
 - Every parameter can be written with or without the `owa_` prefix: `owa_siteId` and `siteId` are the same parameter. When a request carries both spellings, the prefixed one is used.
-- `GET` reads the query string. `POST` reads the query string and a form-encoded body (`application/x-www-form-urlencoded` or `multipart/form-data`). `DELETE` reads the query string and a URL-encoded body.
+- `GET` and `HEAD` read the query string. A `HEAD` request is answered by the route's `GET`. `POST` reads the query string and a form-encoded body (`application/x-www-form-urlencoded` or `multipart/form-data`). `DELETE` reads the query string and a URL-encoded body.
 - A JSON request body is not read.
 - Parameter values are stripped of HTML tags on arrival: a `<` followed by a letter, `/`, `!` or `?`, to the next `>`, and comments. Any other `<`, as in `pageViews<5`, is kept.
 
@@ -55,13 +55,13 @@ The routes are registered by modules, with `registerRestApiRoute()` in their `re
 | `POST` | `base/v1/users` | `edit_users` | 201 | Adds a user and emails them an invitation |
 | `DELETE` | `base/v1/users/<user_id>` | `edit_users` | 202 | Deletes a user |
 | `POST` | `base/v1/siteUsers` | `edit_sites` | 201 | Gives a user access to a Profile |
-| `GET` | `base/v1/reports` | `view_reports` | 201 | A result set. See [[Data Access API\|v2-Data-Access-API]] |
+| `GET` | `base/v1/reports` | `view_reports` | 200 | A result set. See [[Data Access API\|v2-Data-Access-API]] |
 | `GET` | `base/v1/realtime` | `view_reports` | 200 | A Property's last thirty minutes |
 | `GET` | `base/v1/notifications` | `view_site_list` | 200 | The user's notifications |
 | `POST` | `base/v1/notifications/<notificationId>` | `view_site_list` | 202 | Marks a notification read |
 | `DELETE` | `base/v1/notifications/<notificationId>` | `view_site_list` | 202 | Dismisses a notification |
 | `GET` | `base/v1/retentionPreview` | `edit_settings` | 200 | What a change to the data retention windows would do |
-| `GET` | `domstream/v1/domstreams` | `view_reports` | 201 | One session recording's samples. Registered by the Domstream module |
+| `GET` | `domstream/v1/domstreams` | `view_reports` | 200 | One session recording's samples. Registered by the Domstream module |
 
 An `OPTIONS` request to any route is a CORS preflight, answered without authentication.
 
@@ -82,7 +82,7 @@ The Observation Profiles the user may see: every live one for an administrator, 
 | `streamType` | `web` (the default) or `app` |
 | `appId` | **Required** for an `app` Profile: its bundle ID or package name |
 
-`data` is the new Profile's row. A new web Profile's tracking bundle is published at once.
+`data` is the new Profile's row. A new web Profile's tracking bundle is published at once. When no Profile was made, the answer is a 422, `The Observation Profile could not be added.`
 
 ### `GET base/v1/users`
 
@@ -94,10 +94,10 @@ The Observation Profiles the user may see: every live one for an administrator, 
 |---|---|
 | `user_id` | **Required.** Not in use by another user, and only of the characters a user name allows |
 | `email_address` | **Required.** Not in use by another user |
-| `role` | **Required.** A role named in the `capabilities` setting, such as `admin`, `analyst` or `viewer` |
+| `role` | **Required.** A role named in the `capabilities` setting other than `everyone`, such as `admin`, `analyst` or `viewer`. Any other is refused with `A user's role is one of: <roles>.` |
 | `real_name` | |
 
-The new account has no password. OWA emails the user a link to set one. `data` holds `user_id`, `email_address`, `real_name`, `role` and `invitation_sent`, which is `false` when the email could not be sent.
+The new account has no password. OWA emails the user a link to set one. When the account cannot be created, the request is refused with `The user was not added. The error log says why.` `data` holds `user_id`, `email_address`, `real_name`, `role` and `invitation_sent`, which is `false` when the email could not be sent.
 
 ### `DELETE base/v1/users/<user_id>`
 
@@ -116,13 +116,15 @@ Access to one Profile of a Property is access to the Property. `data` holds `sit
 
 A result set: metrics by dimensions over a date range, read from a Property's reporting cube. Every parameter is on [[Data Access API|v2-Data-Access-API]].
 
-`api/base/v1/reports/<name>`, or a `report_name` parameter, is refused with a 422. The 1.x named reports (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) are not served; ask for a result set with the dimensions you need instead.
+The request must name its Property: `propertyId`, or `siteId` for a Profile's Property. Naming neither is refused with a 422, `Name the Property with propertyId, or a Profile with siteId.`, whoever asks. The REST API never reads or writes the last-Property cookie (`lpr`) the report screens use.
+
+`api/base/v1/reports/<name>`, or a `report_name` parameter, is refused with a 422: `report_name is not supported. Ask for metrics and dimensions instead.` The 1.x named reports (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) are not served; ask for a result set with the dimensions you need instead.
 
 ### `GET base/v1/realtime`
 
 | Parameter | |
 |---|---|
-| `propertyId` | **Required**, or `siteId` to name a Profile's Property |
+| `propertyId` | **Required**, or `siteId` to name a Profile's Property. Naming neither is refused with the same 422 as `reports` |
 | `visitorId` | One visitor's events in the window, instead of the summary |
 
 Read from incoming events, not the cube, so it answers for a Property whose first cube build has not run. The summary holds `window` (`start`, `end`, `minutes`), `activeUsers` (`last30`, `last5`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
@@ -155,7 +157,7 @@ Every response is JSON, sent with `Content-Type: application/json` and `Cache-Co
 ```json
 {
     "requestId": "4611686018427387904",
-    "httpResponse": { "status_code": 201 },
+    "httpResponse": { "status_code": 200 },
     "error": [],
     "data": { … }
 }
@@ -174,16 +176,18 @@ A `GET base/v1/reports` request that is well formed but cannot be run carries it
 
 | Status | When | `error` holds |
 |---|---|---|
-| 200, 201, 202 | Success, as listed under [Routes](#routes) | Nothing |
+| 200, 201, 202 | Success, as listed under [Routes](#routes). A `GET` answers 200 | Nothing |
 | 400 | The request names no route | "Bad request." / "The request names no route." |
 | 401 | No credential, a wrong one, a route that does not exist, a write with a read-only password, or a session-cookie request without a valid `nonce` | "Not authenticated." / "Check the API credentials or this user's permissions." |
 | 401 | The request carries a 1.x API key or signature | "Not authenticated." / "API keys and request signatures are no longer accepted. Send an application password in the Authorization header instead." |
+| 403 | A signed-in caller whose role lacks the route's capability, or access to the Property | "Error" / "Your account does not have access to this page.", with what was refused as its detail |
 | 409 | `reports`: the Property has no reporting cube yet | Nothing; `data.notReady` says why |
-| 422 | A required parameter is missing or invalid, or a result set request cannot be run | The validation messages, or nothing with `data.request_errors` |
+| 422 | A required parameter is missing or invalid; `reports` or `realtime` naming neither `propertyId` nor `siteId`; a result set request that cannot be run; `POST sites` that made no Profile | The validation messages, "Name the Property with propertyId, or a Profile with siteId.", nothing with `data.request_errors`, or "The Observation Profile could not be added." |
+| 503 | A schema update is pending | "Cannot perform action. OWA Updates required." |
 
 An unknown route answers exactly as a failed sign-in does.
 
-While a schema update is pending, every route answers with "Cannot perform action. OWA Updates required." in `error`. Run the update; see [[Updating|v2-Updating]].
+While a schema update is pending, every route answers 503. Run the update; see [[Updating|v2-Updating]].
 
 ## CORS
 

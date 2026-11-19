@@ -176,7 +176,7 @@ A widget with no `colspan` takes its type's default: 3 columns for a `grid-card`
 
 ### Types
 
-The types the [[report editor|v2-Report-Widgets]] offers are `grid`, `grid-card`, `pie`, `trend`, `trend-card` and `metric-boxes`. A definition can also use `report-links` and `heatmap-link`. A widget of any other type is not refused, and is drawn as an empty frame.
+The types the [[report editor|v2-Report-Widgets]] offers are `grid`, `grid-card`, `pie`, `trend`, `trend-card` and `metric-boxes`. A definition can also use `report-links` and `heatmap-link`. Any other type is refused.
 
 | Type | Keys of its own |
 |---|---|
@@ -230,6 +230,7 @@ Checked by `ConfiguredReport::getDefinitionError()` each time a report is opened
 | `unknown key(s) …; a report definition may use …` | A top-level key not in the table above |
 | `"description" must be a string`, `"settings" must be an object`, `"params" must be an object of parameter name => options` | |
 | `widget <n> needs a "type"` | |
+| `widget <n>: "<type>" is not a widget type; the types are trend, trend-card, metric-boxes, pie, report-links, heatmap-link, grid, grid-card` | |
 | `widget <n> has a "more" link with no reportId` | |
 | `widget <n>: "rowActions" must be a list of action names` | |
 | `widget <n>: "compare" can only be false` | |

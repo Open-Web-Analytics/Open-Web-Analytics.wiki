@@ -32,7 +32,7 @@ The Property chooser above the navigation rail lists the Organization, the Prope
 
 A Profile's domain is checked against the page each beacon names; see [[Spam Detection|v2-Spam-Detection]].
 
-From the command line, `cmd=add-site` adds a Profile under an existing Property (`propertyId=`) or under the Property with its domain, creating that Property when there is none. See [[Command Line Interface|v2-Command-Line-Interface#add-site]].
+From the command line, `cmd=add-site` adds a Profile under an existing Property (`propertyId=`) or under the oldest Property with its domain that is not archived, creating a Property when there is none. See [[Command Line Interface|v2-Command-Line-Interface#add-site]].
 
 ## Access
 
@@ -40,7 +40,7 @@ Access is granted on **Property → Access**, and covers every Profile of the Pr
 
 A user granted any one Profile of a Property can see the whole Property. An upgrade can leave the Profiles of one Property granted to different users; each of them sees the Property.
 
-A grant matters only for the capabilities that need access to the Profile: `view_reports`, `view_reports_ecommerce` and `edit_sites` by default. A user with the `admin` role has access to every Property, and the Access screen shows them as always having it. See [[User Permissions|v2-User-Permissions]].
+A grant matters only for the capabilities that need access to the Profile: `view_reports` and `edit_sites`. A user with the `admin` role has access to every Property, and the Access screen shows them as always having it. See [[User Permissions|v2-User-Permissions]].
 
 ## Settings follow the hierarchy
 
@@ -63,10 +63,11 @@ Deleting either one archives it: the row gets an `archived_date`. Nothing else i
 | | Deleting a Profile | Deleting a Property |
 |---|---|---|
 | What is archived | The Profile | The Property and every Profile under it |
-| Tracking | Stops. A beacon for an archived Profile is refused like one for an unknown `siteId`. The Profile's tracking bundle is deleted at once | Stops for each of its Profiles. Their tracking bundles stay in `public/tracker/` until `cmd=publish-trackers` is next run for every Profile |
+| Tracking | Stops. A beacon for an archived Profile is refused like one for an unknown `siteId`. The Profile's tracking bundle is deleted at once | Stops for each of its Profiles. Their tracking bundles are deleted at once |
 | Lists, chooser and settings | The Profile is no longer listed. A user granted it no longer has access through it | The Property is no longer listed |
 | Kept | Access grants, stored settings, and every event in `owa_event_raw` | The same, and the Property's reporting cube |
 | Its Property | Unchanged. A Property whose last Profile is deleted stays, with no Profiles, and new ones can be added to it | — |
+| Its domain | — | No longer matched. A new Profile for the domain goes into a Property with that domain that is not archived, or a new Property |
 
 Events an archived Profile collected stay in `owa_event_raw`, and cube builds of its Property still include them.
 

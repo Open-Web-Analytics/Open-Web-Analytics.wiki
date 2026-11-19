@@ -47,6 +47,15 @@ The file is read when the module is constructed. A file that does not return an 
 
 A metric can also be declared from code with `$this->registerMetricDefinition( $definition )`, the definition carrying `name` and `entity` as keys.
 
+Either way, a definition is refused at registration, with a notice, when:
+
+| It lacks | Notice |
+|---|---|
+| `name` or `metric_type` | `A metric definition is ignored: it names no name.` (or `metric_type`) |
+| `entity` or `column`, on any kind but `calculated`, `ratio` and `difference` | `The metric "<name>" is ignored: a <metric_type> metric names the entity and the column it reads.` |
+
+A definition with no `label` is labelled with its name.
+
 The metric's name is what a report definition, a custom report and the REST API ask for. A name declared twice is computed from the last declaration.
 
 ## The keys

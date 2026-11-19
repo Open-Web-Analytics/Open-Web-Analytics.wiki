@@ -24,7 +24,7 @@ index.php?owa_do=base.report&owa_reportId=pages&owa_propertyId=<property id>
 
 A period that is not on the list is refused with an error. It is not replaced by the default.
 
-To open a report you need the `view_reports` capability on a Profile of the Property. The **Ecommerce** reports also need `view_reports_ecommerce`.
+To open a report, the **Ecommerce** reports included, you need the `view_reports` capability on a Profile of the Property.
 
 ## The navigation
 

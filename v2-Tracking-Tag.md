@@ -259,7 +259,7 @@ php cli.php cmd=publish-trackers site=<id>   # one Profile's
 
 It prints how many bundles were published, already current, failed, or removed. A full run also removes the bundles of Profiles that were deleted or are no longer web streams. A run with nothing to do reads one line per Profile.
 
-OWA writes each bundle to a temporary file and renames it into place, so a browser never receives half a bundle. Bundles are written to `public/tracker/`, which must be writable by the user OWA runs as, both under the web server and from cron.
+OWA writes each bundle to a temporary file and renames it into place, so a browser never receives half a bundle. Bundles are written to `tracker/` in the public directory: `public/tracker/`, or under `OWA_PUBLIC_PATH` when it is set. It must be writable by the user OWA runs as, both under the web server and from cron.
 
 ### Applying a new release
 

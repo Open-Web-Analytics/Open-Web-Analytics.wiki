@@ -11,7 +11,7 @@ On the Property's **Details** screen (**Settings** > **Property** > **Details**)
 | **e-commerce Reporting** (`enableEcommerceReporting`) | Shows the **Ecommerce** section in the report navigation and adds e-commerce metrics to reports | Off |
 | **Currency** (`currencyISO3`) | The ISO 4217 code revenue is recorded and reported in. A purchase that names no currency is recorded in this one | `USD` |
 
-Purchases are recorded whether the reports are on or not. Reading the Ecommerce reports needs the `view_reports_ecommerce` capability.
+Purchases are recorded whether the reports are on or not. Reading the Ecommerce reports needs `view_reports`, as any report does.
 
 ## Recording a purchase
 

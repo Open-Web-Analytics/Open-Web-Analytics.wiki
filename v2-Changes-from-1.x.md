@@ -80,6 +80,8 @@ See [[Event Properties|v2-Event-Properties#goal-events]] and [[Upgrading from 1.
 | Cron | Optional | **Required**: the one `schedule-run` entry, every minute. Without it, no cube is built and reports stay empty |
 | Checking on an install | `cmd=instance-info` | The same command, and the **System Health** and **Reporting Cubes** screens |
 | Settings | **Main Configuration** and a settings screen per Profile | One **Settings** area, with screens grouped from the server down to a Profile |
+| `owa-config.php` | Constants, and `$this->set()` / `$this->addCapabilityToRole()` for everything else | **Constants only**, `OWA_ROLE_CAPABILITIES` for roles. A file using `$this` stops OWA until it is changed. See [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
+| E-commerce reports | `view_reports_ecommerce` | `view_reports`, as any report |
 | Credentials for the REST API | One API key per user, signed with `OWA_AUTH_KEY` | **Application passwords**: any number per user, each named and revocable, sent in the `Authorization` header. The 1.x key is refused |
 | Upgrading | Schema updates from the browser or `cmd=update` | From 1.14 only, with a one-time migration of 1.x history run from the command line |
 

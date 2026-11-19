@@ -33,31 +33,23 @@ From PHP, the OWA PHP SDK sends an action with `trackAction()`. See [[Ways to Se
 owa_cmds.push( [ 'trackAction', 'cooking', 'recipe_print', 'Italian Chicken Soup', 1 ] );
 ```
 
-It sends `trackCustomEvent( action_name, … )`:
+The tracker sends it as 1.x did, an event of type `track.action`. So do a cached 1.x tag and the PHP SDK's `trackAction()`. On ingest, OWA turns it into the same custom event the upgrade makes from a 1.x action:
 
-| Argument | Sent as | Stored in |
-|---|---|---|
-| `action_group` | `eps_action_group` | `params.action_group` |
-| `action_name` | The event name | `event_type` |
-| `action_label` | `eps_action_label` | `params.action_label` |
-| `numeric_value` | `epn_numeric_value`, when it is a number | `params.numeric_value` |
+| 1.x argument | Stored as |
+|---|---|
+| `action_name` | The event name, in `event_type`: lowercased, each run of other characters one underscore, such as `Recipe Print` → `recipe_print`. A name that would not start with a letter, starts `owa_`, or is an event OWA collects gets `action_` in front. Cut to 40 characters |
+| `action_name`, when that changed it | `params.action_name`, as sent |
+| `action_group` | `params.group` |
+| `action_label` | `params.label` |
+| `numeric_value` | `params.value`, when it is a number |
 
-**The action name is not reshaped.** A 1.x name such as `Recipe Print`, with a space, is not a legal event name, so the tracker sends nothing for it. Change such names to event names, such as `recipe_print`.
+A name with no letter or digit in it leaves no event name, and the event is refused.
 
 ## Actions migrated from 1.x
 
-The upgrade turns each 1.x action into a custom event, renamed to an event name: `Signup Form Submit` becomes `signup_form_submit`. Its group, label and value are stored as `params.group`, `params.label` and `params.value`. See [[Upgrading from 1.x|Upgrading-from-1.x#actions]].
+The upgrade turns each 1.x action into a custom event by the same rule, so an action sent with `trackAction` and its migrated history are one event, with the same properties. See [[Upgrading from 1.x|Upgrading-from-1.x#actions]].
 
-These are not the names `trackAction` sends:
-
-| | Migrated from 1.x | Sent by `trackAction` in 2.0 |
-|---|---|---|
-| Event name | The 1.x name, lowercased, other characters turned to underscores | The name as passed; refused if it is not an event name |
-| Group | `group` | `action_group` |
-| Label | `label` | `action_label` |
-| Value | `value` | `numeric_value` |
-
-To report migrated and new actions together, send the migrated names with `trackCustomEvent`: `eps_group`, `eps_label` and `epn_value`, under the migrated event name.
+To send a new action with `trackCustomEvent` that reports together with these, use the same name and `eps_group`, `eps_label` and `epn_value`.
 
 ## Reporting on actions
 
@@ -75,4 +67,4 @@ To report migrated and new actions together, send the migrated names with `track
 | A `track.action` event, stored in `owa_action_fact` | A custom event named for the action, in `owa_event_raw` |
 | Action group, label and numeric value | Custom properties, reportable once registered as custom dimensions |
 | **Action Tracking** and **Action Groups** reports | The **Events** report |
-| A beacon of type `track.action`, from a 1.x tracker or the PHP SDK's `trackAction()` | Refused: `track.action` is not a legal event name |
+| A beacon of type `track.action`, from a 1.x tracker or the PHP SDK's `trackAction()` | Stored as the custom event the upgrade makes from a 1.x action. See [trackAction](#trackaction) |

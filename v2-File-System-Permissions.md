@@ -14,7 +14,7 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | `owa-data/logs/` and everything under it | write | write | The error log and the file queue |
 | `owa-data/ua-parser/` | read | write | `cmd=update-ua-regexes` writes the user-agent patterns |
 | `owa-data/maxmind/` or `OWA_MAXMIND_DATA_DIR` | read | write | `cmd=update-geoip-db` and the `refresh-geoip-db` job write the GeoLite2 database |
-| `public/tracker/` | write | write | The Profiles' tracking bundles |
+| `public/tracker/`, or `tracker/` in `OWA_PUBLIC_PATH` | write | write | The Profiles' tracking bundles |
 | The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
 
 On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa-data/logs/`: it holds the file queue that keeps beacons while AWS SQS does not answer, which the CLI user's `drain-tracker-ingest forward_only=1` sends on.
@@ -34,10 +34,10 @@ On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa
 
 ## When the two accounts differ
 
-OWA creates the error log with mode `0664`, so a file created by either account stays writable by the other through the group. **Directories OWA creates are mode `0755`**: the file queue's subdirectories, `public/tracker/`, `ua-parser/` and `maxmind/`. A directory created by one account is not writable by the other.
+OWA creates the error log and the queue's `events.txt` with mode `0664`, and the directories both accounts write with mode `0775`, whatever the umask: the file queue's directories, `public/tracker/`, `ua-parser/` and `maxmind/`, and any missing parent of them. A file or directory created by either account is writable by the other **only through its group**.
 
 1. Put both accounts in one group, such as the web server's.
-2. Create the directories before the first request and the first cron run:
+2. Create the directories before the first request and the first cron run, with the shared group and the setgid bit:
 
    ```bash
    cd /path/to/owa

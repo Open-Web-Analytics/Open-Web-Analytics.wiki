@@ -75,14 +75,14 @@ Names are compared without regard to case, as the column's collation compares th
 
 ### Event names from 1.x
 
-A 1.x tracker still cached in a browser, or a client written for 1.x, sends 1.x's event names. Three are renamed as they arrive. The rest are refused:
+A 1.x tracker still cached in a browser, or a client written for 1.x, sends 1.x's event names. Three are renamed as they arrive, and `track.action` becomes a custom event. The rest are refused:
 
 | 1.x event | In 2.0 |
 |---|---|
 | `base.page_request` | `page_view` |
 | `dom.click` | `click` |
 | `ecommerce.transaction` | `purchase` |
-| `track.action` | Refused. A 2.0 action is a custom event named for the action: see [[Action Tracking\|v2-Action-Tracking]] |
+| `track.action` | A custom event named from the action, as the 1.x migration names it: see [[Action Tracking\|v2-Action-Tracking#trackaction]] |
 | `base.feed_request` | Refused. 2.0 has no feed tracking |
 | `dom.stream` | Refused. The Domstream module's event is `domstream` |
 

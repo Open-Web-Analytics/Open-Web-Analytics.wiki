@@ -14,7 +14,7 @@ For each setting, the first of these that has a value wins:
 
 **A constant wins over the database.** While a constant governs a setting, nothing is stored for it and its field on a settings screen is read-only and names the constant. Remove the constant and the stored value, if there is one, applies again.
 
-Settings marked **config only** on [[Settings|v2-Settings]] are never stored. A screen does not show them, and `owa-config.php` is the only place to change them: see [Setting a config-only setting](#setting-a-config-only-setting).
+Settings marked **config only** on [[Settings|v2-Settings]] are never stored. A screen does not show them, and a constant in `owa-config.php` is the only way to change them: see [Setting a config-only setting](#setting-a-config-only-setting).
 
 ## owa-config.php
 
@@ -70,26 +70,45 @@ php cli.php cmd=reset-secrets
 
 ### Setting a config-only setting
 
-`owa-config.php` is included from inside OWA's settings object, so `$this` in the file is that object. Use `$this->set( module, key, value )` for a setting that has no constant and no screen:
+`owa-config.php` defines constants and nothing else. A config-only setting is changed through its constant, named on [[Settings|v2-Settings]]; the roles' capabilities through `OWA_ROLE_CAPABILITIES`:
 
 ```php
 // Send mail through an SMTP server instead of PHP's mail().
-$this->set( 'base', 'mailer-use-smtp', true );
-$this->set( 'base', 'mailer-host', 'smtp.example.com' );
-$this->set( 'base', 'mailer-port', 587 );
-$this->set( 'base', 'mailer-smtpAuth', true );
-$this->set( 'base', 'mailer-username', 'owa@example.com' );
-$this->set( 'base', 'mailer-password', '<password>' );
-$this->set( 'base', 'mailer-from', 'owa@example.com' );
+define( 'OWA_MAILER_USE_SMTP', true );
+define( 'OWA_MAILER_HOST', 'smtp.example.com' );
+define( 'OWA_MAILER_PORT', 587 );
+define( 'OWA_MAILER_SMTP_AUTH', true );
+define( 'OWA_MAILER_USERNAME', 'owa@example.com' );
+define( 'OWA_MAILER_PASSWORD', '<password>' );
+define( 'OWA_MAILER_FROM', 'owa@example.com' );
 
 // Write OWA's log somewhere other than owa-data/logs/.
-$this->set( 'base', 'error_log_file', '/var/log/owa/owa.log' );
+define( 'OWA_ERROR_LOG_FILE', '/var/log/owa/owa.log' );
 
 // Let the analyst role build custom reports.
-$this->addCapabilityToRole( 'analyst', 'edit_reports' );
+define( 'OWA_ROLE_CAPABILITIES', [ 'analyst' => [ 'edit_reports' ] ] );
 ```
 
-Use `$this->set()` only for config-only settings. For a setting a screen changes, use the screen, or its constant where it has one.
+See [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]] for `OWA_ROLE_CAPABILITIES`.
+
+### A file that uses `$this`
+
+1.x included `owa-config.php` from inside the settings object, so `$this->set()` and `$this->addCapabilityToRole()` worked there. 2.0 reads the file's code before running it. A file that uses `$this` outside a comment is **not read**, and OWA refuses everything until it is changed:
+
+| Request | Answer |
+|---|---|
+| A web page, REST, the installer | HTTP 503, `This server is not configured correctly. Its error log says what is missing.` |
+| `cli.php` | The message on stderr, exit code 1 |
+| `log.php` | The beacon is answered and dropped |
+
+For a web request or `log.php` the message is also written to PHP's error log, as OWA's own log may be named by a constant the file did not define. It starts `owa-config.php is not read: it uses $this, which it cannot. Change these lines, then try again.` Each use then gets one sentence naming its line, without its values:
+
+| Use | Sentence |
+|---|---|
+| A setting with a constant | `owa-config.php line 12: $this->set( 'base', 'mailer-host', … ). Replace it with define( 'OWA_MAILER_HOST', … );` |
+| A setting a screen changes | `… Remove it and set the value on its settings screen.` |
+| Anything else | `… OWA has no constant for this; remove it.` |
+| `addCapabilityToRole()` | The `OWA_ROLE_CAPABILITIES` define that replaces it. More than one becomes one line: `Define OWA_ROLE_CAPABILITIES once, with every grant: …` |
 
 ## Where stored settings live
 
@@ -103,11 +122,11 @@ Each module declares its settings in its `settings.php`: the default, whether it
 
 | Constant | In 2.0 |
 |---|---|
-| `OWA_ERROR_HANDLER`, `OWA_LOG_PHP_ERRORS` | Not read. Set `OWA_DEBUG` to `true` |
+| `OWA_ERROR_HANDLER`, `OWA_LOG_PHP_ERRORS` | Not read. Set `OWA_DEBUG` to `true`: it also sends PHP's own errors to OWA's error log |
 | `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` | Not read. 2.0 has no object cache beyond the request |
 | `OWA_SCHEDULER_ENABLED` | Not read. The server role decides; remove the cron line to stop the scheduler |
 | `OWA_QUEUE_EVENTS` | Still read while `OWA_QUEUE_TRACKING_EVENTS` is not set. Rename it |
 | `OWA_USE_STATIC_CONFIG_ONLY` | Still read. Set `OWA_SERVER_ROLE` instead |
 | `OWA_REMOTE_EVENT_QUEUE_ENDPOINT` | Not read. Collectors queue to AWS SQS; see [[Server Roles\|v2-Server-Roles]] |
 
-`php cli.php cmd=server-check` and the **System health** screen name `OWA_QUEUE_EVENTS`, `OWA_USE_STATIC_CONFIG_ONLY` and `OWA_SCHEDULER_ENABLED` when the file still defines them. They do not mention the others.
+`php cli.php cmd=server-check` and the **System health** screen name `OWA_ERROR_HANDLER`, `OWA_LOG_PHP_ERRORS`, `OWA_QUEUE_EVENTS`, `OWA_USE_STATIC_CONFIG_ONLY` and `OWA_SCHEDULER_ENABLED` when the file still defines them. They do not mention the cache constants or `OWA_REMOTE_EVENT_QUEUE_ENDPOINT`.
