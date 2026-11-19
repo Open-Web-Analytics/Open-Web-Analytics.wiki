@@ -38,7 +38,6 @@ These are the defaults. **Needs access to the Profile** means the user holds the
 | `install_schema` | `admin`, `analyst`, `viewer`, `everyone` | No |
 | `view_site_list` | `admin`, `analyst`, `viewer` | No |
 | `view_reports` | `admin`, `analyst`, `viewer` | Yes |
-| `view_reports_ecommerce` | `admin`, `analyst` | Yes |
 | `edit_settings` | `admin` | No |
 | `edit_sites` | `admin` | Yes |
 | `edit_users` | `admin` | No |

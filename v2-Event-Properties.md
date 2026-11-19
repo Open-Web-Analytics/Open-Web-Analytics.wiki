@@ -96,7 +96,7 @@ The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#b
 
 | Property | Wire key | Stored in | Events | Type | Required | Description |
 |---|---|---|---|---|---|---|
-| `HTTP_REFERER` | `p_r` | column `referer_url` | every event | url | no | The URL of the page that referred the visitor to this page, on every event of the page, without the parameters named in the query_string_filters setting. Absent when the browser sent none. |
+| `HTTP_REFERER` | `p_r` | column `referer_url` | every event | url | no | The URL of the page that referred the visitor to this page, its path decoded, on every event of the page, without the parameters named in the query_string_filters setting. Absent when the browser sent none. |
 | `anchor_x` | `el_ax` | column `anchor_x` | `click` | integer | no | Where across the clicked element the click landed, in thousandths of its width. |
 | `anchor_y` | `el_ay` | column `anchor_y` | `click` | integer | no | Where down the clicked element the click landed, in thousandths of its height. |
 | `beacon_version` | `_v` | column `beacon_version` | every event | integer | no | The format version of the beacon the tracker sent. Absent from trackers older than versioning. |
@@ -129,7 +129,7 @@ The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#b
 | `first_field_name` | `fm_ffnm` | `params.first_field_name` | `form_start` | string | no | The name of the first field the visitor changed. Absent when the form was submitted without a change. |
 | `first_field_position` | `fm_ffp` | `params.first_field_position` | `form_start` | integer | no | The position of the first field the visitor changed among the form's fillable fields, counting from 1. |
 | `first_field_type` | `fm_fft` | `params.first_field_type` | `form_start` | string | no | The type of the first field the visitor changed, such as text, email, checkbox, select-one or textarea. |
-| `form_destination` | `fm_dst` | `params.form_destination` | `form_start`, `form_submit` | url | no | The absolute URL the form submits to; the page itself when the form has no action. |
+| `form_destination` | `fm_dst` | `params.form_destination` | `form_start`, `form_submit` | url | no | The absolute URL the form submits to, its path decoded; the page itself when the form has no action. |
 | `form_id` | `fm_id` | `params.form_id` | `form_start`, `form_submit` | string | no | The id of the form. Absent when it has none. |
 | `form_length` | `fm_len` | `params.form_length` | `form_start`, `form_submit` | integer | no | How many fields in the form a visitor can fill in, not counting buttons and hidden inputs. |
 | `form_name` | `fm_nm` | `params.form_name` | `form_start`, `form_submit` | string | no | The name of the form. Absent when it has none. |
@@ -140,7 +140,7 @@ The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#b
 | `is_outbound` | `el_lo` | column `is_outbound` | `click` | boolean | no | Whether the clicked link leads off the site, decided by the tracker. |
 | `num_prior_sessions` | `v_nps` (older trackers: `nps`) | column `prior_sessions` | every event | integer | yes | How many sessions the visitor had before this one; 0 on a first visit. |
 | `page_height` | `p_h` | column `page_height` | `click` | integer | no | The height of the browser window when the click happened, in pixels. |
-| `page_location` | `p_l` (older trackers: `page_url`) | column `page_location` | every event | url | no | The full URL of the page, query string included, as the tracker sent it, without the parameters named in the query_string_filters setting. |
+| `page_location` | `p_l` (older trackers: `page_url`) | column `page_location` | every event | url | no | The full URL of the page, its path decoded and its query string as the tracker sent it, without the parameters named in the query_string_filters setting. |
 | `page_title` | `p_t` | column `page_title` | every event | string | yes | The page's title. |
 | `page_width` | `p_w` | column `page_width` | `click` | integer | no | The width of the browser window when the click happened, in pixels. |
 | `psts` | `s_pts` | column `prior_session_start_ts` | every event | integer | no | When the visitor's previous session started, as a Unix timestamp in seconds from the visitor's clock. Absent on a visitor's first session. |
@@ -150,7 +150,7 @@ The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#b
 | `session_id` | `s_id` | column `session_id` | every event | string | no | The id of the session, created by the tracker. |
 | `site_id` | `site` | column `site_id` | every event | string | no | The id of the tracked site the event belongs to. An event for a site the install does not have is refused. |
 | `sts` | `s_sts` | column `session_start_ts` | every event | integer | no | When the current session started, as a Unix timestamp in seconds from the visitor's clock. |
-| `target_url` | `el_lu` | column `target_url` | `click`, `file_download` | url | no | The URL of the link that was clicked, without port, user name, password or fragment. |
+| `target_url` | `el_lu` | column `target_url` | `click`, `file_download` | url | no | The URL of the link that was clicked, its path decoded, without port, user name, password or fragment. |
 | `user_id` | `u_id` | column `user_id` | every event | string | no | The site's own id for a logged-in visitor. Not stored when the install's log_visitor_pii setting is off. |
 | `visitor_id` | `v_id` | column `visitor_id` | every event | string | no | The id of the visitor, created by the tracker and kept in its visitor cookie. |
 
@@ -179,8 +179,8 @@ The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#b
 | `is_goal_event` | `event_type` | column `is_goal_event` | every event | boolean | no | Whether the event is a goal event. Set by OWA at ingest. |
 | `os` | `HTTP_USER_AGENT` | column `os` | every event | string | yes | The operating system's name, from the user agent. |
 | `os_version` | `HTTP_USER_AGENT` | column `os_version` | every event | string | no | The operating system's version, from the user agent. |
-| `page_path` | `page_location` | column `page_path` | every event | string | no | The path of the page's URL, with a directory index page name, such as index.html, and a trailing slash removed. |
-| `page_query` | `page_location` | column `page_query` | every event | string | no | The query string of the page's URL, without OWA's own parameters or campaign parameters. |
+| `page_path` | `page_location` | column `page_path` | every event | string | no | The path of the page's URL, decoded, with a directory index page name, such as index.html, and a trailing slash removed. |
+| `page_query` | `page_location` | column `page_query` | every event | string | no | The query string of the page's URL as the tracker sent it, without OWA's own parameters or campaign parameters. |
 | `prior_touch_ad` | `visitor_id` | column `prior_touch_ad` | `page_view`, `session_start`, `first_visit` | string | no | The ad of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
 | `prior_touch_campaign` | `visitor_id` | column `prior_touch_campaign` | `page_view`, `session_start`, `first_visit` | string | no | The campaign of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
 | `prior_touch_medium` | `visitor_id` | column `prior_touch_medium` | `page_view`, `session_start`, `first_visit` | string | no | The medium of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
@@ -188,7 +188,7 @@ The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#b
 | `prior_touch_source` | `visitor_id` | column `prior_touch_source` | `page_view`, `session_start`, `first_visit` | string | no | The source of the returning visitor's most recent non-direct visit before this session, from the visitor store. Absent when there was none. |
 | `prior_touch_ts` | `visitor_id` | column `prior_touch_ts` | `page_view`, `session_start`, `first_visit` | integer | no | When the returning visitor's most recent non-direct visit before this session happened, as a Unix timestamp in microseconds, from the visitor store. Absent when there was none. |
 | `referer_host` | `HTTP_REFERER` | column `referer_host` | every event | string | no | The host name of the referring page, empty when it is one of the site's own. |
-| `referer_query` | `HTTP_REFERER` | column `referer_query` | every event | string | no | The query string of the referring page's URL, without the parameters named in the query_string_filters setting. |
+| `referer_query` | `HTTP_REFERER` | column `referer_query` | every event | string | no | The query string of the referring page's URL as the tracker sent it, without the parameters named in the query_string_filters setting. |
 | `revenue` | `ct_value`, `ct_total`, `ct_tax`, `ct_shipping`, `ct_line_items`, `ct_order_id` | column `revenue` | `purchase`, `refund` | integer | no | The order's revenue excluding tax and shipping, in the currency's minor units; on a refund, the amount refunded. Calculated by OWA from the order values. |
 | `spam_rules` | `HTTP_USER_AGENT`, `page_location`, `site_id` | column `spam_rules` | every event | string | no | The spam rules the beacon met, each with its points, highest first, as NAME=points. Empty when it met none. Set by OWA at ingest. |
 | `spam_score` | `HTTP_USER_AGENT`, `page_location`, `site_id` | column `spam_score` | every event | string | no | The beacon's spam score: the sum of the points of the spam rules it met, 0.0 when it met none. Set by OWA at ingest. A beacon whose score reaches the spam threshold is not stored. |

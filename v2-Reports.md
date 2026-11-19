@@ -267,7 +267,6 @@ What a user may do follows from their role. These are the defaults; an install c
 | `install_schema` | `admin`, `analyst`, `viewer`, `everyone` | No |
 | `view_site_list` | `admin`, `analyst`, `viewer` | No |
 | `view_reports` | `admin`, `analyst`, `viewer` | Yes |
-| `view_reports_ecommerce` | `admin`, `analyst` | Yes |
 | `edit_settings` | `admin` | No |
 | `edit_sites` | `admin` | Yes |
 | `edit_users` | `admin` | No |
@@ -345,8 +344,6 @@ The reports below are listed in the order the navigation shows them. Most are de
 | Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
 
 ### Ecommerce
-
-Requires the `view_reports_ecommerce` capability.
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|

@@ -86,14 +86,14 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 | `prior_session_start_ts` | When the visitor's previous session started, as a Unix timestamp in seconds from the visitor's clock. Absent on a visitor's first session. | `BIGINT` | `NULL` | `psts` (client) | yes |
 | `event_seq` | The event's position within its session, counted by the tracker. Absent from older trackers. | `INT` | `NULL` | `event_seq` (client) | yes |
 | `beacon_version` | The format version of the beacon the tracker sent. Absent from trackers older than versioning. | `INT` | `NULL` | `beacon_version` (client) | yes |
-| `page_location` | The full URL of the page, query string included, as the tracker sent it, without the parameters named in the query_string_filters setting. | `VARCHAR(1024)` | `NULL` | `page_location` (client) | yes |
-| `page_path` | The path of the page's URL, with a directory index page name, such as index.html, and a trailing slash removed. | `VARCHAR(1024)` | `NULL` | `page_path` (event) | yes |
-| `page_query` | The query string of the page's URL, without OWA's own parameters or campaign parameters. | `VARCHAR(1024)` | `NULL` | `page_query` (event) | yes |
+| `page_location` | The full URL of the page, its path decoded and its query string as the tracker sent it, without the parameters named in the query_string_filters setting. | `VARCHAR(1024)` | `NULL` | `page_location` (client) | yes |
+| `page_path` | The path of the page's URL, decoded, with a directory index page name, such as index.html, and a trailing slash removed. | `VARCHAR(1024)` | `NULL` | `page_path` (event) | yes |
+| `page_query` | The query string of the page's URL as the tracker sent it, without OWA's own parameters or campaign parameters. | `VARCHAR(1024)` | `NULL` | `page_query` (event) | yes |
 | `page_title` | The page's title. | `VARCHAR(512)` | `NULL` | `page_title` (client) | yes |
 | `content_group` | The content group the site assigned to the page. Absent when the page has none. | `VARCHAR(255)` | `NULL` | `content_group` (client) | yes |
-| `referer_url` | The URL of the page that referred the visitor to this page, on every event of the page, without the parameters named in the query_string_filters setting. Absent when the browser sent none. | `VARCHAR(1024)` | `NULL` | `HTTP_REFERER` (client) | yes |
+| `referer_url` | The URL of the page that referred the visitor to this page, its path decoded, on every event of the page, without the parameters named in the query_string_filters setting. Absent when the browser sent none. | `VARCHAR(1024)` | `NULL` | `HTTP_REFERER` (client) | yes |
 | `referer_host` | The host name of the referring page, empty when it is one of the site's own. | `VARCHAR(255)` | `NULL` | `referer_host` (event) | yes |
-| `referer_query` | The query string of the referring page's URL, without the parameters named in the query_string_filters setting. | `VARCHAR(1024)` | `NULL` | `referer_query` (event) | yes |
+| `referer_query` | The query string of the referring page's URL as the tracker sent it, without the parameters named in the query_string_filters setting. | `VARCHAR(1024)` | `NULL` | `referer_query` (event) | yes |
 | `tagged_source` | The campaign source the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no source tag. | `VARCHAR(255)` | `NULL` | `tagged_source` (event) | yes |
 | `tagged_medium` | The campaign medium the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no medium tag. | `VARCHAR(64)` | `NULL` | `tagged_medium` (event) | yes |
 | `tagged_campaign` | The campaign name the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no campaign tag. | `VARCHAR(255)` | `NULL` | `tagged_campaign` (event) | yes |
@@ -122,7 +122,7 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 | `element_anchor` | The element the click landed on, as a hash of its path from the nearest ancestor with an id. The heatmap finds the element by it. | `BIGINT` | `NULL` | `element_anchor` (client) | yes |
 | `anchor_x` | Where across the clicked element the click landed, in thousandths of its width. | `SMALLINT` | `NULL` | `anchor_x` (client) | yes |
 | `anchor_y` | Where down the clicked element the click landed, in thousandths of its height. | `SMALLINT` | `NULL` | `anchor_y` (client) | yes |
-| `target_url` | The URL of the link that was clicked, without port, user name, password or fragment. | `VARCHAR(1024)` | `NULL` | `target_url` (client) | yes |
+| `target_url` | The URL of the link that was clicked, its path decoded, without port, user name, password or fragment. | `VARCHAR(1024)` | `NULL` | `target_url` (client) | yes |
 | `target_host` | The host name of the clicked link's URL. | `VARCHAR(255)` | `NULL` | `target_host` (event) | yes |
 | `is_outbound` | Whether the clicked link leads off the site, decided by the tracker. | `TINYINT(1)` | `0` | `is_outbound` (client) | yes |
 | `element_tag` | The HTML tag of the clicked element, such as a or button. | `VARCHAR(64)` | `NULL` | `dom_element_tag` (client) | yes |

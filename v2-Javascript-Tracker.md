@@ -129,13 +129,13 @@ Open a purchase, to which addTransactionLineItem() adds items and which trackTra
 
 - `order_id` (string)
 - `order_source` (string) — e.g. the store's name
-- `total` (number)
+- `total` (number) — the order total, tax and shipping included
 - `tax` (number)
 - `shipping` (number)
 - `gateway` (string) — the payment method
 
 ```js
-owa_cmds.push(['addTransaction', 'T-1001', 'Web store', 59.98, 4.90, 5.99, 'card']);
+owa_cmds.push(['addTransaction', 'T-1001', 'Web store', 49.17, 3.20, 5.99, 'card']);
 owa_cmds.push(['addTransactionLineItem', 'T-1001', 'SKU-1', 'Blue mug', 'Kitchen', 19.99, 2]);
 owa_cmds.push(['trackTransaction']);
 ```
@@ -488,7 +488,7 @@ Record a purchase in one call.
 ```js
 owa_cmds.push( [ 'trackPurchase', {
     transaction_id: 'T-1001',
-    value:    59.98,         // the items: tax and shipping NOT included
+    value:    39.98,         // the items: tax and shipping NOT included
     currency: 'USD',
     tax:      4.90,
     shipping: 5.99,
