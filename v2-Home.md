@@ -40,7 +40,7 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 
 - [[Tracking Tag|v2-Tracking-Tag]]: Profile bundles, and what happens to 1.x tags
 - [[Javascript Tracker|v2-Javascript-Tracker]]: every command and option
-- [[Ways to Send Events|v2-Invocation]]: the tag, direct HTTP to `log.php`, and the PHP SDK
+- [[Ways to Send Events|v2-Invocation]]: the tracking tag and the PHP SDK
 - [[Event Properties|v2-Event-Properties]]: event types, what each property is and where it is stored
 - [[Action Tracking|v2-Action-Tracking]]: actions as custom events
 - [[Campaign Tracking|v2-Campaign-Tracking]]: tagging links with campaign parameters

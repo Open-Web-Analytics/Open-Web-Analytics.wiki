@@ -6,7 +6,7 @@ This page follows one tracking request from the browser to the rows it becomes i
 
 | Stage | Where | What happens |
 |---|---|---|
-| 1. Send | The tracker, the PHP SDK, or any HTTP client | A request to `log.php` carrying one event |
+| 1. Send | The tracker or the PHP SDK | A request to `log.php` carrying one event |
 | 2. Answer | `log.php` | The response is sent and closed before OWA loads |
 | 3. Request | `log.php` | The request's parameters become an event. Only parameters a request may set are kept |
 | 4. Edge | `CoreAPI::logEvent()` | The event is named, stamped with what the server saw, and checked. It is ingested now or queued |

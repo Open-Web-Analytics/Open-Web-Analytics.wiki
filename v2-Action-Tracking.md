@@ -23,7 +23,7 @@ owa_cmds.push( [ 'trackCustomEvent', 'recipe_print', {
 
 Keep one spelling per action: `event_type` compares without regard to case, so `recipe_print` and `Recipe_Print` are counted as one event. The event is stored in `owa_event_raw` with its name in `event_type`, and its properties in `params`, without their prefixes.
 
-To send an action from a server, see [[Invocation|v2-Invocation]].
+From PHP, the OWA PHP SDK sends an action with `trackAction()`. See [[Ways to Send Events|v2-Invocation#the-owa-php-sdk]].
 
 ## trackAction
 

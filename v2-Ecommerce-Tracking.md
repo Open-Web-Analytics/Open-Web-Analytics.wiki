@@ -112,28 +112,6 @@ A purchase whose transaction id the Profile already has is not stored again, so 
 
 Every property, with its wire key, is on [[Event Properties|v2-Event-Properties]].
 
-## Purchases sent from your server
-
-A purchase or refund can be sent to `log.php` from your server, for example from a payment provider's webhook. See [[Invocation|v2-Invocation#sending-events-to-logphp]] for the request format. A server-side purchase or refund must carry:
-
-| Key | Value |
-|---|---|
-| `e_t` | `purchase` or `refund` |
-| `site` | The Profile ID |
-| `v_id`, `s_id` | The visitor id and session id of the visit the order belongs to. An event without both is dropped |
-| `o_id` | The transaction id |
-| `o_val`, `o_tax`, `o_shp`, `o_cur` | Value, tax, shipping and currency, in major units |
-| `o_items` | The line items as JSON text, such as `[{"item_id":"SKU-1","price":19.99,"quantity":2}]`, or as bracketed keys: `o_items[0][item_id]=SKU-1&o_items[0][price]=19.99` |
-
-```
-https://analytics.example.com/log.php?e_t=purchase&site=REPLACE_WITH_YOUR_SITE_ID&v_id=5193824766512093847&s_id=7340012938475610234&o_id=T-1001&o_val=59.98&o_tax=4.90&o_shp=5.99&o_cur=USD&o_items=%5B%7B%22item_id%22%3A%22SKU-1%22%2C%22price%22%3A19.99%2C%22quantity%22%3A2%7D%5D
-```
-
-- **The ids.** Read them from the visitor's cookies while the visitor is on your site: `vid` in the `owa_v` cookie and `sid` in the `owa_s_<site id>` cookie, both JSON. Store them with the order.
-- **The time.** OWA stamps the event with the time it arrives. A purchase sent the next day is counted on the next day.
-- **No session lookup.** 1.x's `original_session_id` is not read. The purchase is stored with the session id it carries, and copies nothing from that session.
-- **Spam detection.** Under **Strict**, a server request that forwards a current browser's user agent without the browser's `Sec-Fetch-*` headers scores 5.0, and the default threshold blocks it. See [[Invocation|v2-Invocation#spam-detection]].
-
 ## Goals on purchases
 
 A goal event definition triggered by `purchase` with no value of its own takes each purchase's revenue as its value. See [[Goals|v2-Goals#value]].
@@ -153,5 +131,5 @@ The **Ecommerce**, **Revenue**, **Transactions**, **Average Order Value** and **
 | — | `trackRefund`, and the **Refunds**, **Refund Amount** and **Net Revenue** metrics |
 | A reloaded receipt page could record the order twice | One purchase per transaction id per Profile |
 | Billing city, state and country | Discarded |
-| `owa_original_session_id` for a delayed transaction | Not read. Send the visit's visitor id and session id |
+| `owa_original_session_id` for a delayed transaction | Not read |
 | **Products**, **Product SKUs**, **Product Categories**, **Visits To Purchase** and **Days To Purchase** reports | No 2.0 equivalent |
