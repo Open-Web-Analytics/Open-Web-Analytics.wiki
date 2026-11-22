@@ -84,6 +84,7 @@ See [[Event Properties|v2-Event-Properties#goal-events]] and [[Upgrading from 1.
 | E-commerce reports | `view_reports_ecommerce` | `view_reports`, as any report |
 | Credentials for the REST API | One API key per user, signed with `OWA_AUTH_KEY` | **Application passwords**: any number per user, each named and revocable, sent in the `Authorization` header. The 1.x key is refused |
 | Upgrading | Schema updates from the browser or `cmd=update` | From 1.14 only, with a one-time migration of 1.x history run from the command line |
+| New releases | Downloaded and installed by hand | Patch and minor releases install themselves from the scheduler, in a window you set. See [[Automatic Updates\|v2-Automatic-Updates]] |
 
 See [[Technical Requirements|v2-Technical-Requirements]], [[Settings|v2-Settings]], [[Command Line Interface|v2-Command-Line-Interface]] and [[Application Passwords|v2-Application-Passwords]].
 

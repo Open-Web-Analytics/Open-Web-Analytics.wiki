@@ -73,6 +73,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | Setting | Constant | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|---|
 | `additionalCss` | `OWA_ADDITIONAL_CSS` | — | — | — | config only | Stylesheets added to every report page after OWA's own, as paths under public/ such as base/css/my-theme.css. None by default. |
+| `admin_notice_email` | `OWA_ADMIN_NOTICE_EMAIL` | (empty) | text; Admin Notice E-mail Address is an e-mail address, or several separated by commas. | install | database | **Admin Notice E-mail Address** — Where notices for OWA's administrators are e-mailed, such as an update that installed or failed. Separate several with commas. Empty sends them to every admin user's address. |
 | `announce_visitors` | — | `false` | boolean | install, profile | database | **Announce New Visitors Via E-mail** — Announces each new visitor to your web site via e-mail. If you have a lot of visitors then you probably want to keep this feature turned off. |
 | `anonymize_ips` | — | `false` | boolean | install, profile | database | **Anonymize IP Addresses** — Anonymizes the IP addresses of visitors by removing the last octet from their IP address. |
 | `app_passwords_enabled` | — | `true` | boolean | install | database | **Allow Application Passwords** — Whether REST API requests can authenticate with an application password, which each user makes under My Preferences. Off refuses every one; the passwords are kept and work again when it is turned back on. |
@@ -81,6 +82,14 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `assets_url` | `OWA_ASSETS_URL` | (empty) | — | — | config only | Where the built static files under public/ are served from, set by OWA_ASSETS_URL: the report screens' scripts, styles, fonts and images, the tracker and its chunks, and the Profiles' tracking bundles. Empty is the public URL followed by public/. |
 | `async_log_dir` | `OWA_ASYNC_LOG_DIR` | (empty) | — | — | config only | The directory the file event queue writes its batch files to. Empty uses owa-data/logs/. |
 | `attribution_lookback_days` | — | `90` | integer; 0–365 | install, property | database | **Attribution lookback (days)** — How far back a session that arrives directly takes the visitor’s last campaign, search or referral visit as its attributed source. A change reaches past reports when their days are rebuilt (cube-rebuild). |
+| `auto_update` | `OWA_AUTO_UPDATE` | `true` | boolean | install | database | **Install Updates Automatically** — Whether OWA downloads and installs its own patch and minor releases. Never on a version control checkout, and never a major release. |
+| `auto_update_days` | `OWA_AUTO_UPDATE_DAYS` | (empty) | text; Update Days is a list of days such as sat,sun: mon, tue, wed, thu, fri, sat or sun, separated by commas. | install | database | **Update Days** — The days an update may start on, such as sat,sun. Empty: any day. |
+| `auto_update_email_success` | `OWA_AUTO_UPDATE_EMAIL_SUCCESS` | `true` | boolean | install | database | **E-mail When An Update Installs** — Whether the admins are e-mailed when an update installs. A failed update is always e-mailed. |
+| `auto_update_level` | `OWA_AUTO_UPDATE_LEVEL` | `minor` | select; one of `Patch and minor releases`, `Patch releases only` | install | database | **Releases To Install** — Patch releases fix bugs and security problems; minor releases also add features. |
+| `auto_update_patch_immediately` | `OWA_AUTO_UPDATE_PATCH_IMMEDIATELY` | `true` | boolean | install | database | **Install Patches At Once** — Whether a patch release installs as soon as it is downloaded, rather than in the update window. |
+| `auto_update_releases_url` | `OWA_AUTO_UPDATE_RELEASES_URL` | `https://api.github.com/repos/Open-Web-Analytics/Open-Web-Analytics/releases?per_page=100` | — | — | config only | The GitHub releases listing automatic updates choose from. Config-only: a web admin cannot point the download elsewhere. |
+| `auto_update_window` | `OWA_AUTO_UPDATE_WINDOW` | `02:00-06:00` | text; Update Window is two times, HH:MM-HH:MM, such as 02:00-06:00. | install | database | **Update Window** — The time an update may start in, such as 02:00-06:00, in this installation's timezone. Empty: any time. |
+| `backup_dir` | `OWA_BACKUP_DIR` | (empty) | — | — | config only | The directory cmd=backup writes to when it is given no dir=. It must be outside the web root. Empty: cmd=backup needs dir=. |
 | `campaignKeys` | — | `[]` | map | install, property, profile | database | **Campaign Parameter Names** — Renames the URL parameters campaign tags are read from, as role=parameter pairs separated by commas, such as source=src, medium=channel. The roles are source, medium, campaign, search_terms and ad; a role not named keeps its ns-prefixed name, such as owa_source. |
 | `campaignUtmParams` | — | `true` | boolean | install, property | database | **Read utm_ Campaign Parameters** — Reads utm_source, utm_medium, utm_campaign, utm_term and utm_content from a landing URL as well as OWA’s own owa_ parameters. When a URL carries both, the owa_ value is used. Applies to visits recorded after the change. |
 | `capabilities` | `OWA_ROLE_CAPABILITIES` | `{"admin":["install_schema","view_site_list","view_reports","edit_settings","edit_sites","edit_users","edit_modules","edit_reports","edit_own_email"],"analyst":["install_schema","view_site_list","view_reports"],"viewer":["install_schema","view_site_list","view_reports"],"everyone":["install_schema"]}` | — | — | config only | Which capabilities each user role has, as role => list of capabilities. OWA_ROLE_CAPABILITIES adds capabilities to these roles. |
@@ -116,6 +125,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `mailer-from` | `OWA_MAILER_FROM` | (empty) | — | — | config only | The address OWA's e-mail is sent from. Empty uses owa@ and the host of public_url, or the web server's host name when public_url is not set. |
 | `mailer-fromName` | `OWA_MAILER_FROM_NAME` | `OWA Server` | — | — | config only | The sender name on OWA's e-mail. Default OWA Server. |
 | `mailer-host` | `OWA_MAILER_HOST` | (empty) | — | — | config only | The SMTP server host, used when mailer-use-smtp is on. |
+| `mailer-options` | `OWA_MAILER_OPTIONS` | `[]` | — | — | config only | Options for the SMTP connection's stream context, as an array (PHPMailer's SMTPOptions), such as [ 'ssl' => [ 'cafile' => '/path/to/ca.pem' ] ]. Used when mailer-use-smtp is on. None by default. |
 | `mailer-password` | `OWA_MAILER_PASSWORD` | (empty) | — | — | config only | The password for the SMTP server, used with mailer-username. |
 | `mailer-port` | `OWA_MAILER_PORT` | (empty) | — | — | config only | The SMTP server port. Empty uses the mail library's default. |
 | `mailer-smtpAuth` | `OWA_MAILER_SMTP_AUTH` | `false` | — | — | config only | Whether OWA authenticates to the SMTP server. Off by default. |
@@ -125,7 +135,6 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `nonce_expiration_period` | `OWA_NONCE_EXPIRATION_PERIOD` | `7200` | — | — | config only | The length, in seconds, of the time window a form nonce is issued for. Default 7200 (2 hours). |
 | `notice_email` | — | (empty) | text; Notice E-mail Address is an e-mail address, or several separated by commas. | install, profile | database | **Notice E-mail Address** — The e-mail address new visit announcements are sent to. Separate several with commas. |
 | `ns` | `OWA_NS` | `owa_` | — | — | config only | The prefix on OWA's cookie names and on the URL parameters it reads from tracked pages, such as owa_source and owa_state. Default owa_. Changing it orphans every existing cookie and campaign link. |
-| `owa_news_url` | `OWA_NEWS_URL` | `https://api.github.com/repositories/3891123/releases?page=1&per_page=5` | — | — | config only | The URL fetch-notifications reads OWA release notifications from. |
 | `owa_user_agent` | `OWA_USER_AGENT` | `Open Web Analytics Bot master` | — | — | config only | The User-Agent header OWA sends on its own outbound HTTP requests. |
 | `partition_detail_months` | `OWA_PARTITION_DETAIL_MONTHS` | `36` | — | — | config only | How many recent months of a partitioned table keep their fine-grained partitions before partition-rotate may merge older ones. Default 36. |
 | `partition_max_partitions` | `OWA_PARTITION_MAX_PARTITIONS` | `0` | — | — | config only | The most partitions partition-rotate lets one table hold. 0 uses the built-in ceiling of 400. |
@@ -159,6 +168,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `tracker_url_fragments` | — | `false` | boolean | install, property, profile | database | **Keep URL Fragments** — Keeps the part of a URL after # in page locations, for sites whose pages are told apart by it. |
 | `tracker_visitor_cookie_days` | — | `364` | integer; 0–400 | install, property | database | **Visitor Cookie Lifetime (days)** — How long the visitor cookie lasts after a visitor’s last visit. **0 ends it when the browser closes**: every browser session is then a new visitor, so returning visitors and attribution across visits are mostly lost. At most 400, the longest a browser keeps a cookie. |
 | `tracking_url` | `OWA_TRACKING_URL` | (empty) | — | — | config only | Where log.php is reached, ending in a slash, set by OWA_TRACKING_URL: the tracking tags and bundles send beacons there. Empty is the public URL. |
+| `trusted_proxies` | `OWA_TRUSTED_PROXIES` | `[]` | — | — | config only | Proxies in front of OWA with public addresses, as a list of IP addresses and CIDR ranges. The client address is the first one, from the right of X-Forwarded-For and the connecting address, that is neither private nor listed here. A server that sends events with the PHP SDK forwards the visitor's address, so it must be listed. Empty by default. |
 | `ua-regexes` | `OWA_UA_REGEXES` | (empty) | — | — | config only | The path of a user-agent regexes.php file to parse user agents with. Empty uses the one in ua_regexes_dir if present, otherwise the bundled one. |
 | `ua_regexes_dir` | `OWA_UA_REGEXES_DIR` | — | — | — | config only | The directory update-ua-regexes writes refreshed user-agent patterns to, and OWA reads them from. Empty uses owa-data/ua-parser/. |
 | `user_id_illegal_chars` | `OWA_USER_ID_ILLEGAL_CHARS` | `[" ",";","'","\"","\|",")","("]` | — | — | config only | Characters a user name may not contain. |
@@ -183,9 +193,9 @@ Saving with the switch off removes any value stored at this level. A field with 
 
 ### `sqs`
 
-| Setting | Type | Scopes | Stored in | Description |
-|---|---|---|---|---|
-| `region` | text; An AWS region looks like us-east-1. | install | database | **AWS Region** — The region the tracker-ingest queues live in, such as us-east-1. |
+| Setting | Constant | Type | Scopes | Stored in | Description |
+|---|---|---|---|---|---|
+| `region` | `OWA_SQS_REGION` | text; An AWS region looks like us-east-1. | install | database | **AWS Region** — The region the tracker-ingest queues live in, such as us-east-1. |
 
 Every module also stores `is_active` and `schema_version`, which the framework manages. Settings that hold OWA's own state, or values derived at boot, are not listed.
 

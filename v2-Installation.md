@@ -117,7 +117,7 @@ On success it prints the cron line to add. When the last step fails it prints "T
 
 **2.0 requires it.** Reports read a reporting cube that only a scheduled job builds, so without the cron entry OWA records events and shows no reports.
 
-Add this to the crontab of the user that owns the OWA files:
+Add this to the crontab of the user that owns the OWA files. [[Automatic updates|v2-Automatic-Updates]] run as this user, so it must be able to write them:
 
 ```
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run

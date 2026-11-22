@@ -7,6 +7,7 @@
 - [Upgrading from 1.x](Upgrading-from-1.x)
 - [Configuration](v2-Configuration)
 - [Updating](v2-Updating)
+- [Automatic Updates](v2-Automatic-Updates)
 - [Troubleshooting](v2-Troubleshooting)
 - [Support](v2-Support)
 

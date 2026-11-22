@@ -47,11 +47,11 @@ day of idle ticks is roughly 95 seconds of CPU.
 |---|---|---|---|
 | `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. Adding one rebuilds the table, which is too slow for the request that registered it. With nothing pending it is one quick read. |
 | `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. First forwards any beacons the AWS SQS queue refused and the file queue kept. A minute with nothing waiting costs a few file checks. |
-| `fetch-notifications` | `fetch-notifications` | daily, at a time each install derives for itself | Fetches OWA's release announcements for the notifications bell, once a day. |
 | `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. |
 | `prune-tracker-ingest-archive` | `prune-event-queue-archives scheduled=1` | daily, at a time each install derives for itself | Deletes the tracking intake's archived batch files older than raw_retention_months, the window event data is kept for. Deletes nothing when that is not set. |
 | `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, so reports are at most a few minutes behind. Skips the days that have not changed. |
 | `refresh-geoip-db` | `update-geoip-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. The check does not count against the MaxMind account's download limit. Does nothing until a MaxMind licence key is set. |
+| `release-check` | `release-check` | every 6 hours, at a time each install derives for itself | Checks for new OWA releases every six hours: release notifications for the bell, and the release automatic updates install, downloaded, verified and checked against this server. |
 | `replay-tracker-ingest` | `tracker-ingest-replay scheduled=1` | daily, at a time each install derives for itself | Gives each beacon in the tracker-ingest dead-letter queue one more try, once: one that failed during an outage longer than the retries gets ingested after all. One already replayed is kept for cmd=tracker-ingest-replay: in the file queue until it is replayed, in AWS SQS for the queue's fourteen-day retention, after which SQS deletes it. One older than raw_retention_months is deleted instead. |
 | `rotate-partitions` | `partition-rotate` | daily, at a time each install derives for itself | Keeps the event and reporting tables partitioned ahead of the calendar, and merges old periods so the tables stay within the server's open-file limit. Deletes nothing unless told to keep less history (raw_retention_months, and cube_retention_months per Property). |
 
@@ -70,8 +70,9 @@ derives its own minute (and, for daily jobs, its own hour) from a seed that is
 stable for that installation and includes the job's name, and keeps it:
 
 - **Daily** jobs run once a day at a derived hour and minute, not at midnight.
-  Several OWA installations often share one database server, and
-  `fetch-notifications` calls a public endpoint that is rate limited per IP.
+  Several OWA installations often share one database server.
+- **`release-check`** runs every six hours from a derived hour and minute. It
+  calls GitHub's API, which is rate limited per IP.
 - **Every-N-minute** jobs (the cube build every 5, custom-dimension columns every
   15) run at a derived offset, for example `3,8,13,…` rather than `0,5,10,…`.
 
@@ -123,7 +124,7 @@ define( 'OWA_SCHEDULED_JOBS', array(
 Turning a built-in job off is a schedule like any other:
 
 ```php
-'fetch-notifications' => array( 'schedule' => 'off' ),
+'refresh-geoip-db' => array( 'schedule' => 'off' ),
 ```
 
 The keys an entry can give, all optional on an existing job:
@@ -345,7 +346,7 @@ every job:
 
 | It reports | Meaning |
 |---|---|
-| Schema updates are pending | The dispatcher refuses every job until `cmd=update` is run. |
+| Schema updates are pending | The dispatcher refuses every job but `release-check` until `cmd=update` is run. |
 | This server does not run the scheduler | Its [[server role\|v2-Server-Roles]] is not `full` or `worker`. |
 
 For each job, it then works through the remaining causes in order and prints the
@@ -373,6 +374,9 @@ are listed separately as orphaned (see [Removing a job](#removing-a-job)).
 After deploying a release that changes the schema, the dispatcher runs **no**
 jobs, scheduled or queued, until `php cli.php cmd=update` has applied the
 updates. Cubes are not rebuilt in that time, so reports stop advancing.
+
+The one exception is `release-check`, so that a release fixing a failed update
+can still be staged and installed (see [[Automatic Updates|v2-Automatic-Updates]]).
 
 A release that changes only the tracker also asks for `cmd=update`, but does not
 stop jobs.

@@ -6,7 +6,7 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 
 | Path | Web server user | CLI user | Why |
 |---|---|---|---|
-| The OWA directory | read | read | The code. Neither account needs to write to it, except as below |
+| The OWA directory and its code | read | **write**, for [[automatic updates|v2-Automatic-Updates]] | See [OWA's code](#owas-code) |
 | `owa-config.php` | read | read | Database credentials and keys. The installer writes it with mode `0750` |
 | The directory holding `owa-config.php` | write, while installing | write, for `cmd=reset-secrets` | The installer creates the file. `reset-secrets` writes `owa-config.php.tmp` beside it and renames it over the original |
 | `cli.php` | **none** | read | See [cli.php](#cliphp) |
@@ -14,6 +14,7 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | `owa-data/logs/` and everything under it | write | write | The error log and the file queue |
 | `owa-data/ua-parser/` | read | write | `cmd=update-ua-regexes` writes the user-agent patterns |
 | `owa-data/maxmind/` or `OWA_MAXMIND_DATA_DIR` | read | write | `cmd=update-geoip-db` and the `refresh-geoip-db` job write the GeoLite2 database |
+| `owa-data/updates-<32 hex>/` and `owa-data/updating` | read | write | Automatic updates: the staged release, the install's state and its lock. Created by the CLI user, with the modes they need |
 | `public/tracker/`, or `tracker/` in `OWA_PUBLIC_PATH` | write | write | The Profiles' tracking bundles |
 | The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
 
@@ -31,6 +32,22 @@ On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa
 | `maxmind/<edition>.mmdb` | CLI | `cmd=update-geoip-db`, while the MaxMind GeoIP module is active |
 
 `cmd=instance-info` and the installer's environment check report the data directory and log directory as writable or not. `instance-info` also checks the error log.
+
+## OWA's code
+
+The cron user installs updates, so it must be able to write every file and directory of OWA's code. The web server user must not.
+
+| | |
+|---|---|
+| Owner | The cron user |
+| Directories | `0755` |
+| Files | `0644`, and `cli.php` `0700` |
+
+Group write is fine while the web server user is not in the files' group, for example where several trusted accounts upload the files by FTP. Where PHP runs as the account that owns the files (suexec, or a PHP-FPM pool per account), the web server user and the cron user are one account, and nothing more can be tightened.
+
+OWA never changes these modes. An automatic update keeps the mode of every file it replaces, and new files take the release package's.
+
+The **System health** screen warns when the web server user can write the OWA directory, `owa.php`, `Core/` or `modules/` and does not own it: whatever compromises PHP could then change OWA's code.
 
 ## When the two accounts differ
 
@@ -52,7 +69,7 @@ OWA creates the error log and the queue's `events.txt` with mode `0664`, and the
    Use your web server's group in place of `www-data`. The setgid bit makes new files take the directory's group.
 3. Run `php cli.php cmd=instance-info` as the CLI user.
 
-Running the cron entry as the web server user avoids this, at the cost of giving that account `cli.php`.
+Running the cron entry as the web server user avoids this, at the cost of giving that account `cli.php` and, for automatic updates, write access to OWA's code.
 
 ## cli.php
 

@@ -45,6 +45,7 @@ Every tracking request gets a **spam score**. One whose score reaches the thresh
 - **Organizations, Properties and Profiles**: any number of websites on one OWA server. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
 - **Users and roles**, with access granted per Property. See [[User Permissions|v2-User-Permissions]].
 - **REST API** for sites, users and reports, signed in with named, revocable [[application passwords|v2-Application-Passwords]]. See [[REST API|v2-REST-API]].
+- **Automatic updates**: patch and minor releases download, verify and install themselves, in a window you set. See [[Automatic Updates|v2-Automatic-Updates]].
 - **Command line interface** for installing, updating, building reports and maintenance. See [[Command Line Interface|v2-Command-Line-Interface]].
 - **Scheduled jobs** from one cron entry. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 - **Reporting cubes**: one reporting table per Property, built from the event table every five minutes. See [[Reporting Cubes|v2-Reporting-Cubes]].

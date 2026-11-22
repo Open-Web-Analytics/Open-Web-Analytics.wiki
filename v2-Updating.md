@@ -4,12 +4,25 @@ This page covers moving a 2.x installation to a newer 2.x release. To move a 1.x
 
 An update has two parts: replacing the code, then applying the updates the new code asks for.
 
+An installation from a release package installs its own patch and minor releases: see [[Automatic Updates|v2-Automatic-Updates]]. This page is for the rest: a major release, a Git checkout, an installation with automatic updates off, and the schema updates themselves.
+
 ## Before you start
 
 - Back up the database.
 - Have shell access. Updates can be applied from the browser, but some must run from the command line.
 
 ## Updating from a release package
+
+On an installation from a release package, two commands download, check and install a release, the same way automatic updates do, with automatic updates on or off:
+
+```bash
+php cli.php cmd=self-update-stage version=<version>
+php cli.php cmd=self-update-install version=<version>
+```
+
+They back up and replace OWA's files, keep your own, and run the schema updates and `cmd=publish-trackers`. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. They stay within the installed major version. For a major release, or to do it yourself, replace the files as below.
+
+### By hand
 
 Download `owa_<version>_packaged.tar` from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It holds `vendor/` and the built JavaScript and CSS, so there is no Composer or npm step. It unpacks into the current directory, with no wrapping folder.
 
@@ -22,7 +35,7 @@ These hold your installation's own files. The tar has none of them; its `owa-dat
 | `public/tracker/` | Each Profile's published tracking bundle |
 | Anything you added | A module of your own under `modules/`, a template override |
 
-### Unpack alongside, then swap
+#### Unpack alongside, then swap
 
 ```bash
 # 1. Keep the current install.
@@ -54,7 +67,7 @@ Check that ownership and permissions are what the web server and the cron user n
 
 With `OWA_QUEUE_TRACKING_EVENTS` on, beacons that arrive between step 3 and step 4 are queued in the old directory's `owa-data/logs/`. Copy `owa-data/` as close to the swap as you can, or set `OWA_DATA_DIR` to a directory outside OWA's.
 
-### Why not unpack over the top
+#### Why not unpack over the top
 
 Unpacking over the existing install keeps your files, since none of them are in the tar, but it does not remove the files the new release deleted. A module dropped from a release stays on disk, and the **Modules** screen goes on listing it. Swapping directories removes them.
 
@@ -121,10 +134,12 @@ An update that cannot run over the web stops with "Apply these updates from the 
 | Admin and report screens | Open the updater | Open the updater |
 | CLI commands | Refused: "Cannot perform action. OWA Updates required." | Run |
 | REST API | Refused | Answers |
-| Scheduled jobs | None run: "Schema updates are pending, so no job can run. Apply them with cmd=update." | Run |
-| Tracking (`log.php`) | Not stopped | Not stopped |
+| Scheduled jobs | None run but `release-check`: "Schema updates are pending, so no job can run. Apply them with cmd=update." | Run |
+| Tracking (`log.php`) | Queued, and ingested once the updates are applied | Not stopped |
 
-`cmd=update` itself, and the updater, run in every case.
+`cmd=update` itself, and the updater, run in every case. `release-check` runs so that the release fixing a failed update can be staged.
+
+While an automatic update is being installed, `cmd=update` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
 
 ## Publishing the tracking bundles
 

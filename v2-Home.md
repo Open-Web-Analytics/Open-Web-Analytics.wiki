@@ -16,6 +16,7 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 | Tracking tag | One generic `owa.tracker.js` for every site | A tracking bundle per Profile, carrying that Profile's settings |
 | What a report covers | One Observation Profile | A Property and every Profile in it. The Profile ID dimension breaks them out |
 | Upgrading | Schema updates on the next request or `cmd=update` | A one-time migration of 1.x history, run from the command line |
+| Updates | By hand | Patch and minor releases install themselves, from the scheduler |
 
 ## Getting started
 
@@ -26,6 +27,7 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 - [[Upgrading from 1.x|Upgrading-from-1.x]]: the migration, how long it takes and what it needs
 - [[Configuration|v2-Configuration]]: `owa-config.php`, its constants, and which value wins
 - [[Updating|v2-Updating]]: moving a 2.0 install to a newer release
+- [[Automatic Updates|v2-Automatic-Updates]]: how 2.0 installs its own patch and minor releases
 - [[Troubleshooting|v2-Troubleshooting]]: install problems, nothing recorded, empty reports
 - [[Support|v2-Support]]: where to ask, and reporting a security problem
 
