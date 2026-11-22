@@ -58,7 +58,7 @@ A switch can also be written `switch=1`.
 - [`core-update-ignore-window`](#core-update-ignore-window) — Makes the staged release install at the next scheduler run, within a minute, whatever its update window.
 - [`core-update-install`](#core-update-install) — Installs the staged release now, whether cmd=core-update-stage or the release check staged it, whatever the automatic update settings say: backs up and copies its files, then runs its schema updates and republishes the tracking bundles.
 - [`core-update-schema`](#core-update-schema) — Applies pending schema updates for every module, in order.
-- [`core-update-stage`](#core-update-stage) — Downloads one release in place of the staged one, checks it against its SHA-256, and checks it can be installed here, whatever the automatic update settings say.
+- [`core-update-stage`](#core-update-stage) — Downloads one release in place of the staged one, checks its SHA-256 and its signature, and checks it can be installed here, whatever the automatic update settings say.
 - [`core-update-status`](#core-update-status) — Shows what automatic updates will do: the settings in effect, the staged release, whether and when it installs, its checks, and an unfinished install.
 - [`core-update-unstage`](#core-update-unstage) — Deletes the staged release, so nothing installs until one is staged again: the next release check stages it again unless automatic updates are off.
 - [`cube-rebuild`](#cube-rebuild) — Rebuilds the reporting cubes from the raw event table, one partition at a time.
@@ -243,7 +243,7 @@ Runs on server roles: `full`, `worker`.
 
 ### core-update-stage
 
-Downloads one release in place of the staged one, checks it against its SHA-256, and checks it can be installed here, whatever the automatic update settings say. It is not scheduled: install it with cmd=core-update-install. The release check leaves it alone for 24 hours. For an older release, prints the rollback commands to run first.
+Downloads one release in place of the staged one, checks its SHA-256 and its signature, and checks it can be installed here, whatever the automatic update settings say. It is not scheduled: install it with cmd=core-update-install. The release check leaves it alone for 24 hours. For an older release, prints the rollback commands to run first.
 
 Requires the `edit_modules` capability.
 

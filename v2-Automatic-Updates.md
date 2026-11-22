@@ -53,7 +53,7 @@ A change takes effect at the next release check, within six hours, or at once wi
 
 The `core-update-check` job runs every six hours. It reads the GitHub releases listing once, stores any new release in the bell (see [[Notifications|v2-Notifications]]), then chooses the release to update to: the highest version that is newer than the installed one, in the same major version, not a draft or pre-release, a step **Releases To Install** allows, and shipping `owa_<version>_packaged.tar`.
 
-It downloads that tarball, checks it against the SHA-256 GitHub gives for it, unpacks it, and checks it can be installed here (the table above). The release is then **staged**, and the admins are told when it will install. A release with an update that must be installed by hand is staged but never installs itself: see [Installing by hand](#installing-by-hand).
+It downloads that tarball, checks it against the SHA-256 GitHub gives for it, checks its signature (see [Release signatures](#release-signatures)), unpacks it, and checks it can be installed here (the table above). The release is then **staged**, and the admins are told when it will install. A release with an update that must be installed by hand is staged but never installs itself: see [Installing by hand](#installing-by-hand).
 
 A download that fails leaves things as they were, and the next check tries again. The first failure is a notice in the bell; a week of failures is e-mailed. When GitHub cannot be reached, nothing else changes.
 
@@ -95,6 +95,19 @@ A file that is replaced keeps its mode; a file that is new takes the tarball's. 
 
 **The database is not backed up.** Back it up yourself, or with `php cli.php cmd=backup` (see [[Command Line Interface|v2-Command-Line-Interface#backup]]).
 
+## Release signatures
+
+Every release is signed. The Release Packager signs each tarball with an Ed25519 key that only an approved packaging run can use, and publishes the signature beside it as `owa_<version>_packaged.tar.sig`. The release check verifies it against the public keys built into the installed release. A release that is not signed, or not signed by one of those keys, is never staged.
+
+| | |
+|---|---|
+| What is signed | A statement naming the version, the tarball and its SHA-256, so one release's signature cannot be offered for another |
+| The keys | Two, in `Classes\AutoUpdate\Signature::TRUSTED`: the one releases are signed with and a spare kept offline. A key is retired by a release that no longer lists it |
+| Needs | PHP's `sodium` extension in the CLI, which PHP bundles |
+| When | At the download, before anything is unpacked. `core-update-stage` checks it the same way |
+
+The SHA-256 says the download is the file the listing names. The signature says OWA's maintainers released it, so the check does not depend on where the listing or the tarball came from.
+
 ## While an install runs
 
 It usually takes a minute or two.
@@ -122,6 +135,7 @@ The release check changes nothing on the OWA directory, so nothing here needs un
 |---|---|---|
 | GitHub cannot be reached, or rate-limits the request | Nothing changes. The next check, six hours later, tries again | Nothing, unless it lasts. `php cli.php cmd=core-update-check` shows the error |
 | The download fails, or its SHA-256 does not match GitHub's | Nothing is staged. A notice the first time; an e-mail once it has failed for a week. Tried again every six hours | Check the server can reach GitHub over HTTPS, and that the data directory has room |
+| The release is not signed, or not by a key the installation trusts, or the CLI's PHP has no `sodium` extension | Nothing is staged. The same notices as a failed download, naming the reason | A release without a valid signature is not one to install. If it is OWA's, report it. For `sodium`, install or enable PHP's sodium extension for the CLI |
 | The release's asset was replaced on GitHub | The staged copy is deleted and the new one downloaded | Nothing |
 | A requirement is not met: PHP, an extension, the database server, a constant, the `posix` extension in the CLI | Staged, but does not install itself. A notice and an e-mail naming each problem. Checked again every six hours, and installed once they are fixed | Fix what it names |
 | The cron user cannot write a directory the release writes in, or a disk is short of room (the OWA directory's needs the release's size, the data directory's as much again for the backup) | The same, naming one directory or the disk | Fix the ownership or modes (see [File modes](#file-modes)), or free space |
