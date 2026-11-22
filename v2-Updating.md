@@ -113,7 +113,7 @@ It applies every pending update in order, then republishes every tracking bundle
 
 | Command | Does |
 |---|---|
-| `cmd=update listpending` | Lists the modules with pending updates, and applies nothing |
+| `cmd=update --listpending` | Lists the modules with pending updates, and applies nothing |
 | `cmd=update apply=<module>.<sequence>` | Applies one update, such as `apply=base.86` |
 | `cmd=update rollback=<module>.<sequence>` | Rolls one update back |
 

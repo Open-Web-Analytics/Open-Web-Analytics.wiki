@@ -162,7 +162,7 @@ A rollback runs `down()` and sets the version to one below. It is refused unless
 
 | Argument | Description |
 |---|---|
-| `listpending` | List the modules with pending updates, and apply nothing. |
+| `--listpending` | List the modules with pending updates, and apply nothing. |
 | `apply=<module>.<sequence>` | Apply one update. |
 | `rollback=<module>.<sequence>` | Roll back one update. |
 | `--force` | With apply=: apply out of sequence. |
