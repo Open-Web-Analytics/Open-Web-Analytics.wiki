@@ -10,7 +10,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 |---|---|
 | A release package | OWA installed from `owa_<version>_packaged.tar`. An OWA directory inside a version control checkout (a `.git`, `.svn`, `.hg` or `.bzr` in it or any directory above it) is never updated automatically: update it with that |
 | The cron entry | `cli.php cmd=schedule-run` every minute, as on [[Scheduled Jobs|v2-Scheduled-Jobs]] |
-| The cron user can write OWA's files | Every file the release ships must be writable by the cron user where it lands, and the data directory must have room for the release and a backup of the files it replaces. See [[File System Permissions|v2-File-System-Permissions]] |
+| The cron user can write OWA's code | Every directory of it, since each file is written beside its target and renamed over it, and room on the disk for the release and a backup of the files it replaces. See [[File System Permissions|v2-File-System-Permissions#owas-code]] |
 | Plain values in `owa-config.php` | The installer reads `owa-config.php` before OWA loads. A config file that uses `$this` or names an `OWA\` class cannot be read then, so the installation never installs itself |
 | A `full` server | Only a server whose [[role|v2-Server-Roles]] is `full` updates itself. Update the others by hand |
 | The release's requirements | PHP, its extensions, the database server and the constants the release needs, as the CLI sees them |
@@ -89,7 +89,9 @@ The copy never touches:
 
 OWA's own modules that releases no longer ship (`FileCache`, `Hello`, `MemcachedCache`, `RemoteQueue`) are deleted.
 
-**File modes are kept.** A file that is replaced keeps its mode; a file that is new takes the tarball's. OWA never changes the modes of your files.
+#### File modes
+
+A file that is replaced keeps its mode; a file that is new takes the tarball's. OWA never changes the modes of your files. The cron user must be able to write every directory of OWA's code: each file is written beside its target and renamed over it. See [[File System Permissions|v2-File-System-Permissions#owas-code]].
 
 **The database is not backed up.** Back it up yourself, or with `php cli.php cmd=backup` (see [[Command Line Interface|v2-Command-Line-Interface#backup]]).
 
@@ -108,19 +110,62 @@ It usually takes a minute or two.
 
 The lock is the file `owa-data/updating` (in the data directory). It exists only while an install runs, or while the release check is writing the staged release, and holds one line naming who holds it, its process id and when it started.
 
-## When an install fails
+## Failures and recovery
 
-The install is tried again, after 1, 3, 10 and 15 minutes, 2 hours and a day, then weekly. The admins are told at the first failure, and again, as critical, when the retries become weekly. Each weekly attempt after that is another reminder. Failures are always e-mailed.
+`php cli.php cmd=self-update` shows the state at any time: what is staged, why it does or does not install, and an unfinished install with its attempts, next retry and last error. The **Updates** screen shows the same. Every notice below is also in the bell; see [[Notifications|v2-Notifications#automatic-update-notices]] for which are e-mailed.
 
-| Case | What happens |
-|---|---|
-| The install process dies | The next `cli.php` run takes the lock over and carries the install on or undoes it |
-| An install runs for 24 hours | It is stopped, and counts as a failed attempt |
-| The lock has not moved for over two hours | The 503 page adds that the update may be stuck, with the lock file's line. Once that process has ended, the next `cli.php` run carries the install on or undoes it |
-| A schema update fails after the new release started | The files stay the new release's. The install is tried again on the same schedule, its schema updates with it |
-| A newer release was installed by hand meanwhile | The older staged release is deleted |
+### Before anything is installed
 
-`php cli.php cmd=self-update` shows an unfinished install, its attempts and its last error.
+The release check changes nothing on the OWA directory, so nothing here needs undoing.
+
+| Case | What OWA does | What you do |
+|---|---|---|
+| GitHub cannot be reached, or rate-limits the request | Nothing changes. The next check, six hours later, tries again | Nothing, unless it lasts. `php cli.php cmd=release-check` shows the error |
+| The download fails, or its SHA-256 does not match GitHub's | Nothing is staged. A notice the first time; an e-mail once it has failed for a week. Tried again every six hours | Check the server can reach GitHub over HTTPS, and that the data directory has room |
+| The release's asset was replaced on GitHub | The staged copy is deleted and the new one downloaded | Nothing |
+| A requirement is not met: PHP, an extension, the database server, a constant, the `posix` extension in the CLI | Staged, but does not install itself. A notice and an e-mail naming each problem. Checked again every six hours, and installed once they are fixed | Fix what it names |
+| The cron user cannot write a file the release replaces or adds, or the disk is short of room | The same | Fix the ownership or modes (see [File modes](#file-modes)), or free space |
+| The staged release is not owned by the cron user, or others can write it | The same | Usually `cli.php` was run as another user, such as root. Delete `owa-data/updates-*/` and run `php cli.php cmd=release-check` as the cron user |
+| `owa-config.php` uses `$this` or names an `OWA\` class | The same | Use plain values in `owa-config.php` (see [[Configuration\|v2-Configuration]]) |
+| The release, or the installed one, has no `updater.php` | The same | Install it by hand, as on [[Updating\|v2-Updating]]. Releases before 2.0 have none |
+| An update in the release must be installed by hand | Staged, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=self-update-install version=<x.y.z>` |
+| More than one `updates-*` directory in the data directory | Nothing is staged or installed | Delete the ones the cron user does not own. With no unfinished install, deleting all of them is safe too: the next check makes a new one |
+| A major release | Announced in the bell only | Install it by hand, as on [[Updating\|v2-Updating]] |
+
+### During the copy
+
+Until every file is the new release's, a failure is undone: every file the copy replaced or deleted is put back from `backup/`, and the old release goes on running.
+
+| Case | What OWA does | What you do |
+|---|---|---|
+| A file cannot be written or deleted (a directory the cron user cannot write, a full disk) | Undone. Tried again after 1, 3, 10 and 15 minutes, 2 hours and a day, then weekly. A notice at the first failure, a critical one when the retries become weekly, and a reminder at each weekly attempt | Fix the cause the notice names, then `php cli.php cmd=self-update-install version=<x.y.z>` to try at once |
+| A file does not match the release after the copy | The same | The same. Something else is writing OWA's files: find what |
+| The new release fails before it starts (a fatal error loading it) | Undone, and retried on the same schedule. The old release raises the notice at the next `cli.php` run | Report it; the next release fixes it, and replaces this one |
+| The process is killed, or the server restarts | The lock is left. The first `cli.php` run after the attempt's retry time (a minute, after a first attempt) takes it over and starts the attempt again, which carries the copy on. Files already copied are skipped | Nothing, or `php cli.php cmd=self-update-install version=<x.y.z>` not to wait |
+| The install runs for 24 hours | Stopped, and counted as a failed attempt | Find what it was waiting on, often the database |
+| Putting a file back fails | The notice says how many could not be put back, and names one. The old and new release's files are mixed, so neither may run. Tried again on the same schedule | Run `php cli.php cmd=self-update-install version=<x.y.z>` as the cron user. If that cannot run, copy the originals back by hand: `cp -a owa-data/updates-*/backup/. /path/to/owa/`, as the cron user |
+| The staged release is deleted while an install of it is unfinished | Undone. The next release check stages it again, and it installs again | Nothing |
+
+### After the new release has started
+
+From here nothing is undone: the schema updates may already have run, and the old release cannot read the new schema.
+
+| Case | What OWA does | What you do |
+|---|---|---|
+| A schema update fails | The new release's files stay. The install, its schema updates with it, is tried again on the same schedule, with the same notices. Meanwhile admin screens open the updater, beacons are queued, and no scheduled job runs but `release-check`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=self-update-install version=<x.y.z>`. A newer release still installs, and replaces this attempt |
+| Republishing the tracking bundles fails | It counts as installed. The "installed" notice says so | `php cli.php cmd=publish-trackers` |
+| The new release cannot run its own release check | A critical notice: it may not install the release that fixes it | Install the next release by hand |
+
+### The lock
+
+| Case | What OWA does | What you do |
+|---|---|---|
+| The process holding the lock died | The next `cli.php` run takes the lock over. Where `flock()` does not work, it waits until the lock file is 10 minutes old | Nothing |
+| The lock has not moved for over two hours, and its process is alive | The 503 page and the REST error say the update may be stuck. The page shows the lock file's line, with the process id | Find out what that process waits on. Once you are sure it is stuck, end it; the next `cli.php` run carries the install on or undoes it. **Do not delete `owa-data/updating` while its process runs** |
+
+### A newer release installed meanwhile
+
+A release installed by hand while an older one waited for its window: the older one, and any unfinished install of it, is deleted at the next `cli.php` run.
 
 ## The Updates screen
 
