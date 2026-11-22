@@ -165,7 +165,7 @@ From here nothing is undone: the schema updates may already have run, and the ol
 
 ### A newer release installed meanwhile
 
-A release installed by hand while an older one waited for its window: the older one, and any unfinished install of it, is deleted at the next `cli.php` run.
+A release installed by hand while an older one waited for its window: the older one is deleted by the next release check, or by the first `cli.php` run in its window if that comes first. An unfinished install of it goes with it.
 
 ## The Updates screen
 
