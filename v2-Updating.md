@@ -33,7 +33,7 @@ These hold your installation's own files. The tar has none of them; its `owa-dat
 | `owa-config.php` | The database settings, keys and constants |
 | `owa-data/` | The error log, the file queue, downloaded user-agent patterns and GeoIP data. Not inside OWA's directory if `OWA_DATA_DIR` moves it |
 | `public/tracker/` | Each Profile's published tracking bundle |
-| Anything you added | A module of your own under `modules/`, a template override |
+| Anything you added | A module of your own under `modules/` |
 
 #### Unpack alongside, then swap
 
