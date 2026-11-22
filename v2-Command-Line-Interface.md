@@ -6,7 +6,7 @@
 
 - **Only from a shell.** Requested over HTTP, `cli.php` answers 404.
 - **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which happens only if the `capabilities` setting has been changed.
-- **Not while schema updates are pending.** On a server with a database, every command except `update` and `install` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=update` has run.
+- **Not while schema updates are pending.** On a server with a database, every command except `core-update-schema` and `install` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=core-update-schema` has run.
 - **Only on its server roles.** Each command below lists the [[server roles|v2-Server-Roles]] it runs on. On any other it is refused and exits 1. `server-check` and `instance-info` run on every role.
 - **Not when the endpoint is off.** `cli.php` does nothing when `disableAllEndpoints` is true or `disabledEndpoints` lists `cli.php`. See [[Settings|v2-Settings]].
 
@@ -27,7 +27,7 @@ A command takes only the arguments its reference below lists. Given any other, i
 | Task | Command |
 |---|---|
 | The cron entry: run the scheduled jobs that are due | `php cli.php cmd=schedule-run`, every minute |
-| Apply schema updates after deploying new code | `php cli.php cmd=update` |
+| Apply schema updates after deploying new code | `php cli.php cmd=core-update-schema` |
 | Check the whole installation | `php cli.php cmd=instance-info` |
 | Find out why a scheduled job is behind | `php cli.php cmd=schedule-status` |
 | Rebuild reports for a range of days | `php cli.php cmd=cube-rebuild from=<yyyymmdd>` |
@@ -54,6 +54,13 @@ A switch can also be written `switch=1`.
 - [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
 - [`backup`](#backup) — Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for restoring outside OWA.
 - [`change-password`](#change-password) — Sets a user's password.
+- [`core-update-check`](#core-update-check) — Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and stages it for the installer.
+- [`core-update-ignore-window`](#core-update-ignore-window) — Makes the staged release install at the next scheduler run, within a minute, whatever its update window.
+- [`core-update-install`](#core-update-install) — Installs the staged release now, whether cmd=core-update-stage or the release check staged it, whatever the automatic update settings say: backs up and copies its files, then runs its schema updates and republishes the tracking bundles.
+- [`core-update-schema`](#core-update-schema) — Applies pending schema updates for every module, in order.
+- [`core-update-stage`](#core-update-stage) — Downloads one release in place of the staged one, checks it against its SHA-256, and checks it can be installed here, whatever the automatic update settings say.
+- [`core-update-status`](#core-update-status) — Shows what automatic updates will do: the settings in effect, the staged release, whether and when it installs, its checks, and an unfinished install.
+- [`core-update-unstage`](#core-update-unstage) — Deletes the staged release, so nothing installs until one is staged again: the next release check stages it again unless automatic updates are off.
 - [`cube-rebuild`](#cube-rebuild) — Rebuilds the reporting cubes from the raw event table, one partition at a time.
 - [`custom-dimension-apply`](#custom-dimension-apply) — Adds the columns of newly registered custom dimensions to the reporting cubes.
 - [`custom-dimension-deregister`](#custom-dimension-deregister) — Removes a custom dimension from a Property, and drops its cube column with the values in it.
@@ -61,6 +68,7 @@ A switch can also be written `switch=1`.
 - [`custom-dimension-register`](#custom-dimension-register) — Registers a collected key as a custom dimension, adding a column to the Property's reporting cube.
 - [`deactivate`](#deactivate) — Deactivates a module.
 - [`drain-tracker-ingest`](#drain-tracker-ingest) — Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out.
+- [`geoip-update-db`](#geoip-update-db) — Downloads the MaxMind GeoLite2 database that IP lookups resolve against.
 - [`install`](#install) — Installs OWA: applies the database schema, creates the admin user and adds the first tracked website.
 - [`install-module`](#install-module) — Deprecated: does the same as activate.
 - [`instance-info`](#instance-info) — Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error.
@@ -74,23 +82,15 @@ A switch can also be written `switch=1`.
 - [`partition-status`](#partition-status) — Reports how each partitioned table is laid out: what it covers, at what granularity, how much of the partition ceiling it uses, what is in the catch-all and how long the lead lasts.
 - [`prune-event-queue-archives`](#prune-event-queue-archives) — Deletes archived files of the file-based event queues.
 - [`publish-trackers`](#publish-trackers) — Publishes the Profiles' tracking bundles that are not current.
-- [`release-check`](#release-check) — Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and stages it for the installer.
 - [`reset-secrets`](#reset-secrets) — Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values.
 - [`schedule-run`](#schedule-run) — Runs every scheduled job that is due.
 - [`schedule-status`](#schedule-status) — Reports what the scheduler is doing and, for a job that is behind, the first cause that explains it.
-- [`self-update`](#self-update) — Shows what automatic updates will do: the settings in effect, the staged release, whether and when it installs, its checks, and an unfinished install.
-- [`self-update-cancel`](#self-update-cancel) — Deletes the staged release, so nothing installs until one is staged again: the next release check stages it again unless automatic updates are off.
-- [`self-update-install`](#self-update-install) — Installs a release staged with cmd=self-update-stage (or by the release check) now, whatever the automatic update settings say: backs up and copies its files, then runs its schema updates and republishes the tracking bundles.
-- [`self-update-now`](#self-update-now) — Makes the staged release install at the next scheduler run, within a minute, whatever its update window.
-- [`self-update-stage`](#self-update-stage) — Downloads one release in place of the staged one, checks it against its SHA-256, and checks it can be installed here, whatever the automatic update settings say.
 - [`server-check`](#server-check) — Prints this server's role, what it serves, the tracking queue backend and anything owa-config.php is missing for the role.
 - [`strings-extract`](#strings-extract) — Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() and CoreAPI::tn() calls in the code and the OWA.l() and OWA.ln() calls in the reporting JavaScript.
 - [`tables-cleanup`](#tables-cleanup) — Reports the tables under OWA's prefix that this version does not use, such as a retired 1.x table or a removed module's; with --drop, drops them.
 - [`tracker-ingest-provision`](#tracker-ingest-provision) — Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
 - [`tracker-ingest-replay`](#tracker-ingest-replay) — Sends the tracker-ingest dead letters that decode back to the intake, and deletes those older than raw_retention_months.
-- [`update`](#update) — Applies pending schema updates for every module, in order.
-- [`update-geoip-db`](#update-geoip-db) — Downloads the MaxMind GeoLite2 database that IP lookups resolve against.
-- [`update-ua-regexes`](#update-ua-regexes) — Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
+- [`ua-update-definitions`](#ua-update-definitions) — Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
 - [`v1-drop`](#v1-drop) — Reports the 1.x tracking tables and what they hold; with --drop, drops them.
 - [`version-info`](#version-info) — Prints what this code is as JSON: its version, what it needs of a server, each module's schema and every schema update, with whether its rollback restores what it changed.
 
@@ -190,6 +190,95 @@ Runs on server roles: `full`, `worker`, `console`.
 | `user=<user id>` | Required. The user name of the account. |
 | `password=<password>` | Required. The new password, at least 6 characters. |
 
+### core-update-check
+
+Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and stages it for the installer. Installs nothing. Runs on the scheduler every six hours as core-update-check.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
+
+| Argument | Description |
+|---|---|
+| `--dry-run` | Only say which release that is: nothing is downloaded or written. |
+
+### core-update-ignore-window
+
+Makes the staged release install at the next scheduler run, within a minute, whatever its update window. Only a release that installs itself; one staged by hand is installed with cmd=core-update-install.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
+
+```bash
+php cli.php cmd=core-update-ignore-window
+```
+
+Takes no arguments.
+
+### core-update-install
+
+Installs the staged release now, whether cmd=core-update-stage or the release check staged it, whatever the automatic update settings say: backs up and copies its files, then runs its schema updates and republishes the tracking bundles. A failing install starts over with fresh attempts.
+
+Runs on server roles: `full`, `worker`.
+
+| Argument | Description |
+|---|---|
+| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). |
+
+### core-update-schema
+
+Applies pending schema updates for every module, in order. When an update needs a choice from the operator, it stops and says what to run.
+
+Runs on server roles: `full`, `worker`.
+
+| Argument | Description |
+|---|---|
+| `--listpending` | List the modules with pending updates, and apply nothing. |
+| `apply=<module>.<sequence>` | Apply one update. |
+| `rollback=<module>.<sequence>` | Roll back one update. |
+| `--force` | With apply=: apply out of sequence. |
+| `since=<cutoff>` | For the 1.x history migration: migrate events newer than a date (yyyymmdd) or a period such as 2years. |
+| `--all` | For the 1.x history migration: migrate everything. |
+
+### core-update-stage
+
+Downloads one release in place of the staged one, checks it against its SHA-256, and checks it can be installed here, whatever the automatic update settings say. It is not scheduled: install it with cmd=core-update-install. The release check leaves it alone for 24 hours. For an older release, prints the rollback commands to run first.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
+
+| Argument | Description |
+|---|---|
+| `version=<x.y.z>` | The release to stage, in this major version. |
+
+### core-update-status
+
+Shows what automatic updates will do: the settings in effect, the staged release, whether and when it installs, its checks, and an unfinished install.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
+
+```bash
+php cli.php cmd=core-update-status
+```
+
+Takes no arguments.
+
+### core-update-unstage
+
+Deletes the staged release, so nothing installs until one is staged again: the next release check stages it again unless automatic updates are off. Refused while an install runs or is unfinished.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
+
+| Argument | Description |
+|---|---|
+| `version=<x.y.z>` | Only if it is the release staged. |
+
 ### cube-rebuild
 
 Rebuilds the reporting cubes from the raw event table, one partition at a time. With no property=, covers every existing cube and every Property with raw events in the range, creating a cube on a Property's first data. Dates select partitions, so a range is widened to the whole partitions it touches.
@@ -288,6 +377,24 @@ Runs on server roles: `full`, `worker`, `collector`.
 | `seconds=<n>` | Time budget in seconds. Defaults to 45. |
 | `forward_only=1` | Only forward the beacons the file queue kept to the tracker-ingest queue, without ingesting. For a collector, from cron. |
 | `scheduled=1` | Set by the scheduler. A scheduled run reports only when it did something. |
+
+### geoip-update-db
+
+Downloads the MaxMind GeoLite2 database that IP lookups resolve against. Needs a MaxMind licence key.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
+
+Available while the `maxmind_geoip` module is active.
+
+| Argument | Description |
+|---|---|
+| `license-key=<key>` | The licence key. Defaults to the module's db_license_key, then ws_license_key, setting. |
+| `edition=<name>` | The edition to download: GeoLite2-City, GeoLite2-Country. Defaults to the one the module reads. |
+| `--force` | Download even when the local copy is as new as MaxMind's. |
+| `--dry-run` | Report what would be downloaded, and write nothing. |
+| `scheduled=1` | Set by the scheduler. Skips quietly without a licence key, counts an already current copy as success, never downloads when MaxMind's update check fails while a local copy exists, and waits a day after a download that did not install. |
 
 ### install
 
@@ -461,7 +568,7 @@ Runs on server roles: `full`, `worker`.
 
 ### publish-trackers
 
-Publishes the Profiles' tracking bundles that are not current. Saves and cmd=update publish on their own; run it after a change neither sees, such as a config-file constant.
+Publishes the Profiles' tracking bundles that are not current. Saves and cmd=core-update-schema publish on their own; run it after a change neither sees, such as a config-file constant.
 
 Runs on server roles: `full`, `worker`.
 
@@ -469,18 +576,6 @@ Runs on server roles: `full`, `worker`.
 |---|---|
 | `force=1` | Publish every bundle, current or not. |
 | `site=<id>` | Publish only this Profile's bundle. |
-
-### release-check
-
-Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and stages it for the installer. Installs nothing. Runs on the scheduler every six hours as release-check.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `--dry-run` | Only say which release that is: nothing is downloaded or written. |
 
 ### reset-secrets
 
@@ -523,69 +618,6 @@ Runs on server roles: `full`, `worker`, `console`.
 | Argument | Description |
 |---|---|
 | `format=markdown` | Print the registered jobs as a Markdown table instead. |
-
-### self-update
-
-Shows what automatic updates will do: the settings in effect, the staged release, whether and when it installs, its checks, and an unfinished install.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-```bash
-php cli.php cmd=self-update
-```
-
-Takes no arguments.
-
-### self-update-cancel
-
-Deletes the staged release, so nothing installs until one is staged again: the next release check stages it again unless automatic updates are off. Refused while an install runs or is unfinished.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `version=<x.y.z>` | Only if it is the release staged. |
-
-### self-update-install
-
-Installs a release staged with cmd=self-update-stage (or by the release check) now, whatever the automatic update settings say: backs up and copies its files, then runs its schema updates and republishes the tracking bundles. A failing install starts over with fresh attempts.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `version=<x.y.z>` | The staged release to install. |
-| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). |
-
-### self-update-now
-
-Makes the staged release install at the next scheduler run, within a minute, whatever its update window. Only a release that installs itself; one staged by hand is installed with cmd=self-update-install.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-```bash
-php cli.php cmd=self-update-now
-```
-
-Takes no arguments.
-
-### self-update-stage
-
-Downloads one release in place of the staged one, checks it against its SHA-256, and checks it can be installed here, whatever the automatic update settings say. It is not scheduled: install it with cmd=self-update-install. The release check leaves it alone for 24 hours. For an older release, prints the rollback commands to run first.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `version=<x.y.z>` | The release to stage, in this major version. |
 
 ### server-check
 
@@ -649,40 +681,7 @@ Runs on server roles: `full`, `worker`.
 |---|---|
 | `scheduled=1` | Set by the scheduler. Replays only dead letters not replayed before. |
 
-### update
-
-Applies pending schema updates for every module, in order. When an update needs a choice from the operator, it stops and says what to run.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `--listpending` | List the modules with pending updates, and apply nothing. |
-| `apply=<module>.<sequence>` | Apply one update. |
-| `rollback=<module>.<sequence>` | Roll back one update. |
-| `--force` | With apply=: apply out of sequence. |
-| `since=<cutoff>` | For the 1.x history migration: migrate events newer than a date (yyyymmdd) or a period such as 2years. |
-| `--all` | For the 1.x history migration: migrate everything. |
-
-### update-geoip-db
-
-Downloads the MaxMind GeoLite2 database that IP lookups resolve against. Needs a MaxMind licence key.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-Available while the `maxmind_geoip` module is active.
-
-| Argument | Description |
-|---|---|
-| `license-key=<key>` | The licence key. Defaults to the module's db_license_key, then ws_license_key, setting. |
-| `edition=<name>` | The edition to download: GeoLite2-City, GeoLite2-Country. Defaults to the one the module reads. |
-| `--force` | Download even when the local copy is as new as MaxMind's. |
-| `--dry-run` | Report what would be downloaded, and write nothing. |
-| `scheduled=1` | Set by the scheduler. Skips quietly without a licence key, counts an already current copy as success, never downloads when MaxMind's update check fails while a local copy exists, and waits a day after a download that did not install. |
-
-### update-ua-regexes
+### ua-update-definitions
 
 Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
 

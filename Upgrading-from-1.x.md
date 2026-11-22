@@ -8,7 +8,7 @@ This page covers what the migration does, how long it takes, what it needs from 
 >
 > 2.0 needs roughly **twice the disk space per event** that 1.x did (see [Storage](#storage)), and the migration's running time grows with every row it reads. History migrated and then dropped by a retention window still costs both.
 >
-> Decide your [retention window](#retention) first, and migrate to match it: if you will keep two years, run `cmd=update since=2years`, not `--all`. Rows older than the cutoff are not lost by the upgrade. They stay in 1.x's tables until you drop them.
+> Decide your [retention window](#retention) first, and migrate to match it: if you will keep two years, run `cmd=core-update-schema since=2years`, not `--all`. Rows older than the cutoff are not lost by the upgrade. They stay in 1.x's tables until you drop them.
 
 ## Before you start
 
@@ -28,29 +28,29 @@ Failed events in `owa_queue_item` are not a reason to wait. They are retries who
 
 Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run the update from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
 
-**Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and a request it cannot store is not kept to retry. The step takes seconds, so keep the window short: run `cmd=update` straight after the code is in place. Queueing on 1.x does not cover the window, since 2.0 does not read 1.x's queue.
+**Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and a request it cannot store is not kept to retry. The step takes seconds, so keep the window short: run `cmd=core-update-schema` straight after the code is in place. Queueing on 1.x does not cover the window, since 2.0 does not read 1.x's queue.
 
 ### owa-config.php
 
 2.0 reads only constants from `owa-config.php`. A file with a 1.x `$this->set()` or `$this->addCapabilityToRole()` is not read, and every request is refused until it is changed: screens and REST answer 503, `cli.php` exits 1, and **`log.php` drops every beacon**. Change the file as soon as the 2.0 code is in place:
 
-1. Run `php cli.php cmd=update`. With such a file it stops before applying anything and prints each line and the constant that replaces it, such as `owa-config.php line 12: $this->set( 'base', 'mailer-host', … ). Replace it with define( 'OWA_MAILER_HOST', … );`.
+1. Run `php cli.php cmd=core-update-schema`. With such a file it stops before applying anything and prints each line and the constant that replaces it, such as `owa-config.php line 12: $this->set( 'base', 'mailer-host', … ). Replace it with define( 'OWA_MAILER_HOST', … );`.
 2. Replace each line it names. Put every role grant in one `OWA_ROLE_CAPABILITIES`, which the output writes out, and leave `view_reports_ecommerce` out of it: 2.0 has no such capability, and `view_reports` covers the e-commerce reports.
-3. Run `cmd=update` again.
+3. Run `cmd=core-update-schema` again.
 
 See [[Configuration|v2-Configuration#a-file-that-uses-this]] and [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]].
 
 ### Choosing how much history to migrate
 
 ```bash
-php cli.php cmd=update --all              # everything
-php cli.php cmd=update since=2years       # newer than a cutoff
-php cli.php cmd=update since=20240101
+php cli.php cmd=core-update-schema --all              # everything
+php cli.php cmd=core-update-schema since=2years       # newer than a cutoff
+php cli.php cmd=core-update-schema since=20240101
 ```
 
 `since=` takes a date (`yyyymmdd`) or a period back from today, such as `2years`, `18m` or `90days`. Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until those are dropped.
 
-When the update needs something from you, it ends with **`Updates paused: one needs …`**. Nothing has failed. Do what the message says and run `cmd=update` again.
+When the update needs something from you, it ends with **`Updates paused: one needs …`**. Nothing has failed. Do what the message says and run `cmd=core-update-schema` again.
 
 ### What happens, in order
 
@@ -212,7 +212,7 @@ The time grows with the amount of history. As a rough guide, on a small database
 
 | Stage | Rough rate |
 |---|---|
-| `cmd=update` (the whole migration) | **about 4 minutes per 100,000 1.x page views and clicks** |
+| `cmd=core-update-schema` (the whole migration) | **about 4 minutes per 100,000 1.x page views and clicks** |
 | First cube build | **about 1.5–3 minutes per 100,000 2.0 events** |
 
 2.0 writes roughly 1.9 events for each 1.x page view, because each session's first page view also writes its `session_start` (and `first_visit` when the visitor is new). Clicks, actions and purchases are one event each.
@@ -320,7 +320,7 @@ For a large installation, or one whose database server is shared, a rehearsal on
 1. **Check free space.** The copy needs about 3× the size of 1.x's tracking tables (see [Storage](#storage)), on top of the real installation's.
 2. **Copy 1.x's OWA tables** into a scratch database on the same server version, for example with `mysqldump --single-transaction` piped into `mysql`.
 3. **Check out the 2.0 code in a separate directory** with its own `owa-config.php` pointing at the scratch database.
-4. **Run the upgrade there**, timed, with the cutoff you plan to use: for example `time php cli.php cmd=update since=2years`.
+4. **Run the upgrade there**, timed, with the cutoff you plan to use: for example `time php cli.php cmd=core-update-schema since=2years`.
 5. **Build the cube**: `php cli.php cmd=cube-rebuild`.
 6. **Compare a few report ranges** with the live 1.x installation's.
 7. **Drop the scratch database** and remove the checkout.

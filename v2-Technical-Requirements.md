@@ -113,7 +113,7 @@ And these:
 
 <!-- END GENERATED: php-extensions -->
 
-The MaxMind GeoIP module's [`update-geoip-db`](v2-Command-Line-Interface#update-geoip-db) also needs `phar`, to unpack the database it downloads.
+The MaxMind GeoIP module's [`geoip-update-db`](v2-Command-Line-Interface#geoip-update-db) also needs `phar`, to unpack the database it downloads.
 
 ### What the install wizard checks
 

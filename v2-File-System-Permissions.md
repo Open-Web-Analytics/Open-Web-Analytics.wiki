@@ -12,8 +12,8 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | `cli.php` | **none** | read | See [cli.php](#cliphp) |
 | The data directory, `owa-data/` or `OWA_DATA_DIR` | write | write | Below |
 | `owa-data/logs/` and everything under it | write | write | The error log and the file queue |
-| `owa-data/ua-parser/` | read | write | `cmd=update-ua-regexes` writes the user-agent patterns |
-| `owa-data/maxmind/` or `OWA_MAXMIND_DATA_DIR` | read | write | `cmd=update-geoip-db` and the `refresh-geoip-db` job write the GeoLite2 database |
+| `owa-data/ua-parser/` | read | write | `cmd=ua-update-definitions` writes the user-agent patterns |
+| `owa-data/maxmind/` or `OWA_MAXMIND_DATA_DIR` | read | write | `cmd=geoip-update-db` and the `refresh-geoip-db` job write the GeoLite2 database |
 | `owa-data/updates-<32 hex>/` and `owa-data/updating` | read | write | Automatic updates: the staged release, the install's state and its lock. Created by the CLI user, with the modes they need |
 | `public/tracker/`, or `tracker/` in `OWA_PUBLIC_PATH` | write | write | The Profiles' tracking bundles |
 | The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
@@ -28,8 +28,8 @@ On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa
 |---|---|---|
 | `logs/errors_<hash>.txt` | Both | Any notice or error. The name embeds a hash derived from the install, and changes when `cmd=reset-secrets` replaces the keys. `error_log_file` names another path |
 | `logs/events.txt`, `logs/unprocessed/`, `processing/`, `delayed/`, `archive/` and `dead-letter/` | Both | The file queue. `log.php` appends beacons; `drain-tracker-ingest` moves batches through the rest. A beacon whose database write fails is queued here too, so they are used when queueing is off as well. `async_log_dir` names another directory |
-| `ua-parser/regexes.php` | CLI | `cmd=update-ua-regexes` |
-| `maxmind/<edition>.mmdb` | CLI | `cmd=update-geoip-db`, while the MaxMind GeoIP module is active |
+| `ua-parser/regexes.php` | CLI | `cmd=ua-update-definitions` |
+| `maxmind/<edition>.mmdb` | CLI | `cmd=geoip-update-db`, while the MaxMind GeoIP module is active |
 
 `cmd=instance-info` and the installer's environment check report the data directory and log directory as writable or not. `instance-info` also checks the error log.
 

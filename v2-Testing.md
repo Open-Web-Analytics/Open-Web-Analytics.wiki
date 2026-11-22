@@ -52,7 +52,7 @@ Every other environment installs: `Module::install()` builds the tables from the
 
 1. `selfhost_harness.php up` installs into a scratch database.
 2. `upgrade_cycle.php down` fingerprints the schema, then rolls the updates back one at a time, as far as their `down()`s go.
-3. `php cli.php cmd=update` brings it forward again.
+3. `php cli.php cmd=core-update-schema` brings it forward again.
 4. `upgrade_cycle.php verify` checks the schema matches the first fingerprint, then re-applies every rolled-back update to the schema it already built, each of which has to succeed.
 
 `upgrade_cycle.php` refuses a database whose name does not contain `scratch`, `owa_test`, `selfhost` or `tmp`. See [[Schema Updater|v2-Schema-Updater]].

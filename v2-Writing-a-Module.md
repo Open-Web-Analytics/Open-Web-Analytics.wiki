@@ -172,7 +172,7 @@ class Module extends \OWA\Core\Module {
 ?>
 ```
 
-**The constructor** names the module and calls `parent::__construct()` last. `name` is the runtime name. `display_name`, `author`, `version` and `description` are shown on the Modules screen. `required_schema_version` is the schema version this code needs: when the version recorded for the module is lower, OWA reports an update pending, and `php cli.php cmd=update` runs the module's `Update/UpdateNNN.php` classes up to it. A module with no tables leaves it at 1.
+**The constructor** names the module and calls `parent::__construct()` last. `name` is the runtime name. `display_name`, `author`, `version` and `description` are shown on the Modules screen. `required_schema_version` is the schema version this code needs: when the version recorded for the module is lower, OWA reports an update pending, and `php cli.php cmd=core-update-schema` runs the module's `Update/UpdateNNN.php` classes up to it. A module with no tables leaves it at 1.
 
 OWA calls these hooks. Override only the ones the module uses.
 

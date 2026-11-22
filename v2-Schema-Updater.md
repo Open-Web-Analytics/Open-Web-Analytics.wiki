@@ -2,7 +2,7 @@
 
 A schema update changes a module's tables, or the data in them, from one schema version to the next. Each module numbers its own versions. OWA records the version each module is at in its `schema_version` setting, and applies the updates between that and the version the module's code requires.
 
-Running updates on an installation is on [[Upgrading from 1.x|Upgrading-from-1.x]] and [[Command Line Interface|v2-Command-Line-Interface#update]]. This page is for writing one.
+Running updates on an installation is on [[Upgrading from 1.x|Upgrading-from-1.x]] and [[Command Line Interface|v2-Command-Line-Interface#core-update-schema]]. This page is for writing one.
 
 ## The schema version a module requires
 
@@ -18,7 +18,7 @@ $this->required_schema_version = 2;
 | Recorded version below `required_schema_version` | Updates are pending for the module |
 | No recorded version | Read as 1 |
 
-A module with no tables leaves the version at 1. A module whose tables existed when it was activated, with no recorded version, has the version left unset and gets the notice `Module <name> has tables but no recorded schema version, so its version was left unset rather than assumed current. Run "cmd=update" to apply any pending updates and record it.`
+A module with no tables leaves the version at 1. A module whose tables existed when it was activated, with no recorded version, has the version left unset and gets the notice `Module <name> has tables but no recorded schema version, so its version was left unset rather than assumed current. Run "cmd=core-update-schema" to apply any pending updates and record it.`
 
 Base's version also covers the tracker: Base is up to date only when its `tracker_build` setting matches the hash of the tracker this release built. A release that changes the tracker therefore asks for an update even when the schema has not changed, and that update publishes the Profiles' tracking bundles. See [[Tracking Tag|v2-Tracking-Tag]].
 
@@ -77,7 +77,7 @@ class Update002 extends \OWA\Core\Update {
 }
 ```
 
-The file name, class name and namespace must agree: a class Composer cannot autoload is never found. The version is taken from the digits of the file name. `cmd=update apply=acme.2` looks for `Update002`, so pad the number to three digits.
+The file name, class name and namespace must agree: a class Composer cannot autoload is never found. The version is taken from the digits of the file name. `cmd=core-update-schema apply=acme.2` looks for `Update002`, so pad the number to three digits.
 
 | Member | |
 |---|---|
@@ -87,11 +87,11 @@ The file name, class name and namespace must agree: a class Composer cannot auto
 | `$is_cli_mode_required` | `true` for an update too long for a web request. From the update screen, the module's updates stop before any is applied, and the log says `Aborting update <n>. This update must be applied using the command line interface.` |
 | `$down_does_not_restore` | For an update whose `up()` deletes or merges data: what `down()` cannot put back, in a sentence. Logged before a rollback starts |
 | `$awaiting` | Set by `up()`, with `false` returned, when the update needs something from the operator first, such as a choice. The run stops as waiting rather than failed, and the update says what to do in its own notice |
-| `$this->e->notice()` | A message for the operator: written to the log, and printed by `cmd=update` |
+| `$this->e->notice()` | A message for the operator: written to the log, and printed by `cmd=core-update-schema` |
 
 ## How updates are applied
 
-1. `cmd=update`, or **Apply updates** on the update screen, takes each module with pending updates.
+1. `cmd=core-update-schema`, or **Apply updates** on the update screen, takes each module with pending updates.
 2. For each, it applies `UpdateNNN` for every `NNN` above the recorded version and up to `required_schema_version`, lowest first.
 3. Each update runs `pre()`, `up()`, `post()`. When all three return `true`, the module's `schema_version` is set to `NNN`.
 4. The first update to fail or wait stops the run. The recorded version is that of the last update that succeeded, so the next run starts with the one that failed.
@@ -103,8 +103,8 @@ While a schema update is pending:
 | | |
 |---|---|
 | Admin screens | Redirect to the update screen |
-| Command line commands other than `update`, and the REST API | Refuse with `Cannot perform action. OWA Updates required.` |
-| The scheduler | Runs no job: `Schema updates are pending, so no job can run. Apply them with cmd=update.` |
+| Command line commands other than `core-update-schema`, and the REST API | Refuse with `Cannot perform action. OWA Updates required.` |
+| The scheduler | Runs no job: `Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema.` |
 | Tracking | Not checked. A beacon that needs a table the update has not created yet is lost: see [[Upgrading from 1.x\|Upgrading-from-1.x]] |
 
 An update pending only for a new tracker build redirects the admin screens and stops nothing else.
@@ -149,16 +149,16 @@ A cube's column is added by rewriting every row (`ALTER TABLE … FORCE, ALGORIT
 ## Rolling back
 
 ```bash
-php cli.php cmd=update rollback=acme.2
+php cli.php cmd=core-update-schema rollback=acme.2
 ```
 
 A rollback runs `down()` and sets the version to one below. It is refused unless the module is at that update's version, or the one before it after a failed `up()`. When `down()` fails part way, the recorded version is left where it was and the command says so: inspect the schema before applying or rolling back again.
 
 ## Commands
 
-`php cli.php cmd=update` applies every pending update. Its arguments:
+`php cli.php cmd=core-update-schema` applies every pending update. Its arguments:
 
-<!-- BEGIN GENERATED: cli-update -->
+<!-- BEGIN GENERATED: cli-core-update-schema -->
 
 | Argument | Description |
 |---|---|
@@ -169,13 +169,13 @@ A rollback runs `down()` and sets the version to one below. It is refused unless
 | `since=<cutoff>` | For the 1.x history migration: migrate events newer than a date (yyyymmdd) or a period such as 2years. |
 | `--all` | For the 1.x history migration: migrate everything. |
 
-<!-- END GENERATED: cli-update -->
+<!-- END GENERATED: cli-core-update-schema -->
 
 ## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
-| Updates applied from the browser on the next admin request, or with `cmd=update` | The same, except that Base's Update062 (the 1.x history migration) and Update066 run from the command line only, so an upgrade from 1.x needs `cmd=update` |
+| Updates applied from the browser on the next admin request, or with `cmd=update` | The same, except that Base's Update062 (the 1.x history migration) and Update066 run from the command line only, so an upgrade from 1.x needs `cmd=core-update-schema` |
 | Base updated from any schema | From 1.14 (schema 33) or later only. An older installation upgrades to 1.14 first |
 | `Update/UpdateNNN.php` classes, and the older `updates/<NNN>.php` files | `Update/UpdateNNN.php` classes only |
 | Base up to date when its schema was | Also when the built tracker is the one last published |

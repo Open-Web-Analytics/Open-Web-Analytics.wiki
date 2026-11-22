@@ -125,7 +125,7 @@ See [[Reporting Cubes|v2-Reporting-Cubes#troubleshooting]].
 | **OWA's Job Scheduler is not running.** on every admin screen | No job has ever run: the cron entry is missing. Add `* * * * * cd /path/to/owa && php cli.php cmd=schedule-run` to the crontab of the user that owns the OWA files |
 | **OWA's Job Scheduler may have stopped.** | The scheduler ran once and has been silent since. Check the cron entry still exists and its user can run `cli.php` |
 | A job does not run | `php cli.php cmd=schedule-status` names the first cause that applies, such as pending schema updates, a schedule that cannot be read, a lock left by a run that died, or the job's last failure |
-| "Schema updates are pending, so no job can run. Apply them with cmd=update." | Run `php cli.php cmd=update`. See [[Updating\|v2-Updating]] |
+| "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run `php cli.php cmd=core-update-schema`. See [[Updating\|v2-Updating]] |
 | `schedule-run` is refused, naming the roles it runs under | The server's role is `collector`, `console` or `api`, which do not run the scheduler. Run it on a `full` or `worker` server. See [[Server Roles\|v2-Server-Roles]] |
 | Jobs fail writing files | The cron user cannot write `owa-data/logs/` or `public/tracker/`. Give it the same access as the web server user |
 
@@ -135,13 +135,13 @@ See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 | Symptom | Cause and fix |
 |---|---|
-| Every admin screen opens **Open Web Analytics Updater** | An update is pending, possibly only a new tracker build. Run `php cli.php cmd=update`, or **Apply updates** |
+| Every admin screen opens **Open Web Analytics Updater** | An update is pending, possibly only a new tracker build. Run `php cli.php cmd=core-update-schema`, or **Apply updates** |
 | HTTP 503 on every request, and `owa-config.php is not read: it uses $this` in PHP's error log and from any `cli.php` command | `owa-config.php` still has a 1.x `$this->set()` or `$this->addCapabilityToRole()`. The message names each line and the constant that replaces it. See [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
 | HTTP 503 on every request, `OWA_ROLE_CAPABILITIES names the role …, which does not exist` in the error log | `OWA_ROLE_CAPABILITIES` names a role OWA does not have. See [[User Permissions\|v2-User-Permissions#changing-roles-and-capabilities]] |
 | HTTP 503 on every request, otherwise | A setting the server's role needs is missing from `owa-config.php`, or `OWA_SERVER_ROLE` names no role. The error log names the cause; `php cli.php cmd=server-check` too. See [[Server Roles\|v2-Server-Roles#what-a-server-refuses]] |
 | HTTP 404 on `index.php` | The server's role does not serve the admin screens, such as a collector |
 | HTTP 503, "OWA is updating" | An automatic update is being installed. It usually takes a minute or two. When the page says the update may be stuck, see [[Automatic Updates\|v2-Automatic-Updates#when-an-install-fails]] |
-| `cli.php` commands answer "OWA is installing an update; try again in a minute." | The same. `php cli.php cmd=self-update` is refused too until it finishes |
+| `cli.php` commands answer "OWA is installing an update; try again in a minute." | The same. `php cli.php cmd=core-update-status` is refused too until it finishes |
 
 ## Debug logging
 

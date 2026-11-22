@@ -266,7 +266,7 @@ OWA writes each bundle to a temporary file and renames it into place, so a brows
 A release whose tracker build differs from the one the installation was last updated with asks for its update to be applied, even when it changes no schema:
 
 ```bash
-php cli.php cmd=update
+php cli.php cmd=core-update-schema
 ```
 
 Run from the command line, the update republishes every bundle that is not current. Applied with **Apply updates** on the **Open Web Analytics Updater** screen, it queues one publish for the scheduler instead. Upgrading from 1.x, the same step writes the first bundle for every Profile.

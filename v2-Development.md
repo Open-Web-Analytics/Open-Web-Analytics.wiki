@@ -139,7 +139,7 @@ All of it is git-ignored. The release tarball ships `public/` as the packager bu
 
 ### A new tracker build is an update
 
-Base records the hash of `modules/Base/build/owa.tracker.manifest.json` as its `tracker_build` setting. When a build produces a tracker with a different hash, Base reports an update pending: the admin screens show the update notice until it is applied. `php cli.php cmd=update` records the new hash and republishes the Profiles' bundles that are stale or missing. Tracking, scheduled jobs and the REST API are not stopped by it.
+Base records the hash of `modules/Base/build/owa.tracker.manifest.json` as its `tracker_build` setting. When a build produces a tracker with a different hash, Base reports an update pending: the admin screens show the update notice until it is applied. `php cli.php cmd=core-update-schema` records the new hash and republishes the Profiles' bundles that are stale or missing. Tracking, scheduled jobs and the REST API are not stopped by it.
 
 `babel.config.js` is used by Jest only. Webpack does not read it.
 

@@ -170,7 +170,7 @@ Saving with the switch off removes any value stored at this level. A field with 
 | `tracking_url` | `OWA_TRACKING_URL` | (empty) | — | — | config only | Where log.php is reached, ending in a slash, set by OWA_TRACKING_URL: the tracking tags and bundles send beacons there. Empty is the public URL. |
 | `trusted_proxies` | `OWA_TRUSTED_PROXIES` | `[]` | — | — | config only | Proxies in front of OWA with public addresses, as a list of IP addresses and CIDR ranges. The client address is the first one, from the right of X-Forwarded-For and the connecting address, that is neither private nor listed here. A server that sends events with the PHP SDK forwards the visitor's address, so it must be listed. Empty by default. |
 | `ua-regexes` | `OWA_UA_REGEXES` | (empty) | — | — | config only | The path of a user-agent regexes.php file to parse user agents with. Empty uses the one in ua_regexes_dir if present, otherwise the bundled one. |
-| `ua_regexes_dir` | `OWA_UA_REGEXES_DIR` | — | — | — | config only | The directory update-ua-regexes writes refreshed user-agent patterns to, and OWA reads them from. Empty uses owa-data/ua-parser/. |
+| `ua_regexes_dir` | `OWA_UA_REGEXES_DIR` | — | — | — | config only | The directory ua-update-definitions writes refreshed user-agent patterns to, and OWA reads them from. Empty uses owa-data/ua-parser/. |
 | `user_id_illegal_chars` | `OWA_USER_ID_ILLEGAL_CHARS` | `[" ",";","'","\"","\|",")","("]` | — | — | config only | Characters a user name may not contain. |
 | `wiki_url` | `OWA_WIKI_URL` | `https://github.com/Open-Web-Analytics/Open-Web-Analytics/wiki` | — | — | config only | The base URL of the documentation OWA's screens link to. |
 

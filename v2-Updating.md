@@ -16,8 +16,8 @@ An installation from a release package installs its own patch and minor releases
 On an installation from a release package, two commands download, check and install a release, the same way automatic updates do, with automatic updates on or off:
 
 ```bash
-php cli.php cmd=self-update-stage version=<version>
-php cli.php cmd=self-update-install
+php cli.php cmd=core-update-stage version=<version>
+php cli.php cmd=core-update-install
 ```
 
 They back up and replace OWA's files, keep your own, and run the schema updates and `cmd=publish-trackers`. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. They stay within the installed major version. For a major release, or to do it yourself, replace the files as below.
@@ -63,7 +63,7 @@ diff -rq /path/to/owa /tmp/owa-new | grep '^Only in /path/to/owa'
 
 Check that ownership and permissions are what the web server and the cron user need; see [[File System Permissions|v2-File-System-Permissions]]. If PHP runs with `opcache.validate_timestamps=0`, reload PHP-FPM after the swap.
 
-**If you do not carry `public/tracker/` across, every tracking tag answers 404** until the bundles are published again. `cmd=update` republishes them only when the release's tracker build differs. Run `php cli.php cmd=publish-trackers` after the swap in either case: with nothing to do, it reads one line per Profile.
+**If you do not carry `public/tracker/` across, every tracking tag answers 404** until the bundles are published again. `cmd=core-update-schema` republishes them only when the release's tracker build differs. Run `php cli.php cmd=publish-trackers` after the swap in either case: with nothing to do, it reads one line per Profile.
 
 With `OWA_QUEUE_TRACKING_EVENTS` on, beacons that arrive between step 3 and step 4 are queued in the old directory's `owa-data/logs/`. Copy `owa-data/` as close to the swap as you can, or set `OWA_DATA_DIR` to a directory outside OWA's.
 
@@ -79,20 +79,20 @@ git pull                     # or: git fetch && git checkout <tag>
 composer install --no-dev --optimize-autoloader
 npm ci
 npm run build
-php cli.php cmd=update
+php cli.php cmd=core-update-schema
 ```
 
 | Step | Why |
 |---|---|
 | `composer install` | Brings `vendor/` in line with `composer.lock`, and regenerates the autoloader |
 | `npm ci`, `npm run build` | `public/` and the tracker build manifest are not committed, so a pull never updates them |
-| `cmd=update` | Applies the schema updates, and republishes the bundles when the tracker build changed |
+| `cmd=core-update-schema` | Applies the schema updates, and republishes the bundles when the tracker build changed |
 
 **Use `composer install`, not `composer update`**, and `npm ci`, not `npm update`. `install` and `ci` reproduce the versions in the lock files, which are the ones the release was tested with. `update` resolves new versions of everything.
 
 **Run `composer install` after every pull**, even when no dependency changed. With `--optimize-autoloader`, `vendor/composer/autoload_classmap.php` lists the file of every class as it was when it was generated. After a pull that removes or renames a class, its entry names a file that is gone, and any lookup of that class makes PHP log a warning that the file could not be opened. `composer dump-autoload --optimize` on its own repairs it.
 
-Run `cmd=update` straight after the build. Until it has run, the admin screens show the updater.
+Run `cmd=core-update-schema` straight after the build. Until it has run, the admin screens show the updater.
 
 ## Applying updates
 
@@ -106,16 +106,16 @@ New code can ask for two kinds of update:
 ### From the command line
 
 ```bash
-php cli.php cmd=update
+php cli.php cmd=core-update-schema
 ```
 
 It applies every pending update in order, then republishes every tracking bundle that is not current. It prints "Updates applied." or "There are no modules with pending updates to apply." When an update needs a decision first, it stops with "Updates paused: one needs …"; do what it says and run it again.
 
 | Command | Does |
 |---|---|
-| `cmd=update --listpending` | Lists the modules with pending updates, and applies nothing |
-| `cmd=update apply=<module>.<sequence>` | Applies one update, such as `apply=base.86` |
-| `cmd=update rollback=<module>.<sequence>` | Rolls one update back |
+| `cmd=core-update-schema --listpending` | Lists the modules with pending updates, and applies nothing |
+| `cmd=core-update-schema apply=<module>.<sequence>` | Applies one update, such as `apply=base.86` |
+| `cmd=core-update-schema rollback=<module>.<sequence>` | Rolls one update back |
 
 See [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -125,7 +125,7 @@ Any admin screen opens **Open Web Analytics Updater** while an update is pending
 
 From the browser, the bundles are not published in the request. One `publish-trackers` job is queued instead, and the scheduler runs it within a minute.
 
-An update that cannot run over the web stops with "Apply these updates from the command line: `php cli.php cmd=update`". A second **Apply updates** while one is running is told "Another request is applying them. Reload this page in a few minutes."
+An update that cannot run over the web stops with "Apply these updates from the command line: `php cli.php cmd=core-update-schema`". A second **Apply updates** while one is running is told "Another request is applying them. Reload this page in a few minutes."
 
 ### What a pending update stops
 
@@ -134,12 +134,12 @@ An update that cannot run over the web stops with "Apply these updates from the 
 | Admin and report screens | Open the updater | Open the updater |
 | CLI commands | Refused: "Cannot perform action. OWA Updates required." | Run |
 | REST API | Refused | Answers |
-| Scheduled jobs | None run but `release-check`: "Schema updates are pending, so no job can run. Apply them with cmd=update." | Run |
+| Scheduled jobs | None run but `core-update-check`: "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run |
 | Tracking (`log.php`) | Queued, and ingested once the updates are applied | Not stopped |
 
-`cmd=update` itself, and the updater, run in every case. `release-check` runs so that the release fixing a failed update can be staged.
+`cmd=core-update-schema` itself, and the updater, run in every case. `core-update-check` runs so that the release fixing a failed update can be staged.
 
-While an automatic update is being installed, `cmd=update` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
+While an automatic update is being installed, `cmd=core-update-schema` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
 
 ## Publishing the tracking bundles
 
@@ -147,7 +147,7 @@ While an automatic update is being installed, `cmd=update` is refused: "An autom
 php cli.php cmd=publish-trackers
 ```
 
-Writes every bundle that is not current: missing, or made from other settings or another tracker build. `force=1` rewrites every bundle; `site=<id>` publishes one Profile's. Run it after a change that `cmd=update` and the settings screens do not see, such as a new `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG`. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
+Writes every bundle that is not current: missing, or made from other settings or another tracker build. `force=1` rewrites every bundle; `site=<id>` publishes one Profile's. Run it after a change that `cmd=core-update-schema` and the settings screens do not see, such as a new `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG`. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
 
 ## After updating
 

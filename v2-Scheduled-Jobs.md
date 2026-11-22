@@ -46,12 +46,12 @@ day of idle ticks is roughly 95 seconds of CPU.
 | Job | Runs | Schedule | What it does |
 |---|---|---|---|
 | `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. Adding one rebuilds the table, which is too slow for the request that registered it. With nothing pending it is one quick read. |
+| `core-update-check` | `core-update-check` | every 6 hours, at a time each install derives for itself | Checks for new OWA releases every six hours: release notifications for the bell, and the release automatic updates install, downloaded, verified and checked against this server. |
 | `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. First forwards any beacons the AWS SQS queue refused and the file queue kept. A minute with nothing waiting costs a few file checks. |
 | `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. |
 | `prune-tracker-ingest-archive` | `prune-event-queue-archives scheduled=1` | daily, at a time each install derives for itself | Deletes the tracking intake's archived batch files older than raw_retention_months, the window event data is kept for. Deletes nothing when that is not set. |
 | `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, so reports are at most a few minutes behind. Skips the days that have not changed. |
-| `refresh-geoip-db` | `update-geoip-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. The check does not count against the MaxMind account's download limit. Does nothing until a MaxMind licence key is set. |
-| `release-check` | `release-check` | every 6 hours, at a time each install derives for itself | Checks for new OWA releases every six hours: release notifications for the bell, and the release automatic updates install, downloaded, verified and checked against this server. |
+| `refresh-geoip-db` | `geoip-update-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. The check does not count against the MaxMind account's download limit. Does nothing until a MaxMind licence key is set. |
 | `replay-tracker-ingest` | `tracker-ingest-replay scheduled=1` | daily, at a time each install derives for itself | Gives each beacon in the tracker-ingest dead-letter queue one more try, once: one that failed during an outage longer than the retries gets ingested after all. One already replayed is kept for cmd=tracker-ingest-replay: in the file queue until it is replayed, in AWS SQS for the queue's fourteen-day retention, after which SQS deletes it. One older than raw_retention_months is deleted instead. |
 | `rotate-partitions` | `partition-rotate` | daily, at a time each install derives for itself | Keeps the event and reporting tables partitioned ahead of the calendar, and merges old periods so the tables stay within the server's open-file limit. Deletes nothing unless told to keep less history (raw_retention_months, and cube_retention_months per Property). |
 
@@ -71,7 +71,7 @@ stable for that installation and includes the job's name, and keeps it:
 
 - **Daily** jobs run once a day at a derived hour and minute, not at midnight.
   Several OWA installations often share one database server.
-- **`release-check`** runs every six hours from a derived hour and minute. It
+- **`core-update-check`** runs every six hours from a derived hour and minute. It
   calls GitHub's API, which is rate limited per IP.
 - **Every-N-minute** jobs (the cube build every 5, custom-dimension columns every
   15) run at a derived offset, for example `3,8,13,…` rather than `0,5,10,…`.
@@ -94,7 +94,7 @@ install is the authority for when a job next runs.
 - **Tracking bundles are not rebuilt on a schedule.** Saving a Profile publishes
   its bundle at once. A change that affects several Profiles queues a one-off
   `publish-trackers` job (see [One-off jobs](#one-off-jobs)), and a release with a
-  new tracker republishes bundles when its update is applied with `cmd=update`.
+  new tracker republishes bundles when its update is applied with `cmd=core-update-schema`.
 - **The user-agent pattern refresh is not scheduled**, because it makes an
   outbound request to a third party. That is an administrator's decision, not
   something an upgrade should start doing. Add it yourself if you want it (see
@@ -115,7 +115,7 @@ define( 'OWA_SCHEDULED_JOBS', array(
     // Add a job OWA does not register. New entries need both a
     // 'command' and a 'schedule'.
     'refresh-ua-patterns' => array(
-        'command'  => 'update-ua-regexes',
+        'command'  => 'ua-update-definitions',
         'schedule' => '@monthly',
     ),
 ) );
@@ -176,7 +176,7 @@ These commands are never scheduled:
 | Command | Why it is refused |
 |---|---|
 | `install` | Re-runs schema installation. |
-| `update` | Changes the schema underneath the running process. |
+| `core-update-schema` | Changes the schema underneath the running process. |
 | `reset-secrets` | Rewrites owa-config.php. |
 
 <!-- END GENERATED: job-refused-commands -->
@@ -346,7 +346,7 @@ every job:
 
 | It reports | Meaning |
 |---|---|
-| Schema updates are pending | The dispatcher refuses every job but `release-check` until `cmd=update` is run. |
+| Schema updates are pending | The dispatcher refuses every job but `core-update-check` until `cmd=core-update-schema` is run. |
 | This server does not run the scheduler | Its [[server role\|v2-Server-Roles]] is not `full` or `worker`. |
 
 For each job, it then works through the remaining causes in order and prints the
@@ -372,13 +372,13 @@ are listed separately as orphaned (see [Removing a job](#removing-a-job)).
 ### Pending schema updates stop every job
 
 After deploying a release that changes the schema, the dispatcher runs **no**
-jobs, scheduled or queued, until `php cli.php cmd=update` has applied the
+jobs, scheduled or queued, until `php cli.php cmd=core-update-schema` has applied the
 updates. Cubes are not rebuilt in that time, so reports stop advancing.
 
-The one exception is `release-check`, so that a release fixing a failed update
+The one exception is `core-update-check`, so that a release fixing a failed update
 can still be staged and installed (see [[Automatic Updates|v2-Automatic-Updates]]).
 
-A release that changes only the tracker also asks for `cmd=update`, but does not
+A release that changes only the tracker also asks for `cmd=core-update-schema`, but does not
 stop jobs.
 
 ### The admin banner

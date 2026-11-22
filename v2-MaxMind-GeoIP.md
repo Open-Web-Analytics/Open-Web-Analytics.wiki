@@ -30,7 +30,7 @@ An address with no match, or a missing database, leaves the fields empty, which 
 4. **Download the database**:
 
    ```bash
-   php cli.php cmd=update-geoip-db
+   php cli.php cmd=geoip-update-db
    ```
 
 From then on, the `refresh-geoip-db` job keeps it current.
@@ -68,19 +68,19 @@ The edition decides both which file is downloaded and which file is read. MaxMin
 define( 'OWA_MAXMIND_DATA_DIR', '/var/lib/owa/maxmind/' );
 ```
 
-The account running `update-geoip-db` must be able to write the directory, and the web server user must be able to read the file. See [[File System Permissions|v2-File-System-Permissions]].
+The account running `geoip-update-db` must be able to write the directory, and the web server user must be able to read the file. See [[File System Permissions|v2-File-System-Permissions]].
 
 To install the database by hand, on a server that cannot reach MaxMind: download the GeoLite2 City or Country database in MaxMind DB format from your MaxMind account, unpack it, and put the `.mmdb` file in that directory under the edition's name, such as `GeoLite2-City.mmdb`.
 
 ## Updating the database
 
 ```bash
-php cli.php cmd=update-geoip-db
+php cli.php cmd=geoip-update-db
 ```
 
 > The table below is generated from the code. To change it, change the code; an edit to a generated section is overwritten.
 
-<!-- BEGIN GENERATED: cli-update-geoip-db -->
+<!-- BEGIN GENERATED: cli-geoip-update-db -->
 
 | Argument | Description |
 |---|---|
@@ -90,13 +90,13 @@ php cli.php cmd=update-geoip-db
 | `--dry-run` | Report what would be downloaded, and write nothing. |
 | `scheduled=1` | Set by the scheduler. Skips quietly without a licence key, counts an already current copy as success, never downloads when MaxMind's update check fails while a local copy exists, and waits a day after a download that did not install. |
 
-<!-- END GENERATED: cli-update-geoip-db -->
+<!-- END GENERATED: cli-geoip-update-db -->
 
 Before downloading, the command asks MaxMind when their copy last changed. That check does not count against the account's download limit. When the local copy is as new, it stops with **Already current: MaxMind last changed** … **Nothing downloaded.** The download goes to a temporary file, and the database in place stays readable until the new one is complete.
 
 ### The scheduled job
 
-`refresh-geoip-db` runs `update-geoip-db scheduled=1` weekly, at a day and time each install derives for itself, on the servers whose role runs the scheduler. It is registered while the module is active. A scheduled run:
+`refresh-geoip-db` runs `geoip-update-db scheduled=1` weekly, at a day and time each install derives for itself, on the servers whose role runs the scheduler. It is registered while the module is active. A scheduled run:
 
 - succeeds without doing anything while no licence key is set;
 - downloads when there is no local copy, or when MaxMind's copy is newer;
@@ -126,7 +126,7 @@ No screen offers these settings.
 | Locations are empty | The module is not active on the server that ingests, the database is missing, or no key is set. The **GeoIP** screen and `cmd=instance-info` say which |
 | **MaxMind rejected the licence key. Check that it is current and permits GeoLite2 downloads. The database has not been changed.** | The key is wrong or deactivated. Generate a new one |
 | *path* **is not writable by** *user* | The account running the command cannot write the database directory |
-| **No command named "update-geoip-db".** | The module is not active. The command exists only while it is |
+| **No command named "geoip-update-db".** | The module is not active. The command exists only while it is |
 
 `cmd=instance-info` reports the age of the configured edition's file, and warns when it is over 60 days old or missing.
 

@@ -71,13 +71,13 @@ Two lookups read data files that age. Neither fails when stale: they keep answer
 
 | Data | Refreshed by | Scheduled? | `instance-info` warns |
 |---|---|---|---|
-| User-agent patterns, `owa-data/ua-parser/regexes.php` | `cmd=update-ua-regexes` | **No** | When the file is over 180 days old, or was never downloaded |
-| GeoLite2 database, while the MaxMind GeoIP module is active | `cmd=update-geoip-db` | **Yes**: `refresh-geoip-db`, weekly, once a licence key is set | When the configured edition's file, such as `GeoLite2-City.mmdb`, is missing or over 60 days old |
+| User-agent patterns, `owa-data/ua-parser/regexes.php` | `cmd=ua-update-definitions` | **No** | When the file is over 180 days old, or was never downloaded |
+| GeoLite2 database, while the MaxMind GeoIP module is active | `cmd=geoip-update-db` | **Yes**: `refresh-geoip-db`, weekly, once a licence key is set | When the configured edition's file, such as `GeoLite2-City.mmdb`, is missing or over 60 days old |
 
 ### User-agent patterns
 
 ```bash
-php cli.php cmd=update-ua-regexes
+php cli.php cmd=ua-update-definitions
 ```
 
 Downloads the current patterns that identify browsers, devices and crawlers from the uap-core project, and writes them to `owa-data/ua-parser/` (`ua_regexes_dir`), outside the code, so an upgrade keeps them. The patterns bundled with the PHP library are as old as the library's last release, so updating the dependency does not refresh them. `--dry-run` downloads and reports, writing nothing.
@@ -87,7 +87,7 @@ It is not scheduled because it makes an outbound request to a third party. To sc
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
     'refresh-ua-patterns' => array(
-        'command'  => 'update-ua-regexes',
+        'command'  => 'ua-update-definitions',
         'schedule' => '@monthly',
     ),
 ) );
