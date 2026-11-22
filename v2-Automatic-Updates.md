@@ -128,7 +128,7 @@ The release check changes nothing on the OWA directory, so nothing here needs un
 | The staged release is not owned by the cron user, or others can write it | The same | Usually `cli.php` was run as another user, such as root. Delete `owa-data/updates-*/` and run `php cli.php cmd=release-check` as the cron user |
 | `owa-config.php` uses `$this` or names an `OWA\` class | The same | Use plain values in `owa-config.php` (see [[Configuration\|v2-Configuration]]) |
 | The release, or the installed one, has no `updater.php` | The same | Install it by hand, as on [[Updating\|v2-Updating]]. Releases before 2.0 have none |
-| An update in the release must be installed by hand | Staged, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=self-update-install version=<x.y.z>` |
+| An update in the release must be installed by hand | Staged, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=self-update-install` |
 | More than one `updates-*` directory in the data directory | Nothing is staged or installed | Delete the ones the cron user does not own. With no unfinished install, deleting all of them is safe too: the next check makes a new one |
 | A major release | Announced in the bell only | Install it by hand, as on [[Updating\|v2-Updating]] |
 
@@ -138,12 +138,12 @@ Until every file is the new release's, a failure is undone: every file the copy 
 
 | Case | What OWA does | What you do |
 |---|---|---|
-| A file cannot be written or deleted (a directory the cron user cannot write, a full disk) | Undone. Tried again after 1, 3, 10 and 15 minutes, 2 hours and a day, then weekly. A notice at the first failure, a critical one when the retries become weekly, and a reminder at each weekly attempt | Fix the cause the notice names, then `php cli.php cmd=self-update-install version=<x.y.z>` to try at once |
+| A file cannot be written or deleted (a directory the cron user cannot write, a full disk) | Undone. Tried again after 1, 3, 10 and 15 minutes, 2 hours and a day, then weekly. A notice at the first failure, a critical one when the retries become weekly, and a reminder at each weekly attempt | Fix the cause the notice names, then `php cli.php cmd=self-update-install` to try at once |
 | A file does not match the release after the copy | The same | The same. Something else is writing OWA's files: find what |
 | The new release fails before it starts (a fatal error loading it) | Undone, and retried on the same schedule. The old release raises the notice at the next `cli.php` run | Report it; the next release fixes it, and replaces this one |
-| The process is killed, or the server restarts | The lock is left. The first `cli.php` run after the attempt's retry time (a minute, after a first attempt) takes it over and starts the attempt again, which carries the copy on. Files already copied are skipped | Nothing, or `php cli.php cmd=self-update-install version=<x.y.z>` not to wait |
+| The process is killed, or the server restarts | The lock is left. The first `cli.php` run after the attempt's retry time (a minute, after a first attempt) takes it over and starts the attempt again, which carries the copy on. Files already copied are skipped | Nothing, or `php cli.php cmd=self-update-install` not to wait |
 | The install runs for 24 hours | Stopped, and counted as a failed attempt | Find what it was waiting on, often the database |
-| Putting a file back fails | The notice says how many could not be put back, and names one. The old and new release's files are mixed, so neither may run. Tried again on the same schedule | Run `php cli.php cmd=self-update-install version=<x.y.z>` as the cron user. If that cannot run, copy the originals back by hand: `cp -a owa-data/updates-*/backup/. /path/to/owa/`, as the cron user |
+| Putting a file back fails | The notice says how many could not be put back, and names one. The old and new release's files are mixed, so neither may run. Tried again on the same schedule | Run `php cli.php cmd=self-update-install` as the cron user. If that cannot run, copy the originals back by hand: `cp -a owa-data/updates-*/backup/. /path/to/owa/`, as the cron user |
 | The staged release is deleted while an install of it is unfinished | Undone. The next release check stages it again, and it installs again | Nothing |
 
 ### After the new release has started
@@ -152,7 +152,7 @@ From here nothing is undone: the schema updates may already have run, and the ol
 
 | Case | What OWA does | What you do |
 |---|---|---|
-| A schema update fails | The new release's files stay. The install, its schema updates with it, is tried again on the same schedule, with the same notices. Meanwhile admin screens open the updater, beacons are queued, and no scheduled job runs but `release-check`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=self-update-install version=<x.y.z>`. A newer release still installs, and replaces this attempt |
+| A schema update fails | The new release's files stay. The install, its schema updates with it, is tried again on the same schedule, with the same notices. Meanwhile admin screens open the updater, beacons are queued, and no scheduled job runs but `release-check`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=self-update-install`. A newer release still installs, and replaces this attempt |
 | Republishing the tracking bundles fails | It counts as installed. The "installed" notice says so | `php cli.php cmd=publish-trackers` |
 | The new release cannot run its own release check | A critical notice: it may not install the release that fixes it | Install the next release by hand |
 
@@ -186,7 +186,7 @@ Requires `edit_settings`. It shows the installed version, whether automatic upda
 | `cmd=self-update-now` | The staged release installs at the next scheduler run |
 | `cmd=self-update-cancel` | Deletes the staged release. Refused while an install is unfinished |
 | `cmd=self-update-stage version=<x.y.z>` | Stages one release, whatever the settings say |
-| `cmd=self-update-install version=<x.y.z>` | Installs the staged release now |
+| `cmd=self-update-install` | Installs the staged release now |
 
 Each is on [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -196,7 +196,7 @@ These work whether automatic updates are on or off, as long as OWA was installed
 
 ```bash
 php cli.php cmd=self-update-stage version=2.0.3
-php cli.php cmd=self-update-install version=2.0.3
+php cli.php cmd=self-update-install
 ```
 
 `self-update-install` runs the whole install in the foreground, as the user who runs it, and prints how it ended. It installs only a release newer than the installed one; `--force` installs the same release again, or an older one. For an older release, `self-update-stage` prints the `cmd=update rollback=` commands to run first, since an older release cannot undo the newer one's schema updates.

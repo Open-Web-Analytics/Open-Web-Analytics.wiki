@@ -17,7 +17,7 @@ On an installation from a release package, two commands download, check and inst
 
 ```bash
 php cli.php cmd=self-update-stage version=<version>
-php cli.php cmd=self-update-install version=<version>
+php cli.php cmd=self-update-install
 ```
 
 They back up and replace OWA's files, keep your own, and run the schema updates and `cmd=publish-trackers`. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. They stay within the installed major version. For a major release, or to do it yourself, replace the files as below.
