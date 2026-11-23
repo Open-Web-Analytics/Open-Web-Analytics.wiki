@@ -34,7 +34,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 
 <!-- END GENERATED: settings-auto_update -->
 
-`auto_update_releases_url` (`OWA_AUTO_UPDATE_RELEASES_URL`) names the releases listing, in GitHub's format, and `auto_update_download_url` (`OWA_AUTO_UPDATE_DOWNLOAD_URL`) where a release is fetched by its version: `--version`, and the installed release's tarball when the listing does not have it. Both can be set only in `owa-config.php`, so a web admin cannot point the download elsewhere.
+`auto_update_releases_url` (`OWA_AUTO_UPDATE_RELEASES_URL`) names the releases listing, in GitHub's format, and `auto_update_download_url` (`OWA_AUTO_UPDATE_DOWNLOAD_URL`) where every download comes from: `<url><version>/<file>`. Both default to OWA's update host. Both can be set only in `owa-config.php`, so a web admin cannot point the download elsewhere.
 
 | The settings say | A release installs |
 |---|---|
@@ -47,7 +47,7 @@ A change takes effect at the next release check, within an hour, or at once with
 
 ### What the release check sends
 
-The default listing is `https://updates.openwebanalytics.com/releases`, OWA's update host, which redirects to GitHub's releases API. The request adds `from=<installed version>`, and the host's access logs count installations and their versions from it. Nothing else about the installation is sent: no site URL, no installation id. The listing is requested four times a day, six hours apart at times each installation keeps, with automatic updates on or off, because it also feeds the bell's release notifications. The tarball, its signature and `SHA256SUMS` are downloaded from the addresses the listing gives, on GitHub.
+The default listing is `https://updates.openwebanalytics.com/releases`, OWA's update host, which redirects to GitHub's releases API. The request adds `from=<installed version>`, and the host's access logs count installations and their versions from it. Nothing else about the installation is sent: no site URL, no installation id. The listing is requested four times a day, six hours apart at times each installation keeps, with automatic updates on or off, because it also feeds the bell's release notifications. The tarball, its signature and `SHA256SUMS` are downloaded through the same host, from `https://updates.openwebanalytics.com/download/<version>/`, which redirects to the release's assets on GitHub; nothing is fetched from GitHub's addresses directly.
 
 ## How an update happens
 
@@ -57,7 +57,7 @@ One job, `core-update`, does everything, every hour.
 
 Four of the day's runs, six hours apart, read the releases listing. The hours, and a wait of up to a minute before each request, are fixed per installation from a hash of its `OWA_AUTH_KEY`, so installations spread over the day rather than all asking at once, cloned ones included. The hash is never sent. Each stores any new release in the bell (see [[Notifications|v2-Notifications]]), then chooses the release to update to: the highest version that is newer than the installed one, in the same major version, not a draft or pre-release, a step **Releases To Install** allows, and shipping `owa_<version>_packaged.tar`.
 
-It downloads that tarball, checks it against the SHA-256 GitHub gives for it and checks its signature (see [Release signatures](#release-signatures)). It downloads the installed release's tarball the same way, once, since a failed install puts it back. Every other tarball is deleted.
+It downloads that tarball through the update host, checks it against the SHA-256 GitHub's listing gives for it and checks its signature (see [Release signatures](#release-signatures)). It downloads the installed release's tarball the same way, once, since a failed install puts it back. Every other tarball is deleted.
 
 ### 2. The checks
 
@@ -191,7 +191,7 @@ Requires `edit_settings`. It shows the installed version, whether automatic upda
 |---|---|
 | `cmd=core-update-status` | What automatic updates will do |
 | `cmd=core-update` | The automatic update now, as the scheduler runs it. `--dry-run` only says which release it would install |
-| `cmd=core-install --version=<x.y.z>` | Fetches that release from GitHub by its version and installs it now, whatever the settings say; with `--force`, even one not newer than the installed release |
+| `cmd=core-install --version=<x.y.z>` | Fetches that release by its version through the update host and installs it now, whatever the settings say; with `--force`, even one not newer than the installed release |
 
 Each is on [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -203,7 +203,7 @@ This works whether automatic updates are on or off, as long as OWA was installed
 php cli.php cmd=core-install --version=2.0.3
 ```
 
-`--version` fetches the release's tarball and signature from GitHub by its version, every time, without the listing, so any release can be named; the signature is what proves it. It copies the files when the command has finished, and says so; the next `cli.php` run starts the new release and finishes, as the scheduler's would. It installs only a release newer than the installed one; `--force` installs the same release again, or an older one, but never one older than the database schema: it prints the `cmd=core-update-schema rollback=` commands to run first instead. A failed install of that release is forgotten, so automatic updates no longer skip it.
+`--version` fetches the release's tarball and signature by its version through the update host, every time, without the listing, so any release can be named; the signature is what proves it. It copies the files when the command has finished, and says so; the next `cli.php` run starts the new release and finishes, as the scheduler's would. It installs only a release newer than the installed one; `--force` installs the same release again, or an older one, but never one older than the database schema: it prints the `cmd=core-update-schema rollback=` commands to run first instead. A failed install of that release is forgotten, so automatic updates no longer skip it.
 
 ## Files
 

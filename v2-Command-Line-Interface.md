@@ -54,7 +54,7 @@ A switch can also be written `switch=1`.
 - [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
 - [`backup`](#backup) — Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for restoring outside OWA.
 - [`change-password`](#change-password) — Sets a user's password.
-- [`core-install`](#core-install) — Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched from GitHub by its version (auto_update_download_url), not looked up in the listing, so any release in this major can be named.
+- [`core-install`](#core-install) — Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched by its version through OWA's update host (auto_update_download_url), not looked up in the listing, so any release in this major can be named.
 - [`core-update`](#core-update) — Automatic updates: stores new OWA releases as notifications, then finds the release this installation updates to, downloads and verifies it, checks that it can be installed here, and installs it if the settings allow.
 - [`core-update-schema`](#core-update-schema) — Applies pending schema updates for every module, in order.
 - [`core-update-status`](#core-update-status) — Shows what automatic updates will do: the settings in effect, each downloaded release and whether it can be installed, a failed install, and an install under way.
@@ -189,7 +189,7 @@ Runs on server roles: `full`, `worker`, `console`.
 
 ### core-install
 
-Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched from GitHub by its version (auto_update_download_url), not looked up in the listing, so any release in this major can be named. Copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of it, which automatic updates skip.
+Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched by its version through OWA's update host (auto_update_download_url), not looked up in the listing, so any release in this major can be named. Copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of it, which automatic updates skip.
 
 Requires the `edit_modules` capability.
 
