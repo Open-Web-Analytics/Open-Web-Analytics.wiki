@@ -224,7 +224,7 @@ Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
-| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). |
+| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). Only the files change: a release older than the database schema is not staged, and cmd=core-update-stage lists the rollbacks to run first. |
 
 ### core-update-schema
 

@@ -20,7 +20,7 @@ runs it now. It runs on the `full` and `worker` [[server roles|v2-Server-Roles]]
 
 | | |
 |---|---|
-| The source | `auto_update_releases_url`, config only. Default `https://api.github.com/repos/Open-Web-Analytics/Open-Web-Analytics/releases?per_page=100` |
+| The source | `auto_update_releases_url`, config only. Default `https://updates.openwebanalytics.com/releases`, which redirects to GitHub's releases API |
 | The first fetch | Stores the newest three releases, not the whole page |
 | Later fetches | Store each new release, none older than the newest already stored. Draft releases are skipped |
 | A fetch that fails | Stores nothing, and the next run tries again |

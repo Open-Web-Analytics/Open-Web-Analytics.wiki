@@ -35,7 +35,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 
 <!-- END GENERATED: settings-auto_update -->
 
-`auto_update_releases_url` (`OWA_AUTO_UPDATE_RELEASES_URL`) names the GitHub releases listing. It can be set only in `owa-config.php`, so a web admin cannot point the download elsewhere.
+`auto_update_releases_url` (`OWA_AUTO_UPDATE_RELEASES_URL`) names the releases listing, in GitHub's format. It can be set only in `owa-config.php`, so a web admin cannot point the download elsewhere.
 
 | The settings say | An update starts |
 |---|---|
@@ -46,6 +46,10 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 The window bounds when an install may **start**. One that starts at 05:59 runs to the end.
 
 A change takes effect at the next release check, within six hours, or at once with **Check now**.
+
+### What the release check sends
+
+The default listing is `https://updates.openwebanalytics.com/releases`, OWA's update host, which redirects to GitHub's releases API. The request adds `from=<installed version>`, and the host's access logs count installations and their versions from it. Nothing else about the installation is sent: no site URL, no installation id. The request is made every six hours with automatic updates on or off, because it also feeds the bell's release notifications. The tarball, its signature and `SHA256SUMS` are downloaded from the addresses the listing gives, on GitHub.
 
 ## How an update happens
 
@@ -134,7 +138,7 @@ The release check changes nothing on the OWA directory, so nothing here needs un
 | Case | What OWA does | What you do |
 |---|---|---|
 | GitHub cannot be reached, or rate-limits the request | Nothing changes. The next check, six hours later, tries again | Nothing, unless it lasts. `php cli.php cmd=core-update-check` shows the error |
-| The download fails, or its SHA-256 does not match GitHub's | Nothing is staged. A notice the first time; an e-mail once it has failed for a week. Tried again every six hours | Check the server can reach GitHub over HTTPS, and that the data directory has room |
+| The download fails, or its SHA-256 does not match GitHub's | Nothing is staged. A notice the first time; an e-mail once it has failed for a week. Tried again every six hours | Check the server can reach `updates.openwebanalytics.com` and GitHub over HTTPS, and that the data directory has room |
 | The release is not signed, or not by a key the installation trusts, or the CLI's PHP has no `sodium` extension | Nothing is staged. The same notices as a failed download, naming the reason | A release without a valid signature is not one to install. If it is OWA's, report it. For `sodium`, install or enable PHP's sodium extension for the CLI |
 | The release's asset was replaced on GitHub | The staged copy is deleted and the new one downloaded | Nothing |
 | A requirement is not met: PHP, an extension, the database server, a constant, the `posix` extension in the CLI | Staged, but does not install itself. A notice and an e-mail naming each problem. Checked again every six hours, and installed once they are fixed | Fix what it names |
