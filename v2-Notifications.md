@@ -30,18 +30,16 @@ Stored notifications are not deleted.
 
 ## Automatic update notices
 
-Automatic updates raise a notice when a release is staged, cannot be installed, or installs or fails. Each is raised once, and e-mailed at once to `admin_notice_email`, or to every admin user's address while that is empty.
+Automatic updates raise a notice when a release cannot be installed, or installs or fails. Each is raised once, and e-mailed at once to `admin_notice_email`, or to every admin user's address while that is empty.
 
 | Notice | Severity | E-mailed |
 |---|---|---|
-| A release will be installed, and when | info | yes |
 | A release cannot be installed automatically yet, and why | warning | yes |
 | A release needs to be installed by hand, and the backup to take | warning | yes |
 | A release could not be downloaded | info | no |
 | It has not downloaded for a week | warning | yes |
 | A release is installed | info | while **E-mail When An Update Installs** is on |
-| An install failed | warning | yes |
-| An install keeps failing, now retried weekly, and a reminder at each weekly attempt | critical | yes |
+| An install failed: the installed release was put back and the release is skipped, or its schema updates did not complete | warning | yes |
 | The new release cannot check for its own updates | critical | yes |
 
 The e-mail goes from the CLI run that raises the notice, never from a page request, and is not retried. See [[Automatic Updates|v2-Automatic-Updates]].

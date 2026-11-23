@@ -13,14 +13,13 @@ An installation from a release package installs its own patch and minor releases
 
 ## Updating from a release package
 
-On an installation from a release package, two commands download, check and install a release, the same way automatic updates do, with automatic updates on or off:
+On an installation from a release package, one command downloads, checks and installs a release, the same way automatic updates do, with automatic updates on or off:
 
 ```bash
-php cli.php cmd=core-update-stage version=<version>
-php cli.php cmd=core-update-install
+php cli.php cmd=core-update-install version=<version>
 ```
 
-They back up and replace OWA's files, keep your own, and run the schema updates and `cmd=publish-trackers`. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. They stay within the installed major version. For a major release, or to do it yourself, replace the files as below.
+It replaces OWA's files, keeps your own, and puts the installed release back if the copy fails; the next `cli.php` run starts the new release and runs the schema updates and `cmd=publish-trackers`. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. It stays within the installed major version. For a major release, or to do it yourself, replace the files as below.
 
 ### By hand
 
@@ -137,7 +136,7 @@ An update that cannot run over the web stops with "Apply these updates from the 
 | Scheduled jobs | None run but `core-update-check`: "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run |
 | Tracking (`log.php`) | Queued, and ingested once the updates are applied | Not stopped |
 
-`cmd=core-update-schema` itself, and the updater, run in every case. `core-update-check` runs so that the release fixing a failed update can be staged.
+`cmd=core-update-schema` itself, and the updater, run in every case. `core-update-check` runs so that the release fixing a failed update can be installed.
 
 While an automatic update is being installed, `cmd=core-update-schema` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
 

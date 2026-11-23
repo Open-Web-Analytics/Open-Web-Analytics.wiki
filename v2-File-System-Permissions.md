@@ -14,7 +14,8 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | `owa-data/logs/` and everything under it | write | write | The error log and the file queue |
 | `owa-data/ua-parser/` | read | write | `cmd=ua-update-definitions` writes the user-agent patterns |
 | `owa-data/maxmind/` or `OWA_MAXMIND_DATA_DIR` | read | write | `cmd=geoip-update-db` and the `refresh-geoip-db` job write the GeoLite2 database |
-| `owa-data/updates-<32 hex>/` and `owa-data/updating` | read | write | Automatic updates: the staged release, the install's state and its lock. Created by the CLI user, with the modes they need |
+| `owa-data/updates-<32 hex>/` and `owa-data/updating` | read | write | Automatic updates: the release tarballs downloaded, a failed install, and the install lock. Created by the CLI user, with the modes they need |
+| `owa-update.php`, in the OWA directory | read | write | The install marker, while an update is being installed. Written by the CLI user, who can write OWA's code |
 | `public/tracker/`, or `tracker/` in `OWA_PUBLIC_PATH` | write | write | The Profiles' tracking bundles |
 | The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
 

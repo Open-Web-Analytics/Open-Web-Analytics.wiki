@@ -46,7 +46,7 @@ day of idle ticks is roughly 95 seconds of CPU.
 | Job | Runs | Schedule | What it does |
 |---|---|---|---|
 | `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. Adding one rebuilds the table, which is too slow for the request that registered it. With nothing pending it is one quick read. |
-| `core-update-check` | `core-update-check` | every 6 hours, at a time each install derives for itself | Checks for new OWA releases every six hours: release notifications for the bell, and the release automatic updates install, downloaded, verified and checked against this server. |
+| `core-update-check` | `core-update-check scheduled=1` | hourly, at a minute each install derives for itself | Automatic updates, every hour: four times a day lists OWA's releases for the notifications bell, and downloads and verifies the release to update to; then installs it, in the update window if one is set. The files are copied when the run's other jobs have finished, and the next run finishes the install. |
 | `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. First forwards any beacons the AWS SQS queue refused and the file queue kept. A minute with nothing waiting costs a few file checks. |
 | `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. |
 | `prune-tracker-ingest-archive` | `prune-event-queue-archives scheduled=1` | daily, at a time each install derives for itself | Deletes the tracking intake's archived batch files older than raw_retention_months, the window event data is kept for. Deletes nothing when that is not set. |
@@ -376,7 +376,7 @@ jobs, scheduled or queued, until `php cli.php cmd=core-update-schema` has applie
 updates. Cubes are not rebuilt in that time, so reports stop advancing.
 
 The one exception is `core-update-check`, so that a release fixing a failed update
-can still be staged and installed (see [[Automatic Updates|v2-Automatic-Updates]]).
+can still be installed (see [[Automatic Updates|v2-Automatic-Updates]]).
 
 A release that changes only the tracker also asks for `cmd=core-update-schema`, but does not
 stop jobs.

@@ -54,13 +54,10 @@ A switch can also be written `switch=1`.
 - [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
 - [`backup`](#backup) — Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for restoring outside OWA.
 - [`change-password`](#change-password) — Sets a user's password.
-- [`core-update-check`](#core-update-check) — Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and stages it for the installer.
-- [`core-update-ignore-window`](#core-update-ignore-window) — Makes the staged release install at the next scheduler run, within a minute, whatever its update window.
-- [`core-update-install`](#core-update-install) — Installs the staged release now, whether cmd=core-update-stage or the release check staged it, whatever the automatic update settings say: backs up and copies its files, then runs its schema updates and republishes the tracking bundles.
+- [`core-update-check`](#core-update-check) — Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and installs it if the update window allows.
+- [`core-update-install`](#core-update-install) — Installs a release now, whatever the automatic update settings say: the newest in this major, or the one named.
 - [`core-update-schema`](#core-update-schema) — Applies pending schema updates for every module, in order.
-- [`core-update-stage`](#core-update-stage) — Downloads one release in place of the staged one, checks its SHA-256 and its signature, and checks it can be installed here, whatever the automatic update settings say.
-- [`core-update-status`](#core-update-status) — Shows what automatic updates will do: the settings in effect, the staged release, whether and when it installs, its checks, and an unfinished install.
-- [`core-update-unstage`](#core-update-unstage) — Deletes the staged release, so nothing installs until one is staged again: the next release check stages it again unless automatic updates are off.
+- [`core-update-status`](#core-update-status) — Shows what automatic updates will do: the settings in effect, each downloaded release and whether it can be installed, a failed install, and an install under way.
 - [`cube-rebuild`](#cube-rebuild) — Rebuilds the reporting cubes from the raw event table, one partition at a time.
 - [`custom-dimension-apply`](#custom-dimension-apply) — Adds the columns of newly registered custom dimensions to the reporting cubes.
 - [`custom-dimension-deregister`](#custom-dimension-deregister) — Removes a custom dimension from a Property, and drops its cube column with the values in it.
@@ -192,7 +189,7 @@ Runs on server roles: `full`, `worker`, `console`.
 
 ### core-update-check
 
-Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and stages it for the installer. Installs nothing. Runs on the scheduler every six hours as core-update-check.
+Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and installs it if the update window allows. Runs on the scheduler every hour as core-update-check, listing the releases four times a day.
 
 Requires the `edit_modules` capability.
 
@@ -200,31 +197,21 @@ Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
-| `--dry-run` | Only say which release that is: nothing is downloaded or written. |
-
-### core-update-ignore-window
-
-Makes the staged release install at the next scheduler run, within a minute, whatever its update window. Only a release that installs itself; one staged by hand is installed with cmd=core-update-install.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-```bash
-php cli.php cmd=core-update-ignore-window
-```
-
-Takes no arguments.
+| `--dry-run` | Only say which release that is: nothing is downloaded, written or installed. |
+| `scheduled=1` | Set by the scheduler: the releases are listed only in four of the day's hours, and nothing is said. |
 
 ### core-update-install
 
-Installs the staged release now, whether cmd=core-update-stage or the release check staged it, whatever the automatic update settings say: backs up and copies its files, then runs its schema updates and republishes the tracking bundles. A failing install starts over with fresh attempts.
+Installs a release now, whatever the automatic update settings say: the newest in this major, or the one named. Downloads and checks it and the installed release, copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of that release, which automatic updates skip.
+
+Requires the `edit_modules` capability.
 
 Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
-| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). Only the files change: a release older than the database schema is not staged, and cmd=core-update-stage lists the rollbacks to run first. |
+| `version=<x.y.z>` | The release to install, in this major version. |
+| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). Refused for a release older than the database schema, with the rollbacks to run first. |
 
 ### core-update-schema
 
@@ -241,21 +228,9 @@ Runs on server roles: `full`, `worker`.
 | `since=<cutoff>` | For the 1.x history migration: migrate events newer than a date (yyyymmdd) or a period such as 2years. |
 | `--all` | For the 1.x history migration: migrate everything. |
 
-### core-update-stage
-
-Downloads one release in place of the staged one, checks its SHA-256 and its signature, and checks it can be installed here, whatever the automatic update settings say. It is not scheduled: install it with cmd=core-update-install. The release check leaves it alone for 24 hours. For an older release, prints the rollback commands to run first.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `version=<x.y.z>` | The release to stage, in this major version. |
-
 ### core-update-status
 
-Shows what automatic updates will do: the settings in effect, the staged release, whether and when it installs, its checks, and an unfinished install.
+Shows what automatic updates will do: the settings in effect, each downloaded release and whether it can be installed, a failed install, and an install under way.
 
 Requires the `edit_modules` capability.
 
@@ -266,18 +241,6 @@ php cli.php cmd=core-update-status
 ```
 
 Takes no arguments.
-
-### core-update-unstage
-
-Deletes the staged release, so nothing installs until one is staged again: the next release check stages it again unless automatic updates are off. Refused while an install runs or is unfinished.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `version=<x.y.z>` | Only if it is the release staged. |
 
 ### cube-rebuild
 
