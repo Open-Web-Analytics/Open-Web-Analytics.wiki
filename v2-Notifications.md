@@ -10,10 +10,10 @@ Read and dismissed are per user. Marking or dismissing one changes nothing for a
 
 ## Release announcements
 
-The `core-update-check` job reads OWA's GitHub releases every six hours, at a time each install derives for itself, and stores each release it does not already have. The bell reads only the database, so a slow or unreachable GitHub delays the news and not the page. The same listing is what [[automatic updates|v2-Automatic-Updates]] choose from.
+The `core-update` job reads OWA's GitHub releases every six hours, at a time each install derives for itself, and stores each release it does not already have. The bell reads only the database, so a slow or unreachable GitHub delays the news and not the page. The same listing is what [[automatic updates|v2-Automatic-Updates]] choose from.
 
 ```bash
-php cli.php cmd=core-update-check
+php cli.php cmd=core-update
 ```
 
 runs it now. It runs on the `full` and `worker` [[server roles|v2-Server-Roles]]. Running it twice stores nothing twice.
@@ -46,11 +46,11 @@ The e-mail goes from the CLI run that raises the notice, never from a page reque
 
 ## Turning it off
 
-`core-update-check` is an ordinary scheduled job. Turning it off stops both the release announcements and automatic updates:
+`core-update` is an ordinary scheduled job. Turning it off stops both the release announcements and automatic updates:
 
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
-    'core-update-check' => array( 'schedule' => 'off' ),
+    'core-update' => array( 'schedule' => 'off' ),
 ) );
 ```
 
@@ -70,6 +70,6 @@ The list is not paged: the badge is counted from it. It is capped at 1,000 rows.
 
 ## Related
 
-- [[Scheduled Jobs|v2-Scheduled-Jobs]]: the scheduler `core-update-check` runs on
+- [[Scheduled Jobs|v2-Scheduled-Jobs]]: the scheduler `core-update` runs on
 - [[Automatic Updates|v2-Automatic-Updates]]: what the update notices are about
 - [[Data Retention|v2-Data-Retention]]: what 2.0 keeps and prunes

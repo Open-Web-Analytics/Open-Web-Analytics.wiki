@@ -16,7 +16,7 @@ An installation from a release package installs its own patch and minor releases
 On an installation from a release package, one command downloads, checks and installs a release, the same way automatic updates do, with automatic updates on or off:
 
 ```bash
-php cli.php cmd=core-update-install version=<version>
+php cli.php cmd=core-install --version=<version>
 ```
 
 It replaces OWA's files, keeps your own, and puts the installed release back if the copy fails; the next `cli.php` run starts the new release and runs the schema updates and `cmd=publish-trackers`. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. It stays within the installed major version. For a major release, or to do it yourself, replace the files as below.
@@ -133,10 +133,10 @@ An update that cannot run over the web stops with "Apply these updates from the 
 | Admin and report screens | Open the updater | Open the updater |
 | CLI commands | Refused: "Cannot perform action. OWA Updates required." | Run |
 | REST API | Refused | Answers |
-| Scheduled jobs | None run but `core-update-check`: "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run |
+| Scheduled jobs | None run but `core-update`: "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run |
 | Tracking (`log.php`) | Queued, and ingested once the updates are applied | Not stopped |
 
-`cmd=core-update-schema` itself, and the updater, run in every case. `core-update-check` runs so that the release fixing a failed update can be installed.
+`cmd=core-update-schema` itself, and the updater, run in every case. `core-update` runs so that the release fixing a failed update can be installed.
 
 While an automatic update is being installed, `cmd=core-update-schema` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
 

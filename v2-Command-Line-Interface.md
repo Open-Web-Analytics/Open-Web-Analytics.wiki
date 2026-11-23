@@ -54,8 +54,8 @@ A switch can also be written `switch=1`.
 - [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
 - [`backup`](#backup) — Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for restoring outside OWA.
 - [`change-password`](#change-password) — Sets a user's password.
-- [`core-update-check`](#core-update-check) — Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and installs it if the update window allows.
-- [`core-update-install`](#core-update-install) — Installs a release now, whatever the automatic update settings say: the newest in this major, or the one named.
+- [`core-install`](#core-install) — Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched from GitHub by its version (auto_update_download_url), not looked up in the listing, so any release in this major can be named.
+- [`core-update`](#core-update) — Automatic updates: stores new OWA releases as notifications, then finds the release this installation updates to, downloads and verifies it, checks that it can be installed here, and installs it if the settings allow.
 - [`core-update-schema`](#core-update-schema) — Applies pending schema updates for every module, in order.
 - [`core-update-status`](#core-update-status) — Shows what automatic updates will do: the settings in effect, each downloaded release and whether it can be installed, a failed install, and an install under way.
 - [`cube-rebuild`](#cube-rebuild) — Rebuilds the reporting cubes from the raw event table, one partition at a time.
@@ -187,9 +187,9 @@ Runs on server roles: `full`, `worker`, `console`.
 | `user=<user id>` | Required. The user name of the account. |
 | `password=<password>` | Required. The new password, at least 6 characters. |
 
-### core-update-check
+### core-install
 
-Stores new OWA releases as notifications, then finds the release this installation updates to automatically, downloads and verifies it, checks that it can be installed here, and installs it if the update window allows. Runs on the scheduler every hour as core-update-check, listing the releases four times a day.
+Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched from GitHub by its version (auto_update_download_url), not looked up in the listing, so any release in this major can be named. Copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of it, which automatic updates skip.
 
 Requires the `edit_modules` capability.
 
@@ -197,21 +197,21 @@ Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
-| `--dry-run` | Only say which release that is: nothing is downloaded, written or installed. |
+| `--version=<x.y.z>` | The release to install, in this major version. Required. |
+| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). Never one older than the database schema: the rollbacks to run first are listed instead. |
+
+### core-update
+
+Automatic updates: stores new OWA releases as notifications, then finds the release this installation updates to, downloads and verifies it, checks that it can be installed here, and installs it if the settings allow. Runs on the scheduler every hour as core-update, listing the releases four times a day. A copy that fails puts the installed release back. To install one release by hand: cmd=core-install.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`, `worker`.
+
+| Argument | Description |
+|---|---|
+| `--dry-run` | Only say which release automatic updates would install: nothing is downloaded, written or installed. |
 | `scheduled=1` | Set by the scheduler: the releases are listed only in four of the day's hours, and nothing is said. |
-
-### core-update-install
-
-Installs a release now, whatever the automatic update settings say: the newest in this major, or the one named. Downloads and checks it and the installed release, copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of that release, which automatic updates skip.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `version=<x.y.z>` | The release to install, in this major version. |
-| `--force` | Install it even when it is not newer than the installed release (going back, or the same release again). Refused for a release older than the database schema, with the rollbacks to run first. |
 
 ### core-update-schema
 
@@ -676,6 +676,6 @@ Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
-| `--file=<path>` | Write the JSON to this file instead of printing it. The build writes release.json. |
+| `--file=<path>` | Write it to this file instead of printing it: a .php file as release.php, which exits when a web server runs it, then the JSON. The build writes release.php. |
 
 <!-- END GENERATED: cli -->

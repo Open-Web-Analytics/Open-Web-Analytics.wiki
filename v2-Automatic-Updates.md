@@ -34,7 +34,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 
 <!-- END GENERATED: settings-auto_update -->
 
-`auto_update_releases_url` (`OWA_AUTO_UPDATE_RELEASES_URL`) names the releases listing, in GitHub's format. It can be set only in `owa-config.php`, so a web admin cannot point the download elsewhere.
+`auto_update_releases_url` (`OWA_AUTO_UPDATE_RELEASES_URL`) names the releases listing, in GitHub's format, and `auto_update_download_url` (`OWA_AUTO_UPDATE_DOWNLOAD_URL`) where a release is fetched by its version: `--version`, and the installed release's tarball when the listing does not have it. Both can be set only in `owa-config.php`, so a web admin cannot point the download elsewhere.
 
 | The settings say | A release installs |
 |---|---|
@@ -51,7 +51,7 @@ The default listing is `https://updates.openwebanalytics.com/releases`, OWA's up
 
 ## How an update happens
 
-One job, `core-update-check`, does everything, every hour.
+One job, `core-update`, does everything, every hour.
 
 ### 1. The listing
 
@@ -131,7 +131,7 @@ The checks change nothing in the OWA directory, so nothing here needs undoing.
 
 | Case | What OWA does | What you do |
 |---|---|---|
-| GitHub cannot be reached, or rate-limits the request | Nothing new is downloaded. What was downloaded before still installs. The next listing tries again | Nothing, unless it lasts. `php cli.php cmd=core-update-check` shows the error |
+| GitHub cannot be reached, or rate-limits the request | Nothing new is downloaded. What was downloaded before still installs. The next listing tries again | Nothing, unless it lasts. `php cli.php cmd=core-update` shows the error |
 | The download fails, or its SHA-256 does not match GitHub's | Nothing is kept. A notice the first time; an e-mail once it has failed for a week | Check the server can reach `updates.openwebanalytics.com` and GitHub over HTTPS, and that the data directory has room |
 | The release is not signed, or not by a key the installation trusts, or the CLI's PHP has no `sodium` extension | Nothing is kept. The same notices as a failed download, naming the reason | A release without a valid signature is not one to install. If it is OWA's, report it. For `sodium`, install or enable PHP's sodium extension for the CLI |
 | A downloaded tarball no longer matches its signature | Deleted, and nothing installs; the next listing downloads it again | Nothing. Something else wrote the data directory: find what |
@@ -140,7 +140,7 @@ The checks change nothing in the OWA directory, so nothing here needs undoing.
 | The cron user cannot write a directory the release writes in, or the disk is short of room | The same, naming one directory or the disk | Fix the ownership or modes (see [File modes](#file-modes)), or free space |
 | The installed release's tarball cannot be downloaded | Waits: nothing installs without the way back | Check the listing has the installed release |
 | The release has no `updater.php` | The same | Install it by hand, as on [[Updating\|v2-Updating]]. Releases before 2.0 have none |
-| An update in the release must be installed by hand | Downloaded, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=core-update-install` |
+| An update in the release must be installed by hand | Downloaded, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=core-install --version=<x.y.z>` |
 | More than one `updates-*` directory in the data directory | Nothing is downloaded or installed | Delete all but one, or all of them: the next listing makes a new one |
 | A major release | Announced in the bell only | Install it by hand, as on [[Updating\|v2-Updating]] |
 
@@ -150,7 +150,7 @@ Until the new release has started, a failure puts the installed release back fro
 
 | Case | What OWA does | What you do |
 |---|---|---|
-| A file cannot be written or deleted (a full disk, a file in the way) | Put back at once, by the same process. A notice at the next run | Fix the cause the notice names, then `php cli.php cmd=core-update-install version=<x.y.z>` |
+| A file cannot be written or deleted (a full disk, a file in the way) | Put back at once, by the same process. A notice at the next run | Fix the cause the notice names, then `php cli.php cmd=core-install --version=<x.y.z>` |
 | The process is killed, or the server restarts | The marker says the copy was under way, with no installer holding the lock. The next `cli.php` run puts the installed release back | The same |
 | The new release does not start (a fatal error loading it) | The next two `cli.php` runs try to start it; the third puts the installed release back | Report it; the next release fixes it, and installs as usual |
 | Putting the installed release back fails | The marker stays, so the site answers 503 and every `cli.php` run says what failed | Unpack `owa_<installed>_packaged.tar` from `owa-data/updates-*/` over the OWA directory as the cron user, then delete `owa-update.php` |
@@ -161,7 +161,7 @@ From here nothing is undone: the schema updates may already have run, and the ol
 
 | Case | What OWA does | What you do |
 |---|---|---|
-| A schema update fails | The new release's files stay, and the failure is recorded. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update-check`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`. A newer release still installs |
+| A schema update fails | The new release's files stay, and the failure is recorded. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`. A newer release still installs |
 | Republishing the tracking bundles fails | It counts as installed. The "installed" notice says so | `php cli.php cmd=publish-trackers` |
 | The new release cannot run its own release check | A critical notice: it may not install the release that fixes it | Install the next release by hand |
 
@@ -182,16 +182,16 @@ Requires `edit_settings`. It shows the installed version, whether automatic upda
 
 | Button | Runs | Does |
 |---|---|---|
-| **Check now** | `cmd=core-update-check` | A release check now: it lists the releases, and installs if the window allows |
-| **Install now** | `cmd=core-update-install` | Installs the newest release now, whatever the settings say |
+| **Check now** | `cmd=core-update` | A release check now: it lists the releases, and installs if the window allows |
+| **Install now** | `cmd=core-install --version=<x.y.z>` | Installs the downloaded release the screen names, now, whatever the settings say. Shown only when one is downloaded |
 
 ## Commands
 
 | Command | Does |
 |---|---|
 | `cmd=core-update-status` | What automatic updates will do |
-| `cmd=core-update-check` | A release check now. `--dry-run` only says which release it would install |
-| `cmd=core-update-install` | Installs a release now: the newest, or `version=<x.y.z>` |
+| `cmd=core-update` | The automatic update now, as the scheduler runs it. `--dry-run` only says which release it would install |
+| `cmd=core-install --version=<x.y.z>` | Fetches that release from GitHub by its version and installs it now, whatever the settings say; with `--force`, even one not newer than the installed release |
 
 Each is on [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -200,10 +200,10 @@ Each is on [[Command Line Interface|v2-Command-Line-Interface]].
 This works whether automatic updates are on or off, as long as OWA was installed from a release package:
 
 ```bash
-php cli.php cmd=core-update-install version=2.0.3
+php cli.php cmd=core-install --version=2.0.3
 ```
 
-It downloads and checks the release if it has not been, copies its files when the command has finished, and says so; the next `cli.php` run starts the new release and finishes, as the scheduler's would. It installs only a release newer than the installed one; `--force` installs the same release again, or an older one, but never one older than the database schema: it prints the `cmd=core-update-schema rollback=` commands to run first instead. A failed install of that release is forgotten, so automatic updates no longer skip it. Without the listing, a release already downloaded installs all the same.
+`--version` fetches the release's tarball and signature from GitHub by its version, every time, without the listing, so any release can be named; the signature is what proves it. It copies the files when the command has finished, and says so; the next `cli.php` run starts the new release and finishes, as the scheduler's would. It installs only a release newer than the installed one; `--force` installs the same release again, or an older one, but never one older than the database schema: it prints the `cmd=core-update-schema rollback=` commands to run first instead. A failed install of that release is forgotten, so automatic updates no longer skip it.
 
 ## Files
 
@@ -222,4 +222,4 @@ The JSON file is readable by the web server user, for the **Updates** screen. Wi
 - [[Updating|v2-Updating]]: updating by hand, and applying schema updates
 - [[File System Permissions|v2-File-System-Permissions]]: who owns and writes OWA's files
 - [[Notifications|v2-Notifications]]: the bell, and the notices automatic updates raise
-- [[Scheduled Jobs|v2-Scheduled-Jobs]]: the `core-update-check` job
+- [[Scheduled Jobs|v2-Scheduled-Jobs]]: the `core-update` job

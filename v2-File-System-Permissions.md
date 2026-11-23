@@ -84,7 +84,7 @@ Requested over HTTP, `cli.php` answers **404** and runs nothing.
 
 ## Keeping files off the web
 
-The `.htaccess` in the OWA directory denies every request except `index.php`, `log.php`, `install.php`, `blank.php`, `api/` and `public/`. It takes effect only on Apache with `AllowOverride All` for the OWA directory. On nginx or any server that does not read `.htaccess`, deny `owa-config.php`, `cli.php`, `owa-data/` and the code directories in the server configuration, or set `OWA_DATA_DIR` to a directory outside the document root.
+The `.htaccess` in the OWA directory denies every request except `index.php`, `log.php`, `install.php`, `blank.php`, `api/` and `public/`. It takes effect only on Apache with `AllowOverride All` for the OWA directory. On nginx or any server that does not read `.htaccess`, do the same in the server configuration: serve only those, and deny everything else in the OWA directory. A list of what to deny falls behind: `owa-config.php`, `cli.php` and `owa-data/` are the obvious ones, and a release can add more. The top-level files OWA writes for itself, `release.php` (the release's version and requirements) and `owa-update.php` (the install marker), are PHP files that exit at once, so a request for either shows nothing on any server. `OWA_DATA_DIR` outside the document root keeps the data directory off the web whatever the server.
 
 On a shared server, make `owa-config.php` unreadable by other accounts: `0750`, or `0640`, with the web server's group.
 
