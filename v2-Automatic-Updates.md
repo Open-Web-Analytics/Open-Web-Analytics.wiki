@@ -13,6 +13,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 | The cron user can write OWA's code | Every directory of it, since each file is written beside its target and renamed over it, and room on the disk for the release's files. See [[File System Permissions|v2-File-System-Permissions#owas-code]] |
 | A `full` server | Only a server whose [[role|v2-Server-Roles]] is `full` updates itself. Update the others by hand |
 | The release's requirements | PHP, its extensions, the database server and the constants the release needs, as the CLI sees them |
+| Room in PHP's temporary directory | For both tarballs, about twice a release's size. Each is read there once, into a copy only the installing process can open (`sys_temp_dir` in `php.ini`, else `TMPDIR`, else `/tmp`) |
 | The installed release's tarball | Downloaded once from the listing, and kept: a failed install puts it back |
 
 `cmd=core-update-status` says which of these is missing. A release that cannot be installed here is also a notice in the bell, e-mailed to the admins, naming what to fix; it is judged again every hour.
@@ -65,7 +66,7 @@ Every run judges the newest downloaded release the settings allow, from its tarb
 
 ### 3. The copy
 
-Inside the window, or with none, the run opens both tarballs and checks each against its signature again, through the handle it then reads from, and takes the install lock. The copy waits until the run's other jobs have finished. Then the process writes the install marker, `owa-update.php`, and:
+Inside the window, or with none, the run takes the install lock and reads both tarballs once each, into a private temporary copy (memory up to 1 MB, a temporary file only this process holds beyond), checking each copy's SHA-256 against its signature. Everything after reads those copies, never the files in the data directory again. The copy waits until the run's other jobs have finished. Then the process writes the install marker, `owa-update.php`, and:
 
 1. Writes each of the release's files that differs beside its target and renames it over it, `Core/Env.php` (which names the version) last.
 2. Deletes the files the installed release's tarball ships and the new one does not.
@@ -101,9 +102,14 @@ Every release is signed. The Release Packager signs each tarball with an Ed25519
 | What is signed | A statement naming the version, the tarball and its SHA-256, so one release's signature cannot be offered for another |
 | The keys | Two, in `Classes\AutoUpdate\Signature::TRUSTED`: the one releases are signed with and a spare kept offline. A key is retired by a release that no longer lists it |
 | Needs | PHP's `sodium` extension in the CLI, which PHP bundles |
-| When | At the download; again by the installer, through the handle it copies from; and before a release is put back |
+| When | At the download, and again by the installer, on the private copy it then reads and copies from. Putting a release back checks the SHA-256 the installer recorded in the install marker instead |
 
 The SHA-256 says the download is the file the listing names. The signature says OWA's maintainers released it, so the check does not depend on where the listing or the tarball came from, nor on who could write the data directory since.
+
+The web server can write the data directory, so where it runs as a user other than the cron user, it could replace a tarball there. That only makes an install or a put-back fail:
+
+- The installer copies the files from the private copy it checked, so replacing the file after the check changes nothing.
+- The install marker, `owa-update.php` in the OWA directory, records the SHA-256 of each tarball the installer checked. Putting the installed release back reads its tarball into a private copy and unpacks it only when it has that SHA-256. It checks no signature then, so a release that retires a signing key can still put its predecessor back.
 
 ## While an install runs
 
@@ -146,14 +152,14 @@ The checks change nothing in the OWA directory, so nothing here needs undoing.
 
 ### During the copy
 
-Until the new release has started, a failure puts the installed release back from its tarball, after checking its signature, and the release is skipped after.
+Until the new release has started, a failure puts the installed release back from its tarball, once it has the SHA-256 the install marker recorded, and the release is skipped after.
 
 | Case | What OWA does | What you do |
 |---|---|---|
 | A file cannot be written or deleted (a full disk, a file in the way) | Put back at once, by the same process. A notice at the next run | Fix the cause the notice names, then `php cli.php cmd=core-install --version=<x.y.z>` |
 | The process is killed, or the server restarts | The marker says the copy was under way, with no installer holding the lock. The next `cli.php` run puts the installed release back | The same |
 | The new release does not start (a fatal error loading it) | The next two `cli.php` runs try to start it; the third puts the installed release back | Report it; the next release fixes it, and installs as usual |
-| Putting the installed release back fails | The marker stays, so the site answers 503 and every `cli.php` run says what failed | Unpack `owa_<installed>_packaged.tar` from `owa-data/updates-*/` over the OWA directory as the cron user, then delete `owa-update.php` |
+| Putting the installed release back fails | The marker stays, so the site answers 503 and every `cli.php` run says what failed | Download the installed release again, from `https://updates.openwebanalytics.com/download/<installed>/owa_<installed>_packaged.tar`, unpack it over the OWA directory as the cron user, then delete `owa-update.php`. Not the copy in `owa-data/updates-*/`: it may be what failed |
 
 ### After the new release has started
 
