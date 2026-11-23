@@ -13,7 +13,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 | The cron user can write OWA's code | Every directory of it, since each file is written beside its target and renamed over it, and room on the disk for the release's files. See [[File System Permissions|v2-File-System-Permissions#owas-code]] |
 | A `full` server | Only a server whose [[role|v2-Server-Roles]] is `full` updates itself. Update the others by hand |
 | The release's requirements | PHP, its extensions, the database server and the constants the release needs, as the CLI sees them |
-| Room in PHP's temporary directory | For both tarballs, about twice a release's size. Each is read there once, into a copy only the installing process can open (`sys_temp_dir` in `php.ini`, else `TMPDIR`, else `/tmp`) |
+| Room in PHP's temporary directory | For both tarballs, about twice a release's size. Each is read there once, into a copy only the installing process can open (`sys_temp_dir` in the CLI's `php.ini`, else `TMPDIR`, else `/tmp`). `cmd=install` says when the CLI cannot write it, and every `core-update` run tries it: the job fails, and System Health shows the failure, until it can |
 | The installed release's tarball | Downloaded once from the listing, and kept: a failed install puts it back |
 
 `cmd=core-update-status` says which of these is missing. A release that cannot be installed here is also a notice in the bell, e-mailed to the admins, naming what to fix; it is judged again every hour.
@@ -143,6 +143,7 @@ The checks change nothing in the OWA directory, so nothing here needs undoing.
 | A downloaded tarball no longer matches its signature | Deleted, and nothing installs; the next listing downloads it again | Nothing. Something else wrote the data directory: find what |
 | The release's asset was replaced on GitHub | Downloaded again | Nothing |
 | A requirement is not met: PHP, an extension, the database server, a constant | Downloaded, and waits. A notice and an e-mail naming each problem. Judged again every hour, and installed once they are fixed | Fix what it names |
+| The CLI's PHP cannot write its temporary directory | Every `core-update` run fails, naming the directory; System Health shows the job as failed. Nothing is downloaded or installed | Set `sys_temp_dir` in the CLI's `php.ini` to a directory the cron user can write, or free space there |
 | The cron user cannot write a directory the release writes in, or the disk is short of room | The same, naming one directory or the disk | Fix the ownership or modes (see [File modes](#file-modes)), or free space |
 | The installed release's tarball cannot be downloaded | Waits: nothing installs without the way back | Check the listing has the installed release |
 | The release has no `updater.php` | The same | Install it by hand, as on [[Updating\|v2-Updating]]. Releases before 2.0 have none |
