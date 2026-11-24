@@ -66,7 +66,7 @@ Every run judges the newest downloaded release the settings allow, from its tarb
 
 ### 3. The copy
 
-Inside the window, or with none, the run takes the install lock and reads both tarballs once each, into a private temporary copy (memory up to 1 MB, a temporary file only this process holds beyond), checking each copy's SHA-256 against its signature. Everything after reads those copies, never the files in the data directory again. The copy waits until the run's other jobs have finished. Then the process writes the install marker, `owa-update.php`, and:
+Inside the window, or with none, the run takes the install lock and reads both tarballs once each, into a private temporary copy (memory up to 1 MB, a temporary file only this process holds beyond), checking each copy's SHA-256 against its signature. Everything after reads those copies, never the files in the data directory again. The copy waits until the run's other jobs have finished. Then the process writes the install marker, `owa-update.php`, and waits for every other run of `cli.php` already going to end, since one that started the installed release loads its code as it goes: each run holds a shared `flock()` on `cli.php` until it ends. Runs that start meanwhile stop at once, as during the copy; the web and tracking carry on. After 5 minutes it gives up, and the next release check tries again. Then it:
 
 1. Writes each of the release's files that differs beside its target and renames it over it, `Core/Env.php` (which names the version) last.
 2. Deletes the files the installed release's tarball ships and the new one does not.
@@ -121,8 +121,10 @@ The copy takes seconds; the new release starts at the next scheduler run, within
 | Admin and report screens | HTTP 503, "OWA is updating. This takes a minute or two.", with `Retry-After: 60` | The updater, as for any pending schema update |
 | REST API | HTTP 503, error code `busy` | As for any pending schema update |
 | Tracking | `log.php` answers as usual and drops the beacon | Beacons are queued, and ingested once the schema updates are applied |
-| `cli.php cmd=schedule-run` | Does nothing during the copy, and exits 0; the next run starts the new release | Waits for the install lock |
-| Any other `cli.php` command | During the copy: "OWA is installing an update; try again in a minute.", exit code 75. After it, the command starts the new release first | The same |
+| `cli.php cmd=schedule-run` | Does nothing while the installer waits for the other runs and during the copy, and exits 0; the next run starts the new release | Waits for the install lock |
+| Any other `cli.php` command | While the installer waits and during the copy: "OWA is installing an update; try again in a minute.", exit code 75. After it, the command starts the new release first | The same |
+
+While the installer waits for the other runs of `cli.php` to end, nothing has changed yet: the admin screens, the REST API and tracking work as usual.
 
 The install marker is `owa-update.php` in the OWA directory, beside `owa-config.php`, as WordPress keeps `.maintenance`. It is a PHP file that exits, so a request for it shows nothing, followed by one line naming the two releases and how far the install has got. The install lock is `owa-data/updating` (in the data directory), which only one process holds at a time.
 
@@ -169,6 +171,7 @@ From here nothing is undone: the schema updates may already have run, and the ol
 
 | Case | What OWA does | What you do |
 |---|---|---|
+| The process is killed during the schema updates | The next `cli.php` run takes the lock over and runs the rest, taking back the lease the killed run held on them | Nothing |
 | A schema update fails | The new release's files stay, and the failure is recorded. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`. A newer release still installs |
 | Republishing the tracking bundles fails | It counts as installed. The "installed" notice says so | `php cli.php cmd=publish-trackers` |
 | The new release cannot run its own release check | A critical notice: it may not install the release that fixes it | Install the next release by hand |
@@ -178,6 +181,8 @@ From here nothing is undone: the schema updates may already have run, and the ol
 | Case | What OWA does | What you do |
 |---|---|---|
 | The process holding the lock died | The next `cli.php` run takes the lock over. Where `flock()` does not work, it waits until the lock file is 10 minutes old | Nothing |
+| The installer died waiting for the other runs | Nothing had changed: the next `cli.php` run deletes the marker | Nothing |
+| Other runs of `cli.php` last more than 5 minutes | Nothing is installed; the next release check tries again, so a long command run by hand holds the install off until it ends. Where `flock()` does not work, the copy does not wait for them | Nothing |
 | The update has not finished for over two hours | The 503 page and the REST error say it may be stuck | `php cli.php cmd=core-update-status` says how far it got |
 
 ### A newer release installed meanwhile
