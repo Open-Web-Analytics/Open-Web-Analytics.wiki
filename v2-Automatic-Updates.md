@@ -79,7 +79,7 @@ The next run of `cli.php`, normally the scheduler's within a minute, starts the 
 
 ### What is kept
 
-The copy deletes only files the installed release shipped, so it never touches anything else in the OWA directory:
+The copy deletes only files the installed release shipped, and writes and deletes nothing in `owa-data/` (the release's `owa-data/index.php` files are for a new installation), so it never touches anything else in the OWA directory:
 
 - `owa-config.php`
 - `owa-data/`, and the directory `OWA_DATA_DIR` names
@@ -110,6 +110,7 @@ The web server can write the data directory, so where it runs as a user other th
 
 - The installer copies the files from the private copy it checked, so replacing the file after the check changes nothing.
 - The install marker, `owa-update.php` in the OWA directory, records the SHA-256 of each tarball the installer checked. Putting the installed release back reads its tarball into a private copy and unpacks it only when it has that SHA-256. It checks no signature then, so a release that retires a signing key can still put its predecessor back.
+- A link it puts in the data directory is never written through. Every file the cron user writes there (a download, its signature, `last-failure.json`) is created under a new random name and renamed into place, which replaces a link rather than following it, and the copy writes nothing in `owa-data/`.
 
 ## While an install runs
 
