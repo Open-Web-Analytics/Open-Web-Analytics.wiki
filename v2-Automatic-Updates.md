@@ -132,7 +132,7 @@ The install marker is `owa-update.php` in the OWA directory, beside `owa-config.
 
 `php cli.php cmd=core-update-status` shows the state at any time: what is downloaded, why it does or does not install, a failed install, and one under way. The **Updates** screen shows the same. Every notice below is also in the bell; see [[Notifications|v2-Notifications#automatic-update-notices]] for which are e-mailed.
 
-A release whose install failed and was put back is **skipped** until a newer one is listed or you install it by hand, as WordPress does with a failed core update. Nothing retries it on a schedule.
+A release whose install failed and was put back is **tried again 6 hours later**, 3 attempts in all, since the cause is often passing: a restart, a full disk. After the third failure, or at once for a release that did not start, it is **skipped** until a newer one is listed or you install it by hand. The admins are told at the first failure, and again when it is skipped. Nothing installs while the updates directory cannot be written, as a failure there could not be recorded.
 
 ### Before anything is installed
 
@@ -156,12 +156,12 @@ The checks change nothing in the OWA directory, so nothing here needs undoing.
 
 ### During the copy
 
-Until the new release has started, a failure puts the installed release back from its tarball, once it has the SHA-256 the install marker recorded, and the release is skipped after.
+Until the new release has started, a failure puts the installed release back from its tarball, once it has the SHA-256 the install marker recorded, and the release is tried again 6 hours later, 3 attempts in all, then skipped. A release that did not start is skipped at once.
 
 | Case | What OWA does | What you do |
 |---|---|---|
-| A file cannot be written or deleted (a full disk, a file in the way) | Put back at once, by the same process. A notice at the next run | Fix the cause the notice names, then `php cli.php cmd=core-install --version=<x.y.z>` |
-| The process is killed, or the server restarts | The marker says the copy was under way, with no installer holding the lock. The next `cli.php` run puts the installed release back | The same |
+| A file cannot be written or deleted (a full disk, a file in the way) | Put back at once, by the same process. A notice at the next run, and the release is tried again 6 hours later | Fix the cause the notice names. To install it now: `php cli.php cmd=core-install --version=<x.y.z>` |
+| The process is killed, or the server restarts | The marker says the copy was under way, with no installer holding the lock. The next `cli.php` run puts the installed release back, and the release is tried again 6 hours later | Nothing |
 | The new release does not start (a fatal error loading it) | The next two `cli.php` runs try to start it; the third puts the installed release back | Report it; the next release fixes it, and installs as usual |
 | Putting the installed release back fails | The marker stays, so the site answers 503 and every `cli.php` run says what failed | Download the installed release again, from `https://updates.openwebanalytics.com/download/<installed>/owa_<installed>_packaged.tar`, unpack it over the OWA directory as the cron user, then delete `owa-update.php`. Not the copy in `owa-data/updates-*/`: it may be what failed |
 
@@ -172,6 +172,7 @@ From here nothing is undone: the schema updates may already have run, and the ol
 | Case | What OWA does | What you do |
 |---|---|---|
 | The process is killed during the schema updates | The next `cli.php` run takes the lock over and runs the rest, taking back the lease the killed run held on them | Nothing |
+| Finishing stops three times (a fatal error, memory) | The failure is recorded and the marker deleted. OWA runs as after a failed schema update | Fix the cause the notice names, then `php cli.php cmd=core-update-schema` |
 | A schema update fails | The new release's files stay, and the failure is recorded. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`. A newer release still installs |
 | Republishing the tracking bundles fails | It counts as installed. The "installed" notice says so | `php cli.php cmd=publish-trackers` |
 | The new release cannot run its own release check | A critical notice: it may not install the release that fixes it | Install the next release by hand |
