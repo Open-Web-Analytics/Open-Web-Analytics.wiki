@@ -119,6 +119,7 @@ The copy takes seconds; the new release starts at the next scheduler run, within
 | | Until the new release has started | Once it has started, while its schema updates run |
 |---|---|---|
 | Admin and report screens | HTTP 503, "OWA is updating. This takes a minute or two.", with `Retry-After: 60` | The updater, as for any pending schema update |
+| `install.php` | HTTP 503, as above | As at any other time |
 | REST API | HTTP 503, error code `busy` | As for any pending schema update |
 | Tracking | `log.php` answers as usual and drops the beacon | Beacons are queued, and ingested once the schema updates are applied |
 | `cli.php cmd=schedule-run` | Does nothing while the installer waits for the other runs and during the copy, and exits 0; the next run starts the new release | Waits for the install lock |
@@ -130,7 +131,7 @@ The install marker is `owa-update.php` in the OWA directory, beside `owa-config.
 
 ## Failures and recovery
 
-`php cli.php cmd=core-update-status` shows the state at any time: what is downloaded, why it does or does not install, a failed install, and one under way. The **Updates** screen shows the same. Every notice below is also in the bell; see [[Notifications|v2-Notifications#automatic-update-notices]] for which are e-mailed.
+`php cli.php cmd=core-update-status` shows the state at any time: what is downloaded, why it does or does not install, a failed install, and one under way. The **Updates** screen shows the same. Every notice below is also in the bell; see [[Notifications|v2-Notifications#automatic-update-notices]] for which are e-mailed. A notice gives paths relative to the OWA directory, and a data directory elsewhere as "the data directory"; `cmd=core-update-status` and the CLI give them in full.
 
 A release whose install failed and was put back is **tried again 6 hours later**, 3 attempts in all, since the cause is often passing: a restart, a full disk. After the third failure, or at once for a release that did not start, it is **skipped** until a newer one is listed or you install it by hand. The admins are told at the first failure, and again when it is skipped. Nothing installs while the updates directory cannot be written, as a failure there could not be recorded.
 
