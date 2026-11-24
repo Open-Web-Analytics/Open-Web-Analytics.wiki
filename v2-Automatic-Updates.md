@@ -225,11 +225,11 @@ php cli.php cmd=core-install --version=2.0.3
 |---|---|---|
 | `owa-update.php`, in the OWA directory | `0644` | The install marker, while an install is under way |
 | `updating`, in the data directory | `0644` | The install lock, while it is held |
-| `updates-<32 hex>/`, in the data directory | `0711` | Automatic updates' downloads |
+| `updates-<32 hex>/`, in the data directory | `0755` | Automatic updates' downloads |
 | `updates-<32 hex>/owa_<version>_packaged.tar` and `.sig` | `0600` | A release, checked: the installed one, and one to install |
 | `updates-<32 hex>/last-failure.json` | `0644` | The release whose install failed, and why |
 
-The JSON file is readable by the web server user, for the **Updates** screen. With more than one `updates-*` directory, nothing is downloaded or installed until all but one are removed.
+The web server user can list the directory and read the JSON file, for the **Updates** screen. It writes nothing there. With more than one `updates-*` directory, nothing is downloaded or installed until all but one are removed.
 
 ## Related
 
