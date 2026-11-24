@@ -52,7 +52,7 @@ The **System health** screen warns when the web server user can write the OWA di
 
 ## When the two accounts differ
 
-OWA creates the error log and the queue's `events.txt` with mode `0664`, and the directories both accounts write with mode `0775`, whatever the umask: the file queue's directories, `public/tracker/`, `ua-parser/` and `maxmind/`, and any missing parent of them. A file or directory created by either account is writable by the other **only through its group**.
+OWA creates the error log and the queue's `events.txt` with mode `0664`, and the directories both accounts write with mode `0775`, whatever the umask: the file queue's directories, `public/tracker/`, `ua-parser/` and `maxmind/`, and any missing parent of them. A file or directory created by either account is writable by the other **only through its group**. Where the accounts differ, a link one of them puts at the error log's name is never written through by the other: the line is left out of the file.
 
 1. Put both accounts in one group, such as the web server's.
 2. Create the directories before the first request and the first cron run, with the shared group and the setgid bit:
