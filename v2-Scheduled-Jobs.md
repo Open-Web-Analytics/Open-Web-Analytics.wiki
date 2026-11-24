@@ -254,6 +254,9 @@ budget.
   job.
 - **Finished jobs are pruned** by the `prune-job-queue` job, once they are older
   than the times in [Limits](#limits).
+- **A queued job never runs with `force`.** The argument is dropped before the
+  job runs: the web server user can write the table, and a forced run as the
+  scheduler's user can install an older release or drop partitions that hold data.
 
 `cmd=jobs` lists the queue's counts and its most recent jobs:
 
