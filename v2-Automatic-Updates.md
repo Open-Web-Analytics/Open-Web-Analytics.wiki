@@ -147,16 +147,16 @@ Each says what failed and why, then either that the install was reverted, with w
 
 ### Before anything is installed
 
-The checks change nothing in the OWA directory, so nothing here needs undoing.
+The checks change nothing in the OWA directory, so nothing here needs undoing, and nothing is given up: the check keeps trying, every hour (a listing or download at each listing, four times a day), and the release installs once the cause is fixed. What stops it shows at once on the **Updates** screen, in `cmd=core-update-status` (with what the check did) and in System Health, yellow, for as long as it lasts. It is a notice and an e-mail only once it has lasted 12 hours, as long as three checks six hours apart, and then once: what failed and why, that nothing was changed and the installed release runs as before, and what the check did.
 
 | Case | What OWA does | What you do |
 |---|---|---|
 | GitHub cannot be reached, or rate-limits the request | Nothing new is downloaded. What was downloaded before still installs. The next listing tries again | Nothing, unless it lasts. `php cli.php cmd=core-update` shows the error |
-| The download fails, or its SHA-256 does not match GitHub's | Nothing is kept. A notice the first time; an e-mail once it has failed for a week | Check the server can reach `updates.openwebanalytics.com` and GitHub over HTTPS, and that the data directory has room |
-| The release is not signed, or not by a key the installation trusts, or the CLI's PHP has no `sodium` extension | Nothing is kept. The same notices as a failed download, naming the reason | A release without a valid signature is not one to install. If it is OWA's, report it. For `sodium`, install or enable PHP's sodium extension for the CLI |
+| The download fails, or its SHA-256 does not match GitHub's | Nothing is kept. Tried again at each listing | Check the server can reach `updates.openwebanalytics.com` and GitHub over HTTPS, and that the data directory has room |
+| The release is not signed, or not by a key the installation trusts, or the CLI's PHP has no `sodium` extension | Nothing is kept, as for a failed download, naming the reason | A release without a valid signature is not one to install. If it is OWA's, report it. For `sodium`, install or enable PHP's sodium extension for the CLI |
 | A downloaded tarball no longer matches its signature | Deleted, and nothing installs; the next listing downloads it again | Nothing. Something else wrote the data directory: find what |
 | The release's asset was replaced on GitHub | Downloaded again | Nothing |
-| A requirement is not met: PHP, an extension, the database server, a constant | Downloaded, and waits. A notice and an e-mail naming each problem. Judged again every hour, and installed once they are fixed | Fix what it names |
+| A requirement is not met: PHP, an extension, the database server, a constant | Downloaded, and waits, naming each problem. Judged again every hour, and installed once they are fixed | Fix what it names |
 | The CLI's PHP cannot write its temporary directory | Every `core-update` run fails, naming the directory; System Health shows the job as failed. Nothing is downloaded or installed | Set `sys_temp_dir` in the CLI's `php.ini` to a directory the cron user can write, or free space there |
 | The cron user cannot write a directory the release writes in, or the disk is short of room | The same, naming one directory or the disk | Fix the ownership or modes (see [File modes](#file-modes)), or free space |
 | The installed release's tarball cannot be downloaded | Waits: nothing installs without the way back | Check the server can fetch `https://updates.openwebanalytics.com/download/<installed>/owa_<installed>_packaged.tar` and its `.sig` |

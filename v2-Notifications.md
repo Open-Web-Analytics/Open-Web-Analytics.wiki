@@ -23,6 +23,7 @@ runs it now. It runs on the `full` and `worker` [[server roles|v2-Server-Roles]]
 | The source | `auto_update_releases_url`, config only. Default `https://updates.openwebanalytics.com/releases`, which redirects to GitHub's releases API |
 | The first fetch | Stores the newest three releases, not the whole page |
 | Later fetches | Store each new release, none older than the newest already stored. Draft releases are skipped |
+| A release automatic updates will install | Not announced: the notice that it is installed says so. Announced are the releases it will not install, such as a major, a minor while updates are patches only, or all of them while automatic updates are off, on a checkout or on a server that is not `full` |
 | A fetch that fails | Stores nothing, and the next run tries again |
 | Links | Kept only when they are `https:` URLs |
 
@@ -34,10 +35,8 @@ Automatic updates raise a notice when a release cannot be installed, or installs
 
 | Notice | Severity | E-mailed |
 |---|---|---|
-| A release cannot be installed automatically yet, and why | warning | yes |
+| A release cannot be installed yet, and why: the listing, its download, a requirement, the files or temporary directory automatic updates need, once it has lasted 12 hours | warning | yes |
 | A release needs to be installed by hand, and the backup to take | warning | yes |
-| A release could not be downloaded | info | no |
-| It has not downloaded for a week | warning | yes |
 | A release is installed | info | while **E-mail When An Update Installs** is on |
 | An install failed and was reverted, and is not tried again: after its last attempt, or at once for a release that did not start. Not while it is still tried again | warning | yes |
 | An install is broken: a step after the new release started failed (its schema updates, its tracking bundles, its own release check) | critical | yes |
