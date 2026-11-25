@@ -175,7 +175,7 @@ From here nothing is undone: the schema updates may already have run, and the ol
 |---|---|---|
 | The process is killed during the schema updates | The next `cli.php` run takes the lock over and runs the rest, taking back the lease the killed run held on them | Nothing |
 | Finishing stops three times (a fatal error, memory) | The failure is recorded and the marker deleted. OWA runs as after a failed schema update | Fix the cause the notice names, then `php cli.php cmd=core-update-schema` |
-| A schema update fails | The new release's files stay, and the failure is recorded. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`. A newer release still installs |
+| A schema update fails | The new release's files stay, and the failure is recorded. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`: once nothing is pending it finishes the install, deleting the failure record and the replaced release's tarball. A newer release still installs |
 | Republishing the tracking bundles fails | It counts as installed. The "installed" notice says so | `php cli.php cmd=publish-trackers` |
 | The new release cannot run its own release check | A critical notice: it may not install the release that fixes it | Install the next release by hand |
 
