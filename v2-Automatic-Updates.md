@@ -135,7 +135,7 @@ The install marker is `owa-update.php` in the OWA directory, beside `owa-config.
 
 A release whose install failed and was put back is **tried again 6 hours later**, 3 attempts in all, since the cause is often passing: a restart, a full disk. After the third failure, or at once for a release that did not start, it is **skipped** until a newer one is listed or you install it by hand. Nothing installs while the updates directory cannot be written, as a failure there could not be recorded.
 
-A failed install shows at once on the **Updates** screen, in `cmd=core-update-status` and in System Health: yellow when it was reverted, red when it is broken. It is a notice in the bell and an e-mail to the admins only when it needs you:
+A failed install shows at once on the **Updates** screen, in `cmd=core-update-status` and in System Health, red, whether it was reverted or is broken. It is a notice in the bell and an e-mail to the admins only when it needs you:
 
 | The install | Notice | Severity |
 |---|---|---|
@@ -147,7 +147,7 @@ Each says what failed and why, then either that the install was reverted, with w
 
 ### Before anything is installed
 
-The checks change nothing in the OWA directory, so nothing here needs undoing, and nothing is given up: the check keeps trying, every hour (a listing or download at each listing, four times a day), and the release installs once the cause is fixed. What stops it shows at once on the **Updates** screen, in `cmd=core-update-status` (with what the check did) and in System Health, yellow, for as long as it lasts. It is a notice and an e-mail only once it has lasted 12 hours, as long as three checks six hours apart, and then once: what failed and why, that nothing was changed and the installed release runs as before, and what the check did.
+The checks change nothing in the OWA directory, so nothing here needs undoing, and nothing is given up: the check keeps trying, every hour (a listing or download at each listing, four times a day), and the release installs once the cause is fixed. What stops it shows at once on the **Updates** screen, in `cmd=core-update-status` (with what the check did) and in System Health, red, for as long as it lasts. It is a notice and an e-mail only once it has lasted 12 hours, as long as three checks six hours apart, and then once: what failed and why, that nothing was changed and the installed release runs as before, and what the check did.
 
 | Case | What OWA does | What you do |
 |---|---|---|
