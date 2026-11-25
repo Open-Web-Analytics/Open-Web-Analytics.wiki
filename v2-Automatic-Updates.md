@@ -75,7 +75,7 @@ Before the copy starts, the process stops itself loading any more of OWA's code,
 
 ### 4. The finish
 
-The next run of `cli.php`, normally the scheduler's within a minute, starts the new release and runs `cmd=core-update-schema` (its schema updates) and `cmd=publish-trackers`, before whatever it was asked to do. The admins are told it installed, by e-mail too while **E-mail When An Update Installs** is on. It then runs a release check of its own as a test: if that fails in OWA's code, the admins are told it may not install the release that fixes it. Last, it deletes the marker and the installed release's old tarball.
+The next run of `cli.php`, normally the scheduler's within a minute, starts the new release and finishes the install before whatever it was asked to do, in three steps: `cmd=core-update-schema` (its schema updates), `cmd=publish-trackers`, and a release check of its own as a test, which fails only for a fault in OWA's code, not the network. Once all three pass, the admins are told it installed, by e-mail too while **E-mail When An Update Installs** is on, and it deletes the marker and the installed release's old tarball. A step that fails is a broken install: see [After the new release has started](#after-the-new-release-has-started).
 
 ### What is kept
 
@@ -133,7 +133,17 @@ The install marker is `owa-update.php` in the OWA directory, beside `owa-config.
 
 `php cli.php cmd=core-update-status` shows the state at any time: what is downloaded, why it does or does not install, a failed install, and one under way. The **Updates** screen shows the same. Every notice below is also in the bell; see [[Notifications|v2-Notifications#automatic-update-notices]] for which are e-mailed. A notice gives paths relative to the OWA directory, and a data directory elsewhere as "the data directory"; `cmd=core-update-status` and the CLI give them in full.
 
-A release whose install failed and was put back is **tried again 6 hours later**, 3 attempts in all, since the cause is often passing: a restart, a full disk. After the third failure, or at once for a release that did not start, it is **skipped** until a newer one is listed or you install it by hand. The admins are told at the first failure, and again when it is skipped. Nothing installs while the updates directory cannot be written, as a failure there could not be recorded.
+A release whose install failed and was put back is **tried again 6 hours later**, 3 attempts in all, since the cause is often passing: a restart, a full disk. After the third failure, or at once for a release that did not start, it is **skipped** until a newer one is listed or you install it by hand. Nothing installs while the updates directory cannot be written, as a failure there could not be recorded.
+
+A failed install shows at once on the **Updates** screen, in `cmd=core-update-status` and in System Health: yellow when it was reverted, red when it is broken. It is a notice in the bell and an e-mail to the admins only when it needs you:
+
+| The install | Notice | Severity |
+|---|---|---|
+| was reverted, and is tried again | none until the last attempt fails | |
+| was reverted, and is not tried again | "Installing OWA x failed" | warning |
+| is broken: a step after the new release started failed | "Installing OWA x failed", at once | critical |
+
+Each says what failed and why, then either that the install was reverted, with whether it is tried again, or that it is broken and needs attention now, with what to do. The notice ends with what the install did, a line for each check and step from the release check to the one that failed, so it shows where it stopped. The install marker carries those lines from one process to the next, and `last-failure.json` keeps them.
 
 ### Before anything is installed
 
@@ -162,10 +172,10 @@ Until the new release has started, a failure puts the installed release back fro
 
 | Case | What OWA does | What you do |
 |---|---|---|
-| A file cannot be written or deleted (a full disk, a file in the way) | Put back at once, by the same process. A notice at the next run, and the release is tried again 6 hours later | Fix the cause the notice names. To install it now: `php cli.php cmd=core-install --version=<x.y.z>` |
+| A file cannot be written or deleted (a full disk, a file in the way) | Put back at once, by the same process, and tried again 6 hours later. A notice once the third attempt fails | Fix the cause the notice names. To install it now: `php cli.php cmd=core-install --version=<x.y.z>` |
 | The process is killed, or the server restarts | The marker says the copy was under way, with no installer holding the lock. The next `cli.php` run puts the installed release back, and the release is tried again 6 hours later | Nothing |
 | The new release does not start (a fatal error loading it) | The next two `cli.php` runs try to start it; the third puts the installed release back | Report it; the next release fixes it, and installs as usual |
-| Putting the installed release back fails | The marker stays, so the site answers 503 and every `cli.php` run says what failed | Download the installed release again, from `https://updates.openwebanalytics.com/download/<installed>/owa_<installed>_packaged.tar`, unpack it over the OWA directory as the cron user, then delete `owa-update.php`. Not the copy in `owa-data/updates-*/`: it may be what failed |
+| Putting the installed release back fails | The marker stays, so the site answers 503 and every `cli.php` run says what failed. No notice: OWA cannot start to raise one | Download the installed release again, from `https://updates.openwebanalytics.com/download/<installed>/owa_<installed>_packaged.tar`, unpack it over the OWA directory as the cron user, then delete `owa-update.php`. Not the copy in `owa-data/updates-*/`: it may be what failed |
 
 ### After the new release has started
 
@@ -174,10 +184,12 @@ From here nothing is undone: the schema updates may already have run, and the ol
 | Case | What OWA does | What you do |
 |---|---|---|
 | The process is killed during the schema updates | The next `cli.php` run takes the lock over and runs the rest, taking back the lease the killed run held on them | Nothing |
-| Finishing stops three times (a fatal error, memory) | The failure is recorded and the marker deleted. OWA runs as after a failed schema update | Fix the cause the notice names, then `php cli.php cmd=core-update-schema` |
-| A schema update fails | The new release's files stay, and the failure is recorded. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`: once nothing is pending it finishes the install, deleting the failure record and the replaced release's tarball. A newer release still installs |
-| Republishing the tracking bundles fails | It counts as installed. The "installed" notice says so | `php cli.php cmd=publish-trackers` |
-| The new release cannot run its own release check | A critical notice: it may not install the release that fixes it | Install the next release by hand |
+| Finishing stops three times (a fatal error, memory) | A broken install: recorded with the step it was on, and the marker deleted. OWA runs as after a failed schema update | Fix the cause the notice names, then `php cli.php cmd=core-update-schema` |
+| A schema update fails | A broken install. The new release's files stay. Admin screens open the updater, beacons are queued, and no scheduled job runs but `core-update`, so reports wait | Fix the cause the notice names, then `php cli.php cmd=core-update-schema`: once nothing is pending it runs the rest of the finish (the tracking bundles, the release check), and the install is complete: the failure record and the replaced release's tarball go. A newer release still installs |
+| Republishing the tracking bundles fails | A broken install: OWA runs, with the bundles as they were | Fix the cause, then `php cli.php cmd=core-update-schema`, which finishes the install |
+| The new release cannot run its own release check | A broken install: it may not install the release that fixes it | Install that release by hand once it is out |
+
+In each case the run that was finishing exits 1, and no "installed" notice is raised.
 
 ### The lock
 

@@ -39,10 +39,12 @@ Automatic updates raise a notice when a release cannot be installed, or installs
 | A release could not be downloaded | info | no |
 | It has not downloaded for a week | warning | yes |
 | A release is installed | info | while **E-mail When An Update Installs** is on |
-| An install failed: the installed release was put back and the release is tried again later, or skipped after its last attempt; or its schema updates did not complete | warning | yes |
-| The new release cannot check for its own updates | critical | yes |
+| An install failed and was reverted, and is not tried again: after its last attempt, or at once for a release that did not start. Not while it is still tried again | warning | yes |
+| An install is broken: a step after the new release started failed (its schema updates, its tracking bundles, its own release check) | critical | yes |
 
-The e-mail goes from the CLI run that raises the notice, never from a page request, and is not retried. See [[Automatic Updates|v2-Automatic-Updates]].
+A failed install's notice says what failed and why, whether the install was reverted or is broken and what to do, and ends with what the install did, step by step, up to where it stopped. See [[Automatic Updates|v2-Automatic-Updates#failures-and-recovery]].
+
+The e-mail goes from the CLI run that raises the notice, never from a page request, and is not retried.
 
 ## Turning it off
 
