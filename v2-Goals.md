@@ -42,7 +42,7 @@ A condition is a **Property**, a **Comparison** and a **Value**. Add more with *
 
 ### What a condition can test
 
-The picker offers only the properties the chosen event carries: a `page_view` has no click target, so **Target URL** is not offered for it. The properties are the columns of the event's row in `owa_event_raw`. Custom properties (`setEventProperty`, `setUserProperty`) and [[custom dimensions|v2-Custom-Dimensions]] are not offered.
+The property is chosen in the [[field chooser|v2-Reports#the-field-chooser]], grouped like the report dimensions that read the same columns, with what each holds beside it. It offers only the properties the chosen event carries: a `page_view` has no click target, so **Target URL** is not offered for it. The properties are the columns of the event's row in `owa_event_raw`. Custom properties (`setEventProperty`, `setUserProperty`) and [[custom dimensions|v2-Custom-Dimensions]] are not offered.
 
 A condition compares against the value as it is stored:
 

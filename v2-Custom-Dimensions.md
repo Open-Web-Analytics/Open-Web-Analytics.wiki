@@ -127,7 +127,7 @@ The **Reporting cubes** screen shows a registration that is waiting or failed ag
 
 Once a dimension is **Reportable**, it is a dimension of its Property's reports. Its name is its cube column, `cd_<key>`, and its label is the one you registered it with, or the key when it has none.
 
-- **Report grid:** choose it in the dimension picker, under **custom**.
+- **Report grid:** choose it in the field chooser, under **Custom**.
 - **Custom reports and funnels:** choose it in the editor's dimension pickers and filters, and as a condition of a funnel step. A custom report belongs to one Property, so its editor offers that Property's dimensions.
 - **REST API:** name it in `dimensions` or `constraints`, for example `dimensions=cd_plan&constraints=cd_plan==pro`, with the Property's `propertyId` or one of its Profiles' `siteId`.
 

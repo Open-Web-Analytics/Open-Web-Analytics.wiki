@@ -126,9 +126,9 @@ A full-width table is an explorer. Your changes apply to the table on the page a
 | To | Do this |
 |---|---|
 | Sort | Select a column heading. A metric sorts largest first and a dimension A to Z. Select it again to reverse. |
-| Group by another dimension | Select the first dimension's heading and choose from **Change dimension**. Type in **Search dimensions** to narrow the list. The same panel has **Sort A to Z** and **Sort Z to A**. |
-| Add a second dimension | Select **+** beside the last dimension heading. Select **×** on the second heading to remove it. |
-| Filter the rows | Select **Filter**, choose a **Field**, a **Condition** and a **Value**, then select **Add filter**. |
+| Group by another dimension | Select the first dimension's heading. Its panel has **Sort A to Z**, **Sort Z to A** and the **Dimension**, which opens the field chooser. |
+| Add a second dimension | Select **+** beside the last dimension heading: it opens the field chooser. Select **×** on the second heading to remove it. |
+| Filter the rows | Select **Filter**, choose a **Field** in the field chooser, a **Condition** and a **Value**, then select **Add filter**. |
 | Remove a filter | Select **×** on its chip. |
 | Page through | Use **Rows per page**, **Go to**, and the arrows beside the row count. |
 
@@ -143,18 +143,33 @@ A full-width table is an explorer. Your changes apply to the table on the page a
 
 A table that groups by more dimensions than the headings offer, such as **Latest Visits**, has plain headings.
 
+### The field chooser
+
+Every place that picks a metric or dimension, in a table, a filter, the report editor and the goal and funnel builders, uses the same chooser:
+
+- It opens on the **groups** (a dimension's family, a metric's group), each with how many fields it has and a check if one of them is chosen. Select a group to see its fields; the row at the top goes back.
+- **Search**, on the groups, covers every group: a field's label, its description and its API name.
+- Select a field's **name** to choose it. The chooser closes. Esc, or a click outside it, closes it without a choice.
+- Inside a group, a panel beside the list describes the field under the pointer: what it holds, its group and type, how it filters, whether a metric's rows add up to its total, and its API name. On a phone the chooser is a sheet from the bottom with the panel under the list: the **ⓘ** at the end of a row shows that field there, and the panel's chevron shows or hides its type and API name.
+- Keys: the arrows move, Enter or → opens a group, ← or Backspace goes back, Enter chooses.
+
+The table's **Filter** offers dimensions and metrics in one list, under a **Dimensions** and a **Metrics** heading; so do the funnel and recordings segment filters. Every other chooser offers one kind.
+
 The filter conditions depend on the field:
 
 <!-- BEGIN GENERATED: report-table-conditions -->
 
 | Field | Conditions |
 |---|---|
-| A dimension | **Contains**, **Exactly matches**, **Doesn't match**, **Has a value**, **Is not set** |
+| A text dimension | **Contains**, **Is**, **Is not**, **Has a value**, **Is not set** |
+| A number dimension | **Is**, **Is not**, **Greater than**, **Less than** |
+| A date dimension | **Is**, **Before**, **After** |
+| A Yes/No dimension | **Is** |
 | A metric | **Greater than**, **Less than**, **Equals** |
 
 <!-- END GENERATED: report-table-conditions -->
 
-A row must match every filter. A value can contain a comma.
+A row must match every filter. A value cannot contain a comma.
 
 The first row is the **Total** for the period. For a metric that adds up, such as Sessions or Page Views, each row also shows its share of the total.
 
@@ -210,7 +225,7 @@ You need the `edit_reports` capability, which only the `admin` role has by defau
 1. Select **New**, then **Report**.
 2. Enter a **Report name**. Turn on **Shared in everyone's list** if everyone who can view reports on the Property should see it in their list and open it.
 3. Select **Add a widget** and choose a type.
-4. In **Widget settings**, choose the widget's **Metrics** and **Dimensions**. Optionally set its **Name**, **Width**, **Height**, **Sort** and **Filters**, the report each row opens (**Rows link to**), and a **Full report link** with its **Link text**.
+4. In **Widget settings**, choose the widget's **Metrics** and **Dimensions** with **+ Add metric** and **+ Add dimension**, one field each time; each shows as a chip with an **×**, in the order chosen. At the widget's limit **+ Add** is turned off. Optionally set its **Name**, **Width**, **Height**, **Sort** and **Filters**, the report each row opens (**Rows link to**), and a **Full report link** with its **Link text**.
 5. Select **Apply**. To move a widget in the **Layout**, drag it or use the arrow keys.
 6. Select **Save report**. It is available once the report has a widget.
 
