@@ -49,14 +49,15 @@ Run from the Actions tab, or with `gh`, on the branch to release from and with t
 gh workflow run "Release Packager" --ref <branch> -f version=2.0.0
 ```
 
-It:
+It runs three jobs:
 
-1. checks out the branch it was run on;
-2. creates `release-<version>` from it, sets `const VERSION = '<version>';` in `Core/Env.php` and `"version"` in `package.json`, commits "Updating version string." and pushes the branch;
-3. runs `composer install --no-dev --optimize-autoloader` on PHP 8.2;
-4. runs `npm install` and `npm run build` on Node 20;
-5. packs the checkout into `owa_<version>_packaged.tar`;
-6. opens a **draft** release, tagged `<version>` on `release-<version>`, with the tarball attached.
+| Job | Does | Can |
+|---|---|---|
+| `branch` | Refuses a version that is not three numbers. Checks out the branch it was run on, creates `release-<version>` from it, sets `const VERSION = '<version>';` in `Core/Env.php` and `"version"` in `package.json`, commits "Updating version string." and pushes the branch | Push |
+| `build` | Checks out that commit, runs `composer install --no-dev --optimize-autoloader` on PHP 8.2, `npm ci` and `npm run build` on Node 22, and packs the checkout into `owa_<version>_packaged.tar` | Read the repository only. No secrets |
+| `sign` | Waits for a maintainer's approval (the `release-signing` environment, which holds the signing key). Checks out the same commit, signs the tarball with `.github/scripts/release-sign.php` and checks the signature against the keys that commit trusts, then opens a **draft** release, tagged `<version>` on `release-<version>`, with the tarball and `owa_<version>_packaged.tar.sig` attached | Use the signing key, and create the release. Runs no dependency: only GitHub's checkout and artifact actions, the runner's PHP and `gh` |
+
+npm's and composer's install scripts, and the setup actions, run only in `build`, so none of them can reach the key. Every action is pinned to a commit. `tests/ReleasePackagerWorkflowTest.php` checks both, and that no `${{ }}` expression is pasted into a shell script.
 
 The draft is published by hand. A draft has no tag until then.
 
