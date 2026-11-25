@@ -71,8 +71,9 @@ stable for that installation and includes the job's name, and keeps it:
 
 - **Daily** jobs run once a day at a derived hour and minute, not at midnight.
   Several OWA installations often share one database server.
-- **`core-update`** runs every six hours from a derived hour and minute. It
-  calls GitHub's API, which is rate limited per IP.
+- **`core-update`** runs every hour at a derived minute, and lists the releases
+  through the update host in four of those hours, also derived, after a derived
+  number of seconds.
 - **Every-N-minute** jobs (the cube build every 5, custom-dimension columns every
   15) run at a derived offset, for example `3,8,13,…` rather than `0,5,10,…`.
 

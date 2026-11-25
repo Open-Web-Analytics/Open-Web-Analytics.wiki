@@ -10,7 +10,7 @@ Read and dismissed are per user. Marking or dismissing one changes nothing for a
 
 ## Release announcements
 
-The `core-update` job reads OWA's GitHub releases every six hours, at a time each install derives for itself, and stores each release it does not already have. The bell reads only the database, so a slow or unreachable GitHub delays the news and not the page. The same listing is what [[automatic updates|v2-Automatic-Updates]] choose from.
+The `core-update` job reads OWA's releases, through the update host, four times a day at times each install derives for itself, and stores each release it does not already have. The bell reads only the database, so a slow or unreachable update host delays the news and not the page. The same listing is what [[automatic updates|v2-Automatic-Updates]] choose from.
 
 ```bash
 php cli.php cmd=core-update
@@ -30,7 +30,7 @@ Stored notifications are not deleted.
 
 ## Automatic update notices
 
-Automatic updates raise a notice when a release cannot be installed, or installs or fails. Each is raised once, and e-mailed at once to `admin_notice_email`, or to every admin user's address while that is empty.
+Automatic updates raise a notice when a release cannot be installed, or installs or fails. Each is raised once. Those the table below marks as e-mailed go at once to `admin_notice_email`, or to every admin user's address while that is empty.
 
 | Notice | Severity | E-mailed |
 |---|---|---|
@@ -39,7 +39,7 @@ Automatic updates raise a notice when a release cannot be installed, or installs
 | A release could not be downloaded | info | no |
 | It has not downloaded for a week | warning | yes |
 | A release is installed | info | while **E-mail When An Update Installs** is on |
-| An install failed: the installed release was put back and the release is skipped, or its schema updates did not complete | warning | yes |
+| An install failed: the installed release was put back and the release is tried again later, or skipped after its last attempt; or its schema updates did not complete | warning | yes |
 | The new release cannot check for its own updates | critical | yes |
 
 The e-mail goes from the CLI run that raises the notice, never from a page request, and is not retried. See [[Automatic Updates|v2-Automatic-Updates]].

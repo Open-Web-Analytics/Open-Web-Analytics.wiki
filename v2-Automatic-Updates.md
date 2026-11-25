@@ -14,7 +14,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 | A `full` server | Only a server whose [[role|v2-Server-Roles]] is `full` updates itself. Update the others by hand |
 | The release's requirements | PHP, its extensions, the database server and the constants the release needs, as the CLI sees them |
 | Room in PHP's temporary directory | For both tarballs, about twice a release's size. Each is read there once, into a copy only the installing process can open (`sys_temp_dir` in the CLI's `php.ini`, else `TMPDIR`, else `/tmp`). `cmd=install` says when the CLI cannot write it, and every `core-update` run tries it: the job fails, and System Health shows the failure, until it can |
-| The installed release's tarball | Downloaded once from the listing, and kept: a failed install puts it back |
+| The installed release's tarball | Downloaded once through the update host, from the listing or by its version, and kept: a failed install puts it back |
 
 `cmd=core-update-status` says which of these is missing. A release that cannot be installed here is also a notice in the bell, e-mailed to the admins, naming what to fix; it is judged again every hour.
 
@@ -149,8 +149,8 @@ The checks change nothing in the OWA directory, so nothing here needs undoing.
 | A requirement is not met: PHP, an extension, the database server, a constant | Downloaded, and waits. A notice and an e-mail naming each problem. Judged again every hour, and installed once they are fixed | Fix what it names |
 | The CLI's PHP cannot write its temporary directory | Every `core-update` run fails, naming the directory; System Health shows the job as failed. Nothing is downloaded or installed | Set `sys_temp_dir` in the CLI's `php.ini` to a directory the cron user can write, or free space there |
 | The cron user cannot write a directory the release writes in, or the disk is short of room | The same, naming one directory or the disk | Fix the ownership or modes (see [File modes](#file-modes)), or free space |
-| The installed release's tarball cannot be downloaded | Waits: nothing installs without the way back | Check the listing has the installed release |
-| The release has no `updater.php` | The same | Install it by hand, as on [[Updating\|v2-Updating]]. Releases before 2.0 have none |
+| The installed release's tarball cannot be downloaded | Waits: nothing installs without the way back | Check the server can fetch `https://updates.openwebanalytics.com/download/<installed>/owa_<installed>_packaged.tar` and its `.sig` |
+| The release lacks a file the installer needs: `updater.php`, `cli.php`, `owa_env.php`, `Core/Env.php` or `Tar.php` | The same | Install it by hand, as on [[Updating\|v2-Updating]]. Releases before 2.0 have no `updater.php` |
 | An update in the release must be installed by hand | Downloaded, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=core-install --version=<x.y.z>` |
 | More than one `updates-*` directory in the data directory | Nothing is downloaded or installed | Delete all but one, or all of them: the next listing makes a new one |
 | A major release | Announced in the bell only | Install it by hand, as on [[Updating\|v2-Updating]] |
@@ -186,10 +186,11 @@ From here nothing is undone: the schema updates may already have run, and the ol
 | The installer died waiting for the other runs | Nothing had changed: the next `cli.php` run deletes the marker | Nothing |
 | Other runs of `cli.php` last more than 5 minutes | Nothing is installed; the next release check tries again, so a long command run by hand holds the install off until it ends. Where `flock()` does not work, the copy does not wait for them | Nothing |
 | The update has not finished for over two hours | The 503 page and the REST error say it may be stuck | `php cli.php cmd=core-update-status` says how far it got |
+| The install marker, `owa-update.php`, cannot be read | The site answers 503, and every `cli.php` run exits 1 saying so | If no install is running, delete `owa-update.php` |
 
 ### A newer release installed meanwhile
 
-A release installed by hand while an older one waited for its window: nothing installs the older one, and the next listing deletes its tarball.
+A release installed by hand while an older one waited for its window: nothing installs the older one, and its tarball is deleted once the install finishes.
 
 ## The Updates screen
 
@@ -198,7 +199,7 @@ Requires `edit_settings`. It shows the installed version, whether automatic upda
 | Button | Runs | Does |
 |---|---|---|
 | **Check now** | `cmd=core-update` | A release check now: it lists the releases, and installs if the window allows |
-| **Install now** | `cmd=core-install --version=<x.y.z>` | Installs the downloaded release the screen names, now, whatever the settings say. Shown only when one is downloaded |
+| **Install now** | `cmd=core-install --version=<x.y.z>` | Fetches the downloaded release the screen names again by its version and installs it, whatever the update window says. Shown only when one is downloaded |
 
 ## Commands
 
@@ -218,7 +219,7 @@ This works whether automatic updates are on or off, as long as OWA was installed
 php cli.php cmd=core-install --version=2.0.3
 ```
 
-`--version` fetches the release's tarball and signature by its version through the update host, every time, without the listing, so any release can be named; the signature is what proves it. It copies the files when the command has finished, and says so; the next `cli.php` run starts the new release and finishes, as the scheduler's would. It installs only a release newer than the installed one; `--force` installs the same release again, or an older one, but never one older than the database schema: it prints the `cmd=core-update-schema rollback=` commands to run first instead. A failed install of that release is forgotten, so automatic updates no longer skip it.
+`--version` fetches the release's tarball and signature by its version through the update host, every time, so any release in the installed major can be named; the signature is what proves it. The listing is read only to download the installed release's tarball when it is missing. It copies the files when the command has finished, and says so; the next `cli.php` run starts the new release and finishes, as the scheduler's would. It installs only a release newer than the installed one; `--force` installs the same release again, or an older one, but never one older than the database schema: it prints the `cmd=core-update-schema rollback=` commands to run first instead. A failed install of that release is forgotten, so automatic updates no longer skip it.
 
 ## Files
 

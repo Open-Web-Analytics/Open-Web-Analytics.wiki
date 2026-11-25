@@ -6,7 +6,7 @@
 
 - **Only from a shell.** Requested over HTTP, `cli.php` answers 404.
 - **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which happens only if the `capabilities` setting has been changed.
-- **Not while schema updates are pending.** On a server with a database, every command except `core-update-schema` and `install` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=core-update-schema` has run.
+- **Not while schema updates are pending.** On a server with a database, every command except `core-update-schema`, `install`, `core-update`, `core-install`, `core-update-status` and `backup` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=core-update-schema` has run. `schedule-run` runs only the jobs registered to run meanwhile, such as `core-update`.
 - **Only on its server roles.** Each command below lists the [[server roles|v2-Server-Roles]] it runs on. On any other it is refused and exits 1. `server-check` and `instance-info` run on every role.
 - **Not when the endpoint is off.** `cli.php` does nothing when `disableAllEndpoints` is true or `disabledEndpoints` lists `cli.php`. See [[Settings|v2-Settings]].
 
@@ -21,6 +21,7 @@ A command takes only the arguments its reference below lists. Given any other, i
 | 0 | The command did what it was asked, or declined on purpose and said why. |
 | 1 | The command failed, this server's role does not run it, or schema updates are pending. |
 | 2 | The command line is wrong: no `cmd=`, a command that does not exist, an argument the command does not take, or a value it cannot read. |
+| 75 | An automatic update is being installed: try again in a minute. `schedule-run` exits 0 instead, and says nothing. |
 
 ## Commands you will use most
 
@@ -54,7 +55,7 @@ A switch can also be written `switch=1`.
 - [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
 - [`backup`](#backup) — Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for restoring outside OWA.
 - [`change-password`](#change-password) — Sets a user's password.
-- [`core-install`](#core-install) — Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched by its version through OWA's update host (auto_update_download_url), not looked up in the listing, so any release in this major can be named.
+- [`core-install`](#core-install) — Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched by its version through OWA's update host (auto_update_download_url), so any release in this major can be named.
 - [`core-update`](#core-update) — Automatic updates: stores new OWA releases as notifications, then finds the release this installation updates to, downloads and verifies it, checks that it can be installed here, and installs it if the settings allow.
 - [`core-update-schema`](#core-update-schema) — Applies pending schema updates for every module, in order.
 - [`core-update-status`](#core-update-status) — Shows what automatic updates will do: the settings in effect, each downloaded release and whether it can be installed, a failed install, and an install under way.
@@ -189,11 +190,11 @@ Runs on server roles: `full`, `worker`, `console`.
 
 ### core-install
 
-Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched by its version through OWA's update host (auto_update_download_url), not looked up in the listing, so any release in this major can be named. Copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of it, which automatic updates skip.
+Installs one release now, whatever the automatic update settings say: its tarball and signature are fetched by its version through OWA's update host (auto_update_download_url), so any release in this major can be named. Copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of it, which automatic updates skip.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
