@@ -63,6 +63,7 @@ The pencil beside the title of a shipped report opens the editor on it. Saving k
 | | |
 |---|---|
 | Who | `edit_reports` on the report's Property, as for building a report |
+| Title | The shipped report's, which is not edited: it is the same report, reached by the same nav entry |
 | Which reports | A shipped report the editor could have made: one that takes no value from the URL, and names its metrics. Not the 17 that draw the Property's metric sets as tabs (Browsers, Channels, Sources, Campaigns and the like), nor a drill-down such as the clicks on one page |
 | What the title says | **Edited**; **Edited; the default has changed since**, after a release changed the shipped report; or **Your edited version is not drawn here: …** when it no longer passes the checks below on this Property, and the shipped report is drawn |
 | Reset | **Reset to default** in the editor deletes your version: **This report is back to its default.** |
