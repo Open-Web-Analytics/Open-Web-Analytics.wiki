@@ -520,6 +520,7 @@ To report an outcome rather than silently succeeding:
 ```php
 return $this->refuse( 'nothing to do, and here is why' );   // declined; occurrence consumed
 return $this->fail( 'it went wrong' );                      // failed; stays due, retried; exit code 1
+return $this->failUntilNextRun( 'the key was rejected' );   // failed; occurrence consumed, not retried; exit code 1
 return $this->usageError( 'from= takes yyyymmdd' );          // failed; exit code 2
 ```
 

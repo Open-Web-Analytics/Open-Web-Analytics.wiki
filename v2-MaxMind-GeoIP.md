@@ -101,6 +101,7 @@ Before downloading, the command asks MaxMind when their copy last changed. That 
 - succeeds without doing anything while no licence key is set;
 - downloads when there is no local copy, or when MaxMind's copy is newer;
 - fails, without downloading, when MaxMind's update check does not answer and a local copy exists, and the scheduler retries;
+- fails when MaxMind rejects the licence key, and is not retried before its next weekly run. Run `geoip-update-db` by hand once the key is fixed;
 - after a download that did not install, waits a day before downloading again.
 
 The GeoLite2 licence requires the data to be kept up to date. MaxMind publish updates twice a week. To turn the job off, give it the schedule `off` in `OWA_SCHEDULED_JOBS`; see [[Scheduled Jobs|v2-Scheduled-Jobs]].
