@@ -127,7 +127,7 @@ The request must name its Property: `propertyId`, or `siteId` for a Profile's Pr
 | `propertyId` | **Required**, or `siteId` to name a Profile's Property. Naming neither is refused with the same 422 as `reports` |
 | `visitorId` | One visitor's events in the window, instead of the summary |
 
-Read from incoming events, not the cube, so it answers for a Property whose first cube build has not run. The summary holds `window` (`start`, `end`, `minutes`), `activeUsers` (`last30`, `last5`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
+Read from incoming events, not the cube, so it answers for a Property whose first cube build has not run. The summary holds `window` (`start`, `end`, `minutes`, 30, and `recentMinutes`, 5), `activeUsers` (`window`, the visitors in the window, and `recent`, those in its last `recentMinutes`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
 
 ### `GET base/v1/notifications`
 
