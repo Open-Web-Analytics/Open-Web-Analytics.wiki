@@ -43,17 +43,17 @@ day of idle ticks is roughly 95 seconds of CPU.
 
 <!-- BEGIN GENERATED: jobs -->
 
-| Job | Runs | Schedule | What it does |
-|---|---|---|---|
-| `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. Adding one rebuilds the table, which is too slow for the request that registered it. With nothing pending it is one quick read. |
-| `core-update` | `core-update scheduled=1` | hourly, at a minute each install derives for itself | Automatic updates, every hour: four times a day lists OWA's releases for the notifications bell, and downloads and verifies the release to update to; then installs it, in the update window if one is set. The files are copied when the run's other jobs have finished, and the next run finishes the install. |
-| `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. First forwards any beacons the AWS SQS queue refused and the file queue kept. A minute with nothing waiting costs a few file checks. |
-| `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. |
-| `prune-tracker-ingest-archive` | `prune-event-queue-archives scheduled=1` | daily, at a time each install derives for itself | Deletes the tracking intake's archived batch files older than raw_retention_months, the window event data is kept for. Deletes nothing when that is not set. |
-| `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, so reports are at most a few minutes behind. Skips the days that have not changed. |
-| `refresh-geoip-db` | `geoip-update-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. The check does not count against the MaxMind account's download limit. Does nothing until a MaxMind licence key is set. |
-| `replay-tracker-ingest` | `tracker-ingest-replay scheduled=1` | daily, at a time each install derives for itself | Gives each beacon in the tracker-ingest dead-letter queue one more try, once: one that failed during an outage longer than the retries gets ingested after all. One already replayed is kept for cmd=tracker-ingest-replay: in the file queue until it is replayed, in AWS SQS for the queue's fourteen-day retention, after which SQS deletes it. One older than raw_retention_months is deleted instead. |
-| `rotate-partitions` | `partition-rotate` | daily, at a time each install derives for itself | Keeps the event and reporting tables partitioned ahead of the calendar, and merges old periods so the tables stay within the server's open-file limit. Deletes nothing unless told to keep less history (raw_retention_months, and cube_retention_months per Property). |
+| Job | Runs | Schedule | What it does | Retries |
+|---|---|---|---|---|
+| `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. Adding one rebuilds the table, which is too slow for the request that registered it. With nothing pending it is one quick read. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `core-update` | `core-update scheduled=1` | hourly, at a minute each install derives for itself | Automatic updates, every hour: four times a day lists OWA's releases for the notifications bell, and downloads and verifies the release to update to; then installs it, in the update window if one is set. The files are copied when the run's other jobs have finished, and the next run finishes the install. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. First forwards any beacons the AWS SQS queue refused and the file queue kept. A minute with nothing waiting costs a few file checks. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `prune-tracker-ingest-archive` | `prune-event-queue-archives scheduled=1` | daily, at a time each install derives for itself | Deletes the tracking intake's archived batch files older than raw_retention_months, the window event data is kept for. Deletes nothing when that is not set. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, so reports are at most a few minutes behind. Skips the days that have not changed. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `refresh-geoip-db` | `geoip-update-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. The check does not count against the MaxMind account's download limit. Does nothing until a MaxMind licence key is set. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `replay-tracker-ingest` | `tracker-ingest-replay scheduled=1` | daily, at a time each install derives for itself | Gives each beacon in the tracker-ingest dead-letter queue one more try, once: one that failed during an outage longer than the retries gets ingested after all. One already replayed is kept for cmd=tracker-ingest-replay: in the file queue until it is replayed, in AWS SQS for the queue's fourteen-day retention, after which SQS deletes it. One older than raw_retention_months is deleted instead. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `rotate-partitions` | `partition-rotate` | daily, at a time each install derives for itself | Keeps the event and reporting tables partitioned ahead of the calendar, and merges old periods so the tables stay within the server's open-file limit. Deletes nothing unless told to keep less history (raw_retention_months, and cube_retention_months per Property). | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
 
 `refresh-geoip-db` runs while the `maxmind_geoip` module is active.
 
@@ -138,6 +138,7 @@ The keys an entry can give, all optional on an existing job:
 | `schedule` | A cron expression, an `@` alias, or `off`. Required for a job OWA does not register itself. |
 | `params` | Arguments passed to the command, as `name => value` pairs: `array( 'days' => 3 )` runs the command with `days=3`. |
 | `description` | A sentence for the System Health screen and `schedule-status`. |
+| `retry` | The job's retry policy: `array( 'max_attempts' => 3, 'backoff' => array( 60, 300 ) )`, either key alone. Replaces the registered job's; the command's and the default fill in what it leaves out. See [Retries](#retries). |
 
 <!-- END GENERATED: job-config-keys -->
 
@@ -235,6 +236,61 @@ One `schedule-run` tick starts new jobs for a fixed time budget (see
 [Limits](#limits)). The budget is checked before each job starts, never during
 one. Jobs still due when it runs out stay due and start at the next tick.
 
+## Retries
+
+Every job, scheduled or one-off, runs under a **retry policy** with two keys:
+
+| Key | Meaning |
+|---|---|
+| `max_attempts` | The attempts a run gets, the first included. A whole number of at least 1, or `null` for no limit. |
+| `backoff` | The seconds to wait before each retry, in order. The last one repeats. |
+
+If a run fails, it is tried again after each wait in turn, up to
+`max_attempts` in all. Then that run has failed:
+
+- a **one-off job** is kept as `failed`, with its error, until you retry or
+  delete it ([One-off jobs](#one-off-jobs));
+- a **scheduled job** runs again at its next scheduled time. That is the
+  schedule, not a retry, and it takes the place of a retry still waiting.
+
+A scheduled job's waits are counted from the run's scheduled time: with
+`backoff` 60, 300, attempt 2 may start a minute after it and attempt 3 six
+minutes after it. A one-off job's waits are counted from its last failure. A
+wait that passed while the scheduler was not running is not made up, as a
+missed run is not.
+
+**Where a policy comes from**, each filling in what the one above leaves out:
+
+1. the job's own: the `retry` key of an `OWA_SCHEDULED_JOBS` entry or a
+   module's `config/jobs.php`, the last argument of `registerJob()`, or the
+   last argument of `enqueueJob()`;
+2. its command's: a static `retryPolicy()` on the command's controller;
+3. the default for its kind (see [Limits](#limits)).
+
+```php
+define( 'OWA_SCHEDULED_JOBS', array(
+    'refresh-geoip-db' => array( 'retry' => array( 'max_attempts' => 4, 'backoff' => array( 600 ) ) ),
+) );
+```
+
+A policy that cannot be used (an unknown key, `max_attempts` of 0, an empty
+`backoff`) is refused where it is given: the job is not registered, the entry is
+skipped with a notice, or `enqueueJob()` returns `false`. The table under [What
+runs by default](#what-runs-by-default) and `schedule-status` show each job's
+retries in words.
+
+**A run can give up.** A command that meets a failure a retry would meet
+again ends the run with no attempts left, whatever the policy says. The
+recorded message starts `Gave up, not retried`. A run that used its last
+attempt says `No attempts left, not retried`. These give up:
+
+| Command | When |
+|---|---|
+| Any command | Given arguments it cannot use, or one its `usage()` does not declare. A job's arguments are the same on every attempt. |
+| `geoip-update-db` | MaxMind rejects the licence key. |
+| `core-update` | The temporary directory cannot be written, files belong to another user, or a download or install failed. The release check retries those itself: the next hourly run, and a failed install 6 hours on. |
+| `core-install` | Anything but another install already running. |
+
 ## One-off jobs
 
 Some work is queued to run once rather than on a schedule: republishing tracking
@@ -246,10 +302,9 @@ budget.
 - **A job is claimed with a lease.** If the process running it dies (a fatal
   error, the OOM killer, a reboot), the job is claimed again once its lease
   passes.
-- **Failures are retried with back-off.** A job gets a fixed number of
-  attempts, with a wait before each retry (see [Limits](#limits)), unless its
-  command declares its own policy. A job that uses up its attempts stays in the
-  queue as `failed`, with its error, until you retry or delete it.
+- **Failures are retried by the job's [retry policy](#retries).** A job that
+  uses up its attempts, or gives up, stays in the queue as `failed`, with its
+  error, until you retry or delete it.
 - **Duplicates collapse.** A job queued with a key that is already pending
   updates that job instead of adding another, so ten saves in a minute leave one
   job.
@@ -371,7 +426,7 @@ first that applies on the job's `ACTION` line:
 | Running now | A lock is held, and since when. |
 | A lock whose lease expired | The run holding it died. It is taken over at the next tick, or drop it with `--force-release`. |
 | Overdue, never finished | The last run was killed mid-run: a fatal error or the OOM killer. |
-| Overdue, failing since… | With the recorded reason. Each retry waits longer than the last, from a minute up to an hour. |
+| Overdue, failing since… | With the recorded reason and the job's [retry policy](#retries). |
 | Overdue, declined to act | The last run refused, and why. |
 | Overdue, and no job has ever recorded a run | The dispatcher has never run. Prints the crontab line to add. |
 | Overdue, but another job ran recently | The dispatcher is alive and the problem is specific to this job. |
@@ -471,9 +526,10 @@ These are fixed in code and cannot be configured.
 | A job's lock lease when its command sets none | 6 hours |
 | How late a job can be before it is called overdue | one occurrence or 15 minutes, whichever is longer |
 | Silence before the admin banner says the scheduler may have stopped | 3 intervals of the most frequent registered job, at least 2 hours and at most 40 days |
-| Attempts a one-off job gets, unless its command declares its own policy | 3 |
+| A recurring job's retries, unless it or its command has a policy | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| Attempts a one-off job gets, unless it or its command has a policy | 3 |
 | Wait before a failed one-off job is retried | 1 minute, then 5 minutes |
-| A one-off job's lease | 5 minutes |
+| A one-off job's lease, unless its command declares a JOB_LEASE | 5 minutes |
 | How long a done one-off job is kept | 7 days |
 | How long a failed one-off job is kept | 30 days |
 
@@ -486,7 +542,7 @@ In a module's `registerJobs()`:
 ```php
 function registerJobs() {
 
-    // registerJob( name, command, schedule, params, description )
+    // registerJob( name, command, schedule, params, description, while_updates_pending, retry )
     $this->registerJob(
         'rotate-partitions', 'partition-rotate',
         \OWA\Core\Cron::dailySpreadFor( $this->jobSeed( 'rotate-partitions' ) ), array(),
@@ -519,10 +575,16 @@ To report an outcome rather than silently succeeding:
 
 ```php
 return $this->refuse( 'nothing to do, and here is why' );   // declined; occurrence consumed
-return $this->fail( 'it went wrong' );                      // failed; stays due, retried; exit code 1
-return $this->failUntilNextRun( 'the key was rejected' );   // failed; occurrence consumed, not retried; exit code 1
-return $this->usageError( 'from= takes yyyymmdd' );          // failed; exit code 2
+return $this->fail( 'it went wrong' );                      // failed; retried by the retry policy; exit code 1
+return $this->fail( 'the key was rejected', true );         // failed, gave up: not retried; exit code 1
+return $this->usageError( 'from= takes yyyymmdd' );          // failed, gave up; exit code 2
 ```
+
+Give up (`fail( $msg, true )`) only for a failure the command can name that a
+retry would meet again: a rejected credential, a required setting missing, the
+thing it works on deleted. Anything else is retried. A transient failure called
+final loses the run, while a permanent one called transient costs only the
+policy's attempts.
 
 A command takes only the arguments its `usage()` declares. From `cli.php`,
 any other argument is refused, and the command does nothing and exits 2. A job
@@ -540,8 +602,9 @@ The third argument is the dedupe key. The command's controller must declare
 `const QUEUEABLE = true;`, or `enqueueJob()` returns `false`, logs `Not queueing
 "my-command": it cannot be queued.`, and queues nothing. Declare it only on a
 command that is safe to run with any arguments its `usage()` accepts: whoever can
-write the job table chooses them. A command can declare its own retry policy
-with a static `jobQueuePolicy()` on its controller.
+write the job table chooses them. The fifth argument is the job's own [retry
+policy](#retries); a command declares its default with a static `retryPolicy()`
+on its controller, and a fixed lock lease as `const JOB_LEASE`.
 
 ## See also
 
