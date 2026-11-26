@@ -179,7 +179,7 @@ Not every entity: the ones a module or an integration is most likely to read.
 | `base.goal_event_definition` | `owa_goal_event_definition` | One goal event definition of a Property |
 | `base.goal_event_definition_condition` | `owa_goal_event_definition_condition` | One condition of a goal event definition |
 | `base.custom_dimension` | `owa_custom_dimension` | One registered custom dimension. See [[Custom Dimensions\|v2-Custom-Dimensions]] |
-| `base.custom_report` | `owa_custom_report` | A custom report or funnel, of one Property |
+| `base.custom_report` | `owa_custom_report` | A custom report, a funnel, or a user's own version of a shipped report, of one Property |
 | `base.event_raw` | `owa_event_raw` | Every tracked event. See [[Data Model\|v2-Data-Model]] |
 | `base.visitor_acquisition` | `owa_visitor_acquisition` | One row per visitor |
 | `base.event` | none | The shape of a reporting cube. Each Property's cube is its own table, `owa_event_<property id>`; `\OWA\Module\Base\Classes\Cube\Cubes::entityFor( $property_id )` binds the shape to one |

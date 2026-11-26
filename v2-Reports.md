@@ -233,12 +233,12 @@ You need the `edit_reports` capability, which only the `admin` role has by defau
 
 | Widget type | What it draws | Metrics | Dimensions | Width when added |
 |---|---|---|---|---|
-| **Table** (`grid`) | A full-width table. Several metrics and dimensions, and the reader can regroup and filter it. | Up to 4 | Up to 4 | Full, always |
+| **Table** (`grid`) | A full-width table. Several metrics and dimensions, and the reader can regroup and filter it. | Up to 6 | Up to 8 | Full, always |
 | **Table card** (`grid-card`) | A narrow table of one metric by one dimension. No controls; its rows can link to the report that details them. | 1 | 1 | Half |
 | **Share chart** (`pie`) | Each value of one dimension as its share of one metric, ranked, with the rest as Other. | 1 | 1 | Half |
-| **Trend chart** (`trend`) | One metric over time as a chart, with a box per metric under it. Always by date; a dimension added to it draws a line per value. | Up to 4 | Date, plus up to 1 more | Full |
-| **Trend card** (`trend-card`) | A half-width trend chart: its totals sit above the chart, it cannot be broken out by a dimension, and it names its own metrics. | Up to 4 | Date only | Half |
-| **Info boxes** (`metric-boxes`) | Totals for the period, one box per metric. | Up to 4 | None | Full |
+| **Trend chart** (`trend`) | One metric over time as a chart, with a box per metric under it. Always by date; a dimension added to it draws a line per value. | Up to 6 | Date, plus up to 1 more | Full |
+| **Trend card** (`trend-card`) | A half-width trend chart: its totals sit above the chart, it cannot be broken out by a dimension, and it names its own metrics. | Up to 6 | Date only | Half |
+| **Info boxes** (`metric-boxes`) | Totals for the period, one box per metric. | Up to 6 | None | Full |
 
 A report holds up to 10 widgets. Widths are **Third**, **Half**, **Two thirds** and **Full**; heights are **Short** and **Tall**.
 
@@ -365,7 +365,7 @@ The reports below are listed in the order the navigation shows them. Most are de
 |---|---|---|---|---|---|
 | Ecommerce | `ecommerce` | Transactions, revenue and e-commerce conversion rate, with revenue by channel, the top orders and revenue by attributed source. | `attributedChannel`, `transactionId`, `attributedSource` | `sessions`, `transactions`, `transactionRevenue`, `ecommerceConversionRate`, `revenuePerSession`, `revenuePerTransaction` | — |
 | Revenue | `revenue` | Transaction revenue by day, and by attributed channel. | `attributedChannel` | `transactionRevenue` | — |
-| Transactions | `transactions` | Each transaction by order id, with its revenue, tax, shipping and refunds. | `transactionId` | `sessions`, `transactions`, `transactionRevenue`, `taxRevenue`, `shippingRevenue`, `refunds`, `refundAmount`, `netRevenue`, `revenuePerSession`, `revenuePerTransaction`, `ecommerceConversionRate` | — |
+| Transactions | `transactions` | Each transaction by order id, with its revenue, tax, shipping and refunds. | `transactionId` | `transactions`, `transactionRevenue`, `netRevenue`, `revenuePerTransaction`, `taxRevenue`, `shippingRevenue`, `refunds`, `refundAmount`, `sessions`, `revenuePerSession`, `ecommerceConversionRate` | — |
 | Average Order Value | `avg-order-value` | Average revenue per transaction, by day, and by attributed channel. | `attributedChannel` | `revenuePerTransaction` | — |
 | Conversion Rate | `ecommerce-conversion-rate` | The share of sessions with a transaction, by day, and by attributed channel. | `attributedChannel` | `sessions`, `ecommerceConversionRate` | — |
 

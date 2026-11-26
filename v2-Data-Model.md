@@ -271,7 +271,7 @@ The tables that hold no tracking data. Each is declared by an [[entity|v2-Entiti
 | `owa_setting` | Base | Every stored setting, one row per setting and scope. See [[Settings\|v2-Settings]] |
 | `owa_goal_event_definition`, `owa_goal_event_definition_condition` | Base | Goal event definitions and their conditions |
 | `owa_custom_dimension` | Base | The [[custom dimensions\|v2-Custom-Dimensions]] each Property has registered, and whether each column is on the cube yet |
-| `owa_custom_report`, `owa_custom_report_favorite` | Base | Custom reports and funnels, and which users starred them |
+| `owa_custom_report`, `owa_custom_report_favorite` | Base | Custom reports, funnels and users' own versions of shipped reports, and which users starred them |
 | `owa_notification`, `owa_notification_state` | Base | The notifications bell: each notification, and what each user has read or dismissed |
 | `owa_spam_block` | Base | Beacons [[spam detection\|v2-Spam-Detection]] blocked, per day, Profile and rule. The only record that a blocked beacon arrived. Never pruned |
 | `owa_scheduled_job` | Base | One row per scheduled job: the occurrence its last run satisfied, when it last ran and finished, the outcome and message, and run and failure counts. No schedule or arguments: those are read from the code and `OWA_SCHEDULED_JOBS` at each tick. A row exists once the scheduler has run the job |

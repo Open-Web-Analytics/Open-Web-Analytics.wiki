@@ -10,12 +10,12 @@ The types the report editor offers:
 
 | Widget type | What it draws | Metrics | Dimensions | Width when added |
 |---|---|---|---|---|
-| **Table** (`grid`) | A full-width table. Several metrics and dimensions, and the reader can regroup and filter it. | Up to 4 | Up to 4 | Full, always |
+| **Table** (`grid`) | A full-width table. Several metrics and dimensions, and the reader can regroup and filter it. | Up to 6 | Up to 8 | Full, always |
 | **Table card** (`grid-card`) | A narrow table of one metric by one dimension. No controls; its rows can link to the report that details them. | 1 | 1 | Half |
 | **Share chart** (`pie`) | Each value of one dimension as its share of one metric, ranked, with the rest as Other. | 1 | 1 | Half |
-| **Trend chart** (`trend`) | One metric over time as a chart, with a box per metric under it. Always by date; a dimension added to it draws a line per value. | Up to 4 | Date, plus up to 1 more | Full |
-| **Trend card** (`trend-card`) | A half-width trend chart: its totals sit above the chart, it cannot be broken out by a dimension, and it names its own metrics. | Up to 4 | Date only | Half |
-| **Info boxes** (`metric-boxes`) | Totals for the period, one box per metric. | Up to 4 | None | Full |
+| **Trend chart** (`trend`) | One metric over time as a chart, with a box per metric under it. Always by date; a dimension added to it draws a line per value. | Up to 6 | Date, plus up to 1 more | Full |
+| **Trend card** (`trend-card`) | A half-width trend chart: its totals sit above the chart, it cannot be broken out by a dimension, and it names its own metrics. | Up to 6 | Date only | Half |
+| **Info boxes** (`metric-boxes`) | Totals for the period, one box per metric. | Up to 6 | None | Full |
 
 A report holds up to 10 widgets. Widths are **Third**, **Half**, **Two thirds** and **Full**; heights are **Short** and **Tall**.
 
@@ -78,7 +78,7 @@ A custom report is checked when it is saved and each time it is opened. A widget
 | A known type | `Widget <n> has an unknown widget type "…". Types: …` |
 | Metrics and dimensions that exist, including the Property's [[custom dimensions\|v2-Custom-Dimensions]] | `Widget <n> names "…", which is not a known metric.` (or `dimension`) |
 | At least one metric | `Widget <n> names no metrics.` |
-| At most four metrics, and four dimensions | `Widget <n> names 5 metrics; the most is 4.` |
+| At most six metrics; at most four dimensions, eight on a **Table** | `Widget <n> names 7 metrics; the most is 6.` |
 | A table card or share chart has exactly one metric and one dimension | `Widget <n> is a Share chart, which draws one metric. This one names 2 metrics.` |
 | A trend is over **Date** first | `Widget <n> is a Trend chart, which is always over date; this one starts with "…".` |
 | A trend adds at most one dimension, a trend card none | `Widget <n> is a Trend chart: one metric over date and at most one more dimension. This one names 2 more.`, or `Widget <n> is a Trend card: one metric over date and no other dimension. This one names 1 more.` |

@@ -56,6 +56,20 @@ The sort and filter ride on the URL, so a link to the list shows the same list t
 
 **Can't be drawn** marks a report that no longer passes the checks below; hover over it for the reason.
 
+## Your version of a shipped report
+
+The pencil beside the title of a shipped report opens the editor on it. Saving keeps **your version**: it is drawn in that report's place, at the same address and from the same nav entry, for you, on that Property. Other users, and your other Properties, still see the report as it ships.
+
+| | |
+|---|---|
+| Who | `edit_reports` on the report's Property, as for building a report |
+| Which reports | A shipped report the editor could have made: one that takes no value from the URL, and names its metrics. Not the 17 that draw the Property's metric sets as tabs (Browsers, Channels, Sources, Campaigns and the like), nor a drill-down such as the clicks on one page |
+| What the title says | **Edited**; **Edited; the default has changed since**, after a release changed the shipped report; or **Your edited version is not drawn here: …** when it no longer passes the checks below on this Property, and the shipped report is drawn |
+| Reset | **Reset to default** in the editor deletes your version: **This report is back to its default.** |
+| Saved | **Your version of this report is saved.** The report opens |
+
+Your version is not on the **Custom Reports** list, has no **Shared** switch, and keeps the shipped report's description and filter (Clicks counts only clicks).
+
 ## What a saved report must satisfy
 
 A report is checked when it is saved, each time it is opened, and each time the list is drawn. The rules are those of a [[report definition|v2-Report-Definitions#what-the-loader-refuses]], and also:
@@ -66,6 +80,7 @@ A report is checked when it is saved, each time it is opened, and each time the 
 | One to ten widgets | `A report needs at least one widget.`, `A report has at most 10 widgets; this one has 11.` |
 | Each widget's rules | See [[Report Widgets\|v2-Report-Widgets#what-a-widget-must-satisfy]] |
 | Every metric and dimension resolves for the report's Property, its [[custom dimensions\|v2-Custom-Dimensions]] included | `Widget 2 names "…", which is not a known dimension.` |
+| Its `settings` hold only `constraints`, the filter every widget applies, by dimensions that resolve and reading no URL value | `A saved report's settings take only constraints; this one has …` |
 
 The report's name is its title. A **Table** is always saved at full width.
 
@@ -84,7 +99,7 @@ Deleting a report removes it from everyone's favorites. The event data it read i
 
 ## Where they are stored
 
-Reports and funnels are rows of `owa_custom_report`: the name, the author's `user_id`, the `property_id`, `report_type` (`report` or `visualization`, which is a funnel), `is_shared` and the definition as JSON, in the [[report definition|v2-Report-Definitions]] format for a report. A report upgraded from 1.x also keeps its 1.x definition in `v1_definition`; see [[Upgrading from 1.x|Upgrading-from-1.x]].
+Reports and funnels are rows of `owa_custom_report`: the name, the author's `user_id`, the `property_id`, `report_type` (`report` or `visualization`, which is a funnel), `is_shared` and the definition as JSON, and, for your version of a shipped report, `replaces` (the report's id) and `replaces_hash` (the SHA-256 of the shipped definition it was made from), in the [[report definition|v2-Report-Definitions]] format for a report. A report upgraded from 1.x also keeps its 1.x definition in `v1_definition`; see [[Upgrading from 1.x|Upgrading-from-1.x]].
 
 There is no REST route for custom reports. Each widget's data is an ordinary result set from `GET base/v1/reports`; see [[Data Access API|v2-Data-Access-API]].
 
