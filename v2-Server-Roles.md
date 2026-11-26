@@ -42,11 +42,11 @@ Prints the role, what it serves, whether it runs the scheduler, the queue backen
 
 `log.php` writes each beacon to the database as it arrives. With `OWA_QUEUE_TRACKING_EVENTS` set to `true`, it queues each one instead, and the `drain-tracker-ingest` job ingests the queue every minute on the servers whose role runs the scheduler. A collector always queues.
 
-The queue is the file queue under the data directory's `logs/`, unless a queue module's constant is set. `OWA_SQS_QUEUE_URL` makes it AWS SQS. Set one queue module at most.
+The queue is the file queue, the data directory's `queue/`, unless a queue module's constant is set. `OWA_SQS_QUEUE_URL` makes it AWS SQS. Set one queue module at most.
 
 On a `full` server with `OWA_SQS_QUEUE_URL` but not `OWA_QUEUE_TRACKING_EVENTS`, beacons are still written as they arrive, and only one whose write fails is queued.
 
-`log.php` appends to `events.txt` in the file queue's directory (`async_log_dir`, the data directory's `logs/` by default). The drain moves batches through `unprocessed/` and `processing/` beside it, and a beacon that fails every retry goes to `dead-letter/`. The web server user and the CLI user both write there: see [[File System Permissions|v2-File-System-Permissions]]. To drain by hand:
+`log.php` writes beacons to the file queue's inbox, `logs/incoming-tracking-events/` in the data directory, under names derived from the install. The drain copies each inbox file into the queue's own directory (`async_log_dir`, the data directory's `queue/` by default) and removes it, then moves batches through `unprocessed/` and `processing/` there, and a beacon that fails every retry goes to `dead-letter/`. Only the CLI user writes the queue's directory; the web server user writes the inbox: see [[File System Permissions|v2-File-System-Permissions]]. To drain by hand:
 
 ```
 php cli.php cmd=drain-tracker-ingest

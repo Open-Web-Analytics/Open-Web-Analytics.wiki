@@ -50,8 +50,8 @@ php cli.php cmd=partition-rotate --dry-run cube-months=6 property=<id>    # a 6-
 | Reporting data | `owa_event_<property id>` | `rotate-partitions` | Outside the Property's `cube_retention_months` |
 | Page interaction recordings | The Domstream module's tables | `rotate-partitions` | Outside `raw_retention_months` |
 | The visitor store | `owa_visitor_acquisition` | `rotate-partitions` | A visitor not seen for **14 months** with no event left in `owa_event_raw`. Not governed by the windows. See [[Data Model\|v2-Data-Model#when-rows-are-removed]] |
-| The file queue's processed batches | `owa-data/logs/archive/` | The daily `prune-tracker-ingest-archive` job | Batches older than `raw_retention_months`. **Never when it is blank** |
-| Dead letters (beacons that failed every retry) | `owa-data/logs/dead-letter/`, or the AWS SQS `-dlq` queue | The daily `replay-tracker-ingest` job | Those older than `raw_retention_months`. AWS SQS also deletes a message after the queue's retention period, fourteen days at most |
+| The file queue's processed batches | `owa-data/queue/archive/` | The daily `prune-tracker-ingest-archive` job | Batches older than `raw_retention_months`. **Never when it is blank** |
+| Dead letters (beacons that failed every retry) | `owa-data/queue/dead-letter/`, or the AWS SQS `-dlq` queue | The daily `replay-tracker-ingest` job | Those older than `raw_retention_months`. AWS SQS also deletes a message after the queue's retention period, fourteen days at most |
 | One-off jobs | `owa_job_queue` | The daily `prune-job-queue` job | Done ones after 7 days, failed ones after 30 |
 | Spam block counts | `owa_spam_block` | Nothing | One row per day, Profile and rule |
 | Notifications | `owa_notification` | Nothing | See [[Notifications\|v2-Notifications]] |

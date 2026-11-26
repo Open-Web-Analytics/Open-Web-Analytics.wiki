@@ -11,7 +11,8 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | The directory holding `owa-config.php` | write, while installing | write, for `cmd=reset-secrets` | The installer creates the file. `reset-secrets` writes `owa-config.php.tmp` beside it and renames it over the original |
 | `cli.php` | **none** | read | See [cli.php](#cliphp) |
 | The data directory, `owa-data/` or `OWA_DATA_DIR` | read | **write, and no other account** | Below. OWA runs the overrides in its `conf/` only when nobody else can write it |
-| `owa-data/logs/` and everything under it | write | write | The error log and the file queue |
+| `owa-data/logs/` and everything under it | write | write | The error log, and the file queue's inbox, `incoming-tracking-events/` |
+| `owa-data/queue/`, or `OWA_ASYNC_LOG_DIR` | read | **write, and no other account** | The file queue: its batches, archive and dead letters |
 | `owa-data/conf/` | read | **write, and no other account** | Overrides of `conf/` files, and the user-agent patterns `cmd=ua-update-definitions` writes to `conf/ua-parser/` |
 | `owa-data/maxmind/` or `OWA_MAXMIND_DATA_DIR` | read | write | `cmd=geoip-update-db` and the `refresh-geoip-db` job write the GeoLite2 database |
 | `owa-data/updates-<32 hex>/` | read | write | Automatic updates: the release tarballs downloaded, and a failed install. Created by the CLI user, with the modes they need |
@@ -19,7 +20,7 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | `public/tracker/`, or `tracker/` in `OWA_PUBLIC_PATH` | write | write | The Profiles' tracking bundles |
 | The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
 
-On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa-data/logs/`: it holds the file queue that keeps beacons while AWS SQS does not answer, which the CLI user's `drain-tracker-ingest forward_only=1` sends on.
+On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa-data/logs/`: `log.php` keeps beacons in the inbox there while AWS SQS does not answer, and the CLI user's `drain-tracker-ingest forward_only=1` copies them into the file queue and sends them on.
 
 ## The data directory
 
@@ -28,7 +29,8 @@ On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa
 | Under the data directory | Written by | When |
 |---|---|---|
 | `logs/errors_<hash>.txt` | Both | Any notice or error. The name embeds a hash derived from the install, and changes when `cmd=reset-secrets` replaces the keys. `error_log_file` names another path |
-| `logs/events.txt`, `logs/unprocessed/`, `processing/`, `delayed/`, `archive/` and `dead-letter/` | Both | The file queue. `log.php` appends beacons; `drain-tracker-ingest` moves batches through the rest. A beacon whose database write fails is queued here too, so they are used when queueing is off as well. `async_log_dir` names another directory |
+| `logs/incoming-tracking-events/` | Both | The file queue's inbox. `log.php` writes beacons to `events_<hash>.txt`, and a beacon to retry later to `delayed_<due>_<hash>.txt`, under the install's hash. `drain-tracker-ingest` copies each file into `queue/` and removes it, and takes no other name. A beacon whose database write fails is queued here too, so it is used when queueing is off as well. With `async_log_dir` set, the inbox is `incoming-tracking-events/` in that directory |
+| `queue/`: `unprocessed/`, `processing/`, `delayed/`, `archive/` and `dead-letter/` | CLI | The file queue, which only `drain-tracker-ingest` writes. A link at any of its directories is refused. `async_log_dir` names another directory |
 | `conf/` | An administrator, as the CLI user | Overrides of the shipped `conf/` files: `channels.php`, which replaces the shipped rules, and `searchengines.php`, `socialnetworks.php`, `aiassistants.php`, `videosites.php`, `shoppingsites.php`, `beacon_compat.php` and `cube_columns.php`, each merged into the shipped list. See [[Channels and Attribution\|v2-Channels-and-Attribution]] and [[Filters\|v2-Filters#configuration-lists]] |
 | `conf/ua-parser/regexes.php` | CLI | `cmd=ua-update-definitions` |
 | `maxmind/<edition>.mmdb` | CLI | `cmd=geoip-update-db`, while the MaxMind GeoIP module is active |
@@ -55,18 +57,17 @@ The **System health** screen warns when the web server user can write the OWA di
 
 ## When the two accounts differ
 
-OWA creates the error log and the queue's `events.txt` with mode `0664`, and the directories both accounts write with mode `0775`, whatever the umask: the file queue's directories and `public/tracker/`, and any missing parent of them. It creates `conf/ua-parser/` and `maxmind/`, which only the CLI user writes, with mode `0755`. A file or directory created by either account is writable by the other **only through its group**. Where the accounts differ, a link one of them puts at the name of the error log or of a file queue's file is never written through by the other: the write fails, and the line is left out of the file. Directories are made with their mode as they are created, never changed after.
+OWA creates the error log and the inbox's files with mode `0664`, and the directories both accounts write with mode `0775`, whatever the umask: the inbox and `public/tracker/`, and any missing parent of them. It creates the file queue's directories, `conf/ua-parser/` and `maxmind/`, which only the CLI user writes, with mode `0755`. A file or directory created by either account is writable by the other **only through its group**. Where the accounts differ, a link one of them puts at the name of the error log or of a file queue's file is never written through by the other: the write fails, and the line is left out of the file. Directories are made with their mode as they are created, never changed after.
 
 1. Put both accounts in one group, such as the web server's.
-2. Create the directories before the first request and the first cron run. The data directory and `conf/` belong to the CLI user and are writable by it only; `logs/` and `public/tracker/` take the shared group and the setgid bit:
+2. Create the directories before the first request and the first cron run. The data directory, `conf/` and `queue/` belong to the CLI user and are writable by it only; `logs/` and `public/tracker/` take the shared group and the setgid bit:
 
    ```bash
    cd /path/to/owa
-   mkdir -p owa-data/conf \
-            owa-data/logs/{unprocessed,processing,delayed,archive} \
-            owa-data/logs/dead-letter/{unprocessed,processing,delayed,archive} \
+   mkdir -p owa-data/conf owa-data/queue \
+            owa-data/logs/incoming-tracking-events \
             public/tracker
-   chmod go-w owa-data owa-data/conf
+   chmod go-w owa-data owa-data/conf owa-data/queue
    chgrp -R www-data owa-data/logs public/tracker
    chmod -R g+rwX owa-data/logs public/tracker
    find owa-data/logs public/tracker -type d -exec chmod g+s {} +
@@ -75,7 +76,7 @@ OWA creates the error log and the queue's `events.txt` with mode `0664`, and the
    Use your web server's group in place of `www-data`. The setgid bit makes new files take the directory's group.
 3. Run `php cli.php cmd=instance-info` as the CLI user.
 
-`cmd=install`, run as the CLI user, removes group and other write from the data directory and `conf/`, and gives `logs/` the web server's group (`web-group=<group>`, else the OWA directory's group), group write and the setgid bit. It changes only directories that user owns, and prints what it changed or could not. An update changes none of these modes.
+`cmd=install`, run as the CLI user, removes group and other write from the data directory, `conf/` and `queue/`, and gives `logs/` and its inbox the web server's group (`web-group=<group>`, else the OWA directory's group), group write and the setgid bit. It changes only directories that user owns, and prints what it changed or could not. An update changes none of these modes.
 
 Running the cron entry as the web server user avoids this, at the cost of giving that account `cli.php` and, for automatic updates, write access to OWA's code.
 

@@ -16,7 +16,7 @@ This page covers what the migration does, how long it takes, what it needs from 
 |---|---|
 | **The last 1.x release (1.14) is installed and its updates have run** | 2.0's update chain starts at the 1.14 schema. An older installation is refused before anything is applied. |
 | **The server meets 2.0's requirements** | PHP 8.2, and MySQL 8.0.21 or MariaDB 10.11. See [[Technical Requirements\|v2-Technical-Requirements]]. |
-| **Queueing is off on 1.x, and its queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. If 1.x queues beacons (`OWA_QUEUE_EVENTS` in `owa-config.php`), turn it off, then run `php cli.php cmd=processEventQueue` on 1.x until the queue is empty, and only then deploy 2.0. Lines still in 1.x's queue when the update runs are moved to an archive file in the queue directory, `update062-v1-queue-<date>-<time>.txt`, which the update names; they are not ingested. |
+| **Queueing is off on 1.x, and its queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. If 1.x queues beacons (`OWA_QUEUE_EVENTS` in `owa-config.php`), turn it off, then run `php cli.php cmd=processEventQueue` on 1.x until the queue is empty, and only then deploy 2.0. Lines still in 1.x's queue when the update runs are moved to an archive file in 1.x's queue directory (`owa-data/logs/`, or `OWA_ASYNC_LOG_DIR`), `update062-v1-queue-<date>-<time>.txt`, which the update names; they are not ingested. |
 | **A database backup** | The migration never writes to 1.x's tables, but it adds a large amount of data. |
 | **Free disk space on the database server** | See [Storage](#storage). |
 | **Command-line access** | The migration runs only from the CLI. |

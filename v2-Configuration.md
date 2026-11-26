@@ -39,7 +39,7 @@ A server missing a required one answers every request with HTTP 503 and writes o
 | Constant | Default | What it does |
 |---|---|---|
 | `OWA_TIMEZONE` | `America/Los_Angeles` | The zone each event's calendar day is worked out in. Set it before any data arrives: **a change is not retroactive**. Any PHP timezone identifier, `UTC` included; an unknown one is ignored |
-| `OWA_DATA_DIR` | `owa-data/` in OWA's directory | Where OWA keeps its error log and the file queue (`logs/`), automatic updates' downloads, GeoIP data, and in `conf/` the overrides of `conf/` files and downloaded user-agent patterns. See [[File System Permissions\|v2-File-System-Permissions#the-data-directory]] |
+| `OWA_DATA_DIR` | `owa-data/` in OWA's directory | Where OWA keeps its error log and the file queue's inbox (`logs/`), the file queue (`queue/`), automatic updates' downloads, GeoIP data, and in `conf/` the overrides of `conf/` files and downloaded user-agent patterns. See [[File System Permissions\|v2-File-System-Permissions#the-data-directory]] |
 | `OWA_TRACKING_URL` | The public URL | Where browsers send beacons, such as a collector |
 | `OWA_ASSETS_URL` | The public URL followed by `public/` | Where the built files and tracking bundles are served from, such as a CDN |
 | `OWA_DEBUG` | Off | `true` writes debug lines to the error log, sends PHP's own errors there, and has the tracker log to the browser console. See [[Troubleshooting\|v2-Troubleshooting#debug-logging]] |
