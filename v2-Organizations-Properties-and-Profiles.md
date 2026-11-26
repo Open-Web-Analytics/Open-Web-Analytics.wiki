@@ -24,7 +24,8 @@ The Property chooser above the navigation rail lists the Organization, the Prope
 |---|---|---|
 | **Organization → Details** | `edit_settings` | The Organization's name |
 | **Organization → Users** | `edit_users` | User accounts and their roles |
-| **Property → Details** | `edit_sites` | Name, domain, description, attribution and e-commerce settings, and the Property's tracking tag settings. **Delete Property** is here |
+| The chooser's **add new** | `create_properties` | A new Property |
+| **Property → Details** | `edit_sites` | Name, domain, description, attribution and e-commerce settings, and the Property's tracking tag settings. **Delete Property** is here, for `create_properties` |
 | **Property → Access** | `edit_sites` | Which users can see the Property. See [Access](#access) |
 | **Property → Goal event definitions**, **Custom dimensions**, **Data retention** | `edit_settings` | See [[Event Properties\|v2-Event-Properties#goal-events]], [[Custom Dimensions\|v2-Custom-Dimensions]], [[Data Retention\|v2-Data-Retention]] |
 | **Profiles → Add profile** | `edit_sites` | A new Profile of the Property |
@@ -40,7 +41,7 @@ Access is granted on **Property → Access**, and covers every Profile of the Pr
 
 A user granted any one Profile of a Property can see the whole Property. An upgrade can leave the Profiles of one Property granted to different users; each of them sees the Property.
 
-A grant matters only for the capabilities that need access to the Profile: `view_reports` and `edit_sites`. A user with the `admin` role has access to every Property, and the Access screen shows them as always having it. See [[User Permissions|v2-User-Permissions]].
+A grant matters only for the capabilities that need access to the Profile: `view_reports` and `edit_sites`. A user who is not an administrator is granted each Profile they add. A user with the `admin` role has access to every Property, and the Access screen shows them as always having it. See [[User Permissions|v2-User-Permissions]].
 
 ## Settings follow the hierarchy
 

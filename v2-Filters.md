@@ -77,7 +77,7 @@ A callback must decide from the list and the site's configuration only. A beacon
 
 ### Configuration lists
 
-Each of these files is read from `conf/`, overlaid by a file of the same name in the data directory, then filtered:
+Each of these files is read from `conf/`, overlaid by a file of the same name in the data directory's `conf/` (`owa-data/conf/`) when OWA may run it, then filtered. See [[File System Permissions|v2-File-System-Permissions#the-data-directory]]:
 
 | Filter | File | |
 |---|---|---|
@@ -89,7 +89,7 @@ Each of these files is read from `conf/`, overlaid by a file of the same name in
 | `beacon.compat` | `beacon_compat.php` | The event and property names older trackers send, and what they are renamed to |
 | `cube.columns` | `cube_columns.php` | How each derived cube column is filled. A column the cube does not declare is a fatal error |
 
-The channel rules, `channels.php`, are not filtered: a file in the data directory replaces them. See [[Channels and Attribution|v2-Channels-and-Attribution]].
+The channel rules, `channels.php`, are not filtered: a file in `owa-data/conf/` replaces them. See [[Channels and Attribution|v2-Channels-and-Attribution]].
 
 ### Tracking bundles and tags
 
@@ -115,7 +115,6 @@ See [[Tracking Tag|v2-Tracking-Tag]].
 | `nav_reports` | One group of the report navigation, sorted | The group name | When the report navigation is built |
 | `nav_settings` | The settings screens, by section | — | When the settings navigation is built |
 | `nav_hierarchy` | The Organization, Property and Profile navigation, sections and entries | `site_id`, Property id | When it is built for the current scope |
-| `nav_view` | One view's named navigation | The view, the navigation name | Before it is sorted |
 | `nav_header` | The header's links | — | When the header is drawn |
 | `nav_user_menu` | The user menu's entries | — | When the header is drawn |
 | `nav_help_menu` | The help menu's entries | — | When the header is drawn |

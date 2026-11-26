@@ -168,9 +168,10 @@ The shipped rules, in evaluation order:
 
 ### Changing the rules
 
-The shipped rules are in `conf/channels.php`. To change them, copy that file into the data directory (`owa-data/` by default, see `OWA_DATA_DIR` on [[Configuration|v2-Configuration]]) under the same name, and edit the copy.
+The shipped rules are in `conf/channels.php`. To change them, copy that file into the data directory's `conf/` (`owa-data/conf/` by default, see `OWA_DATA_DIR` on [[Configuration|v2-Configuration]]) under the same name, and edit the copy.
 
-- The data-directory file **replaces** the shipped one. It is not merged, because a merge could only append rules after the existing ones.
+- The copy **replaces** the shipped one. It is not merged, because a merge could only append rules after the existing ones.
+- OWA runs the copy only when nobody but the owner of OWA's files can write it, `conf/` or the data directory. Otherwise it uses the shipped rules, and **System health** names the copy and why. See [[File System Permissions|v2-File-System-Permissions#the-data-directory]].
 - A rule's channel name must be 1 to 32 characters and may not be `Unassigned`. A rule OWA cannot read stops the build with an error that names the rule.
 - New rules apply to days built after the change. To apply them to history, rebuild with `php cli.php cmd=cube-rebuild`. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
@@ -204,11 +205,11 @@ A search engine's search-term parameter is shown in brackets.
 
 An entry matches **whole labels** of the host or tagged source. `google` matches `www.google.com` and a tagged `utm_source=google`. `t.co` matches `t.co` and `x.t.co` but not `microsoft.com`. A subdomain of an entry matches, and a longer name that contains it does not.
 
-To add entries, put a file of the same name in the data directory. Unlike the channel rules, a site list file is **merged** with the shipped one, so it needs only the new entries. A search engine entry also names the query parameter its search terms are in:
+To add entries, put a file of the same name in `owa-data/conf/`, under the same rule as the channel rules' copy. Unlike the channel rules, a site list file is **merged** with the shipped one, so it needs only the new entries. A search engine entry also names the query parameter its search terms are in:
 
 ```php
 <?php
-// owa-data/searchengines.php
+// owa-data/conf/searchengines.php
 return [
 	['domain' => 'example-search.com', 'query_param' => 'q'],
 ];

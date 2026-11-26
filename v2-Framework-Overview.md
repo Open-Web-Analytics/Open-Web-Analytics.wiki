@@ -48,7 +48,7 @@ Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoload
 
 Then the entry point asks for the response: `handleRequest()` for a screen or command, `handleRestRequest()` for the REST API.
 
-`owa::singleton( $config )` answers the one `owa` of the process, and applies `$config` on its first call only. Using OWA from another PHP application is on [[Invocation|v2-Invocation]].
+Each entry point boots OWA with `new owa( $config )`. Using OWA from another PHP application is on [[Invocation|v2-Invocation]].
 
 ## Service layer
 
@@ -69,7 +69,7 @@ Then the entry point asks for the response: `handleRequest()` for a screen or co
 
 | For | Methods |
 |---|---|
-| Settings | `getSetting()`, `setSetting()`, `persistSetting()`, `setScopedSetting()`, `clearScopedSetting()`, `getSiteSetting()`, `getEffectiveSettings()`. See [[Settings API\|v2-Settings-API]] |
+| Settings | `getSetting()`, `setSetting()`, `persistSetting()`, `setScopedSetting()`, `clearScopedSetting()`, `getSiteSetting()`. See [[Settings API\|v2-Settings-API]] |
 | The singletons | `serviceSingleton()`, `configSingleton()`, `dbSingleton()`, `errorSingleton()`, `requestContainerSingleton()`, `cacheSingleton()` |
 | Building objects | `entityFactory( 'base.site' )`, `metricFactory()`, `viewFactory()`, `moduleFactory()`, `supportClassFactory()`, `validationFactory()` |
 | Requests | `handleRequest()`, `performAction()`, `handleRestRequest()`, `getRequestParam()`, `setRequestParam()` |
@@ -150,7 +150,7 @@ CoreAPI methods removed in 2.0:
 | 1.x method | 2.0 |
 |---|---|
 | `persistSiteSetting()` | `setScopedSetting( 'profile', $siteId, … )` |
-| `getSiteSettings()` | `getEffectiveSettings( 'profile', $siteId )` |
+| `getSiteSettings()` | `getSetting( $module, $name, 'profile', $siteId )` for each setting |
 | `rawEntityFactory()` | `entityFactory()` |
 | `displaySubView()` | `subViewFactory( $view )->assembleView( $data )` |
 | `getInstance( $class, $path )` | `$class::getInstance()` |

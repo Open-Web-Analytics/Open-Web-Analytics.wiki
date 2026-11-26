@@ -286,7 +286,7 @@ Until the update is applied, the admin screens open the updater instead. Trackin
 
 ## Browser caching: `no-cache` is required
 
-A bundle keeps the same URL for its whole life, so browsers must revalidate it on every page view. Otherwise a change can take hours or days to reach returning visitors. OWA's `.htaccess` sends this header for every `.js` file in `public/tracker/` and `public/base/dist/`:
+A bundle keeps the same URL for its whole life, so browsers must revalidate it on every page view. Otherwise a change can take hours or days to reach returning visitors. OWA's `.htaccess` sends this header for every `.js` file in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter:
 
 ```
 Cache-Control: no-cache

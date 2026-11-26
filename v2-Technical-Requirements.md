@@ -24,7 +24,8 @@ OWA runs on Linux and other UNIX systems, and is tested on Linux.
 | `mod_authz_core` | Serving only OWA's entry points (`index.php`, `log.php`, `install.php`, `blank.php`), `api/` and `public/`, and denying the rest of the tree, which includes `owa-config.php` |
 | `mod_rewrite` | The REST API's `api/` URLs |
 | `mod_setenvif` | Passing the `Authorization` header to PHP, for [[application passwords\|v2-Application-Passwords]] |
-| `mod_headers`, or failing that `mod_expires` | `Cache-Control: no-cache` on the tracker files |
+| `mod_headers`, or failing that `mod_expires` | `Cache-Control: no-cache` on the tracker files. With `mod_headers`, a year's caching for the screens' versioned scripts and stylesheets |
+| `mod_deflate`, optional | Compressing scripts, stylesheets and SVG |
 
 Apache reads `.htaccess` only when `AllowOverride` permits it. The access rules need `AuthConfig`, and the rewrite, environment and header rules need `FileInfo`. Set `AllowOverride AuthConfig FileInfo`, or `AllowOverride All`, for OWA's directory.
 
@@ -34,7 +35,8 @@ On nginx or any other server, write the same rules into its configuration:
 - serve `index.php` for the installation's root URL
 - send a request for `api/<path>` that matches no file to `api/index.php?owa_rest_params=<path>`, keeping the query string
 - redirect the 1.x tracker paths `modules/base/js/owa.tracker-combined-min.js` and `modules/base/dist/owa.tracker.js` to `public/base/dist/owa.tracker.js` with a **301**, keeping the scheme the browser used
-- send `Cache-Control: no-cache` for the `.js` files in `public/tracker/` and `public/base/dist/`
+- send `Cache-Control: no-cache` for the `.js` files in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter
+- optionally, send `Cache-Control: public, max-age=31536000, immutable` for the `.js` and `.css` files under `public/` requested with a `version=` parameter, and compress JavaScript, CSS and SVG, but not JSON
 
 ### nginx
 
@@ -84,6 +86,8 @@ location / {
 ### Cache headers for the tracking tag
 
 Each Profile's tracking bundle (`public/tracker/<site id>.js`) and the generic tracker (`public/base/dist/owa.tracker.js`) keep one URL for life. Browsers must revalidate them on every page view, or a settings change can take days to reach returning visitors. OWA's `.htaccess` sends `Cache-Control: no-cache` for them with `mod_headers`. Without `mod_headers` it falls back to `mod_expires`, whose directives also need `Indexes` in `AllowOverride`.
+
+The admin and report screens load their scripts and stylesheets from `public/` with the build's version in the URL (`?version=`), so each build has new URLs. For those, the `.htaccess` sends `Cache-Control: public, max-age=31536000, immutable`.
 
 OWA reads back the header it gets when it publishes a bundle. The **Tracking Tag** screen and the **System Health** screen both say when it is missing. See [[Tracking Tag|v2-Tracking-Tag#browser-caching-no-cache-is-required]].
 

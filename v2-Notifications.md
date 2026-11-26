@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Notifications]].
 
-Notifications are OWA's release announcements, and the notices automatic updates raise for the administrators, shown under the bell in the header of every admin and report screen. Every signed-in user sees them, whatever their role.
+Notifications are OWA's release announcements, and the notices automatic updates raise for the administrators, shown under the bell in the header of every admin and report screen. Every signed-in user sees them, whatever their role. A notice about an account's [[application passwords|v2-Application-Passwords]], one made for it or a review after a password change, is shown to that account only.
 
 ## The bell
 

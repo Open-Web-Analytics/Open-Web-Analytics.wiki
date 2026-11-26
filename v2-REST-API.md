@@ -50,7 +50,7 @@ The routes are registered by modules, with `registerRestApiRoute()` in their `re
 | Method | Route | Capability | Success | Does |
 |---|---|---|---|---|
 | `GET` | `base/v1/sites` | `view_site_list` | 200 | Lists the Observation Profiles the user may see |
-| `POST` | `base/v1/sites` | `edit_sites` | 201 | Adds an Observation Profile |
+| `POST` | `base/v1/sites` | `edit_sites`; `create_properties` when it makes a Property | 201 | Adds an Observation Profile |
 | `GET` | `base/v1/users` | `edit_users` | 200 | Lists users |
 | `POST` | `base/v1/users` | `edit_users` | 201 | Adds a user and emails them an invitation |
 | `DELETE` | `base/v1/users/<user_id>` | `edit_users` | 202 | Deletes a user |
@@ -184,6 +184,7 @@ A `GET base/v1/reports` request that is well formed but cannot be run carries it
 | 409 | `reports`: the Property has no reporting cube yet | Nothing; `data.notReady` says why |
 | 422 | A required parameter is missing or invalid; `reports` or `realtime` naming neither `propertyId` nor `siteId`; a result set request that cannot be run; `POST sites` that made no Profile | The validation messages, "Name the Property with propertyId, or a Profile with siteId.", nothing with `data.request_errors`, or "The Observation Profile could not be added." |
 | 503 | A schema update is pending | "Cannot perform action. OWA Updates required." |
+| 503 | `reports`: the database refused a statement, or stopped one at the time limit | Nothing; `data.unavailable` says why |
 
 An unknown route answers exactly as a failed sign-in does.
 

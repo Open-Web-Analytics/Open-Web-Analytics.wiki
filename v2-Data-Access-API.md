@@ -20,7 +20,7 @@ Inside a booted OWA, build the query with `\OWA\Module\Base\Classes\ResultSetMan
 ```php
 require_once '/path/to/owa/owa.php';
 
-$owa = owa::singleton();
+$owa = new owa();
 
 $rsm = new \OWA\Module\Base\Classes\ResultSetManager;
 
@@ -196,7 +196,7 @@ A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `con
 |---|---|
 | Rows per page | `resultsPerPage`: 25 when not given; at most 1,000. A result set grouped by `date`, `dateHour`, `yearMonth` or `year` without `resultsPerPage` returns every interval of the period |
 | Page | `page`, from 1 |
-| What is counted | The query reads up to ten pages ahead of the page asked for. `resultsTotal` is the rows found from this page's first row to the end of that window, not the whole result; `total_pages` and `more` follow from it |
+| What is counted | The page is read with one row past it, which sets `more` and `next`. The result's rows are counted apart, up to ten pages past this one: `totalRows`, with `totalCapped` `true` when the count stopped there, so that `totalRows` is a lower bound. `total_pages` follows from `totalRows` |
 | Links | `self`, `next` and `previous` are REST URLs for this page and its neighbours, carrying every parameter but no credential |
 
 ## The result set
@@ -209,7 +209,8 @@ A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `con
 | `resultsRows` | The rows of this page, each name => cell. Empty without dimensions |
 | `resultsReturned` | Rows in `resultsRows` |
 | `resultsPerPage`, `page`, `total_pages`, `more` | Paging. See [Pages](#pages) |
-| `resultsTotal` | Rows found within the read-ahead window |
+| `totalRows`, `totalCapped` | The rows of the result, counted up to ten pages past this one, and whether the count stopped there. `null` and `false` when the result set is not paged |
+| `resultsTotal` | Rows read for this page: at most one more than `resultsPerPage` |
 | `sortColumn`, `sortOrder` | The last sort applied, `asc` or `desc` |
 | `labels` | Name => label for each metric and dimension |
 | `timePeriod` | `period`, `startDate`, `endDate`, `startTime`, `endTime`, `label`, `currentHour`, `axisEndDate` |
@@ -218,6 +219,7 @@ A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `con
 | `relatedDimensions`, `relatedMetrics` | What could be added to this query, by group |
 | `compare` | The comparison, when `compare` was asked for |
 | `notReady` | Why the Property has no cube yet, or `null` |
+| `unavailable` | Why the database could not answer, or `null`. See [Errors](#errors) |
 | `guid` | A hash of the result set, which changes when its content does |
 | `errors`, `request_errors` | See [Errors](#errors) |
 
@@ -245,6 +247,7 @@ A cell:
 | Neither `propertyId` nor `siteId` | 422, with the message in `error` |
 | `errors`: messages that did not stop the query | Returned with the result set, 200 |
 | The Property has no cube yet | 409, with `data.notReady` |
+| The database refused one of the request's statements, the comparison's included, or stopped one at the time limit | 503, with no rows and `data.unavailable`: `The database could not answer this report. Try again in a moment.` |
 
 ## 1.x parameters
 

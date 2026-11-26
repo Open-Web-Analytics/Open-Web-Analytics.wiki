@@ -127,7 +127,7 @@ The copy takes seconds; the new release starts at the next scheduler run, within
 
 While the installer waits for the other runs of `cli.php` to end, nothing has changed yet: the admin screens, the REST API and tracking work as usual.
 
-The install marker is `owa-update.php` in the OWA directory, beside `owa-config.php`, as WordPress keeps `.maintenance`. It is a PHP file that exits, so a request for it shows nothing, followed by one line naming the two releases and how far the install has got. The install lock is `owa-data/updating` (in the data directory), which only one process holds at a time.
+The install marker is `owa-update.php` in the OWA directory, beside `owa-config.php`, as WordPress keeps `.maintenance`. It is a PHP file that exits, so a request for it shows nothing, followed by one line naming the two releases and how far the install has got. The install lock is `owa-update-lock.php`, beside the marker, which only one process holds at a time: the run that installs, finishes or puts a release back. Like the marker, it is a PHP file that exits, followed by one line naming its holder.
 
 ## Failures and recovery
 
@@ -163,7 +163,7 @@ The checks change nothing in the OWA directory, so nothing here needs undoing, a
 | The release lacks a file the installer needs: `updater.php`, `cli.php`, `owa_env.php`, `Core/Env.php` or `Tar.php` | The same | Install it by hand, as on [[Updating\|v2-Updating]]. Releases before 2.0 have no `updater.php` |
 | An update in the release must be installed by hand | Downloaded, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=core-install --version=<x.y.z>` |
 | More than one `updates-*` directory in the data directory | Nothing is downloaded or installed | Delete all but one, or all of them: the next listing makes a new one |
-| `owa-data/updating`, an `updates-*` directory or its `last-failure.json` belongs to another user than the one the scheduler runs as, such as the web server's | Nothing is downloaded or installed: `core-update` and `core-install` fail naming the file and both users, and System Health shows it red | If no install is running, delete it |
+| `owa-update-lock.php`, an `updates-*` directory or its `last-failure.json` belongs to another user than the one the scheduler runs as, such as the web server's | Nothing is downloaded or installed: `core-update` and `core-install` fail naming the file and both users, and System Health shows it red | If no install is running, delete it |
 | A major release | Announced in the bell only | Install it by hand, as on [[Updating\|v2-Updating]] |
 
 ### During the copy
@@ -239,7 +239,7 @@ php cli.php cmd=core-install --version=2.0.3
 | Path | Mode | Holds |
 |---|---|---|
 | `owa-update.php`, in the OWA directory | `0644` | The install marker, while an install is under way |
-| `updating`, in the data directory | `0644` | The install lock, while it is held |
+| `owa-update-lock.php`, in the OWA directory | `0644` | The install lock, while it is held |
 | `updates-<32 hex>/`, in the data directory | `0755` | Automatic updates' downloads |
 | `updates-<32 hex>/owa_<version>_packaged.tar` and `.sig` | `0600` | A release, checked: the installed one, and one to install |
 | `updates-<32 hex>/last-failure.json` | `0644` | The release whose install failed, and why |

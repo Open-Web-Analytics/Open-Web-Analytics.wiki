@@ -128,6 +128,7 @@ See [[Reporting Cubes|v2-Reporting-Cubes#troubleshooting]].
 | "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run `php cli.php cmd=core-update-schema`. See [[Updating\|v2-Updating]] |
 | `schedule-run` is refused, naming the roles it runs under | The server's role is `collector`, `console` or `api`, which do not run the scheduler. Run it on a `full` or `worker` server. See [[Server Roles\|v2-Server-Roles]] |
 | Jobs fail writing files | The cron user cannot write `owa-data/logs/` or `public/tracker/`. Give it the same access as the web server user |
+| **Batch set aside** or **Batch not removed** under **Tracker ingest** on **System health** | The drain ingested a batch of the file queue and could not archive or delete it: the cron user cannot write the queue's `archive/` or `processing/`, or the disk is full. Fix that, then delete the batch the finding names. See [[Server Roles\|v2-Server-Roles#the-tracking-queue]] |
 
 See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 

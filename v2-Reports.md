@@ -44,7 +44,7 @@ The Property chooser is in the header, beside the logo. It shows the Organizatio
 | Column | What it lists |
 |---|---|
 | **Organization** | The Organization, with an **edit** link if you have `edit_settings`. |
-| **Properties** | Every Property you can see, each with an **edit** link if you have `edit_sites`. **add new** creates a Property. |
+| **Properties** | Every Property you can see, each with an **edit** link if you have `edit_sites`. **add new** creates a Property, shown if you have `create_properties`. |
 
 Choosing a Property opens its **Dashboard**.
 
@@ -256,15 +256,15 @@ A funnel counts how many people reached each step of a path, in order, and where
 2. Enter a **Funnel name**.
 3. Under **Steps**, select **Add a step** for each step. Each step is an event, and optionally conditions it must meet, all or any. A new step starts as a `page_view` with a **Page path** condition. Drag a step, or use the arrow keys, to reorder it.
 4. Optionally add **Filters**. A filter applies to every step.
-5. Check the **Preview**, which counts the sessions that reached each step in the last 30 days.
+5. Check the **Preview**, which counts the sessions that reached each step in the last 30 days. A count the database refuses, or that runs past 60 seconds, draws no counts: the funnel shows **The database could not count this funnel in time. Try a shorter period or fewer conditions.** The funnel report does the same.
 6. Select **Save funnel**.
 
 | Rule | Detail |
 |---|---|
 | Steps | One to ten |
-| The event | One of OWA's events, or one of the Property's own: the events its sites sent in the last 90 days, or a name you type |
-| Conditions | Only properties the chosen event carries, plus the Property's [[custom dimensions\|v2-Custom-Dimensions]]. A step with no conditions matches every event of that name. |
-| A **Page path** condition | A path such as `/basket`, not a full URL, and with no `?`: test the query string with **Page query**. The path is folded as stored paths are: the trailing slash and a directory index file such as `index.html` are dropped. |
+| The event | Picked in the field chooser, as a goal's is: one of the **Built-in events**, or under **Your events** one the Property's sites sent in the last 90 days, or **Another event of yours…** and a name you type. See [[Goals\|v2-Goals#the-event-that-counts]] |
+| Conditions | At most 10 per step. Only properties the chosen event carries, plus the Property's [[custom dimensions\|v2-Custom-Dimensions]]. A step with no conditions matches every event of that name. |
+| A **Page path** condition | A path such as `/basket`. A full URL is refused under exact, not and begins-with comparisons, and a `?` under exact and not: test the query string with **Page query**. The path is folded as stored paths are: the trailing slash and a directory index file such as `index.html` are dropped. |
 
 The funnel report draws a bar per step, scaled against the first step, with each step's count, the share that continued from the step before, and drop-off. Its **Completion Rate** is the share of those who reached the first step that reached the last. **Counting** switches between **Visitors**, which counts each visitor's whole history, and **Visits**, which counts within one visit.
 
@@ -284,6 +284,7 @@ What a user may do follows from their role. These are the defaults; an install c
 | `view_reports` | `admin`, `analyst`, `viewer` | Yes |
 | `edit_settings` | `admin` | No |
 | `edit_sites` | `admin` | Yes |
+| `create_properties` | `admin` | No |
 | `edit_users` | `admin` | No |
 | `edit_modules` | `admin` | No |
 | `edit_reports` | `admin` | No |

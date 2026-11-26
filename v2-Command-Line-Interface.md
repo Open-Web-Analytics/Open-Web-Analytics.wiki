@@ -5,6 +5,7 @@
 ## How a command runs
 
 - **Only from a shell.** Requested over HTTP, `cli.php` answers 404.
+- **Not as root.** Run as root, `cli.php` refuses before anything loads, exits 2, and names the user OWA's files belong to: `sudo -u <owner> php cli.php ...`. `--allow-root`, or `OWA_CLI_ALLOW_ROOT=1` in the environment, runs it as root anyway.
 - **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which happens only if the `capabilities` setting has been changed.
 - **Not while schema updates are pending.** On a server with a database, every command except `core-update-schema`, `install`, `core-update`, `core-install`, `core-update-status` and `backup` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=core-update-schema` has run. `schedule-run` runs only the jobs registered to run meanwhile, such as `core-update`.
 - **Only on its server roles.** Each command below lists the [[server roles|v2-Server-Roles]] it runs on. On any other it is refused and exits 1. `server-check` and `instance-info` run on every role.
@@ -20,7 +21,7 @@ A command takes only the arguments its reference below lists. Given any other, i
 |---|---|
 | 0 | The command did what it was asked, or declined on purpose and said why. |
 | 1 | The command failed, this server's role does not run it, or schema updates are pending. |
-| 2 | The command line is wrong: no `cmd=`, a command that does not exist, an argument the command does not take, or a value it cannot read. |
+| 2 | The command line is wrong: no `cmd=`, a command that does not exist, an argument the command does not take, or a value it cannot read. Also a run as root without `--allow-root`. |
 | 75 | An automatic update is being installed: try again in a minute. `schedule-run` exits 0 instead, and says nothing. |
 
 ## Commands you will use most
@@ -88,7 +89,7 @@ A switch can also be written `switch=1`.
 - [`tables-cleanup`](#tables-cleanup) — Reports the tables under OWA's prefix that this version does not use, such as a retired 1.x table or a removed module's; with --drop, drops them.
 - [`tracker-ingest-provision`](#tracker-ingest-provision) — Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
 - [`tracker-ingest-replay`](#tracker-ingest-replay) — Sends the tracker-ingest dead letters that decode back to the intake, and deletes those older than raw_retention_months.
-- [`ua-update-definitions`](#ua-update-definitions) — Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
+- [`ua-update-definitions`](#ua-update-definitions) — Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/conf/ua-parser/.
 - [`v1-drop`](#v1-drop) — Reports the 1.x tracking tables and what they hold; with --drop, drops them.
 - [`version-info`](#version-info) — Prints what this code is as JSON: its version, what it needs of a server, each module's schema and every schema update, with whether its rollback restores what it changed.
 
@@ -374,6 +375,7 @@ Runs on server roles: `full`, `worker`.
 | `domain=<url>` | Required. The domain of the first website to track. |
 | `description=<text>` | A description of the first website. |
 | `site_family=<text>` | A family name to group the first website under. |
+| `web-group=<group>` | The group the web server runs as, which owa-data/logs/ is given. Default: the OWA directory's group. |
 
 ### install-module
 
@@ -647,7 +649,7 @@ Runs on server roles: `full`, `worker`.
 
 ### ua-update-definitions
 
-Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/ua-parser/.
+Downloads the latest user-agent patterns OWA identifies browsers and crawlers with, into owa-data/conf/ua-parser/.
 
 Requires the `edit_modules` capability.
 

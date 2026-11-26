@@ -54,6 +54,8 @@ php cli.php cmd=drain-tracker-ingest
 
 It runs until the queue is empty or its time budget, 45 seconds unless `seconds=` says otherwise, runs out. Processed batches are kept in `archive/`; [[Data Retention|v2-Data-Retention]] says for how long.
 
+A drained batch that cannot be archived or deleted, because of the directory's permissions or a full disk, is renamed `<name>.failed` in `processing/`, with the reason in `<name>.failed.state` beside it. Its events are already ingested, and no drain reads it again. **System health** shows it red under **Tracker ingest** as **Batch set aside**: fix the cause, then delete the file. When `processing/` refuses the rename too, the finding is **Batch not removed**, and each drain tries again to remove it.
+
 1.x's `OWA_QUEUE_EVENTS` is read while `OWA_QUEUE_TRACKING_EVENTS` is not set.
 
 ## Collectors and workers on AWS SQS

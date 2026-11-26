@@ -8,7 +8,7 @@ This page covers a new installation: getting the code, the install wizard or `cm
 
 1. Check the server against [[Technical Requirements|v2-Technical-Requirements]]: a 64-bit PHP 8.2 or later, MySQL 8.0.21 or MariaDB 10.11 or later, and a web server that applies OWA's `.htaccess` rules or their equivalent.
 2. Have the database details ready: host, port, user and password. Either create an empty database for OWA, or give the user permission to create one and let the wizard do it.
-3. Read [[File System Permissions|v2-File-System-Permissions]]. The web server user, and the user that runs cron, both write to `owa-data/logs/` and `public/tracker/`.
+3. Read [[File System Permissions|v2-File-System-Permissions]]. The web server user, and the user that runs cron, both write to `owa-data/logs/` and `public/tracker/`. The rest of `owa-data/` is written by the user that runs cron only.
 
 OWA creates its tables with the `owa_` prefix.
 
@@ -110,8 +110,9 @@ php cli.php cmd=install user_id=admin password='<password>' email_address=admin@
 |---|---|
 | `user_id`, `password`, `email_address`, `domain` | Required |
 | `description`, `site_family` | Optional, for the first site |
+| `web-group` | The group the web server runs as. `owa-data/logs/` is given it, with group write and the setgid bit. Default: the OWA directory's group |
 
-On success it prints the cron line to add. When the last step fails it prints "The install did not complete, and nothing was saved. Check the error log, then run this command again." See [[Command Line Interface|v2-Command-Line-Interface#install]].
+Run it as the user that will run cron. It leaves the data directory and its `conf/` writable by that user only, and `logs/` writable by the web server's group, changing only directories the user owns; see [[File System Permissions|v2-File-System-Permissions#when-the-two-accounts-differ]]. On success it prints the cron line to add. When the last step fails it prints "The install did not complete, and nothing was saved. Check the error log, then run this command again." See [[Command Line Interface|v2-Command-Line-Interface#install]].
 
 ## 3. Add the cron entry
 

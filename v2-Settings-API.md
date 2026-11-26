@@ -41,14 +41,6 @@ $own = \OWA\Core\CoreAPI::getSetting( 'base', 'excluded_ips', 'profile', $siteId
 
 With `$inherit = false` it reads that one level and answers `null` when the level holds no value. A settings screen uses it to show whether a field is overridden here or inherited.
 
-### Every setting of a module
-
-```php
-$values = \OWA\Core\CoreAPI::getEffectiveSettings( 'profile', $siteId, 'base' );
-```
-
-The module's install values with each level's own values laid over them, nearest level last, as `name => value`.
-
 ## Writing
 
 ### Install-wide

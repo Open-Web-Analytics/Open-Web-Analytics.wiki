@@ -8,8 +8,8 @@ An application password lets a script or another application call OWA's REST API
 
 1. Select **Settings**, then **Application passwords** under **My preferences**.
 2. Select **Add Application Password**.
-3. In the **Add an application password** dialog, enter a **Name** that says what will use it, and choose its **Access**.
-4. Select **Create**.
+3. In the **Add an application password** dialog, enter a **Name** that says what will use it, choose its **Access**, and enter **Your password**: the one you sign in with.
+4. Select **Create**. A missing or wrong password is refused with **That is not your password.**, and nothing is made.
 5. Copy the password from the dialog, then select **Done**.
 
 Every signed-in role can make passwords for itself.
@@ -33,7 +33,9 @@ The dialog creates the password through `base.myAppPasswordCreateAjax`, which ac
 
 A password has no expiry. It acts as its user with whatever role that user has at the moment of each request, so a role change applies to the next request.
 
-From the command line, [`app-password-create`](v2-Command-Line-Interface#app-password-create) makes one for any user and prints it to the terminal. It needs the `edit_users` capability, and its access defaults to read only. OWA's log records only the password's id, never the password.
+From the command line, [`app-password-create`](v2-Command-Line-Interface#app-password-create) makes one for any user and prints it to the terminal, without asking for a password. It needs the `edit_users` capability, and its access defaults to read only. OWA's log records only the password's id, never the password.
+
+**Every password made is announced to its account**, on the web or from the command line. An e-mail to the account's address names the password, its access, when it was made and from where (the client's IP address, or "the command line on the server"), with a link that revokes it; see [Seeing and revoking them](#seeing-and-revoking-them). It never holds the password. When no e-mail is sent, because the account has no address or mail is not configured or fails, the account's bell gets **An application password,** *name***, was made for your account.** instead, and `app-password-create` says so.
 
 ## Using one
 
@@ -100,6 +102,10 @@ OWA reads the header from `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, o
 The **Application Passwords** screen lists each password's **Name**, **Access**, when it was **Created**, when it was **Last used** and **From** which IP address. **Revoke** asks for confirmation, then deletes the password. Anything using it gets a 401 on its next request.
 
 An admin with the `edit_users` capability sees the same list in the **Application Passwords** section of that user's edit screen (**Settings → Organization → Users**, then the user), with a **Revoke** button for each. An admin cannot make a password for another user on the web screens, and never sees one.
+
+The link in the e-mail sent when a password is made works signed out. Opening it asks **Revoke** *name***?** with a **Revoke** button, and only the button revokes, so a mail scanner that opens the link revokes nothing. Once the password is revoked, the link revokes nothing.
+
+**A password change revokes no application password.** After a change, through a reset link, **User profile** or `cmd=change-password`, an account that has any gets a bell notice, **Your password was changed. Review your** *n* **application passwords.**, which links to this screen on an HTTPS install.
 
 From the command line: [`app-password-list`](v2-Command-Line-Interface#app-password-list) shows a user's passwords with their ids, and [`app-password-revoke`](v2-Command-Line-Interface#app-password-revoke) revokes one by id, or all of them with `--all`.
 

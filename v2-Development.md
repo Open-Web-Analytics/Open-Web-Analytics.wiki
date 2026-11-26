@@ -127,7 +127,7 @@ A contribution to a package no manifest declares fails the build.
 | `public/base/dist/owa.domstream.js` | Domstream's lazy recorder chunk |
 | `public/base/dist/owa.heatmap.js`, `owa.player.js` | The overlay chunks, loaded with `import()` |
 | `public/base/dist/owa.reporting-combined-min.js` | The reporting bundle, from `modules/Base/src/reporting/reporting-entry.js`, as one file |
-| `public/base/css/owa.reporting-css-combined.css` | The six stylesheets in `modules/Base/css/`, combined and not minified, with the rest of `modules/Base/css/` (fonts, sprites) copied beside it |
+| `public/base/css/owa.reporting-css-combined.css` | Five of the stylesheets in `modules/Base/css/` (`owa.css`, `owa.admin.css`, `owa.report.css`, `owa.grid.css`, `owa.shell.css`), combined and not minified, with the rest of `modules/Base/css/` (fonts, sprites) copied beside it |
 | `public/base/i/` | `modules/Base/i/`, copied |
 | `public/.htaccess` | Grants access to `public/` on servers that read `Require` but not `<If>` |
 | `modules/Base/build/owa.tracker.manifest.json` | The tracker's bundle manifest: each file and its SHA-256 |

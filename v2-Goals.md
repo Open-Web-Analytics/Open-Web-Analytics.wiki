@@ -25,12 +25,12 @@ The list on **Goal event definitions** shows each definition's name, what it cou
 
 ## The event that counts
 
-The event picker has two groups:
+The event is the button in the sentence (**A** *page_view* **event where**…). It opens the [[field chooser|v2-Reports#the-field-chooser]] on two groups, and search covers both:
 
 | Group | Offers |
 |---|---|
-| **OWA events** | OWA's own events, such as `page_view`, `click`, `form_submit`, `file_download`, `purchase`, `session_start` and `first_visit`. `exception` cannot trigger a goal |
-| **Your events** | The custom events the Property's sites sent in the last 90 days, most frequent first, up to 100. **Another event of yours…** takes any other name |
+| **Built-in events** | OWA's own events, such as `page_view`, `click`, `form_submit`, `file_download`, `purchase`, `session_start` and `first_visit`, each with what it is. `exception` cannot trigger a goal |
+| **Your events** | The custom events the Property's sites sent in the last 90 days, most frequent first, up to 100. **Another event of yours…** shows a field beside the button to type any other name |
 
 A definition on one of OWA's events needs at least one condition. A definition on your own event, sent with `trackCustomEvent`, needs none: every one of those events is a goal event. To count a signup your site reports as `newsletter_signup`, choose it and leave the conditions empty.
 

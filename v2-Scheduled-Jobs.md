@@ -255,9 +255,17 @@ budget.
   job.
 - **Finished jobs are pruned** by the `prune-job-queue` job, once they are older
   than the times in [Limits](#limits).
+- **Only commands that opt in can be queued.** The web server user can write the
+  table, and the drain runs each job as the scheduler's user, so it runs only a
+  command whose controller declares `const QUEUEABLE = true;`. OWA's are
+  `publish-trackers`, `cube-rebuild`, `core-update` and `core-install`. A job
+  naming any other command is marked `failed` without running ("reset-secrets
+  cannot be queued."), and `enqueueJob()` refuses to queue one.
+- **A queued job takes only the arguments its command declares**, as a
+  scheduled job does: one naming any other is recorded as failed and not run.
 - **A queued job never runs with `force`.** The argument is dropped before the
-  job runs: the web server user can write the table, and a forced run as the
-  scheduler's user can install an older release or drop partitions that hold data.
+  job runs: a forced run as the scheduler's user can install an older release or
+  drop partitions that hold data.
 
 `cmd=jobs` lists the queue's counts and its most recent jobs:
 
@@ -527,7 +535,11 @@ To queue a command to run once from your own code:
 \OWA\Core\CoreAPI::enqueueJob( 'my-command', array( 'site' => $site_id ), 'my-command:' . $site_id );
 ```
 
-The third argument is the dedupe key. A command can declare its own retry policy
+The third argument is the dedupe key. The command's controller must declare
+`const QUEUEABLE = true;`, or `enqueueJob()` returns `false`, logs `Not queueing
+"my-command": it cannot be queued.`, and queues nothing. Declare it only on a
+command that is safe to run with any arguments its `usage()` accepts: whoever can
+write the job table chooses them. A command can declare its own retry policy
 with a static `jobQueuePolicy()` on its controller.
 
 ## See also

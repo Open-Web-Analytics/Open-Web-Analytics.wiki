@@ -426,6 +426,15 @@ A template is PHP and HTML. Its values are properties of `$view`. `$view->out()`
 
 `settings_page_title` is the `title` the screen was registered with. Every settings screen heads itself with `<h1 class="panel_headline">` and puts its content in `<div id="panel">`.
 
+**A template's inline `<script>` cannot use `OWA`.** The admin and report screens load their scripts with `defer`, so they run once the page is parsed, after every inline script in it. What a script needs from the page is handed over as JSON instead, as OWA's own templates do:
+
+| Data | In the page | Read with |
+|---|---|---|
+| The page's settings: URLs, the locale, its strings | `<script type="application/json" data-ui="owa:config">` | `OWA.config`, filled from it when the bundle loads (`OWA.readPageConfig()`) |
+| A report's parameters | `<script type="application/json" data-ui="report:item">`, holding `dom_id` and `properties` | `OWA.report.item( dom_id )`, which makes the report object the first time it is asked for |
+
+A view's own script, added with `$this->setJs( $name, $path )` from a file under `public/`, is deferred too, and the page's scripts run in the order they were added.
+
 ## The report definition
 
 ```json
