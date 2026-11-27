@@ -45,8 +45,8 @@ The **GeoIP** screen shows whether the database is in place and when it was last
 
 | Setting | Constant | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|---|
-| `db_edition` | `OWA_MAXMIND_EDITION` | `GeoLite2-City` | select; one of `GeoLite2-City`, `GeoLite2-Country` | install | database | **Database Edition** — City resolves city, region and country. Country resolves only the country and is a fraction of the size, which is the better trade if your reports never go below country level. Changing this changes which file is downloaded and which one is read, together. |
-| `db_license_key` | `OWA_MAXMIND_LICENSE_KEY` | (empty) | text | install | database | **Licence Key** — The GeoLite2 databases are free, but MaxMind stopped allowing anonymous downloads at the end of 2019, so fetching one needs a key. Creating a MaxMind account and a key costs nothing. |
+| `db_edition` | `OWA_MAXMIND_EDITION` | `GeoLite2-City` | select; one of `GeoLite2-City`, `GeoLite2-Country` | install | database | **Database Edition** — City resolves city, region and country. Country resolves only the country and is a fraction of the size. Changing this changes both the file downloaded and the file read. |
+| `db_license_key` | `OWA_MAXMIND_LICENSE_KEY` | (empty) | text | install | database | **Licence Key** — The MaxMind licence key a GeoLite2 database is downloaded with. A MaxMind account, a key and the databases are free. |
 | `lookup_method` | `OWA_MAXMIND_LOOKUP_METHOD` | `city_lite_db` | — | install | database | How locations are resolved: city_lite_db reads the local GeoLite2 database, geoip_city_isp_org_web_service queries the MaxMind web service. |
 | `ws_license_key` | `OWA_MAXMIND_WS_LICENSE_KEY` | — | — | install | database | The licence key for the MaxMind web service lookup. Also used to download the database when db_license_key is empty. |
 | `ws_user_name` | `OWA_MAXMIND_WS_USER_NAME` | — | — | install | database | The MaxMind account id for the web service lookup. |

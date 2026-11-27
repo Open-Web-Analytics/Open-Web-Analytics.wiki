@@ -137,7 +137,7 @@ A report with no `metrics` is drawn once per metric set the Property offers, as 
 |---|---|---|
 | **Site Usage** | Always | Sessions, Engagement Rate, Pages Per Session, Average Engagement Time Per Session, Total Users |
 | **Goals** | The Property has an active goal event definition | Sessions, Goal Events, Goal Value, Goal Events Per Session |
-| **e-commerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
+| **Ecommerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
 
 <!-- END GENERATED: report-metric-sets -->
 
@@ -163,7 +163,7 @@ Each widget draws one thing. The keys every type takes:
 | `type` | **Required.** See the types below |
 | `id` | The widget's name in the page; also its `data-ui="widget:<id>"` hook. Letters, digits and `_` are kept, anything else becomes `_` |
 | `container` | The element id the widget draws into. Defaults to `id` |
-| `query` | The widget's result set request: `metrics`, `dimensions`, `sort`, `resultsPerPage` and any other parameter on [[Data Access API\|v2-Data-Access-API]]. Merged over the report's metrics and constraints |
+| `query` | The widget's result set request: `metrics`, `dimensions`, `sort`, `resultsPerPage` and any other parameter on [[Reporting API\|v2-Reporting-API]]. Merged over the report's metrics and constraints |
 | `constraints` | Added to the report's. See [Constraints](#constraints) |
 | `title` | The widget's name, drawn as its heading |
 | `showTitle` | `false` keeps a named widget's heading off. Drawn by default when there is a `title` |
@@ -250,7 +250,7 @@ A definition is checked each time the report is opened. These messages are writt
 
 A definition is not checked for metric and dimension names when it is opened; an unknown name fails the widget's query instead, with `"<name>" cannot be queried here.` A custom report is checked for them when it is saved: see [[Custom Reports|v2-Custom-Reports#what-a-saved-report-must-satisfy]].
 
-See also [[Report Widgets|v2-Report-Widgets]] · [[Custom Reports|v2-Custom-Reports]] · [[Reports|v2-Reports]] · [[Writing a Module|v2-Writing-a-Module]] · [[Data Access API|v2-Data-Access-API]]
+See also [[Report Widgets|v2-Report-Widgets]] · [[Custom Reports|v2-Custom-Reports]] · [[Reports|v2-Reports]] · [[Writing a Module|v2-Writing-a-Module]] · [[Reporting API|v2-Reporting-API]]
 
 ## Changes from 1.x
 

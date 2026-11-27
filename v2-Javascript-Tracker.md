@@ -91,7 +91,7 @@ owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
 | [`setEndpoint`](#setendpoint) | The base URL of the OWA install, ending in `/`. Beacons go to its log.php unless setLoggerEndpoint() says otherwise. |
 | [`setEventProperty`](#seteventproperty) | A custom value describing this event. |
 | [`setLoggerEndpoint`](#setloggerendpoint) | The URL beacons are sent to, when that is not the install's own log.php. |
-| [`setOption`](#setoption) | Set a tracker option. The options are listed under Tracker options. |
+| [`setOption`](#setoption) | Set a tracker option. The options are listed under Options. |
 | [`setPageTitle`](#setpagetitle) | The title reported for this page, in place of the document's title. |
 | [`setSearchQueryParams`](#setsearchqueryparams) | Which query parameters carry a site-search term. |
 | [`setSiteId`](#setsiteid) | The site (Profile) id every event is sent for. |
@@ -101,7 +101,7 @@ owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
 | [`shareStateByLink`](#sharestatebylink) | Navigate to a URL on another domain, carrying this visitor's state on it so the OWA tracker there continues the same visitor and session. |
 | [`shareStateByPost`](#sharestatebypost) | Submit a form to another domain, carrying this visitor's state in its action URL, as shareStateByLink() does for a link. |
 | [`trackClicks`](#trackclicks) | Send a `click` event for each click on the page, and classify clicks on links to other sites and on downloads. |
-| [`trackCustomEvent`](#trackcustomevent) | Logs a custom event from an event type and a plain properties object. |
+| [`trackCustomEvent`](#trackcustomevent) | Send a custom event from an event type and a plain properties object. |
 | [`trackDomStream`](#trackdomstream) | Record this page load's pointer movement, scrolling, clicks and key presses (never which key), if it falls in domstreamSampleRate. Provided by the Domstream module. |
 | [`trackEvent`](#trackevent) | Send an event object built with makeEvent(). Called on the tracker object; from a tag, use trackCustomEvent(). |
 | [`trackExceptions`](#trackexceptions) | Report an uncaught script error as an `exception` event. |
@@ -111,7 +111,7 @@ owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
 | [`trackRefund`](#trackrefund) | Record a refund of a purchase, whole or in part. |
 | [`trackRouteChanges`](#trackroutechanges) | Track route changes in a single-page application as page views. |
 | [`trackScroll`](#trackscroll) | Report how far down each page view the visitor scrolls: one `scroll` event per page view, at the deepest scrollThresholds mark reached, and only after the visitor has scrolled. |
-| [`trackSiteSearch`](#tracksitesearch) | Raise view_search_results when the page is a site-search results page. |
+| [`trackSiteSearch`](#tracksitesearch) | Send a view_search_results event, carrying the search term, when the page is a site-search results page. |
 | [`trackTransaction`](#tracktransaction) | Send the purchase addTransaction() opened. |
 | [`unpause-owa`](#unpause-owa) | Apply commands again after `pause-owa`. |
 
@@ -312,7 +312,7 @@ The URL beacons are sent to, when that is not the install's own log.php.
 setOption( name, value )
 ```
 
-Set a tracker option. The options are listed under Tracker options.
+Set a tracker option. The options are listed under Options.
 
 - `name` (string)
 - `value` (*)
@@ -416,7 +416,7 @@ Send a `click` event for each click on the page, and classify clicks on links to
 trackCustomEvent( event_type, properties, block )
 ```
 
-Logs a custom event from an event type and a plain properties object.
+Send a custom event from an event type and a plain properties object.
 
 - `event_type` (string) — the event's name
 - `[properties]` (Object)
@@ -533,7 +533,7 @@ Report how far down each page view the visitor scrolls: one `scroll` event per p
 trackSiteSearch( params )
 ```
 
-Raise view_search_results when the page is a site-search results page.
+Send a view_search_results event, carrying the search term, when the page is a site-search results page.
 
 - `params` (Array) — query parameter names, defaults to the option
 
@@ -569,19 +569,19 @@ Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 |---|---|---|
 | `disabledFeatures` | `[]` | Feature commands to skip, such as `trackScroll` or `trackForms`, set on the page by its developer. It applies to whatever pushes the command: a Profile's tracking bundle, or a tag the developer does not control, such as a CMS plugin's. Set it before the feature runs; a feature already started is not stopped. |
 | `domstreamFlushInterval` | `3000` | Milliseconds between the chunks of a recording. Provided by the Domstream module. |
-| `domstreamMaxChars` | `24000` | Serialised size of a chunk, in characters, kept under a beacon's limit. A chunk is sent early when it reaches this. Provided by the Domstream module. |
+| `domstreamMaxChars` | `24000` | Maximum serialised size of a chunk, in characters, kept under a beacon's limit. A chunk is sent early when it reaches this. Provided by the Domstream module. |
 | `domstreamMaxDurationMsec` | `1800000` | Milliseconds after which a recording stops. Provided by the Domstream module. |
 | `domstreamMaxSamples` | `200` | Samples per chunk. A chunk is sent early when it reaches this. Provided by the Domstream module. |
 | `domstreamMoveInterval` | `100` | Minimum milliseconds between two pointer samples. Provided by the Domstream module. |
 | `domstreamSampleRate` | `100` | Percent of page loads recorded, 0-100. setDomstreamSampleRate() sets it. Provided by the Domstream module. |
 | `downloadExtensions` | `["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "rtf", "zip", "gz", "tar", "rar", "7z", "dmg", "pkg", "exe", "mp3", "wav", "mp4", "mov", "avi", "wmv", "epub", "mobi", "key", "pps", "mpeg", "mpg", "mid", "midi", "wma"]` | File extensions, in lower case, that make a clicked link a download: the click also sends a file_download event. |
-| `features` | `["trackClicks", "trackForms", "trackScroll", "trackSiteSearch", "trackExceptions"]` | The features the tracker starts once the page's queued commands have run: every one but route changes and any a module adds, which a page or its Profile turns on itself. Route changes stay off because a single-page app that sends its own page view per route would count each one twice. A Profile's tracking bundle sets it from the Profile's settings; a page turns one off with disabledFeatures, or replaces the list. |
+| `features` | `["trackClicks", "trackForms", "trackScroll", "trackSiteSearch", "trackExceptions"]` | The features the tracker starts once the page's queued commands have run. A Profile's tracking bundle sets it from the Profile's settings; a page turns one off with disabledFeatures, or replaces the list. |
 | `getRequestCharacterLimit` | `2000` | The longest beacon URL, in characters, sent as a GET. A longer event is sent as a POST body. |
 | `honorPrivacySignals` | `true` | Whether a browser reporting Do Not Track or Global Privacy Control is left untracked, with OWA's own cookies erased; false tracks it. Read from the queue before any command runs, so it has to be queued in the tag; setting it on a tracker that is already running changes nothing. Browsers under automation are refused either way. |
 | `logger_endpoint` | `''` | The URL beacons are sent to. setLoggerEndpoint() sets it; empty means the install's own log.php. |
 | `scrollThresholds` | `[25, 50, 75, 90]` | The depths, as percentages, a page view's scroll is reported at: the deepest one reached, rounded down to a threshold. |
 | `sessionLength` | `1800` | Seconds without an event after which the next event starts a new session. A Profile's tracking bundle sets it from the install's session length. |
-| `siteSearchParams` | `["q", "s", "search", "query", "keyword"]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(), which checks it is an array. |
+| `siteSearchParams` | `["q", "s", "search", "query", "keyword"]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(). |
 | `stateStoreExpirations` | `{}` | How long each state store's cookie lives, in days, by store: `v` (the visitor) and `s` (the session). 0 ends the cookie when the browser closes. A store not named keeps its shipped lifetime. |
 | `trackUrlFragments` | `false` | Whether the #fragment is kept as part of the page's URL, both in the URL sent and in the URL route changes are compared on. Set it with setTrackUrlFragments(). |
 

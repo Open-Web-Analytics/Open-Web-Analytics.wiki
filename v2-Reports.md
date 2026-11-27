@@ -115,7 +115,7 @@ A report without fixed metrics ("The Property's metric sets" in the tables below
 |---|---|---|
 | **Site Usage** | Always | Sessions, Engagement Rate, Pages Per Session, Average Engagement Time Per Session, Total Users |
 | **Goals** | The Property has an active goal event definition | Sessions, Goal Events, Goal Value, Goal Events Per Session |
-| **e-commerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
+| **Ecommerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
 
 <!-- END GENERATED: report-metric-sets -->
 
@@ -319,7 +319,7 @@ The reports below are listed in the order the navigation shows them. Most are de
 
 | Report | Id | What it shows | Groups by | Metrics | Constrained to |
 |---|---|---|---|---|---|
-| Realtime | `realtime` | Activity on the Property in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | Rendered by `base.reportRealtime` | — | — |
+| Realtime | `realtime` | Activity on the Property in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | — | — | — |
 
 ### Traffic
 
@@ -363,7 +363,7 @@ The reports below are listed in the order the navigation shows them. Most are de
 | Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName==click` |
 | Scroll Depth | `scroll-depth` | How far down page views were scrolled, across the Property and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll` |
 | Site Search | `site-search` | What visitors searched the Property's sites for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
-| Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | Rendered by `domstream.reportDomstreams` | — | — |
+| Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | — | — | — |
 | Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
 
 ### Ecommerce

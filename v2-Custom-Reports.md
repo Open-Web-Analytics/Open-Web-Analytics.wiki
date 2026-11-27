@@ -112,7 +112,7 @@ Reports and funnels are rows of `owa_custom_report`:
 | `definition` | The definition as JSON; a report's is in the [[report definition\|v2-Report-Definitions]] format |
 | `replaces`, `replaces_hash` | For your version of a shipped report: the report's id, and the SHA-256 of the shipped definition it was made from |
 
-There is no REST route for custom reports. Each widget's data is an ordinary result set from `GET base/v1/reports`; see [[Data Access API|v2-Data-Access-API]].
+There is no REST route for custom reports. Each widget's data is an ordinary result set from `GET base/v1/reports`; see [[Reporting API|v2-Reporting-API]].
 
 See also [[Reports|v2-Reports]] · [[Report Widgets|v2-Report-Widgets]] · [[Report Definitions|v2-Report-Definitions]] · [[User Permissions|v2-User-Permissions]]
 

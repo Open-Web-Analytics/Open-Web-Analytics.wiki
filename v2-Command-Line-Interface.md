@@ -69,7 +69,6 @@ A switch can also be written `switch=1`.
 - [`drain-tracker-ingest`](#drain-tracker-ingest) — Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out.
 - [`geoip-update-db`](#geoip-update-db) — Downloads the MaxMind GeoLite2 database that IP lookups resolve against.
 - [`install`](#install) — Installs OWA: applies the database schema, creates the admin user and adds the first tracked website.
-- [`install-module`](#install-module) — Deprecated: does the same as activate.
 - [`instance-info`](#instance-info) — Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error.
 - [`jobs`](#jobs) — Lists the one-off job queue.
 - [`jobs-forget`](#jobs-forget) — Deletes one job from the one-off job queue.
@@ -377,18 +376,6 @@ Runs on server roles: `full`, `worker`.
 | `site_family=<text>` | A family name to group the first website under. |
 | `web-group=<group>` | The group the web server runs as, which owa-data/logs/ is given. Default: the OWA directory's group. |
 
-### install-module
-
-Deprecated: does the same as activate.
-
-Requires the `edit_modules` capability.
-
-Runs on server roles: `full`, `worker`.
-
-| Argument | Description |
-|---|---|
-| `module=<name>` | Required. The module's name. |
-
 ### instance-info
 
 Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error. Exits 0 whatever it finds unless strict=1.
@@ -679,6 +666,6 @@ Runs on server roles: `full`, `worker`.
 
 | Argument | Description |
 |---|---|
-| `--file=<path>` | Write it to this file instead of printing it: a .php file as release.php, which exits when a web server runs it, then the JSON. The build writes release.php. |
+| `--file=<path>` | Write it to this file instead of printing it. A .php file, such as the release.php a release ships with, starts with a line that exits when a web server runs it, so the JSON is not served. |
 
 <!-- END GENERATED: cli -->

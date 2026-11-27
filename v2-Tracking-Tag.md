@@ -105,7 +105,7 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
 | `tracker_clicks` | `true` | boolean | install, property, profile | database | **Track Clicks** — Sends a click event for each click, with the element clicked and where the link led. |
-| `tracker_download_extensions` | `pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, rtf, zip, gz, tar, rar, 7z, dmg, pkg, exe, mp3, wav, mp4, mov, avi, wmv, epub, mobi, key, pps, mpeg, mpg, mid, midi, wma` | text; Download File Extensions is a comma-separated list of file extensions, without the dot. | install, property, profile | database | **Download File Extensions** — A click on a link to a file with one of these extensions is a download. Separate them with commas. |
+| `tracker_download_extensions` | `pdf, doc, docx, xls, xlsx, ppt, pptx, csv, txt, rtf, zip, gz, tar, rar, 7z, dmg, pkg, exe, mp3, wav, mp4, mov, avi, wmv, epub, mobi, key, pps, mpeg, mpg, mid, midi, wma` | text; a comma-separated list of file extensions, without the dot. | install, property, profile | database | **Download File Extensions** — A click on a link to a file with one of these extensions is a download. Separate them with commas. |
 
 **Forms** — A visitor starting and submitting a form.
 
@@ -118,14 +118,14 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
 | `tracker_scroll` | `true` | boolean | install, property, profile | database | **Track Scroll Depth** — Sends one event per page view the visitor scrolls, at the deepest scroll threshold reached. |
-| `tracker_scroll_thresholds` | `25, 50, 75, 90` | text; Scroll Thresholds is a comma-separated list of percentages from 1 to 100. | install, property, profile | database | **Scroll Thresholds** — The scroll depths, in percent of the page, that a page view's deepest point is reported at. Separate them with commas. |
+| `tracker_scroll_thresholds` | `25, 50, 75, 90` | text; a comma-separated list of percentages from 1 to 100. | install, property, profile | database | **Scroll Thresholds** — The scroll depths, in percent of the page, that a page view's deepest point is reported at. Separate them with commas. |
 
 **Site search** — Searches made with your site’s own search box, read from the results page’s URL.
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
 | `tracker_site_search` | `true` | boolean | install, property, profile | database | **Track Site Search** — Sends a search event when a page’s URL carries one of the site search parameters. |
-| `tracker_site_search_params` | `q, s, search, query, keyword` | text; Site Search Parameters is a comma-separated list of URL parameter names. | install, property, profile | database | **Site Search Parameters** — The URL parameters that carry a search term on your site. Separate them with commas. |
+| `tracker_site_search_params` | `q, s, search, query, keyword` | text; a comma-separated list of URL parameter names. | install, property, profile | database | **Site Search Parameters** — The URL parameters that carry a search term on your site. Separate them with commas. |
 
 **JavaScript errors** — Uncaught errors in your pages’ scripts.
 
@@ -139,13 +139,13 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 |---|---|---|---|---|---|
 | `tracker_session_cookie_days` | `364` | integer; 0–400 | install, property, profile | database | **Session Cookie Lifetime (days)** — How long the session cookie, which carries a visitor’s session history, lasts after their last visit. 0 ends it when the browser closes. At most 400. |
 | `tracker_visitor_cookie_days` | `364` | integer; 0–400 | install, property | database | **Visitor Cookie Lifetime (days)** — How long the visitor cookie lasts after a visitor’s last visit. **0 ends it when the browser closes**: every browser session is then a new visitor, so returning visitors and attribution across visits are mostly lost. At most 400, the longest a browser keeps a cookie. |
-| `tracker_cookie_domain` | (empty) | text; Tracker Cookie Domain is a domain name, such as example.com. | install, property | database | **Tracker Cookie Domain** — The domain the tracker’s cookies are set on, such as example.com to share them across its subdomains. Empty uses the page’s own domain. |
+| `tracker_cookie_domain` | (empty) | text; a domain name, such as example.com. | install, property | database | **Tracker Cookie Domain** — The domain the tracker’s cookies are set on, such as example.com to share them across its subdomains. Empty uses the page’s own domain. |
 
 **Privacy signals** — Browsers that ask not to be tracked, with Do Not Track or Global Privacy Control.
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
-| `tracker_honor_privacy_signals` | `true` | boolean | install, property, profile | database | **Honor Privacy Signals** — Leaves a browser that sends Do Not Track or Global Privacy Control untracked, and erases OWA’s cookies in it. Off, those browsers are tracked like any other. In some jurisdictions honoring Global Privacy Control is a legal requirement, so turning this off is the site owner’s decision. |
+| `tracker_honor_privacy_signals` | `true` | boolean | install, property, profile | database | **Honor Privacy Signals** — Leaves a browser that sends Do Not Track or Global Privacy Control untracked, and erases OWA’s cookies in it. Off, those browsers are tracked like any other. In some jurisdictions honoring Global Privacy Control is a legal requirement. |
 
 **Page interaction recording** — Pointer movement, clicks and key presses, recorded so a visit can be played back.
 

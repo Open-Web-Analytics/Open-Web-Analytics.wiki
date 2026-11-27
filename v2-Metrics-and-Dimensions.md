@@ -259,7 +259,7 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 | `sessionAd` | Ad | The ad this session was tagged with. | `ad` | `string` |
 | `sessionCampaign` | Campaign | The campaign this session was tagged with. An untagged session is (direct), (organic), (referral) or (ai-agent), after its medium; a tagged one without a campaign is (not set). | `campaign` | `string` |
 | `sessionChannel` | Channel | What kind of traffic this session was, from the channel rules in conf/channels.php: Direct, Organic Search, Organic Social, Referral, Email, Paid Search, AI Agent and the rest. | `channel` | `string` |
-| `sessionMedium` | Medium | How this session arrived: the tagged medium, else organic, referral, ai-agent or (none) for a direct visit. | `medium` | `string` |
+| `sessionMedium` | Medium | How this session arrived: the tagged medium, else organic from a search engine, ai-agent from an AI assistant, referral from any other site, or (none) for a direct visit. | `medium` | `string` |
 | `sessionSearchTerms` | Search Terms | The terms the user searched for before this session. | `search_terms` | `string` |
 | `sessionSource` | Source | Where this session came from: the tag if there was one, otherwise the referring host without a leading www. | `source` | `string` |
 | `sessionSourceMedium` | Source / Medium | Where this session came from and how it arrived, as one value. | computed | `string` |

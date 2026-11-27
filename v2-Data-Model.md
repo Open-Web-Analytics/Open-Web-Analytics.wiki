@@ -103,7 +103,7 @@ Raw also keeps the evidence readings are taken from: the full page URL and refer
 | `browser_version` | The browser's version, from the user agent. | `VARCHAR(32)` | `NULL` | `browser_version` (event) | yes |
 | `os` | The operating system's name, from the user agent. | `VARCHAR(64)` | `NULL` | `os` (event) | yes |
 | `os_version` | The operating system's version, from the user agent. | `VARCHAR(32)` | `NULL` | `os_version` (event) | yes |
-| `device_type` | desktop, mobile or tablet, from the user agent. Absent when the device cannot be identified. | `VARCHAR(32)` | `NULL` | `device_type` (event) | yes |
+| `device_type` | The kind of device, from the user agent: desktop, mobile or tablet. Absent when the device cannot be identified. | `VARCHAR(32)` | `NULL` | `device_type` (event) | yes |
 | `device_brand` | The device's manufacturer, from the user agent. | `VARCHAR(64)` | `NULL` | `device_brand` (event) | yes |
 | `device_model` | The device's model, from the user agent. | `VARCHAR(64)` | `NULL` | `device_model` (event) | yes |
 | `language` | The visitor's preferred language from the Accept-Language header, cut to its first five characters (for example en-US). | `VARCHAR(16)` | `NULL` | `language` (request) | yes |
@@ -113,8 +113,8 @@ Raw also keeps the evidence readings are taken from: the full page URL and refer
 | `city` | The visitor's city, looked up from their IP address. | `VARCHAR(128)` | `NULL` | `city` (event) | yes |
 | `region` | The visitor's state or region, looked up from their IP address. | `VARCHAR(128)` | `NULL` | `state` (event) | yes |
 | `host` | The host name of the page, taken from its URL. | `VARCHAR(255)` | `NULL` | `host` (event) | yes |
-| `ip_address` | The visitor's IP address: the first public address in the proxy headers, else the connecting address. Anonymized when the Profile's anonymize_ips setting is on. | `VARCHAR(45)` | `NULL` | `ip_address` (request) | yes |
-| `consent_state` | granted or denied, as the page declared it when the event was sent. Absent when the page declared nothing. | `VARCHAR(32)` | `NULL` | `consent_state` (client) | yes |
+| `ip_address` | The visitor's IP address: reading X-Forwarded-For's hops and then the connecting address from the right, the first that is neither private nor a trusted proxy (trusted_proxies); no other header is read. Anonymized when the Profile's anonymize_ips setting is on. | `VARCHAR(45)` | `NULL` | `ip_address` (request) | yes |
+| `consent_state` | The consent state the page declared when the event was sent: granted or denied. Absent when the page declared nothing. | `VARCHAR(32)` | `NULL` | `consent_state` (client) | yes |
 | `click_x` | The horizontal position of the click, in pixels. | `INT` | `NULL` | `click_x` (client) | yes |
 | `click_y` | The vertical position of the click, in pixels. | `INT` | `NULL` | `click_y` (client) | yes |
 | `page_width` | The width of the browser window when the click happened, in pixels. | `INT` | `NULL` | `page_width` (client) | yes |
@@ -219,7 +219,7 @@ Two values mean "no value" in a cube, and reports label them differently:
 | `medium` | How the session arrived: its tagged medium, else (none) with no referrer, ai-agent from an AI assistant, organic from a search engine, or referral from any other site. | `medium` | `session.tagged_medium`, `session.referer_host` | `VARCHAR(64)` NOT NULL | — |
 | `campaign` | The session's tagged campaign. Empty, shown as (not set), when the visit was tagged without one. An untagged visit gets a placeholder named for how it arrived: (direct), (organic), (ai-agent) or (referral). | `campaign` | `session.tagged_campaign`, `session.tagged_source`, `session.tagged_medium`, `session.tagged_ad`, `session.referer_host` | `VARCHAR(255)` | — |
 | `ad` | The ad the session was tagged with. | `copy` | `session.tagged_ad` | `VARCHAR(255)` | — |
-| `search_terms` | The session's tagged search terms, else the terms a search engine put in its referring URL. Empty when neither has them. | `compute` | `OWA\Module\Base\Classes\Cube\SearchTermsStep` | `VARCHAR(255)` | — |
+| `search_terms` | The session's tagged search terms, else the terms a search engine put in its referring URL. Empty when neither has them. | `compute` | `session.tagged_search_terms`, `referer_host`, `referer_query` | `VARCHAR(255)` | — |
 | `landing_page_location` | The complete URL of the page the session landed on. | `copy` | `session.page_location` | `VARCHAR(1024)` | — |
 | `landing_page_path` | The path of the page the session landed on. | `copy` | `session.page_path` | `VARCHAR(1024)` | — |
 | `landing_page_query` | The query string of the page the session landed on. | `copy` | `session.page_query` | `VARCHAR(1024)` | — |

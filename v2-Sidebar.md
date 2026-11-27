@@ -32,7 +32,7 @@
 - [Metrics and Dimensions](v2-Metrics-and-Dimensions)
 - [Channels and Attribution](v2-Channels-and-Attribution)
 - [REST API](v2-REST-API)
-- [Data Access API](v2-Data-Access-API)
+- [Reporting API](v2-Reporting-API)
 - [Data Model](v2-Data-Model)
 - [Reporting Cubes](v2-Reporting-Cubes)
 

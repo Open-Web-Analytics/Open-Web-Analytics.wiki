@@ -11,7 +11,7 @@ These are OWA's first-class events. Each has a fixed meaning and a fixed set of 
 | Event | Description | Properties beyond those on every event |
 |---|---|---|
 | `click` | An element on the page was clicked, including a middle-click on a link. Sent when trackClicks is on. | `anchor_x`, `anchor_y`, `click_x`, `click_y`, `dom_element_class`, `dom_element_id`, `dom_element_name`, `dom_element_tag`, `dom_element_text`, `element_anchor`, `engagement_msec`, `is_goal_event`, `is_outbound`, `page_height`, `page_width`, `target_host`, `target_url`, `value` |
-| `exception` | An uncaught JavaScript error, with its message, source file and line as the custom properties description, source and line. Sent once per page view for each message, source and line when trackExceptions is on; the browser's ResizeObserver loop notice is not sent. | `engagement_msec`, `is_goal_event`, `value` |
+| `exception` | An uncaught JavaScript error. Its message, source file and line number are sent in the custom properties description, source and line. Sent when trackExceptions is on, once per page view for each distinct error; the browser's ResizeObserver loop notice is not sent. | `engagement_msec`, `is_goal_event`, `value` |
 | `file_download` | A clicked link fetched a file whose extension is in the downloadExtensions option. Sent beside the click when trackClicks is on. | `dom_element_id`, `dom_element_text`, `engagement_msec`, `file_extension`, `file_name`, `is_goal_event`, `target_host`, `target_url`, `value` |
 | `first_visit` | A visitor was seen for the first time. Not sent by the tracker: OWA creates it at ingest beside the event that created the visitor. | `prior_touch_ad`, `prior_touch_campaign`, `prior_touch_medium`, `prior_touch_referer_host`, `prior_touch_source`, `prior_touch_ts`, `tagged_ad`, `tagged_campaign`, `tagged_medium`, `tagged_source`, `tagged_terms` |
 | `form_start` | The visitor began filling in a form: the first change to one of its fields, or a submit with no change before it. Sent once per form per page when trackForms is on. | `engagement_msec`, `first_field_id`, `first_field_name`, `first_field_position`, `first_field_type`, `form_destination`, `form_id`, `form_length`, `form_name`, `is_goal_event`, `value` |
@@ -87,7 +87,7 @@ Names are compared without regard to case: `my_event` and `My_Event` group as on
 | `beacon_version` | `_v` | column `beacon_version` | every event | integer | no | The format version of the beacon the tracker sent. Absent from trackers older than versioning. |
 | `click_x` | `c_x` | column `click_x` | `click` | integer | no | The horizontal position of the click, in pixels. |
 | `click_y` | `c_y` | column `click_y` | `click` | integer | no | The vertical position of the click, in pixels. |
-| `consent_state` | `v_cs` | column `consent_state` | every event | string | no | granted or denied, as the page declared it when the event was sent. Absent when the page declared nothing. |
+| `consent_state` | `v_cs` | column `consent_state` | every event | string | no | The consent state the page declared when the event was sent: granted or denied. Absent when the page declared nothing. |
 | `content_group` | `p_cg` | column `content_group` | every event | string | no | The content group the site assigned to the page. Absent when the page has none. |
 | `coupon` | `o_cpn` | `params.coupon` | `purchase`, `refund` | string | no | The coupon code applied to the whole order. |
 | `ct_gateway` | `o_gw` | `params.gateway` | `purchase` | string | no | The payment gateway used for the order. |
@@ -96,8 +96,8 @@ Names are compared without regard to case: `my_event` and `My_Event` group as on
 | `ct_order_source` | `o_src` | `params.order_source` | `purchase` | string | no | Where the order was placed, as the site describes it. |
 | `ct_shipping` | `o_shp` | column `shipping` | `purchase`, `refund` | integer | no | The shipping charge on the order, sent in major units and stored in the currency's minor units. |
 | `ct_tax` | `o_tax` | column `tax` | `purchase`, `refund` | integer | no | The tax on the order, sent in major units (12.50) and stored in the currency's minor units (1250). |
-| `ct_total` | `o_tot` | — | `purchase` | integer | no | The order total including tax and shipping, in major units, as the older addTransaction command sends it. Revenue is derived from it when no ct_value is sent. |
-| `ct_value` | `o_val` | — | `purchase`, `refund` | integer | no | The order's value excluding tax and shipping, in major units, as trackPurchase and trackRefund send it. |
+| `ct_total` | `o_tot` | — | `purchase` | integer | no | The order total including tax and shipping, as the older addTransaction command sends it: sent in major units (12.50) and converted to the currency's minor units (1250). Revenue is derived from it when no ct_value is sent. |
+| `ct_value` | `o_val` | — | `purchase`, `refund` | integer | no | The order's value excluding tax and shipping, as trackPurchase and trackRefund send it: sent in major units and converted to the currency's minor units. |
 | `currency` | `o_cur` | column `currency` | `purchase`, `refund` | string | no | The ISO 4217 code of the order's currency. When the tracker sends none, the Property's currency setting. On a goal event, the currency of its value. |
 | `dom_element_class` | `el_cl` | `params.element_class` | `click` | string | no | The class attribute of the clicked element. Absent when it has none. |
 | `dom_element_id` | `el_id` | column `element_id` | `click`, `file_download` | string | no | The id of the clicked element, or of the link containing it. Absent when it has none. |
@@ -144,7 +144,7 @@ Names are compared without regard to case: `my_event` and `My_Event` group as on
 | Property | Request keys, in order | Stored in | Events | Type | Required | Description |
 |---|---|---|---|---|---|---|
 | `HTTP_USER_AGENT` | `HTTP_USER_AGENT` | column `raw_ua` | every event | string | yes | The browser's User-Agent header, as received. Browser, operating system and device are derived from it. |
-| `ip_address` | `HTTP_CLIENT_IP`, `HTTP_X_FORWARDED_FOR`, `HTTP_X_CLUSTER_CLIENT_IP`, `HTTP_FORWARDED_FOR`, `REMOTE_ADDR` | column `ip_address` | every event | string | yes | The visitor's IP address: the first public address in the proxy headers, else the connecting address. Anonymized when the Profile's anonymize_ips setting is on. |
+| `ip_address` | `HTTP_X_FORWARDED_FOR`, `REMOTE_ADDR` | column `ip_address` | every event | string | yes | The visitor's IP address: reading X-Forwarded-For's hops and then the connecting address from the right, the first that is neither private nor a trusted proxy (trusted_proxies); no other header is read. Anonymized when the Profile's anonymize_ips setting is on. |
 | `language` | `HTTP_ACCEPT_LANGUAGE` | column `language` | every event | string | yes | The visitor's preferred language from the Accept-Language header, cut to its first five characters (for example en-US). |
 | `ts` | `clock` | column `ts` | every event | integer | yes | When OWA received the event, as a Unix timestamp in microseconds, stamped by the server. |
 
@@ -159,7 +159,7 @@ Names are compared without regard to case: `my_event` and `My_Event` group as on
 | `country_code` | `ip_address` | column `country_code` | every event | string | yes | The visitor's two-letter country code, looked up from their IP address. |
 | `device_brand` | `HTTP_USER_AGENT` | column `device_brand` | every event | string | no | The device's manufacturer, from the user agent. |
 | `device_model` | `HTTP_USER_AGENT` | column `device_model` | every event | string | no | The device's model, from the user agent. |
-| `device_type` | `HTTP_USER_AGENT` | column `device_type` | every event | string | no | desktop, mobile or tablet, from the user agent. Absent when the device cannot be identified. |
+| `device_type` | `HTTP_USER_AGENT` | column `device_type` | every event | string | no | The kind of device, from the user agent: desktop, mobile or tablet. Absent when the device cannot be identified. |
 | `host` | `page_location` | column `host` | every event | string | yes | The host name of the page, taken from its URL. |
 | `is_goal_event` | `event_type` | column `is_goal_event` | every event | boolean | no | Whether the event is a goal event. Set by OWA at ingest. |
 | `os` | `HTTP_USER_AGENT` | column `os` | every event | string | yes | The operating system's name, from the user agent. |

@@ -53,7 +53,7 @@ Modules register routes with `registerRestApiRoute()` in their `registerApiMetho
 | `POST` | `base/v1/users` | `edit_users` | 201 | Adds a user and emails them an invitation |
 | `DELETE` | `base/v1/users/<user_id>` | `edit_users` | 202 | Deletes a user |
 | `POST` | `base/v1/siteUsers` | `edit_sites` | 201 | Gives a user access to a Profile |
-| `GET` | `base/v1/reports` | `view_reports` | 200 | A result set. See [[Data Access API\|v2-Data-Access-API]] |
+| `GET` | `base/v1/reports` | `view_reports` | 200 | A result set. See [[Reporting API\|v2-Reporting-API]] |
 | `GET` | `base/v1/realtime` | `view_reports` | 200 | A Property's last thirty minutes |
 | `GET` | `base/v1/notifications` | `view_site_list` | 200 | The user's notifications |
 | `POST` | `base/v1/notifications/<notificationId>` | `view_site_list` | 202 | Marks a notification read |
@@ -112,7 +112,7 @@ Access to one Profile of a Property is access to the Property. `data` holds `sit
 
 ### `GET base/v1/reports`
 
-A result set: metrics by dimensions over a date range, read from a Property's reporting cube. Every parameter is on [[Data Access API|v2-Data-Access-API]].
+A result set: metrics by dimensions over a date range, read from a Property's reporting cube. Every parameter is on [[Reporting API|v2-Reporting-API]].
 
 The request must name its Property: `propertyId`, or `siteId` for a Profile's Property. Naming neither is refused with a 422, `Name the Property with propertyId, or a Profile with siteId.`, whoever asks. The REST API never reads or writes the last-Property cookie (`lpr`) the report screens use.
 
@@ -168,7 +168,7 @@ Every response is JSON, sent with `Content-Type: application/json` and `Cache-Co
 | `error` | The errors, empty on success. A refusal adds `{ "headline": …, "msg": … }`; failed validation adds an object of parameter name => message |
 | `data` | The route's answer; `null` when it has none |
 
-A `GET base/v1/reports` request that is well formed but cannot be run carries its reasons in `data.request_errors` rather than in `error`. See [[Data Access API|v2-Data-Access-API#errors]].
+A `GET base/v1/reports` request that is well formed but cannot be run carries its reasons in `data.request_errors` rather than in `error`. See [[Reporting API|v2-Reporting-API#errors]].
 
 ## Status codes
 
@@ -192,7 +192,7 @@ A browser request from another origin is allowed only from the domain of a live 
 
 A preflight allows the methods `GET, POST, DELETE, OPTIONS` and the headers `Authorization, X-API-KEY, X-SIGNATURE, Content-Type`, for 600 seconds. The two key headers are allowed so that a request sending them reaches the 401 that names their replacement.
 
-See also [[Data Access API|v2-Data-Access-API]] · [[Application Passwords|v2-Application-Passwords]] · [[Server Roles|v2-Server-Roles]]
+See also [[Reporting API|v2-Reporting-API]] · [[Application Passwords|v2-Application-Passwords]] · [[Server Roles|v2-Server-Roles]]
 
 ## Changes from 1.x
 
@@ -202,4 +202,4 @@ See also [[Data Access API|v2-Data-Access-API]] · [[Application Passwords|v2-Ap
 | `requestID` in the response | `requestId` |
 | Named reports under `reports/<report_name>` (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) | Refused. Request a result set with the dimensions you need |
 | JSONP | Not offered. Responses are JSON |
-| `segment=id::<n>` | Refused. A segment is written out as constraints; see [[Data Access API\|v2-Data-Access-API#segments]] |
+| `segment=id::<n>` | Refused. A segment is written out as constraints; see [[Reporting API\|v2-Reporting-API#segments]] |

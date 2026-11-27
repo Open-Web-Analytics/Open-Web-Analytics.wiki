@@ -45,7 +45,7 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 - [[Report Definitions|v2-Report-Definitions]]: the JSON format of a shipped report
 - [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]: every metric and dimension, and how to filter by them
 - [[REST API|v2-REST-API]]: routes, credentials, responses and errors
-- [[Data Access API|v2-Data-Access-API]]: result sets over REST and from PHP
+- [[Reporting API|v2-Reporting-API]]: result sets over REST and from PHP
 
 ## Running an install
 
