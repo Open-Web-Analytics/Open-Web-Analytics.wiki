@@ -39,7 +39,7 @@ A **Read only** password allows `GET` and `HEAD` requests; a **Read and write** 
 | Application password, in `Authorization` | Every route | See [[Application Passwords\|v2-Application-Passwords]] for HTTPS, proxies and getting the header to PHP |
 | Signed-in session cookie | Every route | Also needs a `nonce` minted for that route and method. OWA's own screens use this; a script should use an application password |
 | `overlayToken` | `reports` and `domstreams` only | A short-lived token in the URL of a heatmap or recording overlay, bound to one user and one resource |
-| 1.x API key or signature (`apiKey`, `signature`, `X-API-KEY`, `X-SIGNATURE`) | None | Refused with a **401** that says so, even beside a valid credential |
+| API key or signature (`apiKey`, `signature`, `X-API-KEY`, `X-SIGNATURE`) | None | Refused with a **401** that says so, even beside a valid credential |
 
 ## Routes
 
@@ -116,7 +116,7 @@ A result set: metrics by dimensions over a date range, read from a Property's re
 
 The request must name its Property: `propertyId`, or `siteId` for a Profile's Property. Naming neither is refused with a 422, `Name the Property with propertyId, or a Profile with siteId.`, whoever asks. The REST API never reads or writes the last-Property cookie (`lpr`) the report screens use.
 
-`api/base/v1/reports/<name>`, or a `report_name` parameter, is refused with a 422: `report_name is not supported. Ask for metrics and dimensions instead.` The 1.x named reports (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) are not served; ask for a result set with the dimensions you need instead.
+`api/base/v1/reports/<name>`, or a `report_name` parameter, is refused with a 422: `report_name is not supported. Ask for metrics and dimensions instead.`
 
 ### `GET base/v1/realtime`
 
@@ -177,7 +177,7 @@ A `GET base/v1/reports` request that is well formed but cannot be run carries it
 | 200, 201, 202 | Success, as listed under [Routes](#routes). A `GET` answers 200 | Nothing |
 | 400 | The request names no route | "Bad request." / "The request names no route." |
 | 401 | No credential, a wrong one, a route that does not exist, a write with a read-only password, or a session-cookie request without a valid `nonce` | "Not authenticated." / "Check the API credentials or this user's permissions." |
-| 401 | The request carries a 1.x API key or signature | "Not authenticated." / "API keys and request signatures are no longer accepted. Send an application password in the Authorization header instead." |
+| 401 | The request carries an API key or signature | "Not authenticated." / "API keys and request signatures are no longer accepted. Send an application password in the Authorization header instead." |
 | 403 | A signed-in caller whose role lacks the route's capability, or access to the Property | "Error" / "Your account does not have access to this page.", with what was refused as its detail |
 | 409 | `reports`: the Property has no reporting cube yet | Nothing; `data.notReady` says why |
 | 422 | A required parameter is missing or invalid; `reports` or `realtime` naming neither `propertyId` nor `siteId`; a result set request that cannot be run; `POST sites` that made no Profile | The validation messages, "Name the Property with propertyId, or a Profile with siteId.", nothing with `data.request_errors`, or "The Observation Profile could not be added." |
@@ -192,14 +192,14 @@ A browser request from another origin is allowed only from the domain of a live 
 
 A preflight allows the methods `GET, POST, DELETE, OPTIONS` and the headers `Authorization, X-API-KEY, X-SIGNATURE, Content-Type`, for 600 seconds. The two key headers are allowed so that a request sending them reaches the 401 that names their replacement.
 
+See also [[Data Access API|v2-Data-Access-API]] · [[Application Passwords|v2-Application-Passwords]] · [[Server Roles|v2-Server-Roles]]
+
 ## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
 | API key in `owa_apiKey` or `X-API-KEY`, with a signature | Refused. Use an [[application password\|v2-Application-Passwords]] |
 | `requestID` in the response | `requestId` |
-| Named reports under `reports/<report_name>` | Refused. Request a result set with the dimensions you need |
+| Named reports under `reports/<report_name>` (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) | Refused. Request a result set with the dimensions you need |
 | JSONP | Not offered. Responses are JSON |
 | `segment=id::<n>` | Refused. A segment is written out as constraints; see [[Data Access API\|v2-Data-Access-API#segments]] |
-
-See also [[Data Access API|v2-Data-Access-API]] · [[Application Passwords|v2-Application-Passwords]] · [[Server Roles|v2-Server-Roles]]

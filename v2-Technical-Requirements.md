@@ -8,8 +8,7 @@
 | Database server | **MySQL 8.0.21 or later, or MariaDB 10.11 or later** |
 | Web server | Apache HTTP Server 2.4, or another server configured to match OWA's `.htaccess` |
 | Cron | **Required**: one entry, every minute |
-| Disk space | About twice as much per event as 1.x |
-| Upgrading | From 1.14 only. See [[Upgrading from 1.x\|Upgrading-from-1.x]]. |
+| Disk space | Each event is stored twice. See [Disk space](#disk-space) |
 
 ## Server operating system
 
@@ -34,7 +33,7 @@ On nginx or any other server, write the same rules into its configuration:
 - serve only the entry points, `api/` and `public/`, and deny every other path
 - serve `index.php` for the installation's root URL
 - send a request for `api/<path>` that matches no file to `api/index.php?owa_rest_params=<path>`, keeping the query string
-- redirect the 1.x tracker paths `modules/base/js/owa.tracker-combined-min.js` and `modules/base/dist/owa.tracker.js` to `public/base/dist/owa.tracker.js` with a **301**, keeping the scheme the browser used
+- redirect `modules/base/js/owa.tracker-combined-min.js` and `modules/base/dist/owa.tracker.js`, the tracker paths older tags load, to `public/base/dist/owa.tracker.js` with a **301**, keeping the scheme the browser used
 - send `Cache-Control: no-cache` for the `.js` files in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter
 - optionally, send `Cache-Control: public, max-age=31536000, immutable` for the `.js` and `.css` files under `public/` requested with a `version=` parameter, and compress JavaScript, CSS and SVG, but not JSON
 
@@ -52,7 +51,7 @@ location ~ ^/(?:api/)?(?:index|log|install|blank)\.php$ {
     fastcgi_pass unix:/run/php-fpm/www.sock;
 }
 
-# The 1.x tracker paths that older tags load.
+# The tracker paths that older tags load.
 location ~ ^/modules/base/(?:js/owa\.tracker-combined-min|dist/owa\.tracker)\.js$ {
     absolute_redirect off;
     return 301 /public/base/dist/owa.tracker.js;
@@ -191,7 +190,7 @@ The event tables and reporting cubes are partitioned by date. This needs no conf
 
 ### Disk space
 
-2.0 stores every event twice, in the raw event table and in its Property's reporting cube, so it needs **about twice the space per event** that 1.x did. An upgrade from 1.x keeps 1.x's tables as well until you drop them, so have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
+OWA stores every event twice, in the raw event table and in its Property's reporting cube.
 
 ## Scheduled jobs
 
@@ -203,7 +202,7 @@ OWA needs **one cron entry** and the ability to run PHP from a shell:
 
 **The cron entry is required.** Reports read a reporting cube that only the scheduler builds; without it an installation collects data and shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
-The upgrade from 1.x and several maintenance commands run only from the command line. See [[Command Line Interface|v2-Command-Line-Interface]].
+Several maintenance commands run only from the command line. See [[Command Line Interface|v2-Command-Line-Interface]].
 
 ## File system
 
@@ -228,3 +227,9 @@ A release package ships `vendor/` and the built JavaScript and CSS. A Git checko
 | Node.js and npm | Node.js 20 | `npm ci`, then `npm run build` |
 
 `npm run build` builds the tracker and the scripts and styles of the admin and report screens.
+
+## Changes from 1.x
+
+- **Upgrading** is from 1.14 only, and runs from the command line. See [[Upgrading from 1.x|Upgrading-from-1.x]].
+- **Disk space**: about twice as much per event as 1.x. The upgrade keeps 1.x's tables until you drop them, so have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
+- **1.x tags** load the tracker from `modules/base/js/owa.tracker-combined-min.js` or `modules/base/dist/owa.tracker.js`. The 301 redirect under [Web server](#web-server) sends them to `public/base/dist/owa.tracker.js`.

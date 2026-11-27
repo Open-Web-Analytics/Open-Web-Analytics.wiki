@@ -17,7 +17,7 @@ This page follows one tracking request from the browser to the rows it becomes i
 
 ## 1. Send
 
-The [[Javascript Tracker|v2-Javascript-Tracker]] sends each event as one request, under short wire keys such as `e_t` (event name), `site`, `v_id` and `s_id`. Other clients may send the same keys, the long property names, or 1.x's `owa_`-prefixed names. See [[Invocation|v2-Invocation]].
+The [[Javascript Tracker|v2-Javascript-Tracker]] sends each event as one request, under short wire keys such as `e_t` (event name), `site`, `v_id` and `s_id`. Other clients may send the same keys, or the long property names with or without the `owa_` prefix. See [[Sending Events|v2-Sending-Events]].
 
 ## 2. Answer
 
@@ -27,11 +27,11 @@ The [[Javascript Tracker|v2-Javascript-Tracker]] sends each event as one request
 
 ## 3. Request
 
-1. Each parameter is read under its own name, with or without the `owa_` prefix. A 2.0 beacon (`_v` 2 or later) is URL-decoded once, by PHP, so a title or property holding `%25` is stored with it. A 1.x-format beacon, with no `_v` (a cached 1.x tag, or the PHP SDK), is decoded a second time, as 1.x did.
+1. Each parameter is read under its own name, with or without the `owa_` prefix. A beacon with `_v` 2 or later is URL-decoded once, by PHP, so a title or property holding `%25` is stored with it. A beacon with no `_v`, such as the PHP SDK's, is decoded a second time.
 2. The event name is `e_t`, else `event_type`.
-3. The parameters are filtered against an allowlist. Kept: a property some event declares, under its wire key or its long name; a 1.x spelling OWA still translates; and a custom property under `eps_`, `epn_`, `vps_` or `vpn_` with a legal name. Everything else is dropped. A property the server derives, such as `ip_address` or `revenue`, cannot be set by a request.
+3. The parameters are filtered against an allowlist. Kept: a property some event declares, under its wire key or its long name; an older spelling OWA translates; and a custom property under `eps_`, `epn_`, `vps_` or `vpn_` with a legal name. Everything else is dropped. A property the server derives, such as `ip_address` or `revenue`, cannot be set by a request.
 
-A 2.0 beacon's URLs (`page_location`, `HTTP_REFERER`, `target_url`, `form_destination`) are stored with the path percent-decoded once and the scheme, host, query and fragment as the browser sent them: `/caf%C3%A9/a%20b?q=a%20b` is stored as `/café/a b?q=a%20b`. In the path, `%3F`, `%23`, a control character and a byte that is not part of a valid UTF-8 character stay encoded. `page_path` follows the path; `page_query`, `referer_query` and the campaign tags are read from the query as sent. Titles and every other value are stored as the page had them.
+The URLs of a beacon with `_v` 2 or later (`page_location`, `HTTP_REFERER`, `target_url`, `form_destination`) are stored with the path percent-decoded once and the scheme, host, query and fragment as the browser sent them: `/caf%C3%A9/a%20b?q=a%20b` is stored as `/café/a b?q=a%20b`. In the path, `%3F`, `%23`, a control character and a byte that is not part of a valid UTF-8 character stay encoded. `page_path` follows the path; `page_query`, `referer_query` and the campaign tags are read from the query as sent. Titles and every other value are stored as the page had them.
 
 ## 4. Edge
 
@@ -39,7 +39,7 @@ In order:
 
 | Step | What happens |
 |---|---|
-| 1.x names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`. Older property spellings, and the tracker's short wire keys, become the long names |
+| Older names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`. Older property spellings, and the tracker's short wire keys, become the long names |
 | Event name check | The name must be one of OWA's or a module's events, or a legal custom name. `session_start` and `first_visit` are refused: only the server creates them. Any other name is dropped |
 | Named users | With **Log Requests From Named Users** (`log_named_users`) off for the Profile, a request from a browser signed in to OWA is dropped |
 | The edge stamp | The IP address, user agent, language, request headers for spam scoring, and `ts`, the time of receipt in microseconds. Later stages cannot read the request |
@@ -62,7 +62,7 @@ The event goes to the processor registered for its name: `base.processRequest` f
 `base.processRequest`:
 
 1. Cleans each property to its declared type (integer, string, URL, JSON, boolean). Properties no module declares are cleaned as text.
-2. Splits 1.x custom variables (`cv1` to `cv5`, as `name=value`) into named values.
+2. Splits custom variables (`cv1` to `cv5`, as `name=value`) into named values.
 3. Works out the derived properties: browser, operating system and device from the user agent; location from the IP address; `host`, `page_path` and `page_query` from the page URL; `referer_host`; the landing page's campaign tags (`tagged_*`); the visitor's previous non-direct visit (`prior_touch_*`) from the visitor store; `revenue` in minor units; and `yyyymmdd` from `ts`.
 4. Removes the **URL Parameters** (`query_string_filters`) from the page URL and referrer it stores.
 5. Passes the event through the `post_processed_tracking_event` filter, then dispatches it as `tracking.<event name>`.
@@ -119,3 +119,4 @@ A callback on `tracking_events_pre_save` decides from the events and the site's 
 | `base.first_page_request`, `base.page_request_logged`, `base.session_update` and `base.feed_request` | Not raised. `base.new_session`, `base.new_visitor` and `base.new_page_view` are announced after a beacon is stored |
 | An optional event queue drained by `processEventQueue`, and a retry queue in `owa_queue_item` | The tracker-ingest queue, drained every minute by the scheduler |
 | Robots dropped by user agent | A spam score for every request |
+| — | A cached 1.x tag's beacons are read: its event names are translated at the edge, and its values are decoded a second time, as 1.x did |

@@ -35,8 +35,6 @@ define( 'OWA_SCHEDULED_JOBS', array(
 
 That first build reaches no further back than the Property's cube retention window (`cube_retention_months`, under **Settings → Property → Data retention**), because the next partition rotation would drop anything older.
 
-After an upgrade from 1.x, the first build covers all migrated history and takes far longer than later runs. As a rough guide, allow 1.5 to 3 minutes per 100,000 events. See [[Upgrading from 1.x|Upgrading-from-1.x]].
-
 ### Catching up after a gap
 
 A scheduled run checks how far back the cube is complete before it builds yesterday and today. A partition counts as **settled** when it was last built after its period ended and the sessions open at that moment had timed out. The run walks back from yesterday, collecting every partition that is unsettled or empty while raw has rows for it, and stops at the first settled one. It then builds from the oldest it found.
@@ -215,3 +213,7 @@ ALTER TABLE owa_event_<property id> FORCE;
 **The run reports raw rows that "belong to a site id no Property claims".** Those rows are in no cube. Either a Profile was deleted while its rows remain, or beacons quoted a site id that was never issued.
 
 **"Another build of … is already running".** Another run holds that cube's lock. The lock lapses 30 minutes after the last partition finished, so a crashed run does not block builds for long.
+
+## Changes from 1.x
+
+After an upgrade from 1.x, the first build covers all migrated history and takes far longer than later runs. As a rough guide, allow 1.5 to 3 minutes per 100,000 events. See [[Upgrading from 1.x|Upgrading-from-1.x]].

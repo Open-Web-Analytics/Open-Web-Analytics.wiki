@@ -51,7 +51,7 @@ A server missing a required one answers every request with HTTP 503 and writes o
 
 Changing `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG` changes what each tracking bundle holds. Run `php cli.php cmd=publish-trackers` afterwards. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
 
-Every constant, with the setting it governs, is on [[Settings|v2-Settings]]. The 1.x constants 2.0 no longer reads are under [1.x constants](#1x-constants).
+Every constant, with the setting it governs, is on [[Settings|v2-Settings]].
 
 ### Keys and salts
 
@@ -93,7 +93,7 @@ See [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]] for
 
 ### A file that uses `$this`
 
-1.x allowed `$this->set()` and `$this->addCapabilityToRole()` in `owa-config.php`. In 2.0, a file that uses `$this` outside a comment is **not read**, and OWA refuses everything until it is changed:
+A file that uses `$this` outside a comment is **not read**, and OWA refuses everything until it is changed:
 
 | Request | Answer |
 |---|---|
@@ -116,11 +116,12 @@ Every stored value is one row of `owa_setting`: a module, a key, a value, and th
 
 Each module declares its settings: the default, whether it can be stored, and the levels it can be stored at. A setting not declared storable is never read from the database. See [[Settings API|v2-Settings-API]] for declaring settings and reading them in code.
 
-1.x kept every install-wide setting in one serialized row of `owa_configuration` and each Profile's in `owa_site.settings`. The upgrade moves both into `owa_setting` and drops `owa_configuration`.
+## Changes from 1.x
 
-## 1.x constants
+- `$this->set()` and `$this->addCapabilityToRole()`, which 1.x allowed in `owa-config.php`, stop OWA. See [A file that uses `$this`](#a-file-that-uses-this).
+- 1.x kept every install-wide setting in one serialized row of `owa_configuration` and each Profile's in `owa_site.settings`. The upgrade moves both into `owa_setting` and drops `owa_configuration`. See [[Upgrading from 1.x|Upgrading-from-1.x]].
 
-| Constant | In 2.0 |
+| 1.x constant | In 2.0 |
 |---|---|
 | `OWA_ERROR_HANDLER`, `OWA_LOG_PHP_ERRORS` | Not read. Set `OWA_DEBUG` to `true`: it also sends PHP's own errors to OWA's error log |
 | `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` | Not read. 2.0 has no object cache beyond the request |

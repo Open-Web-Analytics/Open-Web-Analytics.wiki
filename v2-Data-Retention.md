@@ -101,4 +101,7 @@ See [[MaxMind GeoIP|v2-MaxMind-GeoIP]].
 
 - [[Partitioning|v2-Partitioning]]: how partitions are added, merged and dropped
 - [[Reporting Cubes|v2-Reporting-Cubes]]: cube builds and rebuilds
-- [[Upgrading from 1.x|Upgrading-from-1.x#retention]]: choosing a window before migrating 1.x history
+
+## Changes from 1.x
+
+Choose a retention window before migrating 1.x history: see [[Upgrading from 1.x|Upgrading-from-1.x#retention]].

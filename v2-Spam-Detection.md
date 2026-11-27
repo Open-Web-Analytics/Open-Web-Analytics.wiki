@@ -2,8 +2,6 @@
 
 OWA gives every tracking request a **spam score**, the way a mail server scores a message. Each rule the request meets adds its points, and the score is the sum. A request whose score reaches the **spam threshold** is **blocked**: none of its events are recorded.
 
-Spam detection replaces 1.x's **Log Requests From Known Robots** (`log_robots`). See [Upgrading from 1.x](#upgrading-from-1x).
-
 ## Settings
 
 Both settings are install-wide, under **Settings → Server configuration → General → Tracking Request Processing**.
@@ -12,8 +10,6 @@ Both settings are install-wide, under **Settings → Server configuration → Ge
 |---|---|---|
 | **Spam Detection** (`spam_detection`) | **Normal**: blocks requests whose user agent names a robot or crawler. **Strict**: also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL. | Normal |
 | **Spam Threshold** (`spam_threshold`) | A number of at least 0.1, with at most one decimal place. A request whose score reaches it is blocked. **Blank** blocks nothing; every request is still scored. | 5.0 |
-
-**Normal with a threshold of 5.0 blocks the same requests 1.x blocked** with `log_robots` off.
 
 **A blank threshold also stops Normal's robot blocking.** The robots Normal blocks are then recorded, and stay in your reports until you delete them. When you switch to Strict, leave the threshold at 5.0. Set it blank only if you must see what Strict would block before it blocks anything.
 
@@ -77,7 +73,9 @@ A rule is a class extending `OWA\Module\Base\Classes\Spam\Rule`, with:
 
 The shipped sets and the sets each level runs are defined in `Spam\RuleSets`.
 
-## Upgrading from 1.x
+## Changes from 1.x
+
+Spam detection replaces **Log Requests From Known Robots** (`log_robots`).
 
 | 1.x | 2.0 |
 |---|---|

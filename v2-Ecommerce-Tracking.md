@@ -50,7 +50,7 @@ Each item takes `item_id`, `item_name`, `item_category`, `item_brand`, `item_var
 
 ### addTransaction, addTransactionLineItem and trackTransaction
 
-The 1.x commands still work, and send the same `purchase` event:
+These commands send the same `purchase` event:
 
 ```javascript
 owa_cmds.push( [ 'addTransaction', 'T-1001', 'Web store', 70.87, 4.90, 5.99, 'card' ] );
@@ -128,8 +128,4 @@ The **Ecommerce**, **Revenue**, **Transactions**, **Average Order Value** and **
 | Revenue was the order total as sent | Revenue excludes tax and shipping: the `value`, or `addTransaction`'s total less tax and shipping. A purchase migrated from 1.x keeps 1.x's total as its revenue |
 | Amounts stored times 100, whatever the currency | Amounts stored in the currency's minor units, with the currency beside them |
 | **e-commerce Reporting** per Profile | Per Property. The upgrade turns it on for each Property where any Profile had it on |
-| — | `trackRefund`, and the **Refunds**, **Refund Amount** and **Net Revenue** metrics |
-| A reloaded receipt page could record the order twice | One purchase per transaction id per Profile |
-| Billing city, state and country | Discarded |
-| `owa_original_session_id` for a delayed transaction | Not read |
 | **Products**, **Product SKUs**, **Product Categories**, **Visits To Purchase** and **Days To Purchase** reports | No 2.0 equivalent |

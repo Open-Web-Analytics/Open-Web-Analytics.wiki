@@ -15,7 +15,7 @@ A module is a directory under `modules/`. Composer autoloads `OWA\Module\` from 
 | Namespace | `OWA\Module\Hello` |
 | Module class | `OWA\Module\Hello\Module`, in `modules/Hello/Module.php` |
 
-The directory is the runtime name in PascalCase: underscores are dropped and each word capitalised, so `maxmind_geoip` is `modules/MaxmindGeoip/`. A directory with no `OWA\Module\<Dir>\Module` class, such as a 1.x module in a lowercase directory with a `module.php`, is not loaded, and the error log names it.
+The directory is the runtime name in PascalCase: underscores are dropped and each word capitalised, so `maxmind_geoip` is `modules/MaxmindGeoip/`. A directory with no `OWA\Module\<Dir>\Module` class is not loaded, and the error log names it.
 
 A module loads when its `is_active` setting is true. Activate one from **Settings → Server configuration → Modules**, or from the command line:
 
@@ -344,3 +344,7 @@ A report is a definition, not a controller. This one draws two widgets: a trend 
 A report also takes a `description`: one sentence saying what it shows.
 
 The report reads the Property and date range chosen in the report header. See [[Reports|v2-Reports]].
+
+## Changes from 1.x
+
+A 1.x module, in a lowercase directory with a `module.php`, is not loaded, and the error log names it.

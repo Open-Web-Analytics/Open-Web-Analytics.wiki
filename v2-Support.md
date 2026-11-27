@@ -16,10 +16,13 @@ Open an issue at [github.com/Open-Web-Analytics/Open-Web-Analytics/issues](https
 
 `instance-info` prints the public URL and the database name and host. Remove those, and anything else you do not want public, before posting.
 
-For an upgrade from 1.x, say which 1.14 release you upgraded from and include the output of `cmd=core-update-schema`.
-
 ## Security issues
 
 Do not open a public issue for a vulnerability. Report it privately through GitHub's [private vulnerability reporting](https://github.com/Open-Web-Analytics/Open-Web-Analytics/security/advisories/new), or to security@openwebanalytics.com.
 
-2.0.x and 1.14.x receive security fixes. Releases before 1.14 do not.
+2.0.x receives security fixes.
+
+## Changes from 1.x
+
+- For an issue after an upgrade from 1.x, say which 1.14 release you upgraded from and include the output of `cmd=core-update-schema`.
+- 1.14.x also receives security fixes. Releases before 1.14 do not.

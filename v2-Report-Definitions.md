@@ -250,6 +250,8 @@ A definition is checked each time the report is opened. These messages are writt
 
 A definition is not checked for metric and dimension names when it is opened; an unknown name fails the widget's query instead, with `"<name>" cannot be queried here.` A custom report is checked for them when it is saved: see [[Custom Reports|v2-Custom-Reports#what-a-saved-report-must-satisfy]].
 
+See also [[Report Widgets|v2-Report-Widgets]] · [[Custom Reports|v2-Custom-Reports]] · [[Reports|v2-Reports]] · [[Writing a Module|v2-Writing-a-Module]] · [[Data Access API|v2-Data-Access-API]]
+
 ## Changes from 1.x
 
 | 1.x | 2.0 |
@@ -259,5 +261,3 @@ A definition is not checked for metric and dimension names when it is opened; an
 | `view` and `subview` | Refused as unknown keys. Every definition is drawn by the same renderer |
 | A metric set per goal group | One **Goals** set, shown when the Property has an active goal event definition |
 | Metrics in one widget must share a fact table | Every metric reads the same cube, so any metrics combine |
-
-See also [[Report Widgets|v2-Report-Widgets]] · [[Custom Reports|v2-Custom-Reports]] · [[Reports|v2-Reports]] · [[Writing a Module|v2-Writing-a-Module]] · [[Data Access API|v2-Data-Access-API]]

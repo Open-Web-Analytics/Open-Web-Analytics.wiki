@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Updating]].
 
-This page covers moving a 2.x installation to a newer 2.x release. To move a 1.x installation to 2.0, see [[Upgrading from 1.x|Upgrading-from-1.x]].
+This page covers moving a 2.x installation to a newer 2.x release.
 
 An update has two parts: replacing the code, then applying the updates the new code asks for.
 
@@ -156,3 +156,7 @@ php cli.php cmd=schedule-status
 ```
 
 `instance-info` reports the versions, the schema, the scheduler, data freshness and the tracking queue in one pass. The **System health** screen shows the same, with the state of every Profile's bundle.
+
+## Changes from 1.x
+
+To move a 1.x installation to 2.0, see [[Upgrading from 1.x|Upgrading-from-1.x]].

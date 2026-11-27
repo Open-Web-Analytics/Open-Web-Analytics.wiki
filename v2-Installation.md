@@ -1,7 +1,5 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Installation]].
 
-> **Upgrading a 1.x installation?** Do not run the installer. 2.0 upgrades from 1.14 only, with a one-time migration of 1.x history run from the command line. See [[Upgrading from 1.x|Upgrading-from-1.x]].
-
 This page covers a new installation: getting the code, the install wizard or `cmd=install`, the cron entry, and the first Profile's tracking bundle.
 
 ## Before you begin
@@ -43,7 +41,7 @@ npm run build
 | `composer install` | Installs `vendor/`, which is not committed. On a development checkout, leave out `--no-dev --optimize-autoloader`. |
 | `npm ci`, `npm run build` | Builds `public/` (the tracker, and the scripts and styles of the admin and report screens) and the tracker build manifest under `modules/Base/build/`. None of them is committed. Without the manifest no Profile's tracking bundle can be published. |
 
-The release package is built with Composer 2 and Node.js 20. See [[Technical Requirements|v2-Technical-Requirements#installing-from-a-git-checkout]] and [[Git and Github|v2-Git-and-Github]].
+The versions of Composer and Node.js these need are on [[Technical Requirements|v2-Technical-Requirements#installing-from-a-git-checkout]].
 
 ## 2. Run the install wizard
 
@@ -158,3 +156,7 @@ The first report appears after the next cube build, within about five minutes of
 - [[Configuration|v2-Configuration]]: `owa-config.php` and where settings live
 - [[Updating|v2-Updating]]: moving to a newer 2.x release
 - [[Troubleshooting|v2-Troubleshooting]]
+
+## Changes from 1.x
+
+**Do not run the installer on a 1.x installation.** 2.0 upgrades from 1.14 only, with a one-time migration of 1.x history run from the command line. See [[Upgrading from 1.x|Upgrading-from-1.x]].

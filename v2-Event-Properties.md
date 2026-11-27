@@ -35,7 +35,7 @@ A **goal event definition** (**Settings** > **Property** > **Goal event definiti
 | How often | What it adds |
 |---|---|
 | **Once per event** | A goal event for every event that matches. A new definition counts this way. |
-| **Once per session** | A goal event for the first match in a session, and none for the rest of it. Definitions migrated from 1.x count this way. |
+| **Once per session** | A goal event for the first match in a session, and none for the rest of it. |
 
 A goal event's `value`, in minor units with its `currency`, is its definition's value in the Property's currency. When the definition has no value and a purchase met it, the goal event carries the purchase's revenue and currency. Otherwise it has no value. The **Goal Value** metric adds them up.
 
@@ -72,21 +72,6 @@ Names are compared without regard to case: `my_event` and `My_Event` group as on
 |---|---|---|
 | `exception` | `trackExceptions`, for an uncaught script error. Sent once per page view for each message, source file and line. The browser's "ResizeObserver loop" notice is not sent | `eps_description` (the message, up to 255 characters), `eps_source` (the script's URL, up to 255 characters), `epn_line` |
 | `domstream` | `trackDomStream`, from the Domstream module: one event per chunk of a page interaction recording | Stored by the Domstream module in its own tables, not in `owa_event_raw` |
-
-### Event names from 1.x
-
-A 1.x tracker still cached in a browser, or a client written for 1.x, sends 1.x's event names. Three are renamed as they arrive, and `track.action` becomes a custom event. The rest are refused:
-
-| 1.x event | In 2.0 |
-|---|---|
-| `base.page_request` | `page_view` |
-| `dom.click` | `click` |
-| `ecommerce.transaction` | `purchase` |
-| `track.action` | A custom event named from the action, as the 1.x migration names it: see [[Action Tracking\|v2-Action-Tracking#trackaction]] |
-| `base.feed_request` | Refused. 2.0 has no feed tracking |
-| `dom.stream` | Refused. The Domstream module's event is `domstream` |
-
-The 1.x property names `log.php` still reads are on [[Invocation|v2-Invocation#beacons-in-the-1x-format]].
 
 ## Properties
 
@@ -229,3 +214,8 @@ A name after the prefix must match `/^[A-Za-z][A-Za-z0-9_]{0,39}$/`. Up to 25 cu
 A value sent under a number prefix that is not a number is dropped. An empty value is ignored.
 
 To report on a custom property, register it as a [[custom dimension|v2-Custom-Dimensions]].
+
+## Changes from 1.x
+
+- Goal event definitions migrated from 1.x count **Once per session**.
+- A 1.x tracker still cached in a browser, or a client written for 1.x, sends 1.x's event names. `base.page_request`, `dom.click` and `ecommerce.transaction` are renamed `page_view`, `click` and `purchase`, and `track.action` becomes a custom event (see [[Custom Events|v2-Custom-Events#changes-from-1x]]). `base.feed_request` and `dom.stream` are refused. The 1.x property names `log.php` still reads are on [[Sending Events|v2-Sending-Events#changes-from-1x]].

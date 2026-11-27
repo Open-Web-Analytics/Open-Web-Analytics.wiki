@@ -41,7 +41,7 @@ See [[Javascript Tracker|v2-Javascript-Tracker]] for the commands.
 
 ### The classic tag
 
-Under **Classic tag format** the screen also offers a tag in the 1.x style. It sets `owa_baseUrl`, writes the Profile's settings into the page as `owa_cmds.push(...)` lines, and loads the generic tracker from `public/base/dist/owa.tracker.js`.
+Under **Classic tag format** the screen also offers a classic tag. It sets `owa_baseUrl`, writes the Profile's settings into the page as `owa_cmds.push(...)` lines, and loads the generic tracker from `public/base/dist/owa.tracker.js`.
 
 The classic tag carries the settings **as they were when you copied it**. It does not follow later changes on the Tracking Tag screen: copy it again, or edit your copy, after you change them. Use it to configure the tracker by hand or to build the tag into your site's own code.
 
@@ -185,14 +185,6 @@ owa_cmds.push(['setOption', 'stateStoreExpirations', {v: 0, s: 0}]);   // both e
 
 The tracker ignores a negative value or one that is not a whole number of days, and uses its default of 364 days.
 
-#### `cookiePersistence` is deprecated
-
-`owa_cmds.push(['setOption', 'cookiePersistence', false])`, added in 1.14.0, makes every tracker cookie end when the browser closes. 2.0 still honours it and writes a debug notice naming the replacement. Replace it with a lifetime of 0 days for each cookie:
-
-```js
-owa_cmds.push(['setOption', 'stateStoreExpirations', {v: 0, s: 0}]);
-```
-
 ### Cookie domain
 
 When **Tracker Cookie Domain** is empty, the tracker sets its cookies on the page's own domain. Set a domain such as `example.com` to share the cookies across its subdomains, so a visitor moving between `www.example.com` and `shop.example.com` stays one visitor.
@@ -265,7 +257,7 @@ A release whose tracker build differs from the one the installation was last upd
 php cli.php cmd=core-update-schema
 ```
 
-Run from the command line, the update republishes every bundle that is not current. Applied with **Apply updates** on the **Open Web Analytics Updater** screen, it queues one publish for the scheduler instead. Upgrading from 1.x, the same step writes the first bundle for every Profile.
+Run from the command line, the update republishes every bundle that is not current. Applied with **Apply updates** on the **Open Web Analytics Updater** screen, it queues one publish for the scheduler instead.
 
 Until the update is applied, the admin screens open the updater instead. Tracking is unaffected.
 
@@ -300,14 +292,6 @@ A run of `cmd=publish-trackers` that publishes a bundle, and any run more than a
 | **This server sends no revalidation header for the tracker** | Fix the server configuration as above |
 | **The cache header could not be checked.** | The URL did not answer the server's own request with the file, for example because a firewall refused it, so the header visitors get is unknown |
 
-## Tags from 1.x
-
-Tags copied from 1.x keep working after the upgrade. They set `owa_baseUrl`, queue their own commands and load the generic tracker, so they do not read the Profile's bundle or its tag settings. To have a page follow the Profile's tag settings, replace its 1.x tag with the bundle tag.
-
-- **Old tracker paths.** Older tags load the tracker from `modules/base/js/owa.tracker-combined-min.js` or `modules/base/dist/owa.tracker.js`. OWA's `.htaccess` redirects both to `public/base/dist/owa.tracker.js` with a 301. On a web server that does not read `.htaccess`, add the same redirects; [[Technical Requirements|v2-Technical-Requirements#nginx]] has them for nginx.
-- **Features.** After the tag's own commands have run, the tracker starts its default features, the **yes** rows of the table under [Status](#status), with the tracker's default thresholds, download extensions and search parameters. A feature the tag already started is not started a second time. Route changes and page interaction recording run only if the tag asks for them.
-- **Cookies.** The cookie lifetimes and the cookie domain are the tracker's defaults (364 days, the page's own domain) unless the tag sets them.
-
 ## Turning a feature off for one page
 
 To stop a feature on one page, set the `disabledFeatures` option before the tag. It takes a list of command names:
@@ -323,3 +307,10 @@ To replace the whole list instead, set the `features` option before the tag. Und
 ```js
 owa_cmds.push(['setOption', 'features', ['trackClicks']]);
 ```
+
+## Changes from 1.x
+
+- **1.x tags keep working.** They set `owa_baseUrl`, queue their own commands and load the generic tracker, so they do not read the Profile's bundle or its tag settings. The tracker starts its default features (the **yes** rows under [Status](#status)) with its default thresholds, download extensions, search parameters and cookies. To have a page follow the Profile's tag settings, replace its 1.x tag with the bundle tag.
+- **Old tracker paths.** `modules/base/js/owa.tracker-combined-min.js` and `modules/base/dist/owa.tracker.js` are redirected to `public/base/dist/owa.tracker.js` with a 301 by OWA's `.htaccess`. On a web server that does not read `.htaccess`, add the same redirects; [[Technical Requirements|v2-Technical-Requirements#nginx]] has them for nginx.
+- **First bundles.** `cmd=core-update-schema` writes the first bundle for every Profile. See [[Upgrading from 1.x|Upgrading-from-1.x]].
+- **`cookiePersistence`.** Replace `setOption` `cookiePersistence` `false` with `stateStoreExpirations` `{v: 0, s: 0}`.

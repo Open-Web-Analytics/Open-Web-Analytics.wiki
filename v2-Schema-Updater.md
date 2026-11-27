@@ -2,7 +2,7 @@
 
 A schema update changes a module's tables, or the data in them, from one schema version to the next. Each module numbers its own versions. OWA records the version each module is at in its `schema_version` setting, and applies the updates between that and the version the module's code requires.
 
-Running updates on an installation is on [[Upgrading from 1.x|Upgrading-from-1.x]] and [[Command Line Interface|v2-Command-Line-Interface#core-update-schema]]. This page is for writing one.
+Running updates on an installation is on [[Command Line Interface|v2-Command-Line-Interface#core-update-schema]]. This page is for writing one.
 
 ## The schema version a module requires
 
@@ -105,7 +105,7 @@ While a schema update is pending:
 | Admin screens | Redirect to the update screen |
 | Command line commands other than `core-update-schema`, and the REST API | Refuse with `Cannot perform action. OWA Updates required.` |
 | The scheduler | Runs no job: `Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema.` |
-| Tracking | Not checked. A beacon that needs a table the update has not created yet is lost: see [[Upgrading from 1.x\|Upgrading-from-1.x]] |
+| Tracking | Not checked. A beacon that needs a table the update has not created yet is lost |
 
 An update pending only for a new tracker build redirects the admin screens and stops nothing else.
 
@@ -179,3 +179,5 @@ A rollback runs `down()` and sets the version to one below. It is refused unless
 | Base updated from any schema | From 1.14 (schema 33) or later only. An older installation upgrades to 1.14 first |
 | `Update/UpdateNNN.php` classes, and the older `updates/<NNN>.php` files | `Update/UpdateNNN.php` classes only |
 | Base up to date when its schema was | Also when the built tracker is the one last published |
+
+Upgrading a 1.x installation, and the beacons lost while its first update runs, is on [[Upgrading from 1.x|Upgrading-from-1.x]].

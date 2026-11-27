@@ -111,8 +111,11 @@ Reports and funnels are rows of `owa_custom_report`:
 | `is_shared` | Whether it is shared |
 | `definition` | The definition as JSON; a report's is in the [[report definition\|v2-Report-Definitions]] format |
 | `replaces`, `replaces_hash` | For your version of a shipped report: the report's id, and the SHA-256 of the shipped definition it was made from |
-| `v1_definition` | For a report upgraded from 1.x, its 1.x definition; see [[Upgrading from 1.x\|Upgrading-from-1.x]] |
 
 There is no REST route for custom reports. Each widget's data is an ordinary result set from `GET base/v1/reports`; see [[Data Access API|v2-Data-Access-API]].
 
 See also [[Reports|v2-Reports]] · [[Report Widgets|v2-Report-Widgets]] · [[Report Definitions|v2-Report-Definitions]] · [[User Permissions|v2-User-Permissions]]
+
+## Changes from 1.x
+
+A custom report upgraded from 1.x keeps its 1.x definition in the `v1_definition` column of `owa_custom_report`. See [[Upgrading from 1.x|Upgrading-from-1.x]].

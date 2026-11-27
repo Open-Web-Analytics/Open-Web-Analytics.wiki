@@ -15,10 +15,11 @@ A directory without that class is not loaded, and the error log names it.
 | JavaScript or CSS, in a `build.manifest.json` | `npm run build`, which writes into `public/`. A browser can load a file from `public/` and not from `modules/`. The tarball has no webpack configuration, so this needs a source checkout too. See [[Development\|v2-Development#javascript-and-css]] |
 | Code for the tracker | A `contributes` or `contributes_lazy` entry for `owa.tracker.js` in its `build.manifest.json`, as Domstream has |
 
-## Modules written for 1.x
-
-A 1.x module does not load on 2.0 until it is ported. 2.0 removed the lowercase module directory with a `module.php`, the `owa_*` class names, and the 1.x module hooks. See [[Changes from 1.x|v2-Changes-from-1.x#removed-in-20]] and `UPGRADING.md` in the repository.
-
 ## Published modules
 
-None are listed. Community modules published for 1.x (a visitor map, Joomla and Mantis integrations) are no longer available. If you maintain a module for 2.0, open an issue and it can be listed here.
+None are listed. If you maintain a module for 2.0, open an issue and it can be listed here.
+
+## Changes from 1.x
+
+- A 1.x module does not load on 2.0 until it is ported. 2.0 removed the lowercase module directory with a `module.php`, the `owa_*` class names, and the 1.x module hooks. See [[Changes from 1.x|v2-Changes-from-1.x#removed-in-20]] and `UPGRADING.md` in the repository.
+- Community modules published for 1.x (a visitor map, Joomla and Mantis integrations) are no longer available.

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Metrics]].
 
-A metric is a number a report shows: page views, sessions, revenue, engagement rate. In 2.0 every metric is computed from a Property's **reporting cube**, one row per event, and is declared as data: a name, a column of the cube, and a kind of aggregate. A metric has no SQL and runs no query of its own.
+A metric is a number a report shows: page views, sessions, revenue, engagement rate. Every metric is computed from a Property's **reporting cube**, one row per event, and is declared as data: a name, a column of the cube, and a kind of aggregate. A metric has no SQL and runs no query of its own.
 
 Every metric OWA ships, and how each is computed, is on [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. The cube's columns are on [[Data Model|v2-Data-Model#reporting-cubes-owa_event_property-id]].
 
@@ -87,7 +87,7 @@ Any other key is dropped.
 | `ratio` | One metric divided by another, rounded to `precision` decimal places. A zero or missing denominator gives 0 | `engagementRate`: `engagedSessions` ÷ `sessions` |
 | `difference` | One metric less another. A missing side counts as 0 | `netRevenue`: `transactionRevenue` − `refundAmount` |
 
-A `ratio` or `difference` names other metrics, not columns. Its two sides are computed by the same query, and the division or subtraction is done afterwards. A 1.x `formula` with `child_metrics` is refused with a notice.
+A `ratio` or `difference` names other metrics, not columns. Its two sides are computed by the same query, and the division or subtraction is done afterwards.
 
 ## Conditions
 
@@ -122,5 +122,5 @@ Only columns of the cube: raw's columns, and those a cube build derives. A value
 | `registerMetricDefinition()` calls in `registerMetrics()` | `config/metrics.php`. `registerMetrics()` is gone; `registerMetricDefinition()` still works |
 | A metric declared against a fact table (`base.request`, `base.session`, …), several times for several tables | One declaration, against `base.event` |
 | Metric classes in a module's `Metric/` directory, registered with `registerMetric()`, for metrics that ran their own query | Removed. Every metric is a declaration |
-| `calculated` metrics with a `formula` | `ratio` and `difference` |
+| `calculated` metrics with a `formula` | `ratio` and `difference`. A `formula` with `child_metrics` is refused with a notice |
 | 1.x metric names (`visits`, `uniqueVisitors`, `actions`, …) | Renamed. A saved custom report is rewritten during the upgrade: see [[Metrics and Dimensions\|v2-Metrics-and-Dimensions]] |

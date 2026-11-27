@@ -129,7 +129,12 @@ The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/g
 
 `cmd=instance-info` reports the age of the configured edition's file, and warns when it is over 60 days old or missing.
 
-## From 1.x
+## Related
+
+- [[Data Retention|v2-Data-Retention]]: the reference data that goes stale
+- [[Scheduled Jobs|v2-Scheduled-Jobs]]: `refresh-geoip-db` and the scheduler
+
+## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
@@ -137,8 +142,3 @@ The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/g
 | `refresh-geoip-db` added by hand to `OWA_SCHEDULED_JOBS` | Registered by the module. Remove the 1.x entry; an entry with the same name retunes the module's job |
 | `cmd=repair-geo-encoding` for double-encoded place names | Removed. The 1.x migration repairs them as it copies each row |
 | `$this->set( 'maxmind_geoip', … )` in `owa-config.php` | The `OWA_MAXMIND_` constants above. A file still using `$this` stops OWA; see [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
-
-## Related
-
-- [[Data Retention|v2-Data-Retention]]: the reference data that goes stale
-- [[Scheduled Jobs|v2-Scheduled-Jobs]]: `refresh-geoip-db` and the scheduler

@@ -8,7 +8,7 @@ Setting up a checkout of OWA 2.0 to work on, building it, and the style and stat
 |---|---|
 | PHP | 8.2 or later, with the extensions on [[Technical Requirements\|v2-Technical-Requirements#php]]. CI runs PHP 8.2 to 8.5 |
 | Composer | 2 |
-| Node.js and npm | CI and the Release Packager use Node 22 |
+| Node.js and npm | CI uses Node 22 |
 | A database server | MySQL 8.0.21 or later, or MariaDB 10.11 or later, to install into |
 
 `vendor/` and the built assets are not in git.
@@ -206,4 +206,4 @@ php tests/tools/wiki/generate.php --list        # the sections
 php tests/tools/wiki/generate.php settings      # print one section
 ```
 
-`--wiki <dir>` rewrites every marked section of a wiki checkout, and `--check <dir>` exits 1 if it would change anything. The **Publish reference documentation** workflow runs `--wiki` when a release is published. See [[Git and GitHub|v2-Git-and-Github#workflows]].
+`--wiki <dir>` rewrites every marked section of a wiki checkout, and `--check <dir>` exits 1 if it would change anything. The sections are regenerated each time a release is published.

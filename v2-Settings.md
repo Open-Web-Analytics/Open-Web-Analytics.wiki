@@ -212,6 +212,10 @@ Constants paired with a setting are in the **Constant** column above. These othe
 | `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-and-workers-on-aws-sqs]]. |
 | `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET`, `OWA_SQS_TOKEN` | The queue's AWS region and credentials. The region is read from `OWA_SQS_QUEUE_URL`; `OWA_SQS_REGION` takes precedence over it and over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. `OWA_SQS_TOKEN` is the session token of temporary credentials. |
 
-`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` and `OWA_DATA_DIR` are paired with settings and listed in the table above. The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are described on [[Server Roles|v2-Server-Roles#1x-constants]].
+`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` and `OWA_DATA_DIR` are paired with settings and listed in the table above.
 
 The format of `OWA_SCHEDULED_JOBS` (the `scheduled_jobs` setting) is on [[Scheduled Jobs|v2-Scheduled-Jobs]].
+
+## Changes from 1.x
+
+The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are described on [[Server Roles|v2-Server-Roles#1x-constants]].

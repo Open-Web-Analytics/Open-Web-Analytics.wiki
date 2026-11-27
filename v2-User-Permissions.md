@@ -82,7 +82,6 @@ define( 'OWA_ROLE_CAPABILITIES', [ 'analyst' => [ 'create_properties', 'edit_sit
 - **A role must exist.** No role can be created. A role the constant names that OWA does not have, or a value that is not a list of capability names, stops OWA: every request is refused with HTTP 503 and the error log says `OWA_ROLE_CAPABILITIES names the role %1$s, which does not exist. The roles are %2$s.`
 - **Site access is unchanged.** Whether a capability is held only on granted Properties follows `capabilitiesThatRequireSiteAccess`, which the constant does not change. `edit_sites` given to `analyst` holds on the Properties they are granted; `edit_reports` holds on every Property.
 - **`edit_sites` does not create or delete a Property.** A role that should needs `create_properties` as well.
-- `view_reports_ecommerce`, a 1.x capability, is ignored with a notice: `OWA_ROLE_CAPABILITIES names %s, which OWA no longer has; ignored. Remove it from owa-config.php.`
 
 A capability given to `everyone` is held by every request without signing in, on every Property:
 
@@ -90,8 +89,6 @@ A capability given to `everyone` is held by every request without signing in, on
 // Every Property's reports are public.
 define( 'OWA_ROLE_CAPABILITIES', [ 'everyone' => [ 'view_site_list', 'view_reports' ] ] );
 ```
-
-1.x's `$this->addCapabilityToRole()` in `owa-config.php` stops OWA in 2.0; see [[Configuration|v2-Configuration#a-file-that-uses-this]]. `removeCapabilityFromRole()` does not exist.
 
 ## Your own account
 
@@ -114,3 +111,8 @@ Other people's accounts are edited on **Settings → Organization → Users**, w
 - [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]]: the hierarchy access is granted on
 - [[Application Passwords|v2-Application-Passwords]]: REST API credentials, and read-only access
 - [[Settings|v2-Settings]]: `capabilities` and the other config-only settings
+
+## Changes from 1.x
+
+- 1.x's `$this->addCapabilityToRole()` in `owa-config.php` stops OWA; see [[Configuration|v2-Configuration#a-file-that-uses-this]]. `removeCapabilityFromRole()` does not exist.
+- `view_reports_ecommerce`, a 1.x capability, is ignored with a notice: `OWA_ROLE_CAPABILITIES names %s, which OWA no longer has; ignored. Remove it from owa-config.php.`

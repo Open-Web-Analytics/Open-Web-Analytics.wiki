@@ -4,20 +4,6 @@
 
 This is the documentation for the **Open Web Analytics 2.0** server and its **Javascript Tracker**.
 
-## What changed in 2.0
-
-1.x wrote each kind of event to its own fact table, joined to dimension tables. 2.0 writes every event to one table, and a scheduled job builds a reporting table for each Property from it.
-
-| | 1.x | 2.0 |
-|---|---|---|
-| Where tracking data goes | A fact table per event type (`owa_request`, `owa_session`, `owa_click`, …) | One table, `owa_event_raw` |
-| What reports read | The fact and dimension tables, at request time | A reporting cube per Property, built by the scheduler |
-| Cron | Optional | **Required**. Reports are empty until the scheduler has built a cube |
-| Tracking tag | One generic `owa.tracker.js` for every site | A tracking bundle per Profile, carrying that Profile's settings |
-| What a report covers | One Observation Profile | A Property and every Profile in it. The Profile ID dimension breaks them out |
-| Upgrading | Schema updates on the next request or `cmd=update` | A one-time migration of 1.x history, run from the command line |
-| Updates | By hand | Patch and minor releases install themselves, from the scheduler |
-
 ## Getting started
 
 - [[Features|v2-Features]]: what 2.0 does
@@ -40,11 +26,11 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 
 ## Tracking
 
-- [[Tracking Tag|v2-Tracking-Tag]]: Profile bundles, and what happens to 1.x tags
+- [[Tracking Tag|v2-Tracking-Tag]]: the tag, and the tracking bundle each Profile has
 - [[Javascript Tracker|v2-Javascript-Tracker]]: every command and option
-- [[Ways to Send Events|v2-Invocation]]: the tracking tag and the PHP SDK
+- [[Sending Events|v2-Sending-Events]]: the tracking tag and the PHP SDK
 - [[Event Properties|v2-Event-Properties]]: event types, what each property is and where it is stored
-- [[Action Tracking|v2-Action-Tracking]]: actions as custom events
+- [[Custom Events|v2-Custom-Events]]: naming, sending and reporting on your own events
 - [[Campaign Tracking|v2-Campaign-Tracking]]: tagging links with campaign parameters
 - [[Goals|v2-Goals]]: goal event definitions and funnels
 - [[Ecommerce Tracking|v2-Ecommerce-Tracking]]: purchases, refunds and what is stored
@@ -81,8 +67,8 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 
 - [[Development|v2-Development]]: a development checkout, the build, code style and static analysis
 - [[Testing|v2-Testing]]: PHPUnit, Jest, Playwright and CI
-- [[Git and Github|v2-Git-and-Github]]: branches, pull requests and the release packager
-- [[Framework Overview|v2-Framework-Overview]]: boot, the service layer, and what replaced the 1.x globals
+- [[Git and Github|v2-Git-and-Github]]: branches and pull requests
+- [[Framework Overview|v2-Framework-Overview]]: boot and the service layer
 - [[Writing a Module|v2-Writing-a-Module]]: a module's files, worked through with an example module that adds a settings screen and a report
 - [[Settings API|v2-Settings-API]]: reading and writing settings from code
 - [[Entities|v2-Entities]]: declaring, loading and saving entities
@@ -92,3 +78,17 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 - [[Event Handlers|v2-Event-Handlers]]: listening for events, and adding a tracking event
 - [[Filters|v2-Filters]]: every filter 2.0 fires
 - [[Third Party Modules|v2-Third-Party-Modules]]: adding a module that does not ship with OWA
+
+## Changes from 1.x
+
+| | 1.x | 2.0 |
+|---|---|---|
+| Where tracking data goes | A fact table per event type (`owa_request`, `owa_session`, `owa_click`, …) | One table, `owa_event_raw` |
+| What reports read | The fact and dimension tables, at request time | A reporting cube per Property, built by the scheduler |
+| Cron | Optional | **Required**. Reports are empty until the scheduler has built a cube |
+| Tracking tag | One generic `owa.tracker.js` for every site | A tracking bundle per Profile, carrying that Profile's settings |
+| What a report covers | One Observation Profile | A Property and every Profile in it. The Profile ID dimension breaks them out |
+| Upgrading | Schema updates on the next request or `cmd=update` | A one-time migration of 1.x history, run from the command line |
+| Updates | By hand | Patch and minor releases install themselves, from the scheduler |
+
+See [[Changes from 1.x|v2-Changes-from-1.x]] for every area, and [[Upgrading from 1.x|Upgrading-from-1.x]] for the migration.

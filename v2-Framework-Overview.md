@@ -48,7 +48,7 @@ Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoload
 
 Then the entry point asks for the response: `handleRequest()` for a screen or command, `handleRestRequest()` for the REST API.
 
-Using OWA from another PHP application is on [[Invocation|v2-Invocation]].
+Using OWA from another PHP application is on [[Sending Events|v2-Sending-Events]].
 
 ## Service layer
 
@@ -124,9 +124,9 @@ OWA reads no `plugins/` directory. A database driver or validator is a class an 
 
 Authentication is not pluggable: `\OWA\Core\Auth::get_instance()` always answers a `\OWA\Core\Auth`.
 
-## What replaced the 1.x names
+## Changes from 1.x
 
-2.0 has no `owa_*` class names and no alias bridge. Code that uses one gets "class not found". The path and version constants (`OWA_PATH`, `OWA_VERSION` and the rest) are gone too: see [[Changes from 1.x|v2-Changes-from-1.x#removed-in-20]].
+2.0 has no `owa_*` class names and no alias bridge. Code that uses one gets "class not found". The path and version constants (`OWA_PATH`, `OWA_VERSION` and the rest) are gone too: see [[Changes from 1.x|v2-Changes-from-1.x#removed-in-20]]. `tests/fixtures/legacy_class_names.json` in the repository lists every retired name.
 
 | 1.x | 2.0 |
 |---|---|
@@ -143,8 +143,6 @@ Authentication is not pluggable: `\OWA\Core\Auth::get_instance()` always answers
 | `owa_eventDispatch` | `\OWA\Module\Base\Classes\EventDispatch` |
 | `owa_base`, `owa_entity`, `owa_module`, `owa_controller`, `owa_view`, `owa_lib` | `\OWA\Core\Base`, `\OWA\Core\Entity`, `\OWA\Core\Module`, `\OWA\Core\Controller`, `\OWA\Core\View`, `\OWA\Core\Lib` |
 
-`tests/fixtures/legacy_class_names.json` in the repository lists every retired name.
-
 CoreAPI methods removed in 2.0:
 
 | 1.x method | 2.0 |
@@ -159,9 +157,6 @@ CoreAPI methods removed in 2.0:
 | `executeApiCommand()` | A REST route. The `do=` API is removed |
 | `getCurrentUserApiKey()`, `signRequestUrl()` | None. The API key and request signature are refused; see [[Application Passwords\|v2-Application-Passwords]] |
 | `getGoalManager()` | None. Goals are goal event definitions, the entity `base.goal_event_definition` |
-| `getRegisteredDomain()` | None. 2.0 does not look up the visitor's host |
-| `appNs()` | None. OWA's own names have no prefix |
-| `displayImage()` | None. Removed with the P3P policy |
-| `getNavSort()`, `profile()`, `profileDisplay()`, `summarize()` | None |
+| `getRegisteredDomain()`, `appNs()`, `displayImage()`, `getNavSort()`, `profile()`, `profileDisplay()`, `summarize()` | None |
 
 `Caller` lost `placeHelperPageTags()`, `handleHelperPageTagsRequest()`, `handleRequestFromUrl()` and `setErrorHandler()`. For a tracking tag, use `CoreAPI::getJsTrackerBundleTag()`.

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
 
-2.0's event tables are partitioned by day of event (`yyyymmdd`), with MySQL `RANGE` partitioning. Old data is deleted by dropping a partition instead of deleting rows, and a cube build replaces one day at a time. Every partitioned table is created partitioned; there is nothing to convert.
+OWA's event tables are partitioned by day of event (`yyyymmdd`), with MySQL `RANGE` partitioning. Old data is deleted by dropping a partition instead of deleting rows, and a cube build replaces one day at a time. Every partitioned table is created partitioned; there is nothing to convert.
 
 ## What is partitioned
 
@@ -10,7 +10,7 @@
 | `owa_event_<property id>`, each Property's reporting cube | By the first cube build of the Property | About two months of daily partitions around today, monthly beyond. See [[Reporting Cubes\|v2-Reporting-Cubes#partitions]] |
 | `owa_domstream_chunk` and `owa_domstream_payload` | When the Domstream module is activated | Monthly by default |
 
-The commands find these tables themselves: every active module's partitioned tables, and every cube in the database, including the cube of a deleted Property. 1.x's fact tables are not touched; see [[Upgrading from 1.x|Upgrading-from-1.x#dropping-the-1x-tables]].
+The commands find these tables themselves: every active module's partitioned tables, and every cube in the database, including the cube of a deleted Property.
 
 Each partition is named `p` and the first day it holds, such as `p20260101`, and holds the days before the next partition's first day.
 
@@ -27,7 +27,7 @@ From oldest to newest:
 
 A granularity is `monthly`, `half-month` (cut on the 1st and 16th) or `quarter-month` (the 1st, 8th, 15th and 22nd). Every boundary falls on a month's cut points, so a change of granularity rewrites one month at a time.
 
-A table created by an install covers the current month and the next twelve. The upgrade from 1.x adds partitions back to the earliest migrated day before it writes the history, and the first cube build of a Property does the same for its cube.
+A table created by an install covers the current month and the next twelve. The first cube build of a Property adds partitions to its cube back to the earliest day it builds.
 
 ### The catch-all
 
@@ -162,7 +162,13 @@ define( 'OWA_CUBE_REBUILD_WINDOW_DAYS', 14 );
 
 Raise the ceiling only after checking the database server's `innodb_open_files`. To fit under it, lower `OWA_PARTITION_DETAIL_MONTHS` or use a coarser granularity.
 
-## From 1.x
+## Related
+
+- [[Data Retention|v2-Data-Retention]]: the windows `rotate-partitions` applies
+- [[Reporting Cubes|v2-Reporting-Cubes#partitions]]: a cube's daily partitions
+- [[Command Line Interface|v2-Command-Line-Interface]]: every command
+
+## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
@@ -170,8 +176,4 @@ Raise the ceiling only after checking the database server's `innodb_open_files`.
 | `rotate-partitions` monthly | Daily |
 | `keep=` on `rotate-partitions` | The **Data retention** settings. See [[Data Retention\|v2-Data-Retention]] |
 
-## Related
-
-- [[Data Retention|v2-Data-Retention]]: the windows `rotate-partitions` applies
-- [[Reporting Cubes|v2-Reporting-Cubes#partitions]]: a cube's daily partitions
-- [[Command Line Interface|v2-Command-Line-Interface]]: every command
+The upgrade from 1.x adds partitions back to the earliest migrated day before it writes the history. The partition commands never touch 1.x's fact tables; see [[Upgrading from 1.x|Upgrading-from-1.x#dropping-the-1x-tables]].

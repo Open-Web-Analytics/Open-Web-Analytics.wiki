@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Conversion Tracking|Conversion-Tracking]].
 
-A goal is something you want visitors to do: reach a confirmation page, submit a form, buy. In 2.0 you describe one as a **goal event definition** on a Property. Each event that meets the definition adds a **goal event**: a row of its own in `owa_event_raw`, whose event name is the definition's name. Reports count goal events like any other event.
+A goal is something you want visitors to do: reach a confirmation page, submit a form, buy. You describe one as a **goal event definition** on a Property. Each event that meets the definition adds a **goal event**: a row of its own in `owa_event_raw`, whose event name is the definition's name. Reports count goal events like any other event.
 
 Goal event definitions describe traffic you already collect. They need no change to your pages, unless the goal is an event your site sends itself.
 
@@ -127,13 +127,14 @@ A funnel is not part of a goal event definition. It is a custom report of its ow
 
 ## How many definitions a Property can have
 
-There is no limit. 1.x's fifteen numbered goal slots, the `goal1Completions` to `goal15Value` metrics and the `numGoals` setting are gone.
+There is no limit.
 
 ## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
 | A goal on a Profile, numbered 1 to 15 | A goal event definition on a Property, named. Every Profile of the Property is counted by it |
+| The `goal1Completions` to `goal15Value` metrics and the `numGoals` setting | Removed. See the goal metrics under [Goal events in reports](#goal-events-in-reports) |
 | A goal completion recorded on the session | A goal event: a row of its own |
 | Counted once per session | **Once per session** or **Once per event** |
 | Goal groups and start conditions | Removed |

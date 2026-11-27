@@ -97,7 +97,6 @@ The channel rules, `channels.php`, are not filtered: a file in `owa-data/conf/` 
 |---|---|---|---|
 | `tracker_bundle_config` | `[ 'options' => …, 'features' => …, 'plugins' => … ]` | The Profile's `site_id` | When a Profile's tracking bundle is built. The Domstream module adds its recorder here |
 | `tracker_feature_labels` | Tracker command => label, such as `trackClicks` => `Clicks` | — | When the Tracking Tag screen lists what a Profile's bundle records |
-| `tracker_tag_cmds` | A list of tracker commands | — | When the Tracking Tag screen prints the tag. For a module still adding commands to the tag the 1.x way |
 
 See [[Tracking Tag|v2-Tracking-Tag]].
 
@@ -143,3 +142,4 @@ For the last four, an entry is an array with `href` and `label`, and optionally 
 | `HTTP_REFERER`, `HTTP_USER_AGENT`, `ip_address`, `os`, `browser_type`, `target_url`, `host` | Still filters, as properties of the registry. What `host` holds changed: see [[Event Properties\|v2-Event-Properties]] |
 | `HTTP_HOST`, `full_host`, `browser`, `user_name`, `user_email`, `page_url` | Not properties in 2.0, so not filters. 2.0 does not look up the visitor's host name. The page's URL is `page_location` |
 | `post_processed_tracking_event` | Unchanged. The `ingest.*` filters are new: use one when a change depends on the stage |
+| `tracker_tag_cmds`, to add tracker commands to the tag | Still run when the Tracking Tag screen prints the tag. A Profile's bundle is changed with `tracker_bundle_config` |

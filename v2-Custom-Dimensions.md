@@ -27,8 +27,6 @@ Both methods hold the value in memory for the rest of the page and attach it to 
 - **There is no session scope.** A value that describes a session is derived from that session's own events at build time.
 - **Limit per event.** Ingest keeps a fixed number of custom properties of each scope on one event (see [Rules](#rules)). Ingest drops any beyond that, logs a notice, and still records the event.
 
-`setCustomVar(slot, name, value, scope)` from 1.x still works. A `visitor` scope maps to `setUserProperty`, and every other scope maps to `setEventProperty`. The slot number is ignored, so two calls with the same name set the same property.
-
 The prefixes these values travel under on the wire are on [[Event Properties|v2-Event-Properties]].
 
 ## Registering a dimension
@@ -172,3 +170,9 @@ The registration is deleted immediately. From then on, builds stop filling the c
 - After a removal on the screen, or with `--defer`, the next cube build drops it. The `apply-custom-dimensions` job does not.
 
 Dropping the column loses only values that can be rebuilt: the originals stay in the raw data, so registering the key again and rebuilding the range restores them.
+
+## Changes from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| `setCustomVar(slot, name, value, scope)` | `setUserProperty(name, value)` for the `visitor` scope, `setEventProperty(name, value)` for every other. There are no slots |

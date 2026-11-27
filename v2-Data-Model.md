@@ -39,9 +39,9 @@ An event that cannot say which site, visitor, session and instant it belongs to 
 
 A row's `id` is derived from the event's own content: a hash of the site id, visitor id, session id, `ts`, event name and `event_seq`. A beacon delivered twice derives the same ids, so it is stored once. The primary key is `(id, yyyymmdd)`.
 
-`event_seq` is the tracker's count of events within the session, and tells apart two beacons that reach the server in the same microsecond. An event without one, from an older tracker or migrated 1.x history, derives its id from the other five values.
+`event_seq` is the tracker's count of events within the session, and tells apart two beacons that reach the server in the same microsecond. An event without one, such as one from an older tracker, derives its id from the other five values.
 
-`visitor_id` and `session_id` are 64-bit integers set by the tracker. Ids minted by 2.0's tracker are random. Ids from older trackers, and from migrated 1.x history, begin with a creation time.
+`visitor_id` and `session_id` are 64-bit integers set by the tracker. Ids minted by the current tracker are random. Ids from older trackers begin with a creation time.
 
 ### Time
 
@@ -168,7 +168,7 @@ Acquisition is stored as collected (the tags and the referring host), not as a c
 
 When a returning visitor starts a session, ingest copies their last touch onto that session's first raw rows as `prior_touch_*`, and builds fill the `attributed_*` columns from there (see [[Channels and Attribution|v2-Channels-and-Attribution]]). The store keeps only the latest touch, so without that copy a later rebuild would find a touch that came after the session.
 
-A visitor whose first landing was never seen, for example because its beacon was lost, or because they first arrived before 2.0 and their 1.x history was not migrated, has no acquisition. Their cube rows show **(unknown)** in the acquisition columns. A first visit with no tags and no referrer is recorded as **direct**, not as unknown.
+A visitor whose first landing was never seen, for example because its beacon was lost, has no acquisition. Their cube rows show **(unknown)** in the acquisition columns. A first visit with no tags and no referrer is recorded as **direct**, not as unknown.
 
 ### When rows are removed
 
@@ -277,16 +277,9 @@ These tables hold no tracking data. Each is declared by an [[entity|v2-Entities]
 | `owa_scheduled_job` | Base | One row per scheduled job, once the scheduler has run it: the occurrence its last run satisfied, when it last ran and finished, the outcome and message, and run and failure counts. Schedules and arguments are not stored; they come from the code and `OWA_SCHEDULED_JOBS` |
 | `owa_job_lock` | Base | One row per scheduled job running now, keyed by the job's name. The row is the lock: a second run cannot start until its lease expires |
 | `owa_job_queue` | Base | One-off jobs for the scheduler to run once: the command and its arguments, status, attempts and back-off, lease and last error. Finished ones are deleted by the `prune-job-queue` job |
-| `owa_migration_progress`, `owa_migration_tally`, `owa_migration_day_visitor` | Base | The 1.x history migration: how far it got, and what it wrote, for checking. See [[Upgrading from 1.x\|Upgrading-from-1.x]] |
 | `owa_domstream_chunk`, `owa_domstream_payload` | Domstream | Session recordings: one row per chunk the recorder sent, and its samples, compressed. Partitioned by `yyyymmdd`, as raw is |
 
 How the scheduler uses its three tables is on [[Scheduled Jobs|v2-Scheduled-Jobs]].
-
-## What happened to 1.x's tables
-
-1.x's fact tables (`owa_request`, `owa_session`, `owa_click`, `owa_action_fact`, `owa_commerce_transaction_fact`, …) and the dimension tables they joined to are not used by 2.0. The upgrade's migration reads their history and writes it into `owa_event_raw` and the visitor store. Cubes are then built from raw like any other data.
-
-The migration never writes to 1.x's tables. They stay until you drop them with `cmd=v1-drop --drop`; until then, putting the 1.14 code back gives a working 1.x installation. The details, including how much history to migrate and the disk space it needs, are on [[Upgrading from 1.x|Upgrading-from-1.x]].
 
 ## Related
 
@@ -294,3 +287,13 @@ The migration never writes to 1.x's tables. They stay until you drop them with `
 - [[Custom Dimensions|v2-Custom-Dimensions]]
 - [[Channels and Attribution|v2-Channels-and-Attribution]]
 - [[Event Properties|v2-Event-Properties]]
+
+## Changes from 1.x
+
+- 1.x's fact tables (`owa_request`, `owa_session`, `owa_click`, `owa_action_fact`, `owa_commerce_transaction_fact`, …) and their dimension tables are not used. The upgrade's migration reads their history into `owa_event_raw` and the visitor store, and cubes are built from raw.
+- The migration never writes to 1.x's tables. They stay until you drop them with `cmd=v1-drop --drop`; until then, putting the 1.14 code back gives a working 1.x installation.
+- `owa_migration_progress`, `owa_migration_tally` and `owa_migration_day_visitor` (Base) record how far the migration got and what it wrote, for checking.
+- Migrated history has no `event_seq`, and its visitor and session ids begin with a creation time.
+- A visitor who first arrived before 2.0 and whose 1.x history was not migrated has no acquisition, and shows **(unknown)**.
+
+How much history to migrate, and the disk space it needs: [[Upgrading from 1.x|Upgrading-from-1.x]]. Everything else that changed: [[Changes from 1.x|v2-Changes-from-1.x]].

@@ -10,7 +10,7 @@ touching crontab again.
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-**In 2.0 this entry is required.** Reports read a reporting cube that only a
+**This entry is required.** Reports read a reporting cube that only a
 scheduled job builds, so an installation without the cron entry collects
 tracking data but shows no reports. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
@@ -84,9 +84,7 @@ install is the authority for when a job next runs.
 - **Nothing is deleted by default.** `rotate-partitions` keeps the event tables
   partitioned ahead of the calendar and merges old periods. It deletes data only
   when the Data Retention settings (`raw_retention_months`, and
-  `cube_retention_months` per Property) say to keep less than everything. It
-  takes no `keep=` argument, and a run given one is refused. See
-  [[Upgrading from 1.x|Upgrading-from-1.x#retention]].
+  `cube_retention_months` per Property) say to keep less than everything.
 - **The visitor store's expiry is not a separate job.** `partition-rotate`
   deletes a visitor-store row once that visitor was last seen more than 14 months
   ago **and** no event of theirs is left in raw. This rule is fixed and is not
@@ -498,12 +496,6 @@ The scheduler runs on a server whose [[role|v2-Server-Roles]] is `full` or
 `worker`. On any other, `cmd=schedule-run` is refused and exits 1, and
 `schedule-status` says so at the top of its report.
 
-## Remove old standalone cron lines
-
-If your 1.x installation ran `partition-rotate` or `processEventQueue` from its
-own crontab lines, remove them. The job lock does not cover a command you run
-yourself, so both would run. 1.x's event queue does not exist in 2.0.
-
 ## Limits
 
 These are fixed in code and cannot be configured.
@@ -602,4 +594,12 @@ on its controller, and a fixed lock lease as `const JOB_LEASE`.
 - [[Command Line Interface|v2-Command-Line-Interface]]
 - [[Reporting Cubes|v2-Reporting-Cubes]]
 - [[Custom Dimensions|v2-Custom-Dimensions]]
-- [[Upgrading from 1.x|Upgrading-from-1.x]]
+
+## Changes from 1.x
+
+- If your 1.x installation ran `partition-rotate` or `processEventQueue` from its
+  own crontab lines, remove them. The job lock does not cover a command you run
+  yourself, so both would run. 1.x's event queue does not exist in 2.0.
+- `rotate-partitions` takes no `keep=` argument, and a run given one is refused.
+  Retention is set by the Data Retention settings; see
+  [[Upgrading from 1.x|Upgrading-from-1.x#retention]].

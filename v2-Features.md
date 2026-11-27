@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Features]].
 
-What OWA 2.0 does. For how it differs from 1.x, see [[Changes from 1.x|v2-Changes-from-1.x]].
+What OWA 2.0 does.
 
 ## Tracking
 
@@ -12,7 +12,7 @@ What OWA 2.0 does. For how it differs from 1.x, see [[Changes from 1.x|v2-Change
 - **Page interaction recording** for playback, with the Domstream module.
 - **Location** from the visitor's IP address, with the MaxMind GeoIP module. See [[MaxMind GeoIP|v2-MaxMind-GeoIP]].
 - **Device, browser and operating system** from the user agent.
-- Other ways to send events: [[Invocation|v2-Invocation]] and [[Integration Plugins|v2-Integration-Plugins]].
+- Other ways to send events: [[Sending Events|v2-Sending-Events]] and [[Integration Plugins|v2-Integration-Plugins]].
 
 ## Privacy
 
@@ -61,7 +61,9 @@ Every tracking request gets a **spam score**. One whose score reaches the thresh
 - **Settings** declared by each module, with defaults, scopes and their screen. See [[Settings API|v2-Settings-API]].
 - **Event handlers**, **filters**, **entities** and a database layer. See [[Framework Overview|v2-Framework-Overview]].
 
-## Not in 2.0
+## Changes from 1.x
+
+These 1.x features are not in 2.0. See [[Changes from 1.x|v2-Changes-from-1.x]] for every difference.
 
 | 1.x feature | In 2.0 |
 |---|---|

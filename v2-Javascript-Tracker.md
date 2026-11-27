@@ -17,7 +17,7 @@ Once the commands queued before it loaded have run, the tracker starts each feat
 |---|---|
 | A Profile's bundle tag | The features the Profile's tag settings turn on |
 | A [classic tag](v2-Tracking-Tag#the-classic-tag) | The features the Profile had on when the tag was copied |
-| A hand-written tag or a tag from 1.x | The default list, marked **yes** below |
+| A hand-written tag | The default list, marked **yes** below |
 
 Each feature, the Profile tag setting that turns it on, and whether it is in the default list:
 
@@ -66,8 +66,6 @@ owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
 ```
 
 `honorPrivacySignals` does not admit automated browsers. `owa_track_automated_browsers` is for automating your own site, such as end-to-end tests or synthetic monitoring. A refused automated browser writes one line to the console that names the cause.
-
-Upgrading from 1.x: 1.x honours only Do Not Track, with no way to turn it off. 2.0 also honours Global Privacy Control.
 
 ## Commands
 
@@ -559,18 +557,6 @@ Apply commands again after `pause-owa`.
 owa_cmds.push(['unpause-owa']);
 ```
 
-### Deprecated commands
-
-These still work.
-
-| Command | Use instead |
-|---|---|
-| `addOrganicSearchEngine( domain, query_param, prepend )` | Nothing. The server recognises search engines from conf/searchengines.php. |
-| `setCustomVar( slot, name, value, scope )` | Use setEventProperty() or setUserProperty(). |
-| `setPageType( type )` | Use setContentGroup( value ). |
-| `setUserName( value )` | Use setUserProperty('user_name', value). |
-| `trackAction( action_group, action_name, action_label, numeric_value )` | Use trackCustomEvent( name, { eps_*: ... } ). |
-
 <!-- END GENERATED: tracker-methods -->
 
 ## Options
@@ -581,7 +567,6 @@ Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 
 | Option | Default | Description |
 |---|---|---|
-| `cookiePersistence` | `true` | **Deprecated.** Use stateStoreExpirations `{v: 0, s: 0}`. false makes every cookie this tracker writes end when the browser closes. |
 | `disabledFeatures` | `[]` | Feature commands to skip, such as `trackScroll` or `trackForms`, set on the page by its developer. It applies to whatever pushes the command: a Profile's tracking bundle, or a tag the developer does not control, such as a CMS plugin's. Set it before the feature runs; a feature already started is not stopped. |
 | `domstreamFlushInterval` | `3000` | Milliseconds between the chunks of a recording. Provided by the Domstream module. |
 | `domstreamMaxChars` | `24000` | Serialised size of a chunk, in characters, kept under a beacon's limit. A chunk is sent early when it reaches this. Provided by the Domstream module. |
@@ -601,3 +586,17 @@ Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | `trackUrlFragments` | `false` | Whether the #fragment is kept as part of the page's URL, both in the URL sent and in the URL route changes are compared on. Set it with setTrackUrlFragments(). |
 
 <!-- END GENERATED: tracker-options -->
+
+## Changes from 1.x
+
+- A tag copied from 1.x starts the default feature list, as a hand-written tag does. See [[Tracking Tag|v2-Tracking-Tag#changes-from-1x]].
+- 1.x honoured only Do Not Track, with no way to turn it off. 2.0 also honours Global Privacy Control.
+
+| 1.x | 2.0 |
+|---|---|
+| `setPageType( type )` | `setContentGroup( value )` |
+| `setUserName( value )` | `setUserProperty( 'user_name', value )` |
+| `setCustomVar( slot, name, value, scope )` | `setEventProperty( name, value )`, or `setUserProperty( name, value )` for the `visitor` scope |
+| `trackAction( group, name, label, value )` | `trackCustomEvent( name, { eps_…: … } )`. See [[Custom Events\|v2-Custom-Events#changes-from-1x]] |
+| `addOrganicSearchEngine( domain, query_param, prepend )` | Nothing: the server recognises search engines from `conf/searchengines.php` |
+| The option `cookiePersistence` set to `false` | The option `stateStoreExpirations` set to `{v: 0, s: 0}` |

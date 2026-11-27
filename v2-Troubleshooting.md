@@ -138,7 +138,7 @@ See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 | Symptom | Cause and fix |
 |---|---|
 | Every admin screen opens **Open Web Analytics Updater** | An update is pending, possibly only a new tracker build. Run `php cli.php cmd=core-update-schema`, or **Apply updates** |
-| HTTP 503 on every request, and `owa-config.php is not read: it uses $this` in PHP's error log and from any `cli.php` command | `owa-config.php` still has a 1.x `$this->set()` or `$this->addCapabilityToRole()`. The message names each line and the constant that replaces it. See [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
+| HTTP 503 on every request, and `owa-config.php is not read: it uses $this` in PHP's error log and from any `cli.php` command | `owa-config.php` still has a `$this->set()` or `$this->addCapabilityToRole()`. The message names each line and the constant that replaces it. See [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
 | HTTP 503 on every request, `OWA_ROLE_CAPABILITIES names the role …, which does not exist` in the error log | `OWA_ROLE_CAPABILITIES` names a role OWA does not have. See [[User Permissions\|v2-User-Permissions#changing-roles-and-capabilities]] |
 | HTTP 503 on every request, otherwise | A setting the server's role needs is missing from `owa-config.php`, or `OWA_SERVER_ROLE` names no role. The error log names the cause; `php cli.php cmd=server-check` too. See [[Server Roles\|v2-Server-Roles#what-a-server-refuses]] |
 | HTTP 404 on `index.php` | The server's role does not serve the admin screens, such as a collector |

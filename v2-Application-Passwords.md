@@ -2,8 +2,6 @@
 
 An application password lets a script or another application call OWA's REST API as one of its users, without that user's login password. A user can have any number of them, each with a name, and can revoke each one separately.
 
-2.0 does not accept the 1.x API key. A request that carries an API key or a request signature, as the `apiKey` or `signature` parameter (with or without the `owa_` prefix) or the `X-API-KEY` or `X-SIGNATURE` header, gets a **401** whose message names application passwords, even if it also carries a valid application password or a signed-in session. An integration that called the 1.x API with a key, such as a WordPress plugin making server-side calls, needs an application password in the `Authorization` header instead.
-
 ## Making one
 
 1. Select **Settings**, then **Application passwords** under **My preferences**.
@@ -70,6 +68,8 @@ A request whose `Authorization` header carries an application password either au
 - the password is read only and the request is not a `GET` or `HEAD`
 - its user has been deleted
 
+A request that carries an API key or a request signature, as the `apiKey` or `signature` parameter (with or without the `owa_` prefix) or the `X-API-KEY` or `X-SIGNATURE` header, gets a **401** whose message names application passwords, even if it also carries a valid application password or a signed-in session.
+
 A Basic auth header whose password is not shaped like an application password is ignored rather than refused, so an install behind site-wide HTTP Basic auth keeps working.
 
 ### HTTPS behind a proxy
@@ -135,3 +135,7 @@ Both are install-wide, under **REST API** on **Settings → Server configuration
 | `app_passwords_require_https` | `true` | boolean | install | database | **Application Passwords Need HTTPS** — Whether an application password is refused on a request that did not arrive over HTTPS. Turn off only on a development install without TLS. |
 
 <!-- END GENERATED: settings-rest_api -->
+
+## Changes from 1.x
+
+2.0 does not accept the 1.x API key or request signature; see [When a request is refused](#when-a-request-is-refused). An integration that called the 1.x API with a key, such as a WordPress plugin making server-side calls, needs an application password in the `Authorization` header instead.

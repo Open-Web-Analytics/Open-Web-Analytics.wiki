@@ -108,7 +108,7 @@ php cli.php cmd=cube-rebuild
 
 It can be run again at any time; rebuilding a partition twice gives the same result. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
-Replace any 1.x cron lines with the single `schedule-run` entry. See [[Scheduled Jobs|v2-Scheduled-Jobs#remove-old-standalone-cron-lines]].
+Replace any 1.x cron lines with the single `schedule-run` entry. See [[Scheduled Jobs|v2-Scheduled-Jobs#changes-from-1x]].
 
 ## Dropping the 1.x tables
 
@@ -181,7 +181,7 @@ Every setting is listed on [[Settings|v2-Settings]].
 
 ### Tracking tag
 
-Each Profile has a tracking bundle that carries its tag settings. Tags copied from 1.x keep working, but they load the generic tracker and do not read the Profile's bundle or its tag settings. See [[Tracking Tag|v2-Tracking-Tag#tags-from-1x]].
+Each Profile has a tracking bundle that carries its tag settings. Tags copied from 1.x keep working, but they load the generic tracker and do not read the Profile's bundle or its tag settings. See [[Tracking Tag|v2-Tracking-Tag#changes-from-1x]].
 
 ### Commands
 

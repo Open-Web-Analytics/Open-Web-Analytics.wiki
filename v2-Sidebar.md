@@ -14,9 +14,9 @@
 ### Tracking
 - [Tracking Tag](v2-Tracking-Tag)
 - [Javascript Tracker](v2-Javascript-Tracker)
-- [Ways to Send Events](v2-Invocation)
+- [Sending Events](v2-Sending-Events)
 - [Event Properties](v2-Event-Properties)
-- [Action Tracking](v2-Action-Tracking)
+- [Custom Events](v2-Custom-Events)
 - [Campaign Tracking](v2-Campaign-Tracking)
 - [Goals](v2-Goals)
 - [Ecommerce Tracking](v2-Ecommerce-Tracking)
