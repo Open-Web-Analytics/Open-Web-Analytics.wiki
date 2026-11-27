@@ -52,6 +52,7 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 
 - [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]]: the three tiers, and which settings live where
 - [[Settings|v2-Settings]]: every setting, its default, constant and scopes
+- [[User Accounts|v2-User-Accounts]]: adding, editing and deleting users, signing in, sessions, passwords and resets, and the e-mails an account gets
 - [[User Permissions|v2-User-Permissions]]: roles, capabilities and Property access
 - [[Application Passwords|v2-Application-Passwords]]: credentials for the REST API, each named and revocable
 - [[Command Line Interface|v2-Command-Line-Interface]]: every command and its arguments

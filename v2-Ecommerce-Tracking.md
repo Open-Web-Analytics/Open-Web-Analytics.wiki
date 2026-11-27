@@ -97,7 +97,7 @@ OWA converts each amount into the currency's minor units as it arrives (cents fo
 
 ## Each order is recorded once
 
-A purchase whose transaction id the Profile already has is not stored again, so a reloaded receipt page does not count twice. The check is per Profile, and only for a purchase that has a transaction id. Two copies that arrive at the same moment can both be stored.
+A purchase whose transaction id the Profile already has is not stored again. A reloaded receipt page is counted once. The check is per Profile, and only for a purchase that has a transaction id. Two copies that arrive at the same moment can both be stored.
 
 ## What is stored
 

@@ -40,7 +40,7 @@ In order:
 | Step | What happens |
 |---|---|
 | Older names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`. Older property spellings, and the tracker's short wire keys, become the long names |
-| Event name check | The name must be one of OWA's or a module's events, or a legal custom name. `session_start` and `first_visit` are refused: only the server creates them. Any other name is dropped |
+| Event name check | The name must be one of OWA's or a module's events, or a legal custom name. `session_start` and `first_visit` are refused. The server creates them at stage 7. Any other name is dropped |
 | Named users | With **Log Requests From Named Users** (`log_named_users`) off for the Profile, a request from a browser signed in to OWA is dropped |
 | The edge stamp | The IP address, user agent, language, request headers for spam scoring, and `ts`, the time of receipt in microseconds. Later stages cannot read the request |
 | Visitor identity | With `log_visitor_pii` off, `user_id` and the visitor's name and email are removed |
@@ -53,7 +53,7 @@ The event is then queued, if the server queues, or ingested at once.
 
 A server queues every event when `OWA_QUEUE_TRACKING_EVENTS` is `true` or its role is `collector`. The `drain-tracker-ingest` job ingests the queue every minute, from stage 6. When an event ingested at once fails to be written, it is queued and retried. See [[Server Roles|v2-Server-Roles#the-tracking-queue]] and [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
-A queued event keeps the edge stamp from stage 4, including `ts`, so its time is the time it arrived.
+A queued event keeps the edge stamp from stage 4. Its `ts` is the time it arrived.
 
 ## 6. Property
 
@@ -81,17 +81,17 @@ The event goes to the processor registered for its name: `base.processRequest` f
    | 100 | `GoalMarking` | Adds a goal event for each goal event definition an event in the set meets. See [[Goals\|v2-Goals]] |
 
 3. **Rows.** Each event becomes a row. An event with no site id, visitor id, session id or time is dropped, with a notice in the error log: `v2 ingest: dropping an event, it carries no visitor id.`
-4. **Already stored?** A row's id is derived from its site, visitor, session, time, name and sequence number, so a beacon delivered twice derives the same ids. When the first row's id is already in `owa_event_raw`, nothing is written.
+4. **Already stored?** A row's id is derived from its site, visitor, session, time, name and sequence number. A beacon delivered twice derives the same ids. When the first row's id is already in `owa_event_raw`, nothing is written.
 5. **One transaction** writes every row, and the visitor store (`owa_visitor_acquisition`): the visitor's acquisition, from the landing of their first session (the beacon that raises `first_visit`); the user properties (`vps_`, `vpn_`); and the visitor's last non-direct visit, from a session's landing event with tags or a referrer. If any write fails, none is kept, and the event is queued to retry.
 6. **After the commit**:
-   - a row for a day before yesterday queues a `cube-rebuild` job for that day and Property, five minutes later, since the routine build covers only yesterday and today;
+   - a row for a day before yesterday queues a `cube-rebuild` job for that day and Property, five minutes later. The routine build covers only yesterday and today;
    - `base.new_session`, `base.new_visitor` and `base.new_page_view` are announced to listeners, such as visitor notification emails.
 
 ## 8. Build
 
-The `rebuild-cube` job runs every five minutes and builds each Property's reporting cube from `owa_event_raw`. Reports read the cube, so an event appears in them after the next build. **Realtime** reads `owa_event_raw` directly. See [[Reporting Cubes|v2-Reporting-Cubes]].
+The `rebuild-cube` job runs every five minutes and builds each Property's reporting cube from `owa_event_raw`. Reports read the cube. An event appears in them after the next build. **Realtime** reads `owa_event_raw` directly. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
-Source, medium, campaign, channel and attribution are worked out in the build, not at ingest, so a corrected rule reaches past days when they are rebuilt. See [[Channels and Attribution|v2-Channels-and-Attribution]].
+Source, medium, campaign, channel and attribution are worked out in the build. A corrected rule reaches past days when they are rebuilt. See [[Channels and Attribution|v2-Channels-and-Attribution]].
 
 ## Filter points
 
@@ -108,7 +108,7 @@ A module can change an event at each stage through these filters. See [[Filters|
 | `post_processed_tracking_event` | Property | The event, before it is dispatched |
 | `tracking_events_pre_save` | Store | The list of events the beacon will be stored as |
 
-A callback on `tracking_events_pre_save` decides from the events and the site's configuration only. A retried beacon runs it again and must produce the same set.
+A callback on `tracking_events_pre_save` must decide from the events and the site's configuration only. A retried beacon runs it again and must produce the same set.
 
 ## Changes from 1.x
 

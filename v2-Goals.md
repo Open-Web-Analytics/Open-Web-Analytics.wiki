@@ -2,7 +2,7 @@
 
 A goal is something you want visitors to do: reach a confirmation page, submit a form, buy. You describe one as a **goal event definition** on a Property. Each event that meets the definition adds a **goal event**: a row of its own in `owa_event_raw`, whose event name is the definition's name. Reports count goal events like any other event.
 
-Goal event definitions describe traffic you already collect. They need no change to your pages, unless the goal is an event your site sends itself.
+Goal event definitions match events you already collect. Your pages change only when the goal is an event your site sends itself.
 
 ## Creating a goal event definition
 
@@ -119,7 +119,7 @@ Goal events are made as each event arrives, from the definitions active at that 
 | **Event Name** dimension (`eventName`) | The definition's name, for a goal event |
 | **Engaged Sessions** | A session with a goal event is engaged |
 
-The goal metrics (`goalEvents`, `goalValue`, `goalEventsPerSession`, `goalEventsPerUser`) are on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#goals]]. Goals are counted in the cube, so a new goal event is in reports after the next cube build.
+The goal metrics (`goalEvents`, `goalValue`, `goalEventsPerSession`, `goalEventsPerUser`) are on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#goals]]. A new goal event is in reports after the next cube build.
 
 ## Funnels
 

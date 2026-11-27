@@ -40,6 +40,7 @@
 ### Administration
 - [Organizations, Properties and Profiles](v2-Organizations-Properties-and-Profiles)
 - [Settings](v2-Settings)
+- [User Accounts](v2-User-Accounts)
 - [User Permissions](v2-User-Permissions)
 - [Application Passwords](v2-Application-Passwords)
 - [Command Line Interface](v2-Command-Line-Interface)
