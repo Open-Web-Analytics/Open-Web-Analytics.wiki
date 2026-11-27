@@ -249,7 +249,7 @@ A cell:
 | The Property has no cube yet | 409, with `data.notReady` |
 | The database refused one of the request's statements, the comparison's included, or stopped one at the time limit | 503, with no rows and `data.unavailable`: `The database could not answer this report. Try again in a moment.` |
 
-## 1.x parameters
+## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|

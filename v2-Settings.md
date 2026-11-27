@@ -218,4 +218,4 @@ The format of `OWA_SCHEDULED_JOBS` (the `scheduled_jobs` setting) is on [[Schedu
 
 ## Changes from 1.x
 
-The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are described on [[Server Roles|v2-Server-Roles#1x-constants]].
+The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are described on [[Server Roles|v2-Server-Roles#changes-from-1x]].

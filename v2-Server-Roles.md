@@ -92,7 +92,7 @@ A collector reads only `owa-config.php` and the defaults. Every setting it consu
 
 Before a beacon is queued, a collector removes the identity fields when `log_visitor_pii` is off, and refuses a beacon from an IP address on the install's exclusion list. Anything else that depends on a stored or per-Property setting is applied by the worker as it ingests the queue.
 
-## 1.x constants
+## Changes from 1.x
 
 | Constant | Instead |
 |---|---|
