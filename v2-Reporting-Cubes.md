@@ -6,20 +6,20 @@ Every report in OWA 2.0 reads from a **reporting cube**: one table per Property,
 
 ## When cubes are built
 
-The `rebuild-cube` job runs `cmd=cube-rebuild` **every five minutes**. The minute it starts on is offset per install, so several installs sharing one database server do not all start at the same moment. A run covers **yesterday and today**. Including yesterday lets a session that was still open at midnight get its exit page once it closes.
+The `rebuild-cube` job runs `cmd=cube-rebuild` **every five minutes**. The minute it starts on is offset per install, so installs sharing one database server do not all start at once. A run covers **yesterday and today**, so that a session still open at midnight gets its exit page once it closes.
 
 Most runs are cheap. A scheduled run skips a partition when:
 
 - nothing has reached raw for that Property since the partition was last built, **and** that build came at least one session length (`session_length`, 30 minutes by default) after the newest arrival, so every session in it had closed; or
 - it is empty both in raw and in the cube.
 
-A partition that meets the first condition is still built once more if a build now would **settle** it (see [Catching up after a gap](#catching-up-after-a-gap)). A day whose last beacon came in the evening is therefore rebuilt once after midnight.
+A partition that meets the first condition is still built once more if a build now would **settle** it (see [Catching up after a gap](#catching-up-after-a-gap)). For example, a day whose last beacon came in the evening is rebuilt once after midnight.
 
 A build reads one day past its partition, so a session that runs across midnight is one session on both days. A row that arrives later and continues one of the partition's sessions makes the partition due again. The next day's other traffic does not.
 
 A quiet Property costs one scan per partition and no rewrite. An active Property rebuilds today's partition on each run.
 
-Two runs never build the same cube at once. Each run takes a lock per cube, and a run that finds a cube locked skips it. The run that holds the lock produces the same result.
+Each run takes a lock per cube, and a run that finds a cube locked skips it, so two runs never build the same cube at once.
 
 To change the cadence, retune the job in `owa-config.php` (see [[Scheduled Jobs|v2-Scheduled-Jobs]]):
 
@@ -31,7 +31,7 @@ define( 'OWA_SCHEDULED_JOBS', array(
 
 ### A new Property's first build
 
-**A cube is created on the Property's first data.** It is not created when the Property is saved, and not by tracking. On the first run after a Property has collected anything, `rebuild-cube` creates its cube and builds it **back to the first day raw holds for that Property**, so traffic collected before cron was set up is included. A Property that has never collected anything has no cube.
+**A cube is created on the Property's first data**, not when the Property is saved and not by tracking. On the first run after a Property has collected anything, `rebuild-cube` creates its cube and builds it **back to the first day raw holds for that Property**, so traffic collected before cron was set up is included. A Property that has never collected anything has no cube.
 
 That first build reaches no further back than the Property's cube retention window (`cube_retention_months`, under **Settings → Property → Data retention**), because the next partition rotation would drop anything older.
 
@@ -41,7 +41,7 @@ After an upgrade from 1.x, the first build covers all migrated history and takes
 
 A scheduled run checks how far back the cube is complete before it builds yesterday and today. A partition counts as **settled** when it was last built after its period ended and the sessions open at that moment had timed out. The run walks back from yesterday, collecting every partition that is unsettled or empty while raw has rows for it, and stops at the first settled one. It then builds from the oldest it found.
 
-Partitions are built **oldest first, and a run stops at the first failure**. What a run leaves built is contiguous, and the next run resumes where the last one stopped. After an outage, a downed cron, or a failing build, the next working run fills the gap without anyone naming dates.
+Partitions are built **oldest first, and a run stops at the first failure**, so what a run leaves built is contiguous and the next run resumes where the last one stopped. After an outage, a stopped cron or a failing build, the next working run fills the gap without you naming dates.
 
 Catch-up applies only to a run given no dates. A range you name is built exactly as named, including partitions that have not changed.
 
@@ -82,7 +82,7 @@ owa_event_3: 20260915 to 20260915 covers 1 partition(s).
 
 A named range that reaches further back than the cube's oldest partition adds the partitions needed first, back to the start of the range or to the first day in raw, whichever is later.
 
-Rebuilding is **convergent**. Building a partition twice gives the same result, so a rebuild is always safe to run again. Rebuilding is how a change to channel rules, the attribution lookback, a Profile's name or its Property reaches past data.
+A rebuild is **safe to repeat**: building a partition twice gives the same result. Rebuild to apply a change to channel rules, the attribution lookback, a Profile's name or its Property to past data.
 
 ### What a build of one partition does
 
@@ -113,7 +113,7 @@ The REST API answers the same condition with **HTTP 409** and a `notReady` objec
 
 A report whose period reaches yesterday or today shows **Data as of** with a time in its header: the newest build time among the cube rows the report read. When the report's widgets disagree, because a build finished while the page loaded, the header shows the oldest of their times. A report of an earlier, closed period shows no time, because routine builds do not change its partitions.
 
-The time alone can look recent while a day is missing, so the line carries a warning when:
+The time can look recent while a day is missing, so the line carries a warning when:
 
 - **the scheduled build is not running**; or
 - **the last build stopped on this Property's cube**.
@@ -145,7 +145,7 @@ Each row shows a status badge, the Property and its table, the first check that 
 
 ### A cube's page
 
-**Details** opens the cube's own page (`base.cubeStatusDetail`). It shows:
+**Details** opens the cube's own page. It shows:
 
 - every check with its status and detail;
 - **Last 14 days**: for each day, raw rows, cube rows, the partition holding it, when it was last built, and whether it is settled. A settled day whose cube rows differ from raw is marked **differs from raw**;
@@ -179,7 +179,7 @@ Two things add a column to every cube, or to one cube:
 - a release whose schema update adds a column to raw, which every cube also needs;
 - registering a [[custom dimension|v2-Custom-Dimensions]], which adds a column to that Property's cube.
 
-**Adding a cube column rewrites the whole table.** MySQL 8 and MariaDB normally add a column instantly, but a table with an instantly added column can no longer take part in a partition swap, and every later build would fail. OWA adds cube columns with `ALGORITHM=INPLACE`, which writes the column into every row. Reads and writes continue while it runs, but on a large cube it takes minutes and real I/O.
+**Adding a cube column rewrites the whole table.** A table with an instantly added column (the MySQL 8 and MariaDB default) can no longer take part in a partition swap, so OWA adds cube columns with `ALGORITHM=INPLACE`, which writes the column into every row. Reads and writes continue while it runs, but on a large cube it takes minutes and heavy I/O.
 
 Custom-dimension columns are never added inside the request that registers them. The `apply-custom-dimensions` job adds pending columns every 15 minutes, and each build adds them before it starts. Several pending columns go in one rewrite.
 

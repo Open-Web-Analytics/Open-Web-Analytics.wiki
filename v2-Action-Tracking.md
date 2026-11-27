@@ -33,7 +33,7 @@ From PHP, the OWA PHP SDK sends an action with `trackAction()`. See [[Ways to Se
 owa_cmds.push( [ 'trackAction', 'cooking', 'recipe_print', 'Italian Chicken Soup', 1 ] );
 ```
 
-The tracker sends it as 1.x did, an event of type `track.action`. So do a cached 1.x tag and the PHP SDK's `trackAction()`. On ingest, OWA turns it into the same custom event the upgrade makes from a 1.x action:
+The tracker sends it as 1.x did, as an event of type `track.action`, and so do a cached 1.x tag and the PHP SDK's `trackAction()`. On ingest, OWA turns it into the same custom event the upgrade makes from a 1.x action:
 
 | 1.x argument | Stored as |
 |---|---|

@@ -22,7 +22,7 @@ index.php?owa_do=base.report&owa_reportId=pages&owa_propertyId=<property id>
 | `owa_period` | A predefined period, such as `last_thirty_days`. See [Choosing the date range](#choosing-the-date-range). |
 | `owa_startDate`, `owa_endDate` | A date range, each as `YYYYMMDD`. Give both or neither. |
 
-A period that is not on the list is refused with an error. It is not replaced by the default.
+An `owa_period` that is not on the list is refused with an error, not replaced by the default.
 
 To open a report, the **Ecommerce** reports included, you need the `view_reports` capability on a Profile of the Property.
 
@@ -85,7 +85,7 @@ When the range is a single day, trend charts are drawn by hour.
 
 ### "Data as of"
 
-When the range includes today or yesterday, the header shows **Data as of** and the time the cube was last built. Those are the days a scheduled build still rewrites. The line also warns when the scheduled build is not running or the last build stopped on this Property's cube. If you have `edit_modules`, the warning links to the details. See [[Reporting Cubes|v2-Reporting-Cubes]].
+When the range includes today or yesterday, the days a scheduled build still rewrites, the header shows **Data as of** and the time the cube was last built. It also warns when the scheduled build is not running or the last build stopped on this Property's cube. If you have `edit_modules`, the warning links to the details. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
 ## Reading a report
 
@@ -121,7 +121,7 @@ A report without fixed metrics ("The Property's metric sets" in the tables below
 
 ### The table
 
-A full-width table is an explorer. Your changes apply to the table on the page and are not saved. Reloading the page or changing the date range returns it to the report's own grouping.
+You can regroup, filter and sort a full-width table. Your changes are not saved: reloading the page or changing the date range returns it to the report's own grouping.
 
 | To | Do this |
 |---|---|
@@ -195,15 +195,20 @@ Some tables give each row an **Actions** menu beside its first value. An action 
 
 ### The heatmap
 
-**Heatmap** opens the page at its Profile's domain and draws the clicks recorded on it in the report's date range. On a table grouped by **Page Path**, as **Pages** and **Top Content** are, it opens the path with no query string and draws the clicks of every query string of it, so a link's tracking parameters, such as an email's subscriber id, do not split one page's clicks. On a table grouped by **Page Path + Query String**, it opens that exact page and draws only its clicks. Each click is drawn on the element it landed on, at the point inside it. A click with no recorded element is drawn at its page position, and only when the window it was made in was as wide as yours.
+**Heatmap** opens the page at its Profile's domain and draws the clicks recorded on it in the report's date range:
 
-The page must carry the OWA tracking tag, because the tracker draws the overlay, and be served from the domain of one of the Property's Profiles; `www.example.com` and `example.com` count as the same domain. The link holds a token that lets the page fetch its click data from OWA for a few minutes. Open the heatmap from the report each time rather than saving its address.
+- On a table grouped by **Page Path**, as **Pages** and **Top Content** are, it opens the path with no query string and draws the clicks of every query string of it. A link's tracking parameters, such as an email's subscriber id, therefore do not split one page's clicks.
+- On a table grouped by **Page Path + Query String**, it opens that exact page and draws only its clicks.
+
+Each click is drawn on the element it landed on, at the point inside it. A click with no recorded element is drawn at its page position, and only when the window it was made in was as wide as yours.
+
+The page must carry the OWA tracking tag, because the tracker draws the overlay, and be served from the domain of one of the Property's Profiles; `www.example.com` and `example.com` count as the same domain. The link holds a token that lets the page fetch its click data for a few minutes, so open the heatmap from the report each time rather than saving its address.
 
 ## Custom reports
 
 **Custom Reports** in the rail lists the reports and funnels people have built. Its column has **All reports**, then up to ten of your favorites.
 
-A custom report or funnel belongs to the Property it was built on, and the list shows the chosen Property's alone. It shows that Property's data for the date range in the header, like any other report. A link to it that names another Property answers **not found**.
+A custom report or funnel belongs to the Property it was built on, and the list shows only the chosen Property's. It shows that Property's data for the date range in the header. A link to it that names another Property answers **not found**.
 
 ### The Custom Reports list
 
@@ -214,7 +219,9 @@ A custom report or funnel belongs to the Property it was built on, and the list 
 | Column headings | Sort by **Report**, **Type**, **Created by** or **Last updated**. The default is newest first. |
 | **New** | Asks **What do you want to make?**: a **Report** or a **Funnel**. Shown if you have `edit_reports`. |
 
-A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason. A custom report or funnel opens for its author, for administrators (`edit_users`), and for anyone else who can view reports on its Property only while it is shared. To anyone else it is not found. Turning sharing off closes it to them again, links already sent included.
+A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason.
+
+A custom report or funnel opens for its author and for administrators (`edit_users`). Anyone else who can view reports on its Property can open it only while it is shared; otherwise it is not found to them. Turning sharing off closes it to them again, links already sent included.
 
 On an open custom report, the star beside the title adds it to your favorites, and the pencil (**Edit report**, or **Edit visualization** on a funnel) opens the editor. Only the report's creator, or a user with `edit_users`, sees the pencil.
 
@@ -273,7 +280,7 @@ The funnel report draws a bar per step, scaled against the first step, with each
 
 ## Capabilities
 
-What a user may do follows from their role. These are the defaults; an install changes them with the `capabilities` setting in its config file. A capability that needs access to the Profile is held only on the Profiles the user has been given. An `admin` has access to every Profile.
+A user's role sets what they may do. These are the defaults; an install changes them with the `capabilities` setting in its config file. A capability that needs access to the Profile is held only on the Profiles the user has been given. An `admin` has access to every Profile.
 
 <!-- BEGIN GENERATED: capabilities -->
 
@@ -294,7 +301,7 @@ What a user may do follows from their role. These are the defaults; an install c
 
 ## Reports OWA ships
 
-The reports below are listed in the order the navigation shows them. Most are defined as JSON files in a module's `reports` directory. **Realtime** and **Recordings** are drawn by their own controllers. The JSON format is described on [[Report Definitions|v2-Report-Definitions]].
+The reports below are listed in the order the navigation shows them. Most are defined as JSON files, in the format described on [[Report Definitions|v2-Report-Definitions]]; **Realtime** and **Recordings** are not.
 
 "The Property's metric sets" means the report has the tabs described under [Detail reports](#detail-reports).
 

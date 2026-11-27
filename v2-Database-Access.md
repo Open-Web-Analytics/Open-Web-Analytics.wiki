@@ -43,8 +43,6 @@ The driver supplies two things:
 
 `prepare()` has no default: the base class throws a `RuntimeException` naming the driver. A dialect that cannot partition answers `false` from `supportsPartitioning()`, and tables are then created unpartitioned.
 
-OWA no longer loads a driver from `plugins/db/owa_db_<type>.php`.
-
 ## The connection
 
 ```php
@@ -148,7 +146,7 @@ $db->executeQuery();
 
 Any other operator is dropped from the statement, and the debug log says `Refusing constraint with disallowed operator: <operator>`.
 
-The negating operators (`!=`, `!~`, `!@`) also match rows where the column is `NULL`, in `WHERE` only: `NULL != 'organic'` is not true in SQL, and without this a filter would drop every row with no value.
+The negating operators (`!=`, `!~`, `!@`) match `NULL` in `where()` only, not in `having()`.
 
 A second `where()` on the same column replaces the first. To apply two conditions to one column, give each a key as the fourth argument: `where( 'yyyymmdd', $from, '>=', 'from' )`.
 
@@ -233,6 +231,6 @@ Whether a type is numeric or text decides which falsy values an entity stores an
 
 | 1.x | 2.0 |
 |---|---|
-| `owa_db` and `owa_db_mysql`, kept by the compatibility aliases | `\OWA\Core\Db` and `\OWA\Core\Db\Mysql`. The old names do not resolve |
+| `owa_db`, `owa_db_mysql` | `\OWA\Core\Db`, `\OWA\Core\Db\Mysql`. The old names do not resolve |
 | A third-party driver required from `plugins/db/owa_db_<type>.php` | An autoloaded `owa_db_<type>` class. `plugins/` is not read |
 | MySQL 5.7 or later | MySQL 8.0.21 or later, or MariaDB 10.11 or later |

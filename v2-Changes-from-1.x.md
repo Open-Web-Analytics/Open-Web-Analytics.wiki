@@ -68,7 +68,7 @@ See [[Channels and Attribution|v2-Channels-and-Attribution]].
 | What a goal is | A goal with a number, in a goal group, per Profile | A **goal event definition** on the Property: a name, a trigger event, optional conditions, how it counts and its value |
 | What a match records | A completion on the session | A **goal event**: a row of its own, named by the definition |
 | How it counts | Once per session | Once per session, or every matching event |
-| Start conditions and goal groups | Supported | Removed. Where a visitor begins a path is a funnel's question |
+| Start conditions and goal groups | Supported | Removed. Use a funnel to see where visitors begin a path |
 
 See [[Event Properties|v2-Event-Properties#goal-events]] and [[Upgrading from 1.x|Upgrading-from-1.x#goals]].
 
@@ -94,14 +94,14 @@ See [[Technical Requirements|v2-Technical-Requirements]], [[Settings|v2-Settings
 
 ## Queues, jobs and partitions
 
-1.x added the job scheduler, date partitioning of the fact tables, and a file queue for incoming beacons. 2.0 depends on all three, and uses each for more.
+1.x added the job scheduler, date partitioning of the fact tables, and a file queue for incoming beacons. 2.0 depends on all three.
 
 | | 1.x | 2.0 |
 |---|---|---|
 | Scheduled jobs | Two: `rotate-partitions` monthly and `fetch-notifications` daily. Draining the event queue was left for the administrator to schedule | Eight, among them the cube build every five minutes, the tracker-ingest drain every minute and `rotate-partitions` daily, and a ninth, `refresh-geoip-db`, weekly while the Maxmind GeoIP module is active. Without the scheduler, reports do not update |
-| One-off jobs | None | The `owa_job_queue` table, for work to run once: republishing tracking bundles after a change that affects several Profiles, or rebuilding a cube after its retention window was lengthened. `schedule-run` drains it, with a lease on each job, retries with back-off, and duplicates collapsed into one. `cmd=jobs` lists it |
+| One-off jobs | None | The `owa_job_queue` table, for work to run once: republishing tracking bundles after a change that affects several Profiles, or rebuilding a cube after its retention window was lengthened. `schedule-run` runs each job, retries a failed one with back-off, and collapses duplicates into one. `cmd=jobs` lists it |
 | Incoming beacons | Written at once, or to an optional file queue that `processEventQueue` drained when the administrator scheduled it. An event whose handler failed waited in a database retry queue, `owa_queue_item` | Written at once, or to the **tracker-ingest** queue when `OWA_QUEUE_TRACKING_EVENTS` is set. The queue is on disk, or in AWS SQS when `OWA_SQS_QUEUE_URL` is set. A server whose role is `collector` queues every beacon, with no database: see [[Server Roles\|v2-Server-Roles]]. A beacon whose write fails goes to the queue and is retried with back-off, six attempts over about seven hours, then kept in a dead-letter queue that `replay-tracker-ingest` tries once more each day. `owa_queue_item` is gone |
-| Partitioned tables | The seven fact tables, on MySQL. An installation from before partitioning converts with a command | `owa_event_raw` and every reporting cube, with no conversion. A cube keeps about two months of daily partitions around today, so a build replaces one day's partition |
+| Partitioned tables | The seven fact tables, on MySQL. An installation from before partitioning converts with a command | `owa_event_raw` and every reporting cube, with no conversion |
 | How long data is kept | Everything, unless a `keep` value is added to `rotate-partitions` in `OWA_SCHEDULED_JOBS` | Everything, unless a **Data retention** window is set on screen: one for event data, and one for each Property's reports. `rotate-partitions` applies them by dropping whole partitions |
 
 See [[Scheduled Jobs|v2-Scheduled-Jobs]], [[Reporting Cubes|v2-Reporting-Cubes#partitions]], [[Settings|v2-Settings]] and [[Upgrading from 1.x|Upgrading-from-1.x#retention]].
@@ -114,10 +114,10 @@ See [[Scheduled Jobs|v2-Scheduled-Jobs]], [[Reporting Cubes|v2-Reporting-Cubes#p
 | **Default Page** (`default_page`) | `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names |
 | Feed and ad impression tracking | Not carried into 2.0. Their 1.x rows are not migrated |
 | `processEventQueue`, `flush-processed-events`, `clear-field-values`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document` | Each worked on 1.x's tables or its event queue |
-| The `owa_*` class names (`owa_coreAPI`, `owa_entity`, `owa_module` and the rest) and their alias bridge, `owa_compat_aliases.php` | 1.x kept the old names resolving for one major version. Code that uses one gets "class not found" on 2.0: use the namespaced class, such as `\OWA\Core\CoreAPI`. On 1.14, `define('OWA_DISABLE_COMPAT_BRIDGE', true);` shows which names a module or integration still uses |
+| The `owa_*` class names (`owa_coreAPI`, `owa_entity`, `owa_module` and the rest) | 1.x still resolved them through an alias bridge. Code that uses one gets "class not found" on 2.0: use the namespaced class, such as `\OWA\Core\CoreAPI`. On 1.14, `define('OWA_DISABLE_COMPAT_BRIDGE', true);` shows which names a module or integration still uses |
 | `queue.php` and the RemoteQueue module | Replaced by the tracker-ingest queue on AWS SQS: a server whose role is `collector` queues beacons and a `worker` drains them. See [[Server Roles\|v2-Server-Roles]] |
 | The path and version constants: `OWA_PATH`, `OWA_DIR`, `OWA_BASE_DIR`, `OWA_BASE_CLASSES_DIR`, `OWA_BASE_CLASS_DIR`, `OWA_BASE_MODULE_DIR`, `OWA_MODULES_DIR`, `OWA_PLUGIN_DIR`, `OWA_THEMES_DIR`, `OWA_CONF_DIR`, `OWA_VENDOR_DIR`, `OWA_VERSION` | Code that reads one gets an undefined-constant error on 2.0. Use `\OWA\Core\Env`: `Env::root()`, `Env::modulesDir()`, `Env::confDir()`, `Env::vendorDir()`, `Env::dataDir()`, `Env::VERSION`. `OWA_DATA_DIR` and `OWA_MAXMIND_DATA_DIR` remain, set in `owa-config.php` only |
 | The API key (`apiKey`, `X-API-KEY`) and request signature (`signature`, `X-SIGNATURE`), and the API Key row on the user edit screen | Replaced by [[application passwords\|v2-Application-Passwords]], sent in the `Authorization` header. A request that carries a key or a signature is refused with a **401** naming them |
 | `OWA_SCHEDULER_ENABLED` | A server's [[role\|v2-Server-Roles]] decides: `full` and `worker` run the scheduler |
 | The periods `last_half_hour`, `last_hour`, `last_24_hours`, `time_range`, `same_day_last_week`, `same_week_last_year` and `same_month_last_year` | A report link naming one of the last three opens on the default period. Any other request naming one is refused. The periods 2.0 offers are on [[Reports\|v2-Reports#choosing-the-date-range]] |
-| The File Cache and Memcached modules, `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` and `cmd=flush-cache` | Rows OWA looks up are kept for the rest of the request only. The persistent cache saved about a third of a millisecond a lookup, was off by default, and could serve a row up to a week out of date. Update086 removes the modules' stored settings |
+| The File Cache and Memcached modules, `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` and `cmd=flush-cache` | The cache was off by default, saved about a third of a millisecond a lookup, and could serve a row up to a week out of date. 2.0 keeps looked-up rows for the rest of the request only. The upgrade removes the modules' stored settings |

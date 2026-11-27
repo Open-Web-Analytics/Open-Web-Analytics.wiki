@@ -1,8 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[REST API|REST-API]].
 
-OWA's REST API answers under `api/` in the install's directory. It lists and adds Observation Profiles and users, reads result sets of report data, and serves the notifications, realtime and recording data OWA's own screens use.
-
-The REST API is served by servers whose [[role|v2-Server-Roles]] is `full` or `api`.
+OWA's REST API answers under `api/` in the install's directory. It lists and adds Observation Profiles and users, reads result sets of report data, and serves the notifications, realtime and recording data OWA's own screens use. It is served by servers whose [[role|v2-Server-Roles]] is `full` or `api`.
 
 ## Addressing a route
 
@@ -34,18 +32,18 @@ curl -H "Authorization: Bearer <password>" \
   "https://owa.example.com/api/base/v1/sites"
 ```
 
-A **Read only** password allows `GET` and `HEAD` requests; a **Read and write** one allows every route the user's role allows. The password acts with the user's capabilities, which each route checks.
+A **Read only** password allows `GET` and `HEAD` requests; a **Read and write** one allows every method. Either acts with the user's capabilities, which each route checks.
 
 | Credential | Accepted by | Notes |
 |---|---|---|
 | Application password, in `Authorization` | Every route | See [[Application Passwords\|v2-Application-Passwords]] for HTTPS, proxies and getting the header to PHP |
-| Signed-in session cookie | Every route | Also needs a `nonce` minted for that route and method. This is how OWA's own screens call the API; a script should use an application password |
+| Signed-in session cookie | Every route | Also needs a `nonce` minted for that route and method. OWA's own screens use this; a script should use an application password |
 | `overlayToken` | `reports` and `domstreams` only | A short-lived token in the URL of a heatmap or recording overlay, bound to one user and one resource |
 | 1.x API key or signature (`apiKey`, `signature`, `X-API-KEY`, `X-SIGNATURE`) | None | Refused with a **401** that says so, even beside a valid credential |
 
 ## Routes
 
-The routes are registered by modules, with `registerRestApiRoute()` in their `registerApiMethods()`. These are the routes OWA ships:
+Modules register routes with `registerRestApiRoute()` in their `registerApiMethods()`. OWA ships these:
 
 | Method | Route | Capability | Success | Does |
 |---|---|---|---|---|
@@ -67,7 +65,7 @@ An `OPTIONS` request to any route is a CORS preflight, answered without authenti
 
 ### `GET base/v1/sites`
 
-The Observation Profiles the user may see: every live one for an administrator, else those of the Properties the user has been given. Archived Profiles are left out. "Site" here means an Observation Profile; see [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
+The Observation Profiles the user may see: every live one for an administrator, else those of the Properties the user has been given. Archived Profiles are not listed. "Site" here means an Observation Profile; see [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
 
 `data` is an object keyed by each Profile's `site_id`. Each entry holds the Profile's columns (`site_id`, `name`, `domain`, `description`, `property_id`, `site_family` and the rest) and `property_name`, the name of its Property. `property_name` is always present, and empty when the Profile has no Property.
 
@@ -127,7 +125,7 @@ The request must name its Property: `propertyId`, or `siteId` for a Profile's Pr
 | `propertyId` | **Required**, or `siteId` to name a Profile's Property. Naming neither is refused with the same 422 as `reports` |
 | `visitorId` | One visitor's events in the window, instead of the summary |
 
-Read from incoming events, not the cube, so it answers for a Property whose first cube build has not run. The summary holds `window` (`start`, `end`, `minutes`, 30, and `recentMinutes`, 5), `activeUsers` (`window`, the visitors in the window, and `recent`, those in its last `recentMinutes`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
+Read from incoming events, not the cube, so it answers even before a Property's first cube build. The summary holds `window` (`start`, `end`, `minutes`, 30, and `recentMinutes`, 5), `activeUsers` (`window`, the visitors in the window, and `recent`, those in its last `recentMinutes`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
 
 ### `GET base/v1/notifications`
 
@@ -186,9 +184,7 @@ A `GET base/v1/reports` request that is well formed but cannot be run carries it
 | 503 | A schema update is pending | "Cannot perform action. OWA Updates required." |
 | 503 | `reports`: the database refused a statement, or stopped one at the time limit | Nothing; `data.unavailable` says why |
 
-An unknown route answers exactly as a failed sign-in does.
-
-While a schema update is pending, every route answers 503. Run the update; see [[Updating|v2-Updating]].
+An unknown route answers exactly as a failed sign-in does. To clear the 503 for a pending schema update, run the update; see [[Updating|v2-Updating]].
 
 ## CORS
 

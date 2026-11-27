@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Report Definitions|Report-Definitions]].
 
-Most of OWA's reports are JSON files: what the report measures, what it breaks that down by, and the widgets that draw it. `OWA\Core\ConfiguredReport` renders every one. A [[custom report|v2-Custom-Reports]] is stored in the same format, and is held to stricter rules.
+Most of OWA's reports are JSON files: what the report measures, what it breaks that down by, and the widgets that draw it. A [[custom report|v2-Custom-Reports]] is stored in the same format and held to stricter rules.
 
 ## Where a definition lives
 
@@ -13,9 +13,9 @@ public function registerReports() {
 }
 ```
 
-The id is the report's public name. It is in the report's URL, `index.php?owa_do=base.report&owa_reportId=pages`, and other reports link to it by it. An id another module already holds is refused with a notice.
+The id is the report's public name: it is in the report's URL, `index.php?owa_do=base.report&owa_reportId=pages`, and other reports link to it by it. An id another module already holds is refused with a notice.
 
-A report that is drawn by a controller of its own is registered with the controller's action and a description in place of the file:
+A report drawn by its own controller is registered with the controller's action and a description in place of the file:
 
 ```php
 $this->registerReport( 'domstreams', [
@@ -87,7 +87,7 @@ The file is read and checked each time the report is opened, not at registration
 | `metricSets` | Which metric sets the report offers, when it declares no `metrics`. See [Metric sets](#metric-sets) |
 | `widgets` | What the report draws, in order. See [Widgets](#widgets) |
 | `settings` | `constraints`, the filter on every widget. See [Constraints](#constraints) |
-| `deprecated` | `{ "message": "…" }`: a notice drawn above the widgets, for a report still here but no longer filling |
+| `deprecated` | `{ "message": "…" }`: a notice drawn above the widgets, for a report that is kept but no longer receives data |
 
 Any other key is refused, by name. `title`, `titleSuffix`, `description` and each widget's `title` are translated into the reader's locale.
 
@@ -125,7 +125,7 @@ A part needs `value` or `fromParam`, and `empty` and `notEmpty` take neither. `c
 
 **A widget's constraints are added to the report's; they never replace them.** A widget with `constraints` of its own gets the report's and its own, joined. `constraints` written inside a widget's `query` is refused, because `query` replaces and would drop the report's.
 
-`settings.constraints` is the only setting the renderer reads.
+`constraints` is the only key of `settings` that OWA reads.
 
 ## Metric sets
 
@@ -221,7 +221,7 @@ A module adds actions through the `report_row_actions` filter; the Domstream mod
 
 ## What the loader refuses
 
-Checked by `ConfiguredReport::getDefinitionError()` each time a report is opened. The messages are written to the error log:
+A definition is checked each time the report is opened. These messages are written to the error log:
 
 | Message | |
 |---|---|
@@ -256,7 +256,7 @@ A definition is not checked for metric and dimension names when it is opened; an
 |---|---|
 | `headline` on a trend | Not read. The trend's boxes and chart carry the figures |
 | `browser-badge` | Not drawn |
-| `view` and `subview` | Refused as unknown keys. Every report is drawn by `ConfiguredReport` |
+| `view` and `subview` | Refused as unknown keys. Every definition is drawn by the same renderer |
 | A metric set per goal group | One **Goals** set, shown when the Property has an active goal event definition |
 | Metrics in one widget must share a fact table | Every metric reads the same cube, so any metrics combine |
 

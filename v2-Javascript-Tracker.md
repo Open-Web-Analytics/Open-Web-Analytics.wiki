@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Javascript Tracker|Javascript-Tracker]].
 
-The tracker is the JavaScript that runs on your pages and sends events to OWA. A Profile's tracking tag loads it (see [[Tracking Tag|v2-Tracking-Tag]]). You talk to it through the command queue, `owa_cmds`:
+The tracker is the JavaScript that runs on your pages and sends events to OWA. A Profile's tracking tag loads it (see [[Tracking Tag|v2-Tracking-Tag]]). Send it commands through the command queue, `owa_cmds`:
 
 ```javascript
 owa_cmds.push(['trackPageView']);
@@ -38,7 +38,7 @@ A row marked — in the last column is a hit the tag queues, not a feature the t
 
 <!-- END GENERATED: tracker-features -->
 
-Route changes are not in the default list because a single-page app that sends its own page view per route would count each route twice with `trackRouteChanges` on.
+Route changes are not in the default list: a single-page app that sends its own page view per route would count each route twice with `trackRouteChanges` on.
 
 Page views are not a feature. Send them with `trackPageView`, which the bundle and classic tags queue for you.
 
@@ -59,9 +59,7 @@ The tracker runs no command and sends nothing when the browser reports one of th
 | Global Privacy Control | `navigator.globalPrivacyControl` is `true` | the option `honorPrivacySignals` set to `false` |
 | Automation | `navigator.webdriver` is `true` | `window.owa_track_automated_browsers = true`, set before the tracker loads |
 
-The decision is made in the browser when the tracker loads, before any queued command runs, so a refused browser sends no event and the server never sees it.
-
-The tracker reads `honorPrivacySignals` from the queue at that point. Queue it in the tag, before or after the other commands. Setting it on a tracker that is already running changes nothing. It works the same under a Profile's bundle tag and a [classic tag](v2-Tracking-Tag#the-classic-tag):
+The tracker checks these when it loads, before any queued command runs, and reads `honorPrivacySignals` from the queue at that point. Queue it in the tag, before or after the other commands; setting it on a tracker that is already running changes nothing. It works the same under a Profile's bundle tag and a [classic tag](v2-Tracking-Tag#the-classic-tag):
 
 ```javascript
 owa_cmds.push(['setOption', 'honorPrivacySignals', false]);

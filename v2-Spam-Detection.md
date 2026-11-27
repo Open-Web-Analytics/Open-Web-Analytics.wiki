@@ -15,22 +15,22 @@ Both settings are install-wide, under **Settings → Server configuration → Ge
 
 **Normal with a threshold of 5.0 blocks the same requests 1.x blocked** with `log_robots` off.
 
-**A blank threshold also stops Normal's robot blocking.** To watch what Strict would block before you turn blocking on for it, set Strict, leave the threshold at 5.0, and set it blank only if you must. With a blank threshold, the robots Normal blocks are recorded too, and stay in your reports until you delete them.
+**A blank threshold also stops Normal's robot blocking.** The robots Normal blocks are then recorded, and stay in your reports until you delete them. When you switch to Strict, leave the threshold at 5.0. Set it blank only if you must see what Strict would block before it blocks anything.
 
 ## What is stored
 
-Every recorded event carries the score of the request it came in, in two columns of `owa_event_raw`. Reports do not read them; the cube does not copy them.
+Every recorded event carries its request's score in two columns of `owa_event_raw`. Reports do not read them, and the cube does not copy them.
 
 | Column | Holds |
 |---|---|
 | `spam_score` | The score, such as `7.5`. `0.0` when no rule fired. NULL on rows stored before 2.0 scored requests. |
 | `spam_rules` | The rules that fired and their points, highest first, as `NAME=points` separated by spaces. Empty when none fired. |
 
-A request that is blocked writes no rows. It is counted in `owa_spam_block`, one row per day, Profile and rule, plus a row named `*` for the total. That table is never pruned.
+A blocked request writes no rows. It is counted in `owa_spam_block`, one row per day, Profile and rule, plus a row named `*` for the total. That table is never pruned.
 
-The **System Health** screen (**Settings → Server configuration → System health**) shows a **Blocked as spam** finding under **Tracker ingest** when anything was blocked today or yesterday: the total, and the count for each rule. It is informational, not a warning.
+When anything was blocked today or yesterday, **Settings → Server configuration → System health** shows a **Blocked as spam** finding under **Tracker ingest**, with the total and the count for each rule. It is informational, not a warning.
 
-To see what a threshold would block before you set it, ask `owa_event_raw`:
+To see what a threshold would block before you set it, query `owa_event_raw`:
 
 ```sql
 SELECT spam_rules, COUNT(*) FROM owa_event_raw
@@ -48,13 +48,13 @@ These requests are refused before scoring, are not spam, and are not counted in 
 
 ## Requests must reach OWA as the browser sent them
 
-Strict reads the headers of the request to `log.php`. A proxy, CDN or cache in front of OWA that drops or rewrites request headers can make real visitors score points. Varnish, for example, rewrites some request headers on a request it fetches for its cache.
+Strict reads the headers of the request to `log.php`. A proxy, CDN or cache in front of OWA that drops or rewrites request headers can make real visitors score points. Varnish, for example, rewrites some request headers when it fetches a request for its cache.
 
-Before you choose Strict behind such a layer, pass `log.php` through it unchanged, then check `spam_score` and `spam_rules` on your own visits.
+Before you choose Strict behind such a layer, configure it to pass `log.php` requests through unchanged, then check `spam_score` and `spam_rules` on your own visits.
 
 ## Queued beacons
 
-With `OWA_QUEUE_TRACKING_EVENTS` set, or on a collector, the headers travel with each beacon in the queue, and scoring happens when the queue is drained. A drain writes its counts to `owa_spam_block` once per run.
+With `OWA_QUEUE_TRACKING_EVENTS` set, or on a collector, the headers travel with each beacon in the queue, and the request is scored when the queue is drained. Each drain run writes its counts to `owa_spam_block` once.
 
 ## For developers
 

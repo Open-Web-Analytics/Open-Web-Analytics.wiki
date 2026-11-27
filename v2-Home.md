@@ -2,11 +2,11 @@
 >
 > 2.0 pages are named with a `v2-` prefix. The 1.x pages keep their names and stay available after 2.0 ships.
 
-This is the documentation for **Open Web Analytics 2.0** server and its **Javascript Tracker**.
+This is the documentation for the **Open Web Analytics 2.0** server and its **Javascript Tracker**.
 
 ## What changed in 2.0
 
-1.x wrote each kind of event to its own fact table, joined to dimension tables. 2.0 writes every event to one table, then a scheduled job builds a reporting table for each Property from it. Most of the differences you will notice follow from that:
+1.x wrote each kind of event to its own fact table, joined to dimension tables. 2.0 writes every event to one table, and a scheduled job builds a reporting table for each Property from it.
 
 | | 1.x | 2.0 |
 |---|---|---|
@@ -92,5 +92,3 @@ This is the documentation for **Open Web Analytics 2.0** server and its **Javasc
 - [[Event Handlers|v2-Event-Handlers]]: listening for events, and adding a tracking event
 - [[Filters|v2-Filters]]: every filter 2.0 fires
 - [[Third Party Modules|v2-Third-Party-Modules]]: adding a module that does not ship with OWA
-
-Most reference tables on these pages are generated from the code: settings, commands, jobs, reports, metrics, dimensions, events, properties, tracker commands, table columns, channel rules and site lists among them.

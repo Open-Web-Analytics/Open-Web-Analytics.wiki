@@ -73,7 +73,7 @@ In the order a beacon meets them:
 | 50 | `PurchaseDeduplication::drop` | Removes a purchase whose transaction id its Profile already has |
 | 100 | `GoalMarking::mark` | Appends a goal event for each goal event definition an event in the list meets. An event appended above priority 100 is not judged |
 
-A callback must decide from the list and the site's configuration only. A beacon whose write failed is processed again from the queue, and the same list has to come out of it, with the same ids.
+**A callback must decide from the list and the site's configuration only.** A beacon whose write failed is processed again from the queue, and must produce the same list, with the same ids.
 
 ### Configuration lists
 
@@ -120,7 +120,7 @@ See [[Tracking Tag|v2-Tracking-Tag]].
 | `nav_help_menu` | The help menu's entries | — | When the header is drawn |
 | `nav_site_control` | The add and manage links of the Property chooser | `organization`, `properties` or `property`, and the Property id | When the chooser is drawn |
 
-For the last four, an entry is an array with `href` and `label`, and optionally `capability`: an entry with one is shown only to a user who has it. The check runs after the filter, so a module's entries are gated the same way as OWA's.
+For the last four, an entry is an array with `href` and `label`, and optionally `capability`: an entry with one is shown only to a user who has it. The check runs after the filter, on a module's entries as on OWA's.
 
 ### Users and access
 
@@ -142,4 +142,4 @@ For the last four, an entry is an array with `href` and `label`, and optionally 
 | `os` called with the operating system and the user agent | Called with the value and the event, as every property filter is |
 | `HTTP_REFERER`, `HTTP_USER_AGENT`, `ip_address`, `os`, `browser_type`, `target_url`, `host` | Still filters, as properties of the registry. What `host` holds changed: see [[Event Properties\|v2-Event-Properties]] |
 | `HTTP_HOST`, `full_host`, `browser`, `user_name`, `user_email`, `page_url` | Not properties in 2.0, so not filters. 2.0 does not look up the visitor's host name. The page's URL is `page_location` |
-| `post_processed_tracking_event` | Unchanged. The `ingest.*` points are new, and are where a change belongs when it depends on the stage |
+| `post_processed_tracking_event` | Unchanged. The `ingest.*` filters are new: use one when a change depends on the stage |

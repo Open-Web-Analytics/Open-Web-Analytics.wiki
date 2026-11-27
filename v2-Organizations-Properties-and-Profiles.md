@@ -8,11 +8,11 @@ OWA organizes what it tracks in three tiers.
 | **Property** | A website. Reports are of a Property. | Its Profiles, its reporting cube, goal event definitions, custom dimensions, a reporting retention window, and who has access |
 | **Observation Profile** | One way the Property is tracked, with its own tracking id (`siteId`) and tracking bundle | Its tag settings, observation settings and the events collected under its id |
 
-A Property can have several Profiles, such as a live site and a staging copy. Each collects under its own `siteId`, and a fresh install starts with one of each.
+A Property can have several Profiles, such as a live site and a staging copy. Each collects under its own `siteId`. A fresh install starts with one Property and one Profile.
 
 ## Reports are of a Property
 
-A report covers every Profile of the chosen Property: the scheduler builds one reporting cube per Property, `owa_event_<property id>`, from the events of all its Profiles. See [[Reporting Cubes|v2-Reporting-Cubes]] and [[Data Model|v2-Data-Model#which-cube-a-profiles-data-goes-into]].
+A report covers every Profile of the chosen Property: the scheduler builds one reporting cube per Property from the events of all its Profiles. See [[Reporting Cubes|v2-Reporting-Cubes]] and [[Data Model|v2-Data-Model#which-cube-a-profiles-data-goes-into]].
 
 To break a report out by Profile, use the **Profile ID** (`siteId`) or **Profile Name** (`profileName`) dimension, or filter on `siteId`. In the REST API, `siteId` on a reports request filters to that Profile, and names its Property when `propertyId` is absent. See [[Metrics and Dimensions|v2-Metrics-and-Dimensions]].
 
@@ -37,7 +37,7 @@ From the command line, `cmd=add-site` adds a Profile under an existing Property 
 
 ## Access
 
-Access is granted on **Property → Access**, and covers every Profile of the Property. Grants are stored per Profile in `owa_site_user`. Saving the Access screen writes the change to every Profile of the Property, archived ones included.
+Access is granted on **Property → Access**, and covers every Profile of the Property. Grants are stored per Profile: saving the Access screen writes the change to every Profile of the Property, archived ones included.
 
 A user granted any one Profile of a Property can see the whole Property. An upgrade can leave the Profiles of one Property granted to different users; each of them sees the Property.
 
@@ -45,7 +45,7 @@ A grant matters only for the capabilities that need access to the Profile: `view
 
 ## Settings follow the hierarchy
 
-A setting may be stored at the install, a Property or a Profile, as its declaration allows. A value applies at the level it is saved at and below. A Profile with nothing stored inherits from its Property, then the install, then the code default. A stored `false` or empty value is a value, not "inherit".
+A setting may be stored at the install, a Property or a Profile, as the setting allows. A value applies at the level it is saved at and below. A Profile with nothing stored inherits from its Property, then the install, then the code default. A stored `false` or empty value is a value, not "inherit".
 
 | Settings | Levels |
 |---|---|
@@ -66,11 +66,9 @@ Deleting either one archives it: the row gets an `archived_date`. Nothing else i
 | What is archived | The Profile | The Property and every Profile under it |
 | Tracking | Stops. A beacon for an archived Profile is refused like one for an unknown `siteId`. The Profile's tracking bundle is deleted at once | Stops for each of its Profiles. Their tracking bundles are deleted at once |
 | Lists, chooser and settings | The Profile is no longer listed. A user granted it no longer has access through it | The Property is no longer listed |
-| Kept | Access grants, stored settings, and every event in `owa_event_raw` | The same, and the Property's reporting cube |
+| Kept | Access grants, stored settings, and every event it collected. Cube builds of its Property still include those events | The same, and the Property's reporting cube |
 | Its Property | Unchanged. A Property whose last Profile is deleted stays, with no Profiles, and new ones can be added to it | — |
 | Its domain | — | No longer matched. A new Profile for the domain goes into a Property with that domain that is not archived, or a new Property |
-
-Events an archived Profile collected stay in `owa_event_raw`, and cube builds of its Property still include them.
 
 There is no restore screen or command. To restore one, clear `archived_date` on its row in `owa_site` (and `owa_property`) in the database. Its grants and settings come back with it. Its tracking bundle is published again by `cmd=publish-trackers`.
 

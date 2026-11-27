@@ -37,7 +37,7 @@ This is the plan, not yet the state of the repository:
 
 | Workflow | File | Runs |
 |---|---|---|
-| **CI** | `.github/workflows/ci.yml` | On every pull request, and every push to `master` and `v2`. Lint, PHPStan, coding style, PHPUnit, Jest, the isolation sweep, the upgrade cycle and the end-to-end suites. See [[Testing\|v2-Testing#github-actions]] |
+| **CI** | `.github/workflows/ci.yml` | On every pull request, and every push to `master`, `v2` and `v1`. Lint, PHPStan, coding style, PHPUnit, Jest, the isolation sweep, the upgrade cycle, the automatic update test and the end-to-end suites. See [[Testing\|v2-Testing#github-actions]] |
 | **Release Packager** | `.github/workflows/main.yml` | By hand. Builds a release and opens a draft GitHub release |
 | **Publish reference documentation** | `.github/workflows/publish-docs.yml` | When a release is published, or by hand with a tag. Regenerates the wiki's generated sections from that tag |
 
@@ -55,11 +55,11 @@ It runs three jobs:
 |---|---|---|
 | `branch` | Refuses a version that is not three numbers. Checks out the branch it was run on, creates `release-<version>` from it, sets `const VERSION = '<version>';` in `Core/Env.php` and `"version"` in `package.json`, commits "Updating version string." and pushes the branch | Push |
 | `build` | Checks out that commit, runs `composer install --no-dev --optimize-autoloader` on PHP 8.2, `npm ci` and `npm run build` on Node 22, and packs the checkout into `owa_<version>_packaged.tar` | Read the repository only. No secrets |
-| `sign` | Waits for a maintainer's approval (the `release-signing` environment, which holds the signing key). Checks out the same commit and checks the tarball against it with `.github/scripts/release-verify.sh`: every file of the commit there unchanged, nothing else outside `vendor/`, `public/`, `modules/Base/build/` and `release.php`, no links, no name twice. Then signs the tarball with `.github/scripts/release-sign.php` and checks the signature against the keys that commit trusts, then opens a **draft** release, tagged `<version>` on `release-<version>`, with the tarball and `owa_<version>_packaged.tar.sig` attached | Use the signing key, and create the release. Runs no dependency: only GitHub's checkout and artifact actions, the runner's PHP and `gh` |
+| `sign` | Waits for a maintainer's approval (the `release-signing` environment, which holds the signing key). Checks out the same commit and checks the tarball against it with `.github/scripts/release-verify.sh`: every file of the commit there unchanged, nothing else outside `vendor/`, `public/`, `modules/Base/build/` and `release.php`, no links, no name twice. Signs the tarball with `.github/scripts/release-sign.php`, checks the signature against the keys that commit trusts, and opens a **draft** release, tagged `<version>` on `release-<version>`, with the tarball and `owa_<version>_packaged.tar.sig` attached | Use the signing key, and create the release. Runs no dependency: only GitHub's checkout and artifact actions, the runner's PHP and `gh` |
 
 npm's and composer's install scripts, and the setup actions, run only in `build`, so none of them can reach the key, or change OWA's own files in the tarball. They can still change `vendor/`, `public/` and `release.php`, which the check does not read. Every action is pinned to a commit. `tests/ReleasePackagerWorkflowTest.php` checks both, and that no `${{ }}` expression is pasted into a shell script.
 
-The draft is published by hand. A draft has no tag until then.
+Publish the draft by hand. A draft has no tag until it is published.
 
 A run uses the workflow file of the branch it runs on. These steps are the 2.0 branch's; 1.x branches stamp `OWA_VERSION` in `owa_env.php` instead. Until the packager stamps it, `Core/Env.php` reads `const VERSION = 'master';`.
 

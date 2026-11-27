@@ -93,7 +93,7 @@ See [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]] for
 
 ### A file that uses `$this`
 
-1.x included `owa-config.php` from inside the settings object, so `$this->set()` and `$this->addCapabilityToRole()` worked there. 2.0 reads the file's code before running it. A file that uses `$this` outside a comment is **not read**, and OWA refuses everything until it is changed:
+1.x allowed `$this->set()` and `$this->addCapabilityToRole()` in `owa-config.php`. In 2.0, a file that uses `$this` outside a comment is **not read**, and OWA refuses everything until it is changed:
 
 | Request | Answer |
 |---|---|
@@ -101,7 +101,7 @@ See [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]] for
 | `cli.php` | The message on stderr, exit code 1 |
 | `log.php` | The beacon is answered and dropped |
 
-For a web request or `log.php` the message is also written to PHP's error log, as OWA's own log may be named by a constant the file did not define. It starts `owa-config.php is not read: it uses $this, which it cannot. Change these lines, then try again.` Each use then gets one sentence naming its line, without its values:
+For a web request or `log.php` the message is also written to PHP's error log, since the path of OWA's own log may be set in the unread file. It starts `owa-config.php is not read: it uses $this, which it cannot. Change these lines, then try again.` Each use then gets one sentence naming its line, without its values:
 
 | Use | Sentence |
 |---|---|
@@ -114,7 +114,7 @@ For a web request or `log.php` the message is also written to PHP's error log, a
 
 Every stored value is one row of `owa_setting`: a module, a key, a value, and the level it applies at (`install`, `property` or `profile`, with that Property's or Profile's id). A value set at one level applies to every level below it unless overridden there. See [[Settings|v2-Settings#how-a-value-is-inherited]].
 
-Each module declares its settings in its `settings.php`: the default, whether it can be stored, the levels it can be stored at, and its label and description. The settings screens and the reference on [[Settings|v2-Settings]] are built from those declarations. A setting not declared storable is never read from the database. See [[Settings API|v2-Settings-API]] for declaring settings and reading them in code.
+Each module declares its settings: the default, whether it can be stored, and the levels it can be stored at. A setting not declared storable is never read from the database. See [[Settings API|v2-Settings-API]] for declaring settings and reading them in code.
 
 1.x kept every install-wide setting in one serialized row of `owa_configuration` and each Profile's in `owa_site.settings`. The upgrade moves both into `owa_setting` and drops `owa_configuration`.
 

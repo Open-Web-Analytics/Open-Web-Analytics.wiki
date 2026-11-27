@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Maxmind GeoIP Module|Maxmind-GeoIP-Module]].
 
-The MaxMind GeoIP module (`maxmind_geoip`, in `modules/MaxmindGeoip/`) resolves each visitor's IP address to a location from a MaxMind GeoLite2 database on your own server. It ships with OWA and is off until activated.
+The MaxMind GeoIP module (`maxmind_geoip`) resolves each visitor's IP address to a location from a MaxMind GeoLite2 database on your own server. It ships with OWA and is off until activated.
 
 ## What it records
 
@@ -12,7 +12,7 @@ An address with no match, or a missing database, leaves the fields empty, which 
 
 ## Setting it up
 
-1. **Get a licence key.** GeoLite2 is free, but MaxMind have required an account and a key for downloads since the end of 2019. Create an account at `https://www.maxmind.com/en/geolite2/signup`, then generate a key under **Manage License Keys** in the account portal. MaxMind show the key once.
+1. **Get a licence key.** GeoLite2 is free, but downloading it needs a MaxMind account and licence key. Create an account at `https://www.maxmind.com/en/geolite2/signup`, then generate a key under **Manage License Keys** in the account portal. MaxMind show the key once.
 2. **Activate the module**: **Settings → Server configuration → Modules**, or
 
    ```bash
@@ -58,7 +58,7 @@ The **GeoIP** screen shows whether the database is in place and when it was last
 | `GeoLite2-City` (default) | City, region and country | Large |
 | `GeoLite2-Country` | Country only. City and region stay empty | A fraction of City |
 
-The edition decides both which file is downloaded and which file is read. MaxMind's other free database, GeoLite2-ASN, holds no location and is not offered.
+MaxMind's other free database, GeoLite2-ASN, holds no location and is not offered.
 
 ## Where the database is kept
 
@@ -92,7 +92,7 @@ php cli.php cmd=geoip-update-db
 
 <!-- END GENERATED: cli-geoip-update-db -->
 
-Before downloading, the command asks MaxMind when their copy last changed. That check does not count against the account's download limit. When the local copy is as new, it stops with **Already current: MaxMind last changed** … **Nothing downloaded.** The download goes to a temporary file, and the database in place stays readable until the new one is complete.
+Before downloading, the command asks MaxMind when their copy last changed; this check does not count against the account's download limit. When the local copy is as new, it stops with **Already current: MaxMind last changed** … **Nothing downloaded.** The download goes to a temporary file, and the database in place stays readable until the new one is complete.
 
 ### The scheduled job
 
@@ -108,7 +108,7 @@ The GeoLite2 licence requires the data to be kept up to date. MaxMind publish up
 
 ## The MaxMind web service
 
-Instead of the local database, the module can query MaxMind's paid GeoIP2 web service on each lookup, set in `owa-config.php`:
+Instead of the local database, the module can query MaxMind's paid GeoIP2 web service on each lookup. Set it in `owa-config.php`; no screen offers these settings:
 
 ```php
 define( 'OWA_MAXMIND_LOOKUP_METHOD', 'geoip_city_isp_org_web_service' );
@@ -116,9 +116,7 @@ define( 'OWA_MAXMIND_WS_USER_NAME', '123456' );
 define( 'OWA_MAXMIND_WS_LICENSE_KEY', 'your-key-here' );
 ```
 
-The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/geoip/v2.1/city/<ip>`) itself, with the account id and licence key as HTTP basic auth and a 3-second timeout. Nothing more needs installing. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
-
-No screen offers these settings.
+The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/geoip/v2.1/city/<ip>`) directly, with the account id and licence key as HTTP basic auth and a 3-second timeout. Nothing more needs installing. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
 
 ## Troubleshooting
 

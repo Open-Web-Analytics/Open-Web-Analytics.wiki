@@ -41,7 +41,7 @@ For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews
 
 ### Regular expressions
 
-`=~` and `!~` run the pattern in the database, against every row in the period. MySQL and MariaDB match by backtracking, so some patterns can take far longer than the rest of the query on a row that almost matches. A filter whose pattern could do that is refused with an error, rather than run or dropped:
+`=~` and `!~` run the pattern in the database, against every row in the period. MySQL and MariaDB match by backtracking, so on a row that almost matches some patterns take far longer than the rest of the query. A filter with such a pattern is refused with an error, not run or dropped:
 
 <!-- BEGIN GENERATED: regex-limits -->
 

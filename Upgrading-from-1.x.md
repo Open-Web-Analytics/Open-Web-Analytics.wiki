@@ -8,7 +8,7 @@ This page covers what the migration does, how long it takes, what it needs from 
 >
 > 2.0 needs roughly **twice the disk space per event** that 1.x did (see [Storage](#storage)), and the migration's running time grows with every row it reads. History migrated and then dropped by a retention window still costs both.
 >
-> Decide your [retention window](#retention) first, and migrate to match it: if you will keep two years, run `cmd=core-update-schema since=2years`, not `--all`. Rows older than the cutoff are not lost by the upgrade. They stay in 1.x's tables until you drop them.
+> Decide your [retention window](#retention) first, and migrate to match it: if you will keep two years, run `cmd=core-update-schema since=2years`, not `--all`.
 
 ## Before you start
 
@@ -16,19 +16,19 @@ This page covers what the migration does, how long it takes, what it needs from 
 |---|---|
 | **The last 1.x release (1.14) is installed and its updates have run** | 2.0's update chain starts at the 1.14 schema. An older installation is refused before anything is applied. |
 | **The server meets 2.0's requirements** | PHP 8.2, and MySQL 8.0.21 or MariaDB 10.11. See [[Technical Requirements\|v2-Technical-Requirements]]. |
-| **Queueing is off on 1.x, and its queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. If 1.x queues beacons (`OWA_QUEUE_EVENTS` in `owa-config.php`), turn it off, then run `php cli.php cmd=processEventQueue` on 1.x until the queue is empty, and only then deploy 2.0. Lines still in 1.x's queue when the update runs are moved to an archive file in 1.x's queue directory (`owa-data/logs/`, or `OWA_ASYNC_LOG_DIR`), `update062-v1-queue-<date>-<time>.txt`, which the update names; they are not ingested. |
+| **Queueing is off on 1.x, and its queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. If 1.x queues beacons (`OWA_QUEUE_EVENTS` in `owa-config.php`), turn it off, then run `php cli.php cmd=processEventQueue` on 1.x until the queue is empty, and only then deploy 2.0. Lines still in the queue when the update runs are not ingested: the update moves them to `update062-v1-queue-<date>-<time>.txt` in 1.x's queue directory (`owa-data/logs/`, or `OWA_ASYNC_LOG_DIR`) and names the file. |
 | **A database backup** | The migration never writes to 1.x's tables, but it adds a large amount of data. |
 | **Free disk space on the database server** | See [Storage](#storage). |
 | **Command-line access** | The migration runs only from the CLI. |
 | **The scheduler's cron entry** | Reports are built by a scheduled job. See [[Scheduled Jobs\|v2-Scheduled-Jobs]]. |
 
-Failed events in `owa_queue_item` are not a reason to wait. They are retries whose 1.x handlers had already failed. The upgrade says how many there are and drops the table.
+You do not need to wait for failed events in `owa_queue_item`: they are retries whose 1.x handlers had already failed. The upgrade reports how many there are and drops the table.
 
 ## Running the upgrade
 
-Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run the update from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
+Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run `cmd=core-update-schema` from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
 
-**Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and a request it cannot store is not kept to retry. The step takes seconds, so keep the window short: run `cmd=core-update-schema` straight after the code is in place. Queueing on 1.x does not cover the window, since 2.0 does not read 1.x's queue.
+**Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and does not retry a request it cannot store. The step takes seconds. Queueing on 1.x does not cover the window: 2.0 does not read 1.x's queue.
 
 ### owa-config.php
 
@@ -48,7 +48,7 @@ php cli.php cmd=core-update-schema since=2years       # newer than a cutoff
 php cli.php cmd=core-update-schema since=20240101
 ```
 
-`since=` takes a date (`yyyymmdd`) or a period back from today, such as `2years`, `18m` or `90days`. Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until those are dropped.
+`since=` takes a date (`yyyymmdd`) or a period back from today, such as `2years`, `18m` or `90days`. Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until you drop them.
 
 When the update needs something from you, it ends with **`Updates paused: one needs …`**. Nothing has failed. Do what the message says and run `cmd=core-update-schema` again.
 
@@ -68,7 +68,7 @@ When the update needs something from you, it ends with **`Updates paused: one ne
 
 Only sites that still exist are migrated. Rows belonging to a site that has been deleted are left in 1.x's tables.
 
-**Not migrated:** domstream recordings (`owa_domstream`), feed requests (`owa_feed_request`) and ad impressions (`owa_impression`). 2.0 records page interactions in a different format. These rows stay in their tables until those are dropped.
+**Not migrated:** domstream recordings (`owa_domstream`), feed requests (`owa_feed_request`) and ad impressions (`owa_impression`). 2.0 records page interactions in a different format. These rows stay in their tables until you drop them.
 
 **The migration is resumable.** It works in batches and records its position after each one. An interrupted run continues where it stopped, a finished site is not read again, and a later run must use the same cutoff. To watch progress from another terminal:
 
@@ -90,9 +90,9 @@ A 1.x row that cannot identify a visitor, a session, a time or a day is not migr
 | `no_name` | action name (actions only) |
 | `not_stored` | event 2.0 can store. Not expected: report any count here as a bug |
 
-Old 1.x trackers recorded some clicks with no visitor or session id at all, so a large `no_visitor` count on clicks from early years is expected.
+Old 1.x trackers recorded some clicks with no visitor or session id, so a large `no_visitor` count on clicks from early years is expected.
 
-Ids from before 1.x moved to 64-bit ids in January 2012 are 32-bit, and about half of them are negative. They are migrated as they are.
+1.x ids from before January 2012 are 32-bit, and about half of them are negative. They are migrated unchanged.
 
 The goal completions step counts `goal_not_located` for a completion it cannot place: no migrated event of the session meets the goal event, because the goal was deleted or its condition changed. Nothing is marked for it.
 
@@ -156,7 +156,7 @@ The update also changes goal definitions:
 | 1.x | 2.0 |
 |---|---|
 | Goal groups | Removed |
-| Start conditions | Removed. Where a visitor begins a path is a funnel's question. |
+| Start conditions | Removed. Use a funnel to see where visitors begin a path. |
 | A condition on a property 2.0 cannot match, such as `page_type` | The definition is switched off and named in the update's output. Rewrite its condition and switch it back on. |
 
 ### Settings
@@ -187,7 +187,7 @@ Each Profile has a tracking bundle that carries its tag settings. Tags copied fr
 
 These 1.x commands are not in 2.0: `processEventQueue`, `flush-processed-events`, `flush-cache`, `clear-field-values`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document`. Run `processEventQueue` on 1.x before the upgrade.
 
-A command now exits 1 when it fails and 2 when its command line is wrong, and refuses an argument it does not take. A cron line or script that passes one stops working until the argument is removed. For the 2.0 commands and exit codes, see [[Command Line Interface|v2-Command-Line-Interface]].
+A command exits 1 when it fails and 2 when its command line is wrong, and refuses an argument it does not take. A cron line or script that passes such an argument fails until you remove it. For the 2.0 commands and exit codes, see [[Command Line Interface|v2-Command-Line-Interface]].
 
 ### Signing in and the REST API
 
@@ -222,9 +222,7 @@ The time grows with the amount of history. As a rough guide, on a small database
 
 Within the update, the page view and click steps take most of the time, followed by reconciliation and the last-touch backfill. The visitor store and goal steps are short.
 
-The upper end of the cube-build rate applies when the database server does not have the memory to hold the event table; see [Memory](#memory).
-
-The surest estimate is a rehearsal on a copy of your data; see [Rehearsing on a copy](#rehearsing-on-a-copy).
+The upper end of the cube-build rate applies when the database server does not have the memory to hold the event table; see [Memory](#memory). For exact figures, rehearse on a copy of your data; see [Rehearsing on a copy](#rehearsing-on-a-copy).
 
 ## Memory
 
@@ -284,8 +282,7 @@ A full disk stops every database on the server, not only OWA's. On a managed dat
 | **Keep event data (months)** | **Settings → Server configuration → Data retention** | keep everything | `owa_event_raw`, the record of every tracked event |
 | **Keep reporting data (months)** | The same screen for the install's default, and **Settings → Property → Data retention** for each Property | the same as event data | that Property's reporting cube |
 
-A Property's reporting window can be shorter than the event-data window, never longer: reports are built from event data, so they cannot reach further back than it does.
-
+A Property's reporting window can be shorter than the event-data window, never longer, since reports are built from event data.
 
 **Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. A partition goes only once all of it is outside the window. Partitions hold a month or less; on each run, months older than `partition_detail_months` (36 by default) are merged into blocks of whole years. Dropping a partition takes milliseconds however much data it holds.
 

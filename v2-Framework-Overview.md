@@ -13,7 +13,7 @@ Composer autoloads OWA's classes by PSR-4. A class's namespace is its path.
 | `OWA\Core\Controller`, `OWA\Core\View` | `Core/Controller/`, `Core/View/` | Base classes for CLI, Ajax and install controllers, and admin, CLI, mail and REST views |
 | `OWA\Core\Validation` | `Core/Validation/` | Form validators |
 | `OWA\Module\<Dir>` | `modules/<Dir>/` | A module. `Module.php` is its `OWA\Module\<Dir>\Module` class |
-| `OWA\Module\<Dir>\Controller`, `\View`, `\Entity`, `\Classes`, `\Handler`, `\Metric`, `\Update` | `modules/<Dir>/Controller/` and so on | One class per file |
+| `OWA\Module\<Dir>\Controller`, `\View`, `\Entity`, `\Classes`, `\Handler`, `\Filter`, `\Metric`, `\Update` | `modules/<Dir>/Controller/` and so on | One class per file |
 
 A module's directory is its runtime name in PascalCase: `maxmind_geoip` is `modules/MaxmindGeoip/`. The runtime name stays lowercase in settings keys, action names (`base.optionsGeneral`) and entity names (`base.site`).
 
@@ -21,7 +21,7 @@ Without `vendor/`, `owa_env.php` registers the same two PSR-4 prefixes for OWA's
 
 ## Entry points
 
-Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoloader), then constructs `owa` with a request type:
+Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoloader), then constructs `owa` (`new owa( $config )`) with a request type:
 
 | File | Request type | Serves |
 |---|---|---|
@@ -48,7 +48,7 @@ Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoload
 
 Then the entry point asks for the response: `handleRequest()` for a screen or command, `handleRestRequest()` for the REST API.
 
-Each entry point boots OWA with `new owa( $config )`. Using OWA from another PHP application is on [[Invocation|v2-Invocation]].
+Using OWA from another PHP application is on [[Invocation|v2-Invocation]].
 
 ## Service layer
 
@@ -94,7 +94,7 @@ A screen or command is an **action**, named `<module>.<action>`, which a module 
 
 ## Database access
 
-`CoreAPI::dbSingleton()` answers the connection of the process, a `\OWA\Core\Db`. With `db_type` `mysql`, it is `\OWA\Core\Db\PdoMysql` where `pdo_mysql` is loaded, else `\OWA\Core\Db\Mysql` (mysqli). It builds queries (`selectFrom()`, `selectColumn()`, `where()`, `getAllRows()`) with bound values, and runs schema changes for updates. Code that reads or writes one row of a table uses an entity (`CoreAPI::entityFactory()`). See [[Database Access|v2-Database-Access]] and [[Entities|v2-Entities]].
+`CoreAPI::dbSingleton()` answers the connection of the process: a `\OWA\Core\Db` driver, chosen by the `db_type` setting. It builds queries (`selectFrom()`, `selectColumn()`, `where()`, `getAllRows()`) with bound values, and runs schema changes for updates. Code that reads or writes one row of a table uses an entity (`CoreAPI::entityFactory()`). See [[Database Access|v2-Database-Access]] and [[Entities|v2-Entities]].
 
 ## Error log
 
@@ -112,7 +112,7 @@ A class that extends `\OWA\Core\Base` has the error log as `$this->e`, the setti
 
 ## Extension points
 
-1.x looked in `plugins/` for database drivers and validators. 2.0 reads no `plugins/` directory; each is a class an autoloader can find, such as one a module's `composer.json` declares.
+OWA reads no `plugins/` directory. A database driver or validator is a class an autoloader can find, such as one a module's `composer.json` declares.
 
 | To add | Provide |
 |---|---|

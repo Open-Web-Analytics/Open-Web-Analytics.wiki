@@ -111,13 +111,13 @@ An update pending only for a new tracker build redirects the admin screens and s
 
 ## Writing an update
 
-**`up()` must be idempotent.** An update can be re-run with `--force`, and more often finds its change already made: a table created by an earlier update is built from the current entity, so it already has every column later updates add. An installation that jumps several versions at once meets this every time.
+**`up()` must be idempotent.** An update can be re-run with `--force`, and more often finds its change already made: a table created by an earlier update is built from the current entity, so it already has every column later updates add.
 
 **`down()` must be the exact inverse of `up()`**: every column, index and table `up()` added or removed, put back as it was. It must be idempotent too: a rollback that stopped part way has to be runnable again. Where `up()` deletes data that cannot be recovered, say what in `$down_does_not_restore`.
 
 **A `down()` that restores a column cannot ask the entity for its definition**, because the entity stopped declaring the column when `up()` removed it. `getColumn()` throws `<class> does not declare a column called "<column>"`. Spell the type out in the update instead.
 
-**Do not test `addColumn()`'s result for failure.** It returns `false` when the column is already there, as well as when it could not be added. An update that stops on that `false` never records its version, and every admin screen shows the update notice on a database that is already correct. Use `addColumnIfMissing()`. A test fails on an update that reads `addColumn()`'s `false` as failure.
+**Do not test `addColumn()`'s result for failure.** It returns `false` when the column is already there, as well as when it could not be added. An update that stops on that `false` never records its version, and the admin screens keep asking for it. Use `addColumnIfMissing()`. OWA's test suite fails an update that treats the `false` as failure.
 
 **Keep a copy of what you delete.** An update that deletes or rewrites settings rows stores the rows first, in a setting of its own, so `down()` can put them back exactly. `SettingRows` does this.
 
@@ -144,7 +144,7 @@ Two traits in `OWA\Module\Base\Update`, for `use` in an update class:
 | | `restoreColumn( $column, $type )` | Adds a column back to raw and every cube, empty, with an explicit `OWA_DTD_*` type |
 | `SettingRows` | `record()`, `writeRecord()`, `deleteRecord()`, `restoreRow()` | Keeps install-scope `owa_setting` rows in a record setting so `down()` can restore them. The class defines `BEFORE`, the record's name, and `INSTALL_SCOPE_ID` |
 
-A cube's column is added by rewriting every row (`ALTER TABLE … FORCE, ALGORITHM=INPLACE`), not instantly: a column added instantly leaves row-format metadata that makes the cube build's partition swap fail with error 1731. `CubeColumn` handles this, and rebuilds any cube left with instant columns.
+Change a cube's columns through `CubeColumn`, not `addColumn()`. A column added with MySQL's instant algorithm makes the cube build's partition swap fail (error 1731), so `CubeColumn` rewrites every row instead, and rebuilds any cube left with instant columns.
 
 ## Rolling back
 

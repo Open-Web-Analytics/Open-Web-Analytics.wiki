@@ -1,8 +1,8 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[REST API]].
 
-An application password lets a script or another application call OWA's REST API as one of its users, without that user's login password. A user can have any number of them, each with a name, and revoke any one without affecting the others.
+An application password lets a script or another application call OWA's REST API as one of its users, without that user's login password. A user can have any number of them, each with a name, and can revoke each one separately.
 
-2.0 does not accept the 1.x API key. A request that carries an API key or a request signature, as the `apiKey` or `signature` parameter (with or without the `owa_` prefix) or the `X-API-KEY` or `X-SIGNATURE` header, gets a **401** whose message names application passwords, even if it also carries a valid application password or a signed-in session. A script or integration that called the 1.x API with a key, such as a WordPress plugin making server-side calls, needs an application password in the `Authorization` header instead.
+2.0 does not accept the 1.x API key. A request that carries an API key or a request signature, as the `apiKey` or `signature` parameter (with or without the `owa_` prefix) or the `X-API-KEY` or `X-SIGNATURE` header, gets a **401** whose message names application passwords, even if it also carries a valid application password or a signed-in session. An integration that called the 1.x API with a key, such as a WordPress plugin making server-side calls, needs an application password in the `Authorization` header instead.
 
 ## Making one
 
@@ -25,17 +25,17 @@ Every signed-in role can make passwords for itself.
 
 **Read only** is the default, in the dialog and in `app-password-create`.
 
-**The password is shown once**, in the dialog. OWA keeps only an HMAC of it, so neither the user nor an admin can see it again. A lost password cannot be recovered; revoke it and make another.
+**The password is shown once**, in the dialog. OWA does not store the password itself, so neither the user nor an admin can see it again. A lost password cannot be recovered: revoke it and make another.
 
-The dialog creates the password through `base.myAppPasswordCreateAjax`, which accepts only a signed-in browser session. An application password cannot be used to make another password. The answer is sent with `Cache-Control: private, no-store`, and the password never appears in a URL.
+Passwords are made only from a signed-in browser session. An application password cannot be used to make another one.
 
 ![The Add an application password dialog showing a new password and its Copy button](images/v2/app-passwords-dialog.png)
 
-A password has no expiry. It acts as its user with whatever role that user has at the moment of each request, so a role change applies to the next request.
+A password has no expiry. It acts as its user with the role that user has at the time of each request, so a role change applies from the next request.
 
-From the command line, [`app-password-create`](v2-Command-Line-Interface#app-password-create) makes one for any user and prints it to the terminal, without asking for a password. It needs the `edit_users` capability, and its access defaults to read only. OWA's log records only the password's id, never the password.
+From the command line, [`app-password-create`](v2-Command-Line-Interface#app-password-create) makes one for any user and prints it to the terminal, without asking for a password. It needs the `edit_users` capability, and its access defaults to read only. OWA's log records only the password's id.
 
-**Every password made is announced to its account**, on the web or from the command line. An e-mail to the account's address names the password, its access, when it was made and from where (the client's IP address, or "the command line on the server"), with a link that revokes it; see [Seeing and revoking them](#seeing-and-revoking-them). It never holds the password. When no e-mail is sent, because the account has no address or mail is not configured or fails, the account's bell gets **An application password,** *name***, was made for your account.** instead, and `app-password-create` says so.
+**Every password made is announced to its account**, whether made on the web or from the command line. An e-mail to the account's address names the password, its access, when it was made and from where (the client's IP address, or "the command line on the server"), with a link that revokes it; see [Seeing and revoking them](#seeing-and-revoking-them). The e-mail does not contain the password. When no e-mail is sent, because the account has no address or mail is not configured or fails, the account's bell gets **An application password,** *name***, was made for your account.** instead, and `app-password-create` says so.
 
 ## Using one
 
@@ -46,7 +46,7 @@ curl -H "Authorization: Bearer <password>" \
   "https://owa.example.com/api/index.php?owa_rest_params=base/v1/sites"
 ```
 
-or as HTTP Basic auth with the user's user name, which is what `curl -u` sends:
+or as HTTP Basic auth with the user's user name, as `curl -u` sends it:
 
 ```bash
 curl -u "<user name>:<password>" \
@@ -55,9 +55,9 @@ curl -u "<user name>:<password>" \
 
 With Basic auth, the user name must be the password's owner.
 
-Only the `Authorization` header is read. A password sent in any other parameter or header is not recognised, and one sent as `apiKey` or `X-API-KEY` is refused as an API key. The next and previous page links in a paged result carry no credential; send the header again on each request.
+Only the `Authorization` header is read. A password sent in any other parameter or header is not recognised, and one sent as `apiKey` or `X-API-KEY` is refused as an API key. The next and previous page links in a paged result carry no credential: send the header on each request.
 
-A password is accepted on REST API requests only. The admin and report screens accept only a signed-in session, and the command line runs without one.
+A password is accepted on REST API requests only. The admin and report screens need a signed-in session, and the command line needs no credential.
 
 ### When a request is refused
 
@@ -70,17 +70,17 @@ A request whose `Authorization` header carries an application password either au
 - the password is read only and the request is not a `GET` or `HEAD`
 - its user has been deleted
 
-A Basic auth header whose password is not shaped like an application password is ignored rather than refused, so an install behind site-wide HTTP Basic auth works as before.
+A Basic auth header whose password is not shaped like an application password is ignored rather than refused, so an install behind site-wide HTTP Basic auth keeps working.
 
 ### HTTPS behind a proxy
 
-OWA counts a request as HTTPS when PHP sees `HTTPS=on` or `SERVER_PORT` 443, or the proxy in front sends `X-Forwarded-Proto: https` or `X-Forwarded-Port: 443`. An install whose proxy terminates TLS and sends none of these refuses every application password until the proxy is configured to send one.
+OWA counts a request as HTTPS when PHP sees `HTTPS=on` or `SERVER_PORT` 443, or the proxy in front sends `X-Forwarded-Proto: https` or `X-Forwarded-Port: 443`. Behind a proxy that terminates TLS and sends none of these, every application password is refused until the proxy sends one.
 
 On a development install without TLS, turn off `app_passwords_require_https`.
 
 ### The Authorization header has to reach PHP
 
-Apache running PHP through PHP-FPM (`mod_proxy_fcgi`), FastCGI or CGI does not pass the `Authorization` header to PHP by default, and every request then answers 401 as if the password were wrong. OWA's own `.htaccess` passes it on:
+Apache running PHP through PHP-FPM (`mod_proxy_fcgi`), FastCGI or CGI does not pass the `Authorization` header to PHP by default, and every request then gets a 401 as if the password were wrong. OWA's own `.htaccess` passes it on:
 
 ```apache
 <IfModule mod_setenvif.c>
@@ -103,21 +103,21 @@ The **Application Passwords** screen lists each password's **Name**, **Access**,
 
 An admin with the `edit_users` capability sees the same list in the **Application Passwords** section of that user's edit screen (**Settings → Organization → Users**, then the user), with a **Revoke** button for each. An admin cannot make a password for another user on the web screens, and never sees one.
 
-The link in the e-mail sent when a password is made works signed out. Opening it asks **Revoke** *name***?** with a **Revoke** button, and only the button revokes, so a mail scanner that opens the link revokes nothing. Once the password is revoked, the link revokes nothing.
+The link in the e-mail sent when a password is made works signed out. Opening it asks **Revoke** *name***?** with a **Revoke** button. Only the button revokes, so a mail scanner that opens the link revokes nothing. After the password is revoked, the link does nothing.
 
 **A password change revokes no application password.** After a change, through a reset link, **User profile** or `cmd=change-password`, an account that has any gets a bell notice, **Your password was changed. Review your** *n* **application passwords.**, which links to this screen on an HTTPS install.
 
-From the command line: [`app-password-list`](v2-Command-Line-Interface#app-password-list) shows a user's passwords with their ids, and [`app-password-revoke`](v2-Command-Line-Interface#app-password-revoke) revokes one by id, or all of them with `--all`.
+From the command line, [`app-password-list`](v2-Command-Line-Interface#app-password-list) shows a user's passwords with their ids, and [`app-password-revoke`](v2-Command-Line-Interface#app-password-revoke) revokes one by id, or all of them with `--all`.
 
-**Deleting a user deletes their application passwords.** A user name can be given to a new account later, and that account does not inherit them.
+**Deleting a user deletes their application passwords.** A new account given the same user name later does not inherit them.
 
-**Last used** is updated at most once a minute per password. The IP address is the rightmost public address in `X-Forwarded-For`, which is the one the nearest proxy added, or the connection's address when there is none.
+**Last used** is updated at most once a minute per password. **From** is the client's address, worked out from `X-Forwarded-For` and the `trusted_proxies` setting; see [[Settings|v2-Settings#settings-reference]].
 
 ## How they are stored
 
-A password is 44 letters and digits. The first 12 are its id, which is not secret: it is what the list, the CLI and the log show. OWA stores an HMAC-SHA256 of the whole password, keyed with `OWA_AUTH_KEY` and `OWA_AUTH_SALT` from `owa-config.php`, and compares with a constant-time check. The table is `owa_app_password`.
+A password is 44 letters and digits. The first 12 are its id, which is not secret: the list, the CLI and the log show it. OWA stores a keyed hash of the password, made with `OWA_AUTH_KEY` and `OWA_AUTH_SALT` from `owa-config.php`.
 
-**Changing `OWA_AUTH_KEY` or `OWA_AUTH_SALT` makes every application password stop working**, including through [`reset-secrets`](v2-Command-Line-Interface#reset-secrets). Their rows stay in the lists until revoked; each user has to make new ones.
+**Changing `OWA_AUTH_KEY` or `OWA_AUTH_SALT` makes every application password stop working**, including through [`reset-secrets`](v2-Command-Line-Interface#reset-secrets). The passwords stay in the lists until revoked, and each user has to make new ones.
 
 ## Settings
 

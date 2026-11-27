@@ -57,7 +57,7 @@ Every tracking request gets a **spam score**. One whose score reaches the thresh
 ## Extending OWA
 
 - **Modules** add settings, reports, events, event handlers, scheduled jobs, CLI commands and screens without changing Base. See [[Writing a Module|v2-Writing-a-Module]] and [[Third Party Modules|v2-Third-Party-Modules]].
-- **Reports as configuration**: a report is a definition, not a controller. See [[Report Definitions|v2-Report-Definitions]].
+- **Reports as configuration**: a report is a JSON definition, not code. See [[Report Definitions|v2-Report-Definitions]].
 - **Settings** declared by each module, with defaults, scopes and their screen. See [[Settings API|v2-Settings-API]].
 - **Event handlers**, **filters**, **entities** and a database layer. See [[Framework Overview|v2-Framework-Overview]].
 

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Report Widgets|Report-Widgets]].
 
-A report is made of widgets. Each widget draws one result set: metrics, by dimensions, over the report's date range. Its type decides how many of each it takes, how wide it is added, and whether a reader can regroup it. To build a report from them, see [[Reports|v2-Reports#building-a-report]]; for the JSON a widget is stored as, see [[Report Definitions|v2-Report-Definitions#widgets]].
+A report is made of widgets. Each widget draws one result set: metrics, by dimensions, over the report's date range. Its type sets how many of each it takes, how wide it is added, and whether a reader can regroup it. To build a report from them, see [[Reports|v2-Reports#building-a-report]]; for the JSON a widget is stored as, see [[Report Definitions|v2-Report-Definitions#widgets]].
 
 ## Types
 
@@ -89,6 +89,6 @@ A custom report is checked when it is saved and each time it is opened. A widget
 | Sorts on a metric or dimension | `Widget <n> sorts on "…", which is not a metric or a dimension.` |
 | Filters that name a metric or dimension, with an operator and a value | The constraint's own message |
 
-A report saved before an upgrade can break a rule that it met when it was made, such as by naming a dimension that was renamed. It is listed with **Can't be drawn**, and opening it shows `This saved report cannot be drawn: … Edit the report to fix it.`
+A report saved before an upgrade can break a rule it met when it was made, for example by naming a dimension that was since renamed. It is listed with **Can't be drawn**, and opening it shows `This saved report cannot be drawn: … Edit the report to fix it.`
 
 See also [[Custom Reports|v2-Custom-Reports]] · [[Reports|v2-Reports]] · [[Report Definitions|v2-Report-Definitions]] · [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]

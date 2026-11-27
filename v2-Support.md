@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Support]].
 
-OWA is supported by its authors and its community of users. There is no formal end-user support, so please be kind and respectful when filing issues.
+OWA is supported by its authors and its community of users. There is no formal end-user support. Please be respectful when filing issues.
 
 **Before filing an issue**, work through [[Troubleshooting|v2-Troubleshooting]]. An issue without the information below may be closed.
 

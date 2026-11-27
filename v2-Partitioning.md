@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
 
-2.0's event tables are partitioned by day of event (`yyyymmdd`), with MySQL `RANGE` partitioning. Partitioning is what lets old data be deleted by dropping a partition instead of deleting rows, and lets a cube build replace one day at a time. Every partitioned table is created partitioned; there is nothing to convert.
+2.0's event tables are partitioned by day of event (`yyyymmdd`), with MySQL `RANGE` partitioning. Old data is deleted by dropping a partition instead of deleting rows, and a cube build replaces one day at a time. Every partitioned table is created partitioned; there is nothing to convert.
 
 ## What is partitioned
 
@@ -10,7 +10,7 @@
 | `owa_event_<property id>`, each Property's reporting cube | By the first cube build of the Property | About two months of daily partitions around today, monthly beyond. See [[Reporting Cubes\|v2-Reporting-Cubes#partitions]] |
 | `owa_domstream_chunk` and `owa_domstream_payload` | When the Domstream module is activated | Monthly by default |
 
-The commands find these tables themselves: every active module's tables that declare a partition column, and every cube that exists in the database, including the cube of a deleted Property. 1.x's fact tables are not touched; see [[Upgrading from 1.x|Upgrading-from-1.x#dropping-the-1x-tables]].
+The commands find these tables themselves: every active module's partitioned tables, and every cube in the database, including the cube of a deleted Property. 1.x's fact tables are not touched; see [[Upgrading from 1.x|Upgrading-from-1.x#dropping-the-1x-tables]].
 
 Each partition is named `p` and the first day it holds, such as `p20260101`, and holds the days before the next partition's first day.
 
@@ -31,7 +31,7 @@ A table created by an install covers the current month and the next twelve. The 
 
 ### The catch-all
 
-The catch-all accepts a row dated after the last bounded partition, so the row is not refused. Rows in it cannot be dropped by a retention window, because the catch-all has no upper bound, and a cube build cannot replace them. The next `partition-rotate` moves them into dated partitions as it extends the lead, at a cost that grows with the number of rows there.
+The catch-all holds any row dated after the last bounded partition, so the row is not refused. A retention window cannot drop rows in it, because it has no upper bound, and a cube build cannot replace them. The next `partition-rotate` moves them into dated partitions as it extends the lead, taking longer the more rows there are.
 
 With the scheduler running, the catch-all stays empty. If `rotate-partitions` stops, the lead lasts a year before rows reach it. `cmd=partition-status` reports the rows in the catch-all and how many days of lead are left, and the **Reporting cubes** screen shows a cube with rows in it as **Action needed**.
 
@@ -70,7 +70,7 @@ php cli.php cmd=partition-status
 php cli.php cmd=partition-status table=owa_event_raw
 ```
 
-For each table: its partition count against the ceiling, what it covers at what granularity, the catch-all's rows, and how long the lead lasts. It reads only metadata, and counts the rows of the catch-all.
+For each table: its partition count against the ceiling, what it covers at what granularity, the catch-all's rows, and how long the lead lasts. It reads only metadata, apart from counting the catch-all's rows.
 
 ### partition-rotate
 
@@ -89,7 +89,7 @@ For each table: its partition count against the ceiling, what it covers at what 
 
 <!-- END GENERATED: cli-partition-rotate -->
 
-How much is kept is a setting, not an argument. `keep=` is refused. `raw-months=`, `cube-months=` and `property=` try a window without saving it, and only with `--dry-run`:
+How much is kept is a setting, not an argument, and `keep=` is refused. With `--dry-run`, `raw-months=`, `cube-months=` and `property=` try a window without saving it:
 
 ```bash
 php cli.php cmd=partition-rotate --dry-run
@@ -142,7 +142,7 @@ php cli.php cmd=partition-reorganize granularity=half-month --dry-run
 php cli.php cmd=partition-reorganize granularity=half-month table=owa_event_raw from=20260101
 ```
 
-Finer partitions make a drop more precise and add files. On a cube it changes the coarse part only.
+Finer partitions make a drop more precise, and add files. On a cube, it changes only the part beyond the daily partitions.
 
 ## The partition ceiling
 

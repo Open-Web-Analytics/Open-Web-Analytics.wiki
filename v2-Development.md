@@ -139,7 +139,7 @@ All of it is git-ignored. The release tarball ships `public/` as the packager bu
 
 ### A new tracker build is an update
 
-Base records the hash of `modules/Base/build/owa.tracker.manifest.json` as its `tracker_build` setting. When a build produces a tracker with a different hash, Base reports an update pending: the admin screens show the update notice until it is applied. `php cli.php cmd=core-update-schema` records the new hash and republishes the Profiles' bundles that are stale or missing. Tracking, scheduled jobs and the REST API are not stopped by it.
+Base records the hash of `modules/Base/build/owa.tracker.manifest.json` as its `tracker_build` setting. When a build produces a tracker with a different hash, Base reports an update pending, and the admin screens show the update notice until it is applied. Tracking, scheduled jobs and the REST API keep running meanwhile. `php cli.php cmd=core-update-schema` records the new hash and republishes the Profiles' bundles that are stale or missing.
 
 `babel.config.js` is used by Jest only. Webpack does not read it.
 
@@ -166,16 +166,16 @@ Run it after adding or rewording a string. `StringsCatalogueTest` fails with "co
 | `no_closing_tag` | No `?>` at the end of a file that is only PHP |
 | `single_blank_line_at_eof` | The file ends in one newline |
 
-Nothing else about the layout is changed, so the blank line after an opening brace stays. Templates are checked too: the rules touch PHP tokens only, not the HTML between them.
+Nothing else about the layout is changed, so the blank line after an opening brace stays. Templates are checked too; the rules touch PHP tokens only, not the HTML between them.
 
-It checks every `.php` file except git-ignored paths, `vendor/` and `node_modules/`, and the two generated string files. `owa-data/index.php` and `owa-data/logs/index.php` are checked although `owa-data/` is ignored.
+It checks every `.php` file except git-ignored paths, `vendor/`, `node_modules/` and the two generated string files. `owa-data/index.php` and `owa-data/logs/index.php` are checked although `owa-data/` is ignored.
 
 ```bash
 composer cs        # lists what would change, with the diff; exits non-zero if anything would
 composer cs:fix    # applies it
 ```
 
-Both run in one process.
+Both run sequentially, in one process.
 
 ## Lint and static analysis
 

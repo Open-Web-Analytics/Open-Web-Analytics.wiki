@@ -1,12 +1,12 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Command Line Interface (CLI)|Command-Line-Interface-(CLI)]].
 
-`cli.php` runs OWA's administration commands from a shell. Run it as the user that owns the installation's files, so that what a command writes stays writable by the web server and the scheduler.
+`cli.php` runs OWA's administration commands from a shell. Run it as the user that owns the installation's files, the account the scheduler's cron entry runs as, so that what a command writes stays writable by the scheduler. See [[File System Permissions|v2-File-System-Permissions]].
 
 ## How a command runs
 
 - **Only from a shell.** Requested over HTTP, `cli.php` answers 404.
 - **Not as root.** Run as root, `cli.php` refuses before anything loads, exits 2, and names the user OWA's files belong to: `sudo -u <owner> php cli.php ...`. `--allow-root`, or `OWA_CLI_ALLOW_ROOT=1` in the environment, runs it as root anyway.
-- **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which happens only if the `capabilities` setting has been changed.
+- **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which can happen only if the `capabilities` setting has been changed.
 - **Not while schema updates are pending.** On a server with a database, every command except `core-update-schema`, `install`, `core-update`, `core-install`, `core-update-status` and `backup` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=core-update-schema` has run. `schedule-run` runs only the jobs registered to run meanwhile, such as `core-update`.
 - **Only on its server roles.** Each command below lists the [[server roles|v2-Server-Roles]] it runs on. On any other it is refused and exits 1. `server-check` and `instance-info` run on every role.
 - **Not when the endpoint is off.** `cli.php` does nothing when `disableAllEndpoints` is true or `disabledEndpoints` lists `cli.php`. See [[Settings|v2-Settings]].

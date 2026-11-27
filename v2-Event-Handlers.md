@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Event Handlers|Event-Handlers]].
 
-OWA announces what happens, such as a user account created, settings saved or a tracking event arriving, by dispatching an **event** to the handlers registered for it. A module adds behaviour by registering a handler. A handler can also be registered for a filter, which changes a value rather than reacting to an event: see [[Filters|v2-Filters]].
+OWA announces what happens, such as a user account created, settings saved or a tracking event arriving, by dispatching an **event** to the handlers registered for it. A module adds behaviour by registering a handler. To change a value rather than react to an event, use a [[filter|v2-Filters]].
 
 Dispatch is synchronous: `notify()` calls each handler in turn, in the same process, and returns when the last one has.
 
@@ -143,14 +143,12 @@ $this->registerTrackingProperties( 'regular', [
 
 The processor is a controller action, registered with `registerAction()`, that receives the event as its `event` parameter. An exact name outranks `tracking.*`, so Base's processor never sees the event and it is not dispatched to Base's handlers. The processor does the checks Base's would, such as the spam score (`\OWA\Module\Base\Classes\Spam\Score::admit( $event )`).
 
-**A first-class OWA event.** One of the names OWA's own vocabulary declares, such as `page_view` or `purchase`. These are listed in `modules/Base/config/tracking_events.php`, with the description that appears on [[Event Properties|v2-Event-Properties]]. Adding one is a change to OWA itself:
+**A first-class OWA event.** One of the names OWA's own vocabulary declares, such as `page_view` or `purchase`, processed by Base and stored in `owa_event_raw`. These are listed in `modules/Base/config/tracking_events.php`, with the description that appears on [[Event Properties|v2-Event-Properties]]. Adding one is a change to OWA itself:
 
 1. Add the name and its description to `modules/Base/config/tracking_events.php`. `'goal_trigger' => false` stops it triggering a goal event definition; `'materialized' => true` marks one OWA creates at ingest and never accepts from a beacon.
 2. Add its properties to `modules/Base/config/tracking_properties.json`, naming the event in each property's `events`.
 3. Add the name to `RESERVED_EVENT_NAMES` in `modules/Base/src/tracker/Tracker.js`, so a site cannot send it as a custom event. A test holds the two lists equal.
 4. Regenerate the `event-types` and `event-properties` sections of [[Event Properties|v2-Event-Properties]].
-
-A first-class event is processed by Base and stored in `owa_event_raw` like any other.
 
 ## Changes from 1.x
 

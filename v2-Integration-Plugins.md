@@ -8,7 +8,7 @@ The [OWA WordPress integration plugin](https://wordpress.org/plugins/open-web-an
 
 | A plugin needs | 2.0 provides |
 |---|---|
-| The tag | The Profile's tracking bundle, the file `public/tracker/<Profile ID>.js`. OWA's own tag loads it from OWA's address, or from `OWA_ASSETS_URL` when that is set. A Profile ID of letters, digits, `_` and `-`, up to 64 characters, has a bundle. The tag is on the Profile's **Tracking tag** screen. See [[Tracking Tag\|v2-Tracking-Tag]] |
+| The tag | The Profile's tracking bundle, the file `public/tracker/<Profile ID>.js`. OWA's own tag loads it from OWA's address, or from `OWA_ASSETS_URL` when that is set. Only a Profile ID of up to 64 letters, digits, `_` and `-` has a bundle. The tag is on the Profile's **Tracking tag** screen. See [[Tracking Tag\|v2-Tracking-Tag]] |
 | Commands queued before the bundle | Every 2.0 command. The 1.x commands `setPageType` and `setUserName` still work: they set the content group and the `user_name` user property. See [[Javascript Tracker\|v2-Javascript-Tracker#deprecated-commands]] |
 | Tracker settings | Made in OWA, on the Profile's **Tracking tag** screen (`index.php?owa_do=base.sitesInvocation&owa_siteId=<Profile ID>`), and carried by the bundle. A plugin does not need to set them in the tag |
 | A list of Profiles to choose from | `GET /base/v1/sites` on the REST API. It needs the `view_site_list` capability |

@@ -4,15 +4,15 @@ What a user may do follows from their **role**. A role is a list of **capabiliti
 
 ## How a request is checked
 
-1. The request names an action (`do=`, a CLI `cmd=` or a REST route), and OWA builds that action's controller.
-2. When the `everyone` role holds the controller's capability, the request goes ahead without signing in.
+1. The request names an action (`do=`, a CLI `cmd=` or a REST route), which requires a capability.
+2. When the `everyone` role holds that capability, the request goes ahead without signing in.
 3. Otherwise the user is authenticated: by the session cookie, or on the REST API by an [[application password|v2-Application-Passwords]]. A request that is not signed in goes to the login form, or gets a 401 from the REST API.
 4. The user's role must hold the capability. A capability that needs access to the Profile is also checked against the Profile or Property the request is about.
 5. A signed-in user who fails either check sees **Your account does not have access to this page.**
 
 A user with the `admin` role holds every capability, on every Property, whatever the `capabilities` setting says.
 
-The CLI runs every command as an administrator. Who can run `cli.php` is controlled by file permissions: see [[File System Permissions|v2-File-System-Permissions]].
+The CLI runs every command as an administrator. File permissions control who can run `cli.php`: see [[File System Permissions|v2-File-System-Permissions]].
 
 ## Roles
 
@@ -65,9 +65,9 @@ Which custom reports a user sees in the list also depends on who made them and w
 
 ## Property access
 
-Access is granted per Property, on **Property → Access** (`edit_sites`). It covers every Profile of the Property. A user granted any one Profile of a Property, as an upgraded install can have, sees the whole Property. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles#access]].
+Access is granted per Property, on **Property → Access** (`edit_sites`), and covers every Profile of the Property. A user granted any one Profile of a Property, as on an upgraded install, sees the whole Property. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles#access]].
 
-The capabilities checked against access are those in `capabilitiesThatRequireSiteAccess`: `view_reports` and `edit_sites`. A user's other capabilities hold on every Property. An `analyst` with no grants can sign in and sees no Property. A Property with no Profile at all, live or archived, can be granted to nobody, and is open to anyone holding `create_properties`.
+The capabilities checked against access are those in `capabilitiesThatRequireSiteAccess`: `view_reports` and `edit_sites`. A user's other capabilities hold on every Property. An `analyst` with no grants can sign in and sees no Property. A Property with no Profile at all, live or archived, cannot be granted to anyone, and is open to anyone holding `create_properties`.
 
 ## Changing roles and capabilities
 
@@ -79,7 +79,7 @@ define( 'OWA_ROLE_CAPABILITIES', [ 'analyst' => [ 'create_properties', 'edit_sit
 ```
 
 - **It only adds.** Nothing can be taken away from a role; give the user a lower role instead.
-- **A role must exist.** A role the constant names that OWA does not have, or a value that is not a list of capability names, stops OWA: every request is refused with HTTP 503 and the error log says `OWA_ROLE_CAPABILITIES names the role %1$s, which does not exist. The roles are %2$s.` No role can be created.
+- **A role must exist.** No role can be created. A role the constant names that OWA does not have, or a value that is not a list of capability names, stops OWA: every request is refused with HTTP 503 and the error log says `OWA_ROLE_CAPABILITIES names the role %1$s, which does not exist. The roles are %2$s.`
 - **Site access is unchanged.** Whether a capability is held only on granted Properties follows `capabilitiesThatRequireSiteAccess`, which the constant does not change. `edit_sites` given to `analyst` holds on the Properties they are granted; `edit_reports` holds on every Property.
 - **`edit_sites` does not create or delete a Property.** A role that should needs `create_properties` as well.
 - `view_reports_ecommerce`, a 1.x capability, is ignored with a notice: `OWA_ROLE_CAPABILITIES names %s, which OWA no longer has; ignored. Remove it from owa-config.php.`
@@ -105,7 +105,7 @@ Any signed-in user can open **Profile** in the account menu, or **My preferences
 | **Email address** | With `edit_own_email` only. Password resets are sent there. Without it, a change is refused with **Your role cannot change the account email address.** |
 | **Change password** | Yes, with the current password |
 
-Changing or resetting a password ends every session of that user. Each user also makes their own application passwords for the REST API under **My preferences → Application passwords**.
+Changing or resetting a password ends every session of that user. Each user makes their own application passwords for the REST API under **My preferences → Application passwords**.
 
 Other people's accounts are edited on **Settings → Organization → Users**, which needs `edit_users`.
 

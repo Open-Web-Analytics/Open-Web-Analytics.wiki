@@ -12,7 +12,7 @@ OWA 2.0 keeps tracking data in three kinds of table:
 
 Raw and the visitor store are shared by every Property in the installation. Each Property has its own cube.
 
-Raw holds what was **observed**. The cube holds the **readings** taken from it, such as which source a session came from or whether it was engaged. Because a reading lives only in the cube, a corrected rule reaches history when the cube is rebuilt from raw. How and when that happens is on [[Reporting Cubes|v2-Reporting-Cubes]].
+Raw holds what was **observed**. The cube holds the **readings** taken from it, such as which source a session came from or whether it was engaged. A reading lives only in the cube, so a corrected rule reaches history when the cube is rebuilt from raw; see [[Reporting Cubes|v2-Reporting-Cubes]].
 
 ## Raw events: `owa_event_raw`
 
@@ -37,9 +37,9 @@ An event that cannot say which site, visitor, session and instant it belongs to 
 
 ### Ids
 
-A row's `id` is not generated. It is derived from the event's own content: a hash of the site id, visitor id, session id, `ts`, event name and `event_seq`. A beacon delivered twice derives the same ids, so the second delivery is recognised and stored once rather than counted twice. The primary key is `(id, yyyymmdd)`.
+A row's `id` is derived from the event's own content: a hash of the site id, visitor id, session id, `ts`, event name and `event_seq`. A beacon delivered twice derives the same ids, so it is stored once. The primary key is `(id, yyyymmdd)`.
 
-`event_seq` is the tracker's count of events within the session. It tells apart two beacons that reach the server in the same microsecond. An event without one, from an older tracker or migrated 1.x history, derives its id from the other five values.
+`event_seq` is the tracker's count of events within the session, and tells apart two beacons that reach the server in the same microsecond. An event without one, from an older tracker or migrated 1.x history, derives its id from the other five values.
 
 `visitor_id` and `session_id` are 64-bit integers set by the tracker. Ids minted by 2.0's tracker are random. Ids from older trackers, and from migrated 1.x history, begin with a creation time.
 
@@ -61,11 +61,11 @@ The timezone is set once for the installation. Changing it later affects new row
 
 ### Columns and `params`
 
-Every property OWA knows the name of has its own column. The JSON column `params` holds only what cannot be: properties a site defines itself, and nested values such as a purchase's line items. A custom property in `params` is not reportable until it is registered as a [[Custom Dimension|v2-Custom-Dimensions]]. Which properties each event carries is on [[Event Properties|v2-Event-Properties]].
+Every property OWA knows the name of has its own column. The JSON column `params` holds the rest: properties a site defines itself, and nested values such as a purchase's line items. A custom property in `params` is not reportable until it is registered as a [[Custom Dimension|v2-Custom-Dimensions]]. Which properties each event carries is on [[Event Properties|v2-Event-Properties]].
 
 Where a value was not sent, the column holds `NULL`, never an empty string or a placeholder. Reports show `NULL` as **(not set)**.
 
-Raw also keeps the evidence that readings are taken from: the full page URL and referrer, the user agent, and the campaign tags as they were collected (`tagged_source`, `tagged_medium`, …). Tags are recorded on the first event of a session only, because only the landing URL carries them.
+Raw also keeps the evidence readings are taken from: the full page URL and referrer, the user agent, and the campaign tags as collected (`tagged_source`, `tagged_medium`, …). Tags are recorded on the first event of a session only, because only the landing URL carries them.
 
 <!-- BEGIN GENERATED: raw-columns -->
 
@@ -154,7 +154,7 @@ Raw also keeps the evidence that readings are taken from: the full page URL and 
 
 ## The visitor store: `owa_visitor_acquisition`
 
-Most of what is known about a visitor travels on each of their events. The visitor store holds the few things that originate in one event and are needed on events long after it. It has one row per visitor, unique on `visitor_id`, and is not split by Property, because one tracking cookie identifies a visitor across every Property on the installation.
+The visitor store holds the few things about a visitor that originate in one event and are needed on events long after it. It has one row per visitor, unique on `visitor_id`, and is not split by Property, because one tracking cookie identifies a visitor across every Property on the installation.
 
 A row holds three things, each with its own write rule:
 
@@ -166,7 +166,7 @@ A row holds three things, each with its own write rule:
 
 Acquisition is stored as collected (the tags and the referring host), not as a classification. A build classifies it when it stamps it onto cube rows as `acq_source`, `acq_medium`, `acq_channel` and so on.
 
-When a returning visitor starts a session, ingest copies their last touch onto that session's first raw rows as `prior_touch_*`. The cube reads it from there to fill the `attributed_*` columns (see [[Channels and Attribution|v2-Channels-and-Attribution]]). It is copied at ingest because the store keeps only the latest touch, and a rebuild a year later would otherwise find a touch that came after the session.
+When a returning visitor starts a session, ingest copies their last touch onto that session's first raw rows as `prior_touch_*`, and builds fill the `attributed_*` columns from there (see [[Channels and Attribution|v2-Channels-and-Attribution]]). The store keeps only the latest touch, so without that copy a later rebuild would find a touch that came after the session.
 
 A visitor whose first landing was never seen, for example because its beacon was lost, or because they first arrived before 2.0 and their 1.x history was not migrated, has no acquisition. Their cube rows show **(unknown)** in the acquisition columns. A first visit with no tags and no referrer is recorded as **direct**, not as unknown.
 
@@ -186,8 +186,8 @@ A cube is the table reports read. There is one per Property, named after the Pro
 A cube row is a raw row with readings added. It has:
 
 - **every column of raw**, in the same order, except `created_at` and the `prior_touch_*` evidence;
-- **derived columns**, the same in every cube, defined in `conf/cube_columns.php`;
-- **one column per [[Custom Dimension|v2-Custom-Dimensions]]** the Property has registered, named `cd_<key>`. These are what make two cubes differ.
+- **derived columns**, the same in every cube;
+- **one column per [[Custom Dimension|v2-Custom-Dimensions]]** the Property has registered, named `cd_<key>`. These are the only columns that differ between cubes.
 
 The derived columns fall into groups:
 
@@ -209,7 +209,7 @@ Two values mean "no value" in a cube, and reports label them differently:
 | Label | Meaning |
 |---|---|
 | **(not set)** | The event did not carry the value. Stored as `NULL`. |
-| **(unknown)** | OWA could not work the value out, such as an acquisition that was never captured. Written only by a build, as a control character no URL or tag can contain, so it cannot be forged by a crafted campaign link. |
+| **(unknown)** | OWA could not work the value out, such as an acquisition that was never captured. Written only by a build, as a control character no URL or tag can contain, so a crafted campaign link cannot forge it. |
 
 <!-- BEGIN GENERATED: cube-columns -->
 
@@ -250,15 +250,15 @@ Two values mean "no value" in a cube, and reports label them differently:
 
 ## Which cube a Profile's data goes into
 
-Tracking is collected per Observation Profile, and raw records each event's Profile as `site_id`. A cube belongs to a **Property**, and a build fills it with the raw rows of every Profile under that Property. (The tiers are described on [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].)
+Tracking is collected per Observation Profile, and raw records each event's Profile as `site_id`. A cube belongs to a **Property**, and a build fills it with the raw rows of every Profile under that Property. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
 
-The Profile-to-Property mapping is read at build time, not stored on raw rows. If a Profile is moved to another Property, its history moves with it on the next rebuild of the affected days. The same holds for `profile_name`: a renamed Profile shows its new name on the days rebuilt after the rename.
+The Profile-to-Property mapping is read at build time, not stored on raw rows. A Profile moved to another Property takes its history with it on the next rebuild of the affected days. Likewise, a renamed Profile's new `profile_name` appears on the days rebuilt after the rename.
 
 Raw rows whose `site_id` matches no Profile belong to no cube. `cmd=cube-rebuild` counts them and prints the number.
 
 ## Other tables
 
-The tables that hold no tracking data. Each is declared by an [[entity|v2-Entities]] of the module named.
+These tables hold no tracking data. Each is declared by an [[entity|v2-Entities]] of the module named.
 
 | Table | Module | Holds |
 |---|---|---|
@@ -274,8 +274,8 @@ The tables that hold no tracking data. Each is declared by an [[entity|v2-Entiti
 | `owa_custom_report`, `owa_custom_report_favorite` | Base | Custom reports, funnels and users' own versions of shipped reports, and which users starred them |
 | `owa_notification`, `owa_notification_state` | Base | The notifications bell: each notification, and what each user has read or dismissed |
 | `owa_spam_block` | Base | Beacons [[spam detection\|v2-Spam-Detection]] blocked, per day, Profile and rule. The only record that a blocked beacon arrived. Never pruned |
-| `owa_scheduled_job` | Base | One row per scheduled job: the occurrence its last run satisfied, when it last ran and finished, the outcome and message, and run and failure counts. No schedule or arguments: those are read from the code and `OWA_SCHEDULED_JOBS` at each tick. A row exists once the scheduler has run the job |
-| `owa_job_lock` | Base | One row per scheduled job running now. The row is the lock: its primary key, the job's name, stops a second run starting until the lock's lease expires |
+| `owa_scheduled_job` | Base | One row per scheduled job, once the scheduler has run it: the occurrence its last run satisfied, when it last ran and finished, the outcome and message, and run and failure counts. Schedules and arguments are not stored; they come from the code and `OWA_SCHEDULED_JOBS` |
+| `owa_job_lock` | Base | One row per scheduled job running now, keyed by the job's name. The row is the lock: a second run cannot start until its lease expires |
 | `owa_job_queue` | Base | One-off jobs for the scheduler to run once: the command and its arguments, status, attempts and back-off, lease and last error. Finished ones are deleted by the `prune-job-queue` job |
 | `owa_migration_progress`, `owa_migration_tally`, `owa_migration_day_visitor` | Base | The 1.x history migration: how far it got, and what it wrote, for checking. See [[Upgrading from 1.x\|Upgrading-from-1.x]] |
 | `owa_domstream_chunk`, `owa_domstream_payload` | Domstream | Session recordings: one row per chunk the recorder sent, and its samples, compressed. Partitioned by `yyyymmdd`, as raw is |
@@ -286,7 +286,7 @@ How the scheduler uses its three tables is on [[Scheduled Jobs|v2-Scheduled-Jobs
 
 1.x's fact tables (`owa_request`, `owa_session`, `owa_click`, `owa_action_fact`, `owa_commerce_transaction_fact`, …) and the dimension tables they joined to are not used by 2.0. The upgrade's migration reads their history and writes it into `owa_event_raw` and the visitor store. Cubes are then built from raw like any other data.
 
-The migration never writes to 1.x's tables. They stay until you drop them with `cmd=v1-drop --drop`, and until then putting the 1.14 code back gives a working 1.x installation. The details, including how much history to migrate and the disk space it needs, are on [[Upgrading from 1.x|Upgrading-from-1.x]].
+The migration never writes to 1.x's tables. They stay until you drop them with `cmd=v1-drop --drop`; until then, putting the 1.14 code back gives a working 1.x installation. The details, including how much history to migrate and the disk space it needs, are on [[Upgrading from 1.x|Upgrading-from-1.x]].
 
 ## Related
 

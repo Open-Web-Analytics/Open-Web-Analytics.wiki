@@ -25,11 +25,11 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 | | **Goal event definitions** | `base.goalEventDefinitions` | `edit_settings` | The Property's goal event definitions. See [[Event Properties\|v2-Event-Properties#goal-events]]. |
 | | **Custom dimensions** | `base.customDimensions` | `edit_settings` | See [[Custom Dimensions\|v2-Custom-Dimensions]] |
 | | **Data retention** | `base.propertyRetention` | `edit_settings` | `cube_retention_months` |
-| | **Access** | `base.propertyAccess` | `edit_sites` | Which users can see the Property, and with which capabilities |
+| | **Access** | `base.propertyAccess` | `edit_sites` | Which users can see the Property. What they can do there is set by their role |
 | **Profiles** | one entry per Profile | `base.sitesInvocation` | `edit_sites` | Opens the Profile's page (below) |
 | | **Add profile** | `base.sitesProfile` | `edit_sites` | A new Profile of the Property |
 
-The **Property** and **Profiles** groups are of the Property chosen in the Property chooser. The gear keeps the Property and the date range you were reporting on: saving a setting returns you to its screen with both, and the reports in the rail open on the same Property and date range.
+The **Property** and **Profiles** groups apply to the Property chosen in the Property chooser. The gear keeps the Property and date range you were reporting on: saving a setting returns you to its screen with both, and the reports in the rail open on the same Property and date range.
 
 ![The settings column beside the rail](images/v2/settings-column.png)
 
@@ -43,10 +43,6 @@ A Profile's page has three tabs:
 
 The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors** and **Visits and cookies**, plus **Page interaction recording** while the Domstream module is active. See [[Tracking Tag|v2-Tracking-Tag#tag-settings]].
 
-### Module settings screens
-
-The MaxMind GeoIP module's **GeoIP** screen and the AWS SQS module's **AWS SQS** screen are listed under **Server configuration** while their module is active, for users with the admin role. A module's settings screen is built from the settings it registers, like Base's.
-
 ## How a value is inherited
 
 A value applies at the level it is saved at and every level below it: the install, then the Property, then each Profile of the Property. The **Scopes** column in the tables below lists the levels a setting may be stored at. You can set a value below the install only for the settings that a Property or Profile screen shows.
@@ -58,7 +54,7 @@ On a Property or Profile screen, each such field has an **Override** switch:
 | Off | Disabled, showing the value in force | **Currently set at the** *level* **level.** |
 | On | Editable. Saving stores the value at this level, even when it equals the inherited one. | **Overrides the** *level* **level value of** *value*. |
 
-Saving with the switch off removes any value stored at this level. A field with nothing above it to inherit, neither a stored value nor a default, has no switch. A field governed by a constant has no switch either.
+Saving with the switch off removes any value stored at this level. A field has no switch when it has nothing to inherit (no stored value above it and no default), or when a constant sets it.
 
 ![A Property's Details screen with two settings overridden and one inherited](images/v2/settings-override-switch.png)
 
@@ -203,7 +199,7 @@ Every module also stores `is_active` and `schema_version`, which the framework m
 
 ## Constants that are not settings
 
-The constants paired with a setting are in the **Constant** column above. These others are read from `owa-config.php` directly. `owa-config-dist.php` shows most of them.
+Constants paired with a setting are in the **Constant** column above. These others are read from `owa-config.php` directly; `owa-config-dist.php` shows most of them.
 
 | Constant | What it does |
 |---|---|
@@ -216,6 +212,6 @@ The constants paired with a setting are in the **Constant** column above. These 
 | `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-and-workers-on-aws-sqs]]. |
 | `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET`, `OWA_SQS_TOKEN` | The queue's AWS region and credentials. The region is read from `OWA_SQS_QUEUE_URL`; `OWA_SQS_REGION` takes precedence over it and over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. `OWA_SQS_TOKEN` is the session token of temporary credentials. |
 
-`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` and `OWA_DATA_DIR` are paired with settings, so they are in the table above. The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are on [[Server Roles|v2-Server-Roles#1x-constants]].
+`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` and `OWA_DATA_DIR` are paired with settings and listed in the table above. The 1.x constants `OWA_QUEUE_EVENTS` and `OWA_USE_STATIC_CONFIG_ONLY` are described on [[Server Roles|v2-Server-Roles#1x-constants]].
 
-How to write `OWA_SCHEDULED_JOBS`, which is paired with `scheduled_jobs`, is on [[Scheduled Jobs|v2-Scheduled-Jobs]].
+The format of `OWA_SCHEDULED_JOBS` (the `scheduled_jobs` setting) is on [[Scheduled Jobs|v2-Scheduled-Jobs]].

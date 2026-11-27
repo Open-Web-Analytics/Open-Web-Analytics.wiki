@@ -6,7 +6,7 @@ You manage the bundle on the Profile's **Tracking Tag** screen: you check its st
 
 ## Adding the tag to your site
 
-1. In **Settings**, under **Profiles**, choose the Profile. Its page opens on the **Tracking tag** tab (`owa_do=base.sitesInvocation&siteId=<site id>`).
+1. In **Settings**, under **Profiles**, choose the Profile. Its page opens on the **Tracking tag** tab (`index.php?owa_do=base.sitesInvocation&owa_siteId=<Profile ID>`).
 2. Under **Add the tag to your pages**, copy the tag.
 3. Paste it into the `<head>` of every page, once.
 4. Visit one of the pages, then reload the Tracking Tag screen. The **Events** row reads **Last received** once the first event arrives.
@@ -47,7 +47,7 @@ The classic tag carries the settings **as they were when you copied it**. It doe
 
 ## Status
 
-The **Status** section at the top of the Tracking Tag screen tells you whether the Profile is set up and receiving data.
+The **Status** section at the top of the Tracking Tag screen shows whether the Profile is set up and receiving data.
 
 ![The Status section of a Profile's Tracking tag screen](images/v2/tracking-tag-status.png)
 
@@ -63,7 +63,7 @@ The **Status** section at the top of the Tracking Tag screen tells you whether t
 |---|---|
 | **Published** *date and time* | The file on disk matches the Profile's current settings and the current tracker build |
 | **Waiting to publish.** | The file is missing, or it does not match the current settings or tracker build. When a save could not write the file, a publish is queued for the scheduler. If the row stays, check `php cli.php cmd=jobs`, or run `php cli.php cmd=publish-trackers` |
-| **Not published: the tracker has not been built on this installation.** | There is no tracker build manifest (`modules/Base/build/owa.tracker.manifest.json`). A packaged release ships it. A git checkout needs the JavaScript build first (see [[Installation\|v2-Installation]]) |
+| **Not published: the tracker has not been built on this installation.** | The tracker build manifest (`modules/Base/build/owa.tracker.manifest.json`) is missing. A packaged release includes it. A git checkout needs the JavaScript build first (see [[Installation\|v2-Installation]]) |
 
 The **Tracking** row's labels, and the tag setting that turns each one on:
 
@@ -86,7 +86,7 @@ A row marked — in the last column is a hit the tag queues, not a feature the t
 
 ## Tag settings
 
-The settings under **Tracker Settings** decide what the Profile's tracker records. They are built into the bundle. Each group is closed until you open it. **Save and republish** saves them and writes the Profile's bundle at once.
+The settings under **Tracker Settings** decide what the Profile's tracker records, and are built into the bundle. Each group is collapsed until you open it. **Save and republish** saves them and writes the Profile's bundle at once.
 
 ![The Tracker Settings section with the Scroll depth group open and one setting overridden](images/v2/tracking-tag-settings.png)
 
@@ -168,15 +168,13 @@ A tag setting can be set for the whole installation, for a Property, or for a si
 
 On the Property and Profile screens, each field shows the value it inherits and notes the level it comes from (**Currently set at the** *level* **level.**). Switch its **Override** on to set a value at this level, and off to go back to the inherited value.
 
-The visitor cookie lifetime and the cookie domain are set per Property or for the installation only. The visitor cookie is one cookie per page, shared by every Profile tracked on that page, so its lifetime and domain cannot differ between them.
+The visitor cookie lifetime and the cookie domain are set per Property or for the installation only, because every Profile tracked on a page shares one visitor cookie.
 
-The session length is not a tag setting. The bundle uses the installation's `session_length` setting (config file only, default 1800 seconds), so the tracker's session window matches the one reports are built with.
+The session length is not a tag setting. The bundle uses the installation's `session_length` setting (config file only, default 1800 seconds), the same session length reports are built with.
 
 ### Cookie lifetimes
 
-The visitor cookie and the session cookie each take a lifetime in days, from 0 to 400. The lifetime runs from the visitor's last visit. 400 is the longest a browser keeps a cookie.
-
-**0 days ends the cookie when the browser closes.** At 0 for the visitor cookie, every new browser session counts as a new visitor, so returning visitors and attribution across visits are mostly lost.
+The visitor cookie and the session cookie each take a lifetime in days, from 0 to 400, counted from the visitor's last visit. **0 days ends the cookie when the browser closes.** At 0 for the visitor cookie, every browser session is a new visitor, so returning visitors and attribution across visits are mostly lost.
 
 In a hand-written tag, set the same lifetimes with the `stateStoreExpirations` option. `v` is the visitor cookie, `s` the session cookie:
 
@@ -185,7 +183,7 @@ owa_cmds.push(['setOption', 'stateStoreExpirations', {v: 90, s: 30}]);
 owa_cmds.push(['setOption', 'stateStoreExpirations', {v: 0, s: 0}]);   // both end with the browser
 ```
 
-The tracker ignores a value that is not a whole number of days, or is negative, and uses its default lifetime of 364 days.
+The tracker ignores a negative value or one that is not a whole number of days, and uses its default of 364 days.
 
 #### `cookiePersistence` is deprecated
 
@@ -194,8 +192,6 @@ The tracker ignores a value that is not a whole number of days, or is negative, 
 ```js
 owa_cmds.push(['setOption', 'stateStoreExpirations', {v: 0, s: 0}]);
 ```
-
-Lifetimes are set per cookie, so a site can end the visitor cookie with the browser and keep the session cookie, or the other way round.
 
 ### Cookie domain
 
@@ -210,10 +206,10 @@ With the Domstream module active, the Tracker Settings section has a **Page inte
 A Profile's bundle is served from:
 
 ```
-<public_url>public/tracker/<site id>.js
+<public_url>public/tracker/<Profile ID>.js
 ```
 
-OWA writes it by joining files the tracker build already produced, in this order:
+It is made of these parts, in this order:
 
 | Part | What it is |
 |---|---|
@@ -222,21 +218,21 @@ OWA writes it by joining files the tracker build already produced, in this order
 | Plugin chunks | The code of each optional feature the Profile turns on. The only one is page interaction recording, from the Domstream module |
 | Core | `owa.tracker.js`, exactly as built |
 
-A plugin chunk is placed before the core, so the core finds it already loaded and makes no extra request for it.
+Because a plugin chunk comes before the core, the page makes no extra request for it.
 
-The preamble uses **only public tracker commands**. Anything a bundle does, you could write by hand in a tag. It queues commands in three groups around the page's own:
+The preamble uses **only public tracker commands**: anything a bundle does, you can write by hand in a tag. It queues commands in three groups around the page's own:
 
 1. **Options**: `setSiteId`, the session length, the cookie lifetimes, the cookie domain, the site search parameters, the scroll thresholds, the download extensions, URL fragments when they are kept, and the `features` option, which lists the features the Profile turns on. A module adds its own options here, such as the recording sample rate.
 2. **The page's own commands**, queued on `owa_cmds` before the tag.
 3. **Hits**: `trackPageView` when **Track Page Views** is on, and a module's own commands, such as `trackDomStream`.
 
-Once the queue has run, the tracker starts each feature in the `features` option: clicks, forms, scroll depth, site search, JavaScript errors and route changes, as the Profile has them. A page's `setPageTitle` or `setUserId` is therefore in place before the page view is sent.
+A page's `setPageTitle` or `setUserId` is therefore in place before the page view is sent. Once the queue has run, the tracker starts each feature in the `features` option: clicks, forms, scroll depth, site search, JavaScript errors and route changes, as the Profile has them.
 
 If the page queued its own `trackPageView`, for a custom URL or a single-page app, the bundle drops its own, so a view is never counted twice. If a tracker is already running on the page, the bundle pushes its commands to that tracker.
 
 ## How bundles are published
 
-Nothing stores whether a bundle is up to date. The bundle's header line holds a hash of the settings it was made from and a hash of the tracker build. A bundle is **current** when that line matches what OWA would write now. A saved setting, a new Profile, a changed `public_url` and a new OWA release each produce a header that no longer matches.
+A bundle's header line holds a hash of the settings it was made from and a hash of the tracker build. A bundle is **current** when that line matches what OWA would write now. A saved setting, a new Profile, a changed `public_url` and a new OWA release each make it stale.
 
 | What changed | What publishes |
 |---|---|
@@ -259,7 +255,7 @@ php cli.php cmd=publish-trackers site=<id>   # one Profile's
 
 It prints how many bundles were published, already current, failed, or removed. A full run also removes the bundles of Profiles that were deleted or are no longer web streams. A run with nothing to do reads one line per Profile.
 
-OWA writes each bundle to a temporary file and renames it into place, so a browser never receives half a bundle. Bundles are written to `tracker/` in the public directory: `public/tracker/`, or under `OWA_PUBLIC_PATH` when it is set. It must be writable by the user OWA runs as, both under the web server and from cron.
+Bundles are written to `tracker/` in the public directory: `public/tracker/`, or under `OWA_PUBLIC_PATH` when it is set. The directory must be writable by the user OWA runs as, both under the web server and from cron.
 
 ### Applying a new release
 
@@ -286,13 +282,13 @@ Until the update is applied, the admin screens open the updater instead. Trackin
 
 ## Browser caching: `no-cache` is required
 
-A bundle keeps the same URL for its whole life, so browsers must revalidate it on every page view. Otherwise a change can take hours or days to reach returning visitors. OWA's `.htaccess` sends this header for every `.js` file in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter:
+A bundle keeps the same URL for its whole life, so browsers must revalidate it on every page view, or a change can take hours or days to reach returning visitors. OWA's `.htaccess` sends this header for every `.js` file in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter:
 
 ```
 Cache-Control: no-cache
 ```
 
-`no-cache` keeps the browser's copy but has the browser ask the server each time. An unchanged file answers `304 Not Modified`, so the cost is one small request per page view.
+With `no-cache` the browser keeps its copy but asks the server each time. An unchanged file answers `304 Not Modified`: one small request per page view.
 
 On Apache, this needs `mod_headers` and `AllowOverride` for OWA's directory. Without `mod_headers`, the `.htaccess` falls back to `mod_expires` with an expiry of 0 seconds. On another web server, configure the same header for those two directories yourself.
 
@@ -306,13 +302,11 @@ A run of `cmd=publish-trackers` that publishes a bundle, and any run more than a
 
 ## Tags from 1.x
 
-Tags copied from 1.x keep working after the upgrade. They set `owa_baseUrl`, queue their own commands and load the generic tracker, so they do not read the Profile's bundle or its tag settings.
+Tags copied from 1.x keep working after the upgrade. They set `owa_baseUrl`, queue their own commands and load the generic tracker, so they do not read the Profile's bundle or its tag settings. To have a page follow the Profile's tag settings, replace its 1.x tag with the bundle tag.
 
 - **Old tracker paths.** Older tags load the tracker from `modules/base/js/owa.tracker-combined-min.js` or `modules/base/dist/owa.tracker.js`. OWA's `.htaccess` redirects both to `public/base/dist/owa.tracker.js` with a 301. On a web server that does not read `.htaccess`, add the same redirects; [[Technical Requirements|v2-Technical-Requirements#nginx]] has them for nginx.
 - **Features.** After the tag's own commands have run, the tracker starts its default features, the **yes** rows of the table under [Status](#status), with the tracker's default thresholds, download extensions and search parameters. A feature the tag already started is not started a second time. Route changes and page interaction recording run only if the tag asks for them.
 - **Cookies.** The cookie lifetimes and the cookie domain are the tracker's defaults (364 days, the page's own domain) unless the tag sets them.
-
-Replace a 1.x tag with the Profile's bundle tag to have it follow the Profile's tag settings.
 
 ## Turning a feature off for one page
 
@@ -322,7 +316,7 @@ To stop a feature on one page, set the `disabledFeatures` option before the tag.
 owa_cmds.push(['setOption', 'disabledFeatures', ['trackScroll', 'trackForms']]);
 ```
 
-The tracker skips any command named in the list, wherever it comes from: the Profile's bundle, the `features` option, or a tag you do not control, such as a CMS plugin's. Queue it before the tag, so it is in place when the tracker starts its features. Set after a feature has started, it does not stop it.
+The tracker skips any command named in the list, wherever it comes from: the Profile's bundle, the `features` option, or a tag you do not control, such as a CMS plugin's. Queue it before the tag. Set after a feature has started, it does not stop it.
 
 To replace the whole list instead, set the `features` option before the tag. Under the bundle tag, the page's value wins, because the page's commands run after the bundle's options:
 

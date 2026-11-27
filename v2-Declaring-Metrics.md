@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Metrics]].
 
-A metric is a number a report shows: page views, sessions, revenue, engagement rate. In 2.0 every metric is computed from a Property's **reporting cube**, one row per event, and is declared as data: a name, a column of the cube, and a kind of aggregate. No metric carries SQL, and none runs its own query.
+A metric is a number a report shows: page views, sessions, revenue, engagement rate. In 2.0 every metric is computed from a Property's **reporting cube**, one row per event, and is declared as data: a name, a column of the cube, and a kind of aggregate. A metric has no SQL and runs no query of its own.
 
 Every metric OWA ships, and how each is computed, is on [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. The cube's columns are on [[Data Model|v2-Data-Model#reporting-cubes-owa_event_property-id]].
 
@@ -66,7 +66,7 @@ The metric's name is what a report definition, a custom report and the REST API 
 | `description` | One sentence for the metric pickers and the REST metadata. Translated |
 | `group` | The heading the metric is listed under: OWA uses `Site Usage`, `Goals` and `Ecommerce` |
 | `metric_type` | The kind: see below |
-| `data_type` | How the value is formatted: `integer`, `decimal`, `percentage`, `currency`, `milliseconds`, `string`, `url`, `yyyymmdd` or `timestamp`. Any other value is ignored |
+| `data_type` | How the value is formatted: `integer`, `decimal`, `percentage`, `currency`, `milliseconds`, `string`, `url`, `yyyymmdd` or `timestamp`. Any other value is ignored with a notice, and the metric is shown unformatted |
 | `column` | The cube column aggregated |
 | `condition` | Restricts the rows aggregated. See below |
 | `numerator`, `denominator`, `precision` | For a `ratio` |
@@ -91,7 +91,7 @@ A `ratio` or `difference` names other metrics, not columns. Its two sides are co
 
 ## Conditions
 
-A condition makes a `count`, `distinct_count` or `sum` read only the rows that pass one test. It is the same scan as the unconditioned metric, not a subquery:
+A condition makes a `count`, `distinct_count` or `sum` read only the rows that pass one test:
 
 ```php
 'condition' => [ 'column' => 'is_engaged_session', 'value' => 1 ],

@@ -19,7 +19,7 @@ On an installation from a release package, one command downloads, checks and ins
 php cli.php cmd=core-install --version=<version>
 ```
 
-It replaces OWA's files, keeps your own, and puts the installed release back if the copy fails; the next `cli.php` run starts the new release and runs the schema updates and `cmd=publish-trackers`. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. It stays within the installed major version. For a major release, or to do it yourself, replace the files as below.
+It replaces OWA's files, keeps your own, and puts the installed release back if the copy fails. The next `cli.php` run starts the new release and runs the schema updates and `cmd=publish-trackers`. It stays within the installed major version: for a major release, or to do it yourself, replace the files as below. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]].
 
 ### By hand
 
@@ -62,13 +62,13 @@ diff -rq /path/to/owa /tmp/owa-new | grep '^Only in /path/to/owa'
 
 Check that ownership and permissions are what the web server and the cron user need; see [[File System Permissions|v2-File-System-Permissions]]. If PHP runs with `opcache.validate_timestamps=0`, reload PHP-FPM after the swap.
 
-**If you do not carry `public/tracker/` across, every tracking tag answers 404** until the bundles are published again. `cmd=core-update-schema` republishes them only when the release's tracker build differs. Run `php cli.php cmd=publish-trackers` after the swap in either case: with nothing to do, it reads one line per Profile.
+**If you do not carry `public/tracker/` across, every tracking tag answers 404** until the bundles are published again. `cmd=core-update-schema` republishes them only when the release's tracker build differs. Run `php cli.php cmd=publish-trackers` after the swap in either case; with nothing to do, it prints one line per Profile.
 
 With `OWA_QUEUE_TRACKING_EVENTS` on, beacons that arrive between step 3 and step 4 are queued in the old directory's `owa-data/logs/`. Copy `owa-data/` as close to the swap as you can, or set `OWA_DATA_DIR` to a directory outside OWA's.
 
 #### Why not unpack over the top
 
-Unpacking over the existing install keeps your files, since none of them are in the tar, but it does not remove the files the new release deleted. A module dropped from a release stays on disk, and the **Modules** screen goes on listing it. Swapping directories removes them.
+Unpacking over the existing install keeps your files, since none of them are in the tar, but does not remove files the new release deleted. A module dropped from a release stays on disk, and the **Modules** screen goes on listing it.
 
 ## Updating a Git checkout
 
@@ -89,7 +89,7 @@ php cli.php cmd=core-update-schema
 
 **Use `composer install`, not `composer update`**, and `npm ci`, not `npm update`. `install` and `ci` reproduce the versions in the lock files, which are the ones the release was tested with. `update` resolves new versions of everything.
 
-**Run `composer install` after every pull**, even when no dependency changed. With `--optimize-autoloader`, `vendor/composer/autoload_classmap.php` lists the file of every class as it was when it was generated. After a pull that removes or renames a class, its entry names a file that is gone, and any lookup of that class makes PHP log a warning that the file could not be opened. `composer dump-autoload --optimize` on its own repairs it.
+**Run `composer install` after every pull**, even when no dependency changed. With `--optimize-autoloader`, the class map records each class's file when it is generated. After a pull that removes or renames a class, PHP logs a warning that the old file could not be opened. `composer dump-autoload --optimize` on its own also fixes it.
 
 Run `cmd=core-update-schema` straight after the build. Until it has run, the admin screens show the updater.
 
@@ -136,7 +136,7 @@ An update that cannot run over the web stops with "Apply these updates from the 
 | Scheduled jobs | None run but `core-update`: "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run |
 | Tracking (`log.php`) | Queued, and ingested once the updates are applied | Not stopped |
 
-`cmd=core-update-schema` itself, and the updater, run in every case. `core-update` runs so that the release fixing a failed update can be installed.
+`cmd=core-update-schema` itself, and the updater, run in every case. `core-update` runs so that a release that fixes a failed update can be installed.
 
 While an automatic update is being installed, `cmd=core-update-schema` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
 

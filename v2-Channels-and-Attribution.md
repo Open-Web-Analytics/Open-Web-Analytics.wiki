@@ -4,7 +4,7 @@ Every session in 2.0 gets a **source**, a **medium**, a **campaign**, an **ad** 
 
 ## What is decided at ingest, and what at build
 
-Two stages produce these values. They differ in what a rebuild can change.
+Two stages produce these values, and a rebuild can change only the second.
 
 | Stage | What it writes | Changed by a cube rebuild? |
 |---|---|---|
@@ -61,7 +61,7 @@ OWA works these out from the session's first event, which carries the landing UR
 
 ### Source
 
-The tagged source if there is one, else the referring host, else **`(direct)`**.
+The tagged source if there is one, else the referring host, else **`(direct)`**. The parentheses mark a value OWA generated: a visit tagged `utm_source=direct` stays `direct`.
 
 - Source is stored lowercased.
 - A referring host loses a leading `www.`, so `www.example.com` and `example.com` are one source. Nothing else is removed: `m.facebook.com` stays apart from `facebook.com`.
@@ -74,8 +74,6 @@ The tagged source if there is one, else the referring host, else **`(direct)`**.
 | `com.google.android.googlequicksearchbox` | `google.com` |
 
 <!-- END GENERATED: app-sources -->
-
-The parentheses mark a value OWA generated. A visit tagged `utm_source=direct` stays `direct`.
 
 ### Medium
 
@@ -90,7 +88,7 @@ The tagged medium, lowercased, if there is one. An untagged visit gets one of fo
 
 The AI assistant list is tested first, so an assistant hosted on a search engine's domain, such as `gemini.google.com`, is `ai-agent`, not `organic`.
 
-Medium does not say whether a visit was social or paid. The [channel](#channels) says that: an untagged visit from a social network is medium `referral` and channel Organic Social.
+Medium does not say whether a visit was social or paid; the [channel](#channels) does. An untagged visit from a social network is medium `referral` and channel Organic Social.
 
 ### Campaign
 
@@ -135,7 +133,7 @@ The rules are an **ordered list, and the first rule that matches wins**. A sessi
 - A condition tests `source`, `medium` or `campaign`. Values are compared **lowercased**.
 - Operators: `equals`, `one_of`, `contains`, `starts_with`, `ends_with`, `regex`, and `in_list`, which tests against one of the [site lists](#site-lists) (`search`, `social`, `ai`, `video`, `shopping`).
 
-Order is significant. In the shipped rules, AI Agent comes before the organic rules, so an assistant's referral is never counted as Referral or Organic Search.
+In the shipped rules, AI Agent comes before the organic rules, so an assistant's referral is never counted as Referral or Organic Search.
 
 The shipped rules, in evaluation order:
 
@@ -170,7 +168,7 @@ The shipped rules, in evaluation order:
 
 The shipped rules are in `conf/channels.php`. To change them, copy that file into the data directory's `conf/` (`owa-data/conf/` by default, see `OWA_DATA_DIR` on [[Configuration|v2-Configuration]]) under the same name, and edit the copy.
 
-- The copy **replaces** the shipped one. It is not merged, because a merge could only append rules after the existing ones.
+- The copy **replaces** the shipped one. It is not merged.
 - OWA runs the copy only when nobody but the owner of OWA's files can write it, `conf/` or the data directory. Otherwise it uses the shipped rules, and **System health** names the copy and why. See [[File System Permissions|v2-File-System-Permissions#the-data-directory]].
 - A rule's channel name must be 1 to 32 characters and may not be `Unassigned`. A rule OWA cannot read stops the build with an error that names the rule.
 - New rules apply to days built after the change. To apply them to history, rebuild with `php cli.php cmd=cube-rebuild`. See [[Reporting Cubes|v2-Reporting-Cubes]].
@@ -203,7 +201,7 @@ A search engine's search-term parameter is shown in brackets.
 
 <!-- END GENERATED: site-lists -->
 
-An entry matches **whole labels** of the host or tagged source. `google` matches `www.google.com` and a tagged `utm_source=google`. `t.co` matches `t.co` and `x.t.co` but not `microsoft.com`. A subdomain of an entry matches, and a longer name that contains it does not.
+An entry matches **whole labels** of the host or tagged source. `google` matches `www.google.com` and a tagged `utm_source=google`. `t.co` matches `t.co` and its subdomain `x.t.co`, but not `microsoft.com`.
 
 To add entries, put a file of the same name in `owa-data/conf/`, under the same rule as the channel rules' copy. Unlike the channel rules, a site list file is **merged** with the shipped one, so it needs only the new entries. A search engine entry also names the query parameter its search terms are in:
 
@@ -233,7 +231,7 @@ The tags as collected are also available, unclassified, as the Tagged Source, Ta
 
 ### First visit
 
-The first-visit values come from the visitor store, which records the landing of each user's first session: the tags and the referrer of the beacon that raised `first_visit`. A user whose landing never arrived shows **(unknown)**. They are read by the same rules as the session's own values, so a user's First Source is exactly what the Source of their first session was.
+The first-visit values come from the landing of each user's first session, kept in the visitor store (`owa_visitor_acquisition`): the tags and referrer of the beacon that produced `first_visit`. A user whose landing never arrived shows **(unknown)**. They are classified by the same rules as the session's own values, so a user's First Source is the Source of their first session.
 
 ### Attributed: the last non-direct visit
 
@@ -252,7 +250,7 @@ At ingest, OWA stamps each session's first event with the user's most recent tag
 **Attribution lookback (days)** (`attribution_lookback_days`) sets how far back a direct session looks for the user's last non-direct visit.
 
 - Default **90** days. Any whole number from **0** to **365**. At 0, every direct session is attributed to `(direct)`.
-- Set it for the installation under **Reporting** on **Settings** > **Server configuration** > **General**, or for one Property on its **Details** screen. It is not a Profile setting, because one cube per Property applies it.
+- Set it for the installation under **Reporting** on **Settings** > **Server configuration** > **General**, or for one Property on its **Details** screen. It is not a Profile setting: each Property's cube applies it.
 - A change applies to days built after it. To apply it to history, rebuild those days with `cmd=cube-rebuild`.
 
 ## Reports

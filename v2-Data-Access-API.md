@@ -74,7 +74,7 @@ PHP calls are not checked against any user's capabilities, and the period is not
 | `page` | 1 | The page of rows |
 | `rowValues` | — | A JSON object of a dimension name to a list of up to 25 of its values: only those rows are returned. The dimension must be one of `dimensions`, and not `date`, `dateHour`, `yearMonth` or `year` |
 
-Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to four of each.
+Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to the limits on [[Report Widgets|v2-Report-Widgets#what-a-widget-must-satisfy]].
 
 ## Which Property
 
@@ -87,7 +87,7 @@ A result set reads one Property's cube, which holds every Profile of the Propert
 | Both | `propertyId`'s Property | Only `siteId`'s events |
 | Neither | Over REST, nothing: refused with a 422, `Name the Property with propertyId, or a Profile with siteId.`, whoever asks | — |
 
-The REST API never infers the Property, and never reads or writes the last-Property cookie (`lpr`) the report screens use. The capability check is made against the Property: access to any Profile of it is access to the Property. A `siteId` parameter replaces a `siteId` written in `constraints`.
+The REST API never infers the Property, and never reads or writes the last-Property cookie (`lpr`) the report screens use. Capabilities are checked against the Property: access to any Profile of it is access to the Property. A `siteId` parameter replaces a `siteId` written in `constraints`.
 
 A Property's [[custom dimensions|v2-Custom-Dimensions]] can be named once it is known, from `propertyId` or `siteId`.
 
@@ -196,7 +196,7 @@ A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `con
 |---|---|
 | Rows per page | `resultsPerPage`: 25 when not given; at most 1,000. A result set grouped by `date`, `dateHour`, `yearMonth` or `year` without `resultsPerPage` returns every interval of the period |
 | Page | `page`, from 1 |
-| What is counted | The page is read with one row past it, which sets `more` and `next`. The result's rows are counted apart, up to ten pages past this one: `totalRows`, with `totalCapped` `true` when the count stopped there, so that `totalRows` is a lower bound. `total_pages` follows from `totalRows` |
+| What is counted | `more` and `next` are set when a row exists past this page. `totalRows` counts the result's rows up to ten pages past this one; `totalCapped` is `true` when the count stopped there, and `totalRows` is then a lower bound. `total_pages` follows from `totalRows` |
 | Links | `self`, `next` and `previous` are REST URLs for this page and its neighbours, carrying every parameter but no credential |
 
 ## The result set
@@ -236,7 +236,7 @@ A cell:
 }
 ```
 
-`result_type` is `metric` or `dimension`. A dimension whose value is empty has `formatted_value` "(not set)"; one the pipeline could not resolve has "(unknown)".
+`result_type` is `metric` or `dimension`. A dimension whose value is empty has `formatted_value` "(not set)"; one OWA could not resolve has "(unknown)".
 
 ## Errors
 

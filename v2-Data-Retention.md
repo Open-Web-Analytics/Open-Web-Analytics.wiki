@@ -57,7 +57,7 @@ php cli.php cmd=partition-rotate --dry-run cube-months=6 property=<id>    # a 6-
 | Notifications | `owa_notification` | Nothing | See [[Notifications\|v2-Notifications]] |
 | The error log | `owa-data/logs/errors_<hash>.txt` | Nothing | Rotate it with your system's log rotation |
 
-With `raw_retention_months` blank and `archive_old_events` on, which is the default, every processed batch of the file queue stays in `archive/`. That includes beacons queued only because their database write failed. To prune it without a retention window, run `cmd=prune-event-queue-archives interval=<seconds>`, from a job of your own in `OWA_SCHEDULED_JOBS` or by hand, or set `archive_old_events` off in `owa-config.php` so processed batches are deleted:
+With `raw_retention_months` blank and `archive_old_events` on (the default), every processed batch of the file queue stays in `archive/`, including beacons queued only because their database write failed. To prune it without a retention window, run `cmd=prune-event-queue-archives interval=<seconds>` by hand or from a job of your own in `OWA_SCHEDULED_JOBS`. Or set `archive_old_events` off in `owa-config.php`, so processed batches are deleted:
 
 ```php
 define( 'OWA_ARCHIVE_OLD_EVENTS', false );
@@ -67,7 +67,7 @@ The jobs are on [[Scheduled Jobs|v2-Scheduled-Jobs]]; each runs only while the `
 
 ## Reference data that goes stale
 
-Two lookups read data files that age. Neither fails when stale: they keep answering, and the reports look normal.
+Two lookups read data files that age. A stale file causes no error: lookups still answer, and the reports look normal.
 
 | Data | Refreshed by | Scheduled? | `instance-info` warns |
 |---|---|---|---|
@@ -80,9 +80,9 @@ Two lookups read data files that age. Neither fails when stale: they keep answer
 php cli.php cmd=ua-update-definitions
 ```
 
-Downloads the current patterns that identify browsers, devices and crawlers from the uap-core project, and writes them to `owa-data/conf/ua-parser/` (`ua_regexes_dir`), outside the code, so an upgrade keeps them. The patterns bundled with the PHP library are as old as the library's last release, so updating the dependency does not refresh them. `--dry-run` downloads and reports, writing nothing.
+Downloads the current patterns that identify browsers, devices and crawlers from the uap-core project, and writes them to `owa-data/conf/ua-parser/` (`ua_regexes_dir`), outside the code, so an upgrade keeps them. The patterns that ship with OWA are only as recent as the parser library's last release. `--dry-run` downloads and reports, writing nothing.
 
-It is not scheduled because it makes an outbound request to a third party. To schedule it, add a job in `owa-config.php`:
+It is not scheduled, because it makes an outbound request to a third party. To schedule it, add a job in `owa-config.php`:
 
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(

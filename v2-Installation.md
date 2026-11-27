@@ -25,7 +25,7 @@ mkdir /path/to/docroot/owa
 tar -xf owa_<version>_packaged.tar -C /path/to/docroot/owa
 ```
 
-**Do not use the "Source code (zip)" or "Source code (tar.gz)" links.** GitHub adds them to every release. They are a snapshot of the repository and have no `vendor/` and no built assets. The wizard's environment check reports both as missing.
+**Do not use the "Source code (zip)" or "Source code (tar.gz)" links** that GitHub adds to every release. They are a snapshot of the repository, with no `vendor/` and no built assets, and the wizard's environment check reports both as missing.
 
 ### A Git checkout
 
@@ -43,7 +43,7 @@ npm run build
 | `composer install` | Installs `vendor/`, which is not committed. On a development checkout, leave out `--no-dev --optimize-autoloader`. |
 | `npm ci`, `npm run build` | Builds `public/` (the tracker, and the scripts and styles of the admin and report screens) and the tracker build manifest under `modules/Base/build/`. None of them is committed. Without the manifest no Profile's tracking bundle can be published. |
 
-Composer 2 and Node.js 20 are what the release package is built with. See [[Technical Requirements|v2-Technical-Requirements#installing-from-a-git-checkout]] and [[Git and Github|v2-Git-and-Github]].
+The release package is built with Composer 2 and Node.js 20. See [[Technical Requirements|v2-Technical-Requirements#installing-from-a-git-checkout]] and [[Git and Github|v2-Git-and-Github]].
 
 ## 2. Run the install wizard
 
@@ -118,13 +118,15 @@ Run it as the user that will run cron. It leaves the data directory and its `con
 
 **2.0 requires it.** Reports read a reporting cube that only a scheduled job builds, so without the cron entry OWA records events and shows no reports.
 
-Add this to the crontab of the user that owns the OWA files. [[Automatic updates|v2-Automatic-Updates]] run as this user, so it must be able to write them. `cmd=install` warns when the user running it cannot write a directory of OWA's code:
+Add this to the crontab of the user that owns the OWA files:
 
 ```
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-The finish screen and `cmd=install` print the line with your installation's path. After a minute, check it:
+The finish screen and `cmd=install` print the line with your installation's path. [[Automatic updates|v2-Automatic-Updates]] run as this user, so it must be able to write OWA's files; `cmd=install` warns when the user running it cannot write a directory of OWA's code.
+
+After a minute, check the scheduler:
 
 ```bash
 php cli.php cmd=schedule-status
@@ -136,7 +138,7 @@ Until the scheduler has run, every admin screen shows **OWA's Job Scheduler is n
 
 The tag OWA gives you loads the Profile's **tracking bundle**, `public/tracker/<site id>.js`. The install publishes it. When it cannot be written then (no tracker build manifest, or `public/tracker/` not writable), a publish is queued and the scheduler writes it once the cause is fixed.
 
-Sign in and open the Profile's **Tracking tag** tab. The **Tracker** row reads **Published** with a time once the file is written. **Waiting to publish.** means it is not: fix the cause, then run `php cli.php cmd=publish-trackers` or choose **Save and republish**.
+Sign in and open the Profile's **Tracking tag** tab. The **Tracker** row reads **Published** with a time once the file is written. If it reads **Waiting to publish.**, fix the cause, then run `php cli.php cmd=publish-trackers` or choose **Save and republish**.
 
 ## 5. Add the tag to your site
 

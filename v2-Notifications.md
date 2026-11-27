@@ -1,29 +1,31 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Notifications]].
 
-Notifications are OWA's release announcements, and the notices automatic updates raise for the administrators, shown under the bell in the header of every admin and report screen. Every signed-in user sees them, whatever their role. A notice about an account's [[application passwords|v2-Application-Passwords]], one made for it or a review after a password change, is shown to that account only.
+Notifications are shown under the bell in the header of every admin and report screen. They are OWA's release announcements and the notices automatic updates raise, and every signed-in user sees them, whatever their role. A notice about an account's [[application passwords|v2-Application-Passwords]] (one was made, or should be reviewed after a password change) is shown to that account only.
 
 ## The bell
 
 The badge counts the notifications you have not read. Opening the bell lists them, newest first, each with its title, a short excerpt, a link to the release and its age. Selecting one marks it read: it stays in the list, no longer counted. Its **Dismiss notification** button removes it from your list.
 
-Read and dismissed are per user. Marking or dismissing one changes nothing for anyone else.
+Read and dismissed are per user: marking or dismissing one changes nothing for anyone else.
 
 ## Release announcements
 
-The `core-update` job reads OWA's releases, through the update host, four times a day at times each install derives for itself, and stores each release it does not already have. The bell reads only the database, so a slow or unreachable update host delays the news and not the page. The same listing is what [[automatic updates|v2-Automatic-Updates]] choose from.
+The `core-update` job reads OWA's releases from the update host four times a day, at times each install derives for itself, and stores each release it does not already have. [[Automatic updates|v2-Automatic-Updates]] choose from the same listing. The bell reads only the database, so a slow or unreachable update host does not slow the page.
+
+To run it now:
 
 ```bash
 php cli.php cmd=core-update
 ```
 
-runs it now. It runs on the `full` and `worker` [[server roles|v2-Server-Roles]]. Running it twice stores nothing twice.
+It runs on the `full` and `worker` [[server roles|v2-Server-Roles]]. Running it twice does not store a release twice.
 
 | | |
 |---|---|
 | The source | `auto_update_releases_url`, config only. Default `https://updates.openwebanalytics.com/releases`, which redirects to GitHub's releases API |
 | The first fetch | Stores the newest three releases, not the whole page |
 | Later fetches | Store each new release, none older than the newest already stored. Draft releases are skipped |
-| A release automatic updates will install | Not announced: the notice that it is installed says so. Announced are the releases it will not install, such as a major, a minor while updates are patches only, or all of them while automatic updates are off, on a checkout or on a server that is not `full` |
+| A release automatic updates will install | Not announced; the notice that it is installed takes its place. Only releases automatic updates will not install are announced: a major release, a minor one while updates are patches only, or every release while automatic updates are off, on a checkout, or on a server that is not `full` |
 | A fetch that fails | Stores nothing, and the next run tries again |
 | Links | Kept only when they are `https:` URLs |
 
@@ -31,17 +33,17 @@ Stored notifications are not deleted.
 
 ## Automatic update notices
 
-Automatic updates raise a notice when a release cannot be installed, or installs or fails. Each is raised once. Those the table below marks as e-mailed go at once to `admin_notice_email`, or to every admin user's address while that is empty.
+Automatic updates raise a notice when a release cannot be installed, installs, or fails. Each is raised once. Those marked as e-mailed below are sent at once to `admin_notice_email`, or to every admin user's address while that is empty.
 
 | Notice | Severity | E-mailed |
 |---|---|---|
 | A release cannot be installed yet, and why: the listing, its download, a requirement, the files or temporary directory automatic updates need, once it has lasted 12 hours | warning | yes |
 | A release needs to be installed by hand, and the backup to take | warning | yes |
 | A release is installed | info | while **E-mail When An Update Installs** is on |
-| An install failed and was reverted, and is not tried again: after its last attempt, or at once for a release that did not start. Not while it is still tried again | warning | yes |
+| An install failed, was reverted, and will not be tried again. Raised after its last attempt, or at once for a release that did not start | warning | yes |
 | An install is broken: a step after the new release started failed (its schema updates, its tracking bundles, its own release check) | critical | yes |
 
-A failed install's notice says what failed and why, whether the install was reverted or is broken and what to do, and ends with what the install did, step by step, up to where it stopped. See [[Automatic Updates|v2-Automatic-Updates#failures-and-recovery]].
+A failed install's notice says what failed and why, whether the install was reverted or is broken, and what to do. It ends with each step the install took, up to where it stopped. See [[Automatic Updates|v2-Automatic-Updates#failures-and-recovery]].
 
 The e-mail goes from the CLI run that raises the notice, never from a page request, and is not retried.
 
@@ -59,7 +61,7 @@ Notifications already stored stay in the bell until each user dismisses them. Se
 
 ## REST routes
 
-The bell uses three routes of the `base` module's `v1` API, each answering for the signed-in user and requiring `view_site_list`, which every signed-in role holds:
+The bell uses three routes of the `base` module's `v1` API. Each answers for the signed-in user and requires `view_site_list`, which every signed-in role holds:
 
 | Method | Route | Does | Answers |
 |---|---|---|---|
@@ -67,7 +69,7 @@ The bell uses three routes of the `base` module's `v1` API, each answering for t
 | `POST` | `notifications`, with `notificationId` | Marks it read | 202 |
 | `DELETE` | `notifications`, with `notificationId` | Dismisses it | 202 |
 
-The list is not paged: the badge is counted from it. It is capped at 1,000 rows. `POST` and `DELETE` need a nonce, which the page supplies. There is no parameter naming a user. See [[REST API|v2-REST-API]].
+The list is not paged, because the badge is counted from it, and is capped at 1,000 rows. `POST` and `DELETE` need a nonce, which the page supplies. No parameter names a user. See [[REST API|v2-REST-API]].
 
 ## Related
 

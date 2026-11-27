@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** For the current release, see [[Home]].
 
-One server doing everything is the default, and needs nothing set. To split an install across servers, give each one a role with `OWA_SERVER_ROLE` in its `owa-config.php`. The servers share the database, and collectors and workers share a queue.
+By default one server does everything, and nothing needs to be set. To split an install across servers, give each one a role with `OWA_SERVER_ROLE` in its `owa-config.php`. The servers share the database, and collectors and workers share a queue.
 
 ## The roles
 
@@ -46,17 +46,15 @@ The queue is the file queue, the data directory's `queue/`, unless a queue modul
 
 On a `full` server with `OWA_SQS_QUEUE_URL` but not `OWA_QUEUE_TRACKING_EVENTS`, beacons are still written as they arrive, and only one whose write fails is queued.
 
-`log.php` writes beacons to the file queue's inbox, `logs/incoming-tracking-events/` in the data directory, under names derived from the install. The drain copies each inbox file into the queue's own directory (`async_log_dir`, the data directory's `queue/` by default) and removes it, then moves batches through `unprocessed/` and `processing/` there, and a beacon that fails every retry goes to `dead-letter/`. Only the CLI user writes the queue's directory; the web server user writes the inbox: see [[File System Permissions|v2-File-System-Permissions]]. To drain by hand:
+`log.php` writes beacons to the file queue's inbox, `logs/incoming-tracking-events/` in the data directory. The drain moves each inbox file into the queue's directory (`async_log_dir`, by default the data directory's `queue/`), then through `unprocessed/` and `processing/` there. A beacon that fails every retry goes to `dead-letter/`. The web server user writes the inbox, and only the CLI user writes the queue's directory: see [[File System Permissions|v2-File-System-Permissions]]. To drain by hand:
 
 ```
 php cli.php cmd=drain-tracker-ingest
 ```
 
-It runs until the queue is empty or its time budget, 45 seconds unless `seconds=` says otherwise, runs out. Processed batches are kept in `archive/`; [[Data Retention|v2-Data-Retention]] says for how long.
+It runs until the queue is empty or its time budget runs out: 45 seconds, or the `seconds=` argument. Processed batches are kept in `archive/`; [[Data Retention|v2-Data-Retention]] says for how long.
 
-A drained batch that cannot be archived or deleted, because of the directory's permissions or a full disk, is renamed `<name>.failed` in `processing/`, with the reason in `<name>.failed.state` beside it. Its events are already ingested, and no drain reads it again. **System health** shows it red under **Tracker ingest** as **Batch set aside**: fix the cause, then delete the file. When `processing/` refuses the rename too, the finding is **Batch not removed**, and each drain tries again to remove it.
-
-1.x's `OWA_QUEUE_EVENTS` is read while `OWA_QUEUE_TRACKING_EVENTS` is not set.
+A drained batch that cannot be archived or deleted, because of the directory's permissions or a full disk, is renamed `<name>.failed` in `processing/`, with the reason in `<name>.failed.state` beside it. Its events are already ingested, and no drain reads it again. **System health** shows it red under **Tracker ingest** as **Batch set aside**: fix the cause, then delete the file. When the rename fails too, the finding is **Batch not removed**, and each drain tries again to remove the batch.
 
 ## Collectors and workers on AWS SQS
 

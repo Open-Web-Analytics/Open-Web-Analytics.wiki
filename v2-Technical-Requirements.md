@@ -146,7 +146,6 @@ When `owa-config.php` exists, the wizard also checks the **Database connection**
 
 The **System Health** screen and [`instance-info`](v2-Command-Line-Interface#instance-info) run the same checks on a working installation.
 
-
 ## Database server
 
 <!-- BEGIN GENERATED: database-servers -->
@@ -184,7 +183,7 @@ define( 'OWA_DB_SQL_MODE', '' );
 
 ### Row format
 
-OWA creates its tables with `ROW_FORMAT=DYNAMIC`, stated in each `CREATE TABLE` rather than taken from the server's `innodb_default_row_format`. The reporting cube has many long text columns, and under `COMPACT` or `REDUNDANT` the server refuses to create it. Nothing needs configuring.
+OWA creates its tables with `ROW_FORMAT=DYNAMIC`, whatever the server's `innodb_default_row_format`, so nothing needs configuring. The reporting cube cannot be created under `COMPACT` or `REDUNDANT`.
 
 ### Partitioning
 
@@ -192,7 +191,7 @@ The event tables and reporting cubes are partitioned by date. This needs no conf
 
 ### Disk space
 
-2.0 stores every event twice: once in the raw event table and again in its Property's reporting cube. It needs **about twice the space per event** that 1.x did. An upgrade from 1.x keeps 1.x's tables as well until you drop them, so have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
+2.0 stores every event twice, in the raw event table and in its Property's reporting cube, so it needs **about twice the space per event** that 1.x did. An upgrade from 1.x keeps 1.x's tables as well until you drop them, so have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
 
 ## Scheduled jobs
 
@@ -202,7 +201,7 @@ OWA needs **one cron entry** and the ability to run PHP from a shell:
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-**The cron entry is required.** Reports read a reporting cube that only the scheduler builds, so without it an installation collects data and shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+**The cron entry is required.** Reports read a reporting cube that only the scheduler builds; without it an installation collects data and shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 The upgrade from 1.x and several maintenance commands run only from the command line. See [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -217,7 +216,7 @@ Bundles are written by web requests, such as saving a Profile's tag settings, an
 
 ## Web browsers
 
-The tracker runs in **all modern browsers**, including Safari, Firefox, Chrome and Edge. It is modern JavaScript and does not run in Internet Explorer.
+The tracker runs in modern browsers, including Safari, Firefox, Chrome and Edge. It does not run in Internet Explorer.
 
 ## Installing from a Git checkout
 
@@ -226,6 +225,6 @@ A release package ships `vendor/` and the built JavaScript and CSS. A Git checko
 | Tool | Version | Command |
 |---|---|---|
 | Composer | 2 | `composer install` |
-| Node.js and npm | Node.js 20 | `npm install`, then `npm run build` |
+| Node.js and npm | Node.js 20 | `npm ci`, then `npm run build` |
 
-`npm run build` runs webpack 5 and builds the tracker and the assets of the admin and report screens.
+`npm run build` builds the tracker and the scripts and styles of the admin and report screens.

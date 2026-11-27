@@ -51,7 +51,7 @@ With `$inherit = false` it reads that one level and answers `null` when the leve
 
 It sets the value for the rest of the request and stores it when the request ends. To store it now, call `\OWA\Core\CoreAPI::configSingleton()->save()`.
 
-`CoreAPI::persistSetting()` returns `true` when the value is now the setting's, and `false` when it refuses, which it does, with a notice in the error log, when:
+It returns `true` when the value is now the setting's. It returns `false`, and logs a notice, when:
 
 | Refused when | Notice |
 |---|---|
@@ -127,7 +127,7 @@ A module declares every setting it stores in `modules/<Dir>/settings.php`, which
 | `keys` | A `map`'s names. Typed as `name=value` pairs, each name must be one of these |
 | `secret` | The field is drawn empty, not with the stored value |
 | `internal` | State OWA keeps for itself. Left out of the [[Settings\|v2-Settings]] reference |
-| `config_constant` | The constant in `owa-config.php` that sets it, such as `OWA_MAXMIND_LICENSE_KEY`; it must start with `OWA_`. A config-only setting needs one to be changeable from the file. Defined, it wins as any constant does |
+| `config_constant` | The constant in `owa-config.php` that sets it, such as `OWA_MAXMIND_LICENSE_KEY`. It must start with `OWA_`. See [Constants win](#constants-win) |
 
 `is_active` and `schema_version` are added to every module and need no declaration.
 

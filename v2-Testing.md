@@ -48,7 +48,7 @@ A suite that passes on a development install can fail in CI, which runs it once 
 
 ## The upgrade cycle
 
-Every other environment installs: `Module::install()` builds the tables from the current entities and records the latest schema version, so no update runs. `composer test:upgrade` (`tests/tools/upgrade_cycle_run.sh`) makes a database with a history and runs the updates against it:
+Every other test environment is a fresh install: `Module::install()` builds the tables from the current entities and records the latest schema version, so no update runs. `composer test:upgrade` (`tests/tools/upgrade_cycle_run.sh`) makes a database with a history and runs the updates against it:
 
 1. `selfhost_harness.php up` installs into a scratch database.
 2. `upgrade_cycle.php down` fingerprints the schema, then rolls the updates back one at a time, as far as their `down()`s go.
@@ -143,14 +143,15 @@ Find an element by its role or label first (`getByRole`, `getByLabel`), then by 
 
 ## GitHub Actions
 
-`.github/workflows/ci.yml` runs on every pull request and on every push to `master` and `v2`. A new push to a branch cancels that branch's run in progress, except on `master`.
+`.github/workflows/ci.yml` runs on every pull request and on every push to `master`, `v2` and `v1`. A new push to a branch cancels that branch's run in progress, except on `master` and `v1`.
 
 | Job | Matrix | Runs |
 |---|---|---|
 | `test`: Lint, analyse & test | PHP 8.2, 8.3, 8.4, 8.5 | `composer install`, `composer lint`, `composer phpstan`, `composer cs` (PHP 8.2 only), `composer test`. No database, so the database tests skip |
-| `js`: Tracker JS tests | Node 20 | `npm ci`, `npm run build`, `npm test` |
+| `js`: Tracker JS tests | Node 22 | `npm ci`, `npm run build`, `npm test` |
 | `isolation`: Test isolation sweep | MySQL 8.0 with PDO, MySQL 8.0 with mysqli, MariaDB 10.11, MySQL 8.4 on PHP 8.4, MariaDB 11.8 | `selfhost_harness.php up`, then `composer test:isolation`: every test file alone, against a fresh install. Where the database tests run in CI |
 | `upgrade`: Schema upgrade cycle | MySQL 8.0, MariaDB 10.11, MySQL 8.4 on PHP 8.4, MariaDB 11.8 | `composer test:upgrade` |
+| `core-update`: Automatic updates, end to end | MySQL 8.0, PHP 8.2 | `php tests/tools/self_update_e2e.php`, then the same from the newest 2.x release tag (skipped until there is one) |
 | `e2e`: E2E (self-hosted) | MySQL 8.0, MariaDB 10.11, MySQL 8.4 on PHP 8.4, MariaDB 11.8 | `npm run build`, `npx playwright install chromium`, `npm run test:e2e:install`, then `npm run test:e2e:selfhost`. A failure uploads `playwright-report` for 7 days |
 
-The database jobs use the server image as a service with an empty root password, and pass it to the harnesses in `OWA_E2E_DB_*`. The `isolation` and `upgrade` jobs write their verdict to the run's summary page.
+The database jobs run the server image as a service, with an empty root password except in `core-update`, and pass its details to the harnesses in `OWA_E2E_DB_*`. The `isolation` and `upgrade` jobs write their verdict to the run's summary page.

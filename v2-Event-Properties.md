@@ -39,7 +39,7 @@ A **goal event definition** (**Settings** > **Property** > **Goal event definiti
 
 A goal event's `value`, in minor units with its `currency`, is its definition's value in the Property's currency. When the definition has no value and a purchase met it, the goal event carries the purchase's revenue and currency. Otherwise it has no value. The **Goal Value** metric adds them up.
 
-A definition is triggered by one of OWA's events, such as `page_view` or `click`, or by an event of your own sent with `trackCustomEvent`. The builder offers the custom events the Property's sites sent in the last 90 days, and **Another event of yours** takes any other name. A definition on one of OWA's events needs at least one condition. A definition on your own event needs none: every one of those events is a goal event. A definition cannot have the same name as the event that triggers it, and `exception` cannot trigger one.
+A definition is triggered by one of OWA's events, such as `page_view` or `click`, or by an event of your own sent with `trackCustomEvent`. `exception` cannot trigger one. Conditions and naming rules are on [[Goals|v2-Goals]].
 
 Goal events are made when the event arrives. A definition you create today does not mark earlier events.
 
@@ -64,7 +64,7 @@ A name starts with a letter and has up to 40 letters, digits and underscores. Th
 
 <!-- END GENERATED: custom-event-names -->
 
-Names are compared without regard to case, as the column's collation compares them: `my_event` and `My_Event` group as one event. Send one spelling. Reports group custom events by the **Event Name** dimension like any other.
+Names are compared without regard to case: `my_event` and `My_Event` group as one event. Send one spelling. Reports group custom events by the **Event Name** dimension like any other.
 
 ### Other events the tracker sends
 

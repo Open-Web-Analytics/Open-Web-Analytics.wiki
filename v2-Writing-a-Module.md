@@ -2,7 +2,7 @@
 
 A module adds code to OWA without changing OWA's own files: controllers and screens, settings, reports and their navigation, CLI commands, scheduled jobs, event handlers, entities and their tables. OWA's own code is laid out the same way: `Base` holds the core, and `Domstream`, `MaxmindGeoip` and `Sqs` ship beside it.
 
-This page builds a small module, **Hello**, with a settings screen and a report. It was the example module in the repository until 2.0; its code is kept here instead.
+This page builds a small module, **Hello**, with a settings screen and a report.
 
 ## What a module is
 
@@ -15,7 +15,7 @@ A module is a directory under `modules/`. Composer autoloads `OWA\Module\` from 
 | Namespace | `OWA\Module\Hello` |
 | Module class | `OWA\Module\Hello\Module`, in `modules/Hello/Module.php` |
 
-The directory is the runtime name in PascalCase: underscores are dropped and each word capitalised, so `maxmind_geoip` is `modules/MaxmindGeoip/`. A directory with no `OWA\Module\<Dir>\Module` class is not loaded, and the error log names it. That includes a 1.x module in a lowercase directory with a `module.php`.
+The directory is the runtime name in PascalCase: underscores are dropped and each word capitalised, so `maxmind_geoip` is `modules/MaxmindGeoip/`. A directory with no `OWA\Module\<Dir>\Module` class, such as a 1.x module in a lowercase directory with a `module.php`, is not loaded, and the error log names it.
 
 A module loads when its `is_active` setting is true. Activate one from **Settings → Server configuration → Modules**, or from the command line:
 
@@ -46,36 +46,9 @@ Other directories a module may have: `Entity/` (one class per table), `Handler/`
 <?php
 namespace OWA\Module\Hello;
 
-
-//
-// Open Web Analytics - An Open Source Web Analytics Framework
-//
-// Copyright 2006 Peter Adams. All rights reserved.
-//
-// Licensed under GPL v2.0 http://www.gnu.org/copyleft/gpl.html
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-//
-// $Id$
-//
-
-
 /**
  * Hello World Module
- * 
- * @author      Peter Adams <peter@openwebanalytics.com>
- * @copyright   Copyright &copy; 2006 Peter Adams <peter@openwebanalytics.com>
- * @license     http://www.gnu.org/copyleft/gpl.html GPL v2.0
- * @category    owa
- * @package     owa
- * @version        $Revision$
- * @since        owa 1.0.0
  */
-
 class Module extends \OWA\Core\Module {
 
 
@@ -94,15 +67,8 @@ class Module extends \OWA\Core\Module {
     }
 
     /**
-     * Map this module's actions to their classes.
-     *
-     * Without this an action resolves through the legacy path, which rebuilds a
-     * class name and a file path out of the request's own `do` parameter. Naming
-     * the class here keeps CoreAPI::performAction() on the registered branch,
-     * and is what a module should do.
-     *
-     * The path argument is empty: the class name is the PSR-4 name, so Composer
-     * autoloads it and needs no path.
+     * Map this module's actions to their classes. The class name is the PSR-4
+     * name, so Composer autoloads it and no path is needed.
      */
     public function registerActions() {
 
@@ -121,20 +87,11 @@ class Module extends \OWA\Core\Module {
                                           'title'   => \OWA\Core\CoreAPI::t( 'Hello World!' ),
                                           'section' => 'Instance',
                                           'order'   => 30));
-
-
-        return;
-
     }
 
     /**
-     * The report this module ships.
-     *
-     * A definition file, which is how a module adds a report -- see
-     * reports/hello-dashboard.json. This example previously pointed its
-     * navigation at hello.reportDashboard and hello.reportSearchterms, neither
-     * of which was registered anywhere, so both links errored: the module a
-     * third party copies was demonstrating a shape that does not work.
+     * The report this module ships, as a definition file: see
+     * reports/hello-dashboard.json.
      */
     public function registerReports() {
 
@@ -150,13 +107,9 @@ class Module extends \OWA\Core\Module {
     }
 
     /**
-     * Registers Event Handlers with queue queue
-     *
+     * Registers event handlers.
      */
     public function _registerEventHandlers() {
-
-
-        return;
 
     }
 
@@ -164,12 +117,7 @@ class Module extends \OWA\Core\Module {
 
         //$this->entities[] = 'myentity';
     }
-
-
 }
-
-
-?>
 ```
 
 **The constructor** names the module and calls `parent::__construct()` last. `name` is the runtime name. `display_name`, `author`, `version` and `description` are shown on the Modules screen. `required_schema_version` is the schema version this code needs: when the version recorded for the module is lower, OWA reports an update pending, and `php cli.php cmd=core-update-schema` runs the module's `Update/UpdateNNN.php` classes up to it. A module with no tables leaves it at 1.
@@ -185,7 +133,7 @@ OWA calls these hooks. Override only the ones the module uses.
 | `_registerEventHandlers()` | When the module is constructed | Nothing |
 | `_registerEntities()` | When the module is constructed | Nothing |
 
-**Actions.** `registerAction( $name, $class )` maps an action name to a controller class. The name is `<module>.<action>`, and a request reaches it as `?do=hello.exampleSettings`. A name no module registered is answered as a missing page: the legacy path the comment on `registerActions()` mentions was removed in 2.0.
+**Actions.** `registerAction( $name, $class )` maps an action name to a controller class. The name is `<module>.<action>`, and a request reaches it as `?do=hello.exampleSettings`. A name no module registered is answered as a missing page.
 
 **A settings screen.** `registerSettingsPage()` adds the screen to the settings navigation:
 
@@ -210,22 +158,8 @@ OWA calls these hooks. Override only the ones the module uses.
 <?php
 
 /**
- * What this module stores, and what boot needs of it.
- *
- * Read from disk before any module object exists -- see
- * Core\Module::settingsRegistry() for why that is forced rather than chosen.
- *
- * The example module, and it stores nothing. Saying so explicitly is part of
- * what it demonstrates: a module with no settings still ships a declaration.
- *
- * Declaring nothing is not the same as saying nothing. Without this file the
- * module is undeclared, and the boot query falls back to loading EVERY row it
- * owns -- a clause that exists so third-party modules keep working and that is
- * meant to be removed. An empty settings array states that there is nothing to
- * load.
- *
- * is_active and schema_version are NOT here. Core\Module::settingsRegistry()
- * adds those to every module, from mechanicalSettings().
+ * What this module stores: nothing. is_active and schema_version are
+ * declared by OWA for every module and are not listed here.
  */
 return array(
 
@@ -237,9 +171,7 @@ return array(
 
 `settings.php` declares the settings a module stores. OWA reads it before any module class is loaded, because whether a module loads at all is a stored setting. `module` is the runtime name: OWA cannot derive it from the directory, since `maxmind_geoip` and `maxmindGeoip` both map to `MaxmindGeoip`.
 
-**Ship the file when the module has settings of its own.** OWA stores only declared settings, and this file is where a module declares them. `is_active` and `schema_version` are OWA's own bookkeeping, written when the module is installed, activated or updated: they need no declaration, and a module with no settings of its own can be activated without the file.
-
-A module that stores nothing may still ship one with an empty `settings` array, as Hello does. It tells boot there is nothing else to load for the module.
+**Ship the file when the module has settings of its own.** OWA stores only declared settings, and this file is where a module declares them. `is_active` and `schema_version` are written by OWA when the module is installed, activated or updated, and need no declaration, so a module with no settings of its own can be activated without the file. A module that stores nothing may ship one with an empty `settings` array, as Hello does, to tell boot there is nothing else to load for it.
 
 A setting the module stores is an entry under `settings`. From `modules/MaxmindGeoip/settings.php`:
 
@@ -271,50 +203,20 @@ Read a setting with `\OWA\Core\CoreAPI::getSetting( 'hello', 'key' )`.
 <?php
 namespace OWA\Module\Hello\Controller;
 
-
-//
-// Open Web Analytics - An Open Source Web Analytics Framework
-//
-// Copyright 2006 Peter Adams. All rights reserved.
-//
-// Licensed under GPL v2.0 http://www.gnu.org/copyleft/gpl.html
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-//
-// $Id$
-//
-
-
 /**
- * Example Settings/Options Controller
- * 
- * @author      Peter Adams <peter@openwebanalytics.com>
- * @copyright   Copyright &copy; 2006 Peter Adams <peter@openwebanalytics.com>
- * @license     http://www.gnu.org/copyleft/gpl.html GPL v2.0
- * @category    owa
- * @package     owa
- * @version        $Revision$
- * @since        owa 1.3.0
+ * Example Settings Controller
  */
-
 class ExampleSettingsController extends \OWA\Core\AdminController {
 
     public function __construct($params) {
 
         parent::__construct($params);
-        $this->type = 'options';
         $this->setRequiredCapability('edit_settings');
     }
 
     public function action() {
 
-        // add data to container
         $owa_site_id = $this->resolveCurrentSiteId( $this->getParam( 'siteId' ) );
-        $this->set( 'hierarchy_tier', 0 );
         $this->settingsChrome( array( 'siteId' => $owa_site_id ), '', \OWA\Module\Base\Classes\Cube\Cubes::propertyIdForSite( $owa_site_id ) );
         $this->setSubview('hello.exampleSettings');
     }
@@ -330,44 +232,15 @@ The class registered for the action. `\OWA\Core\AdminController` is the base for
 - **`settingsChrome( $params, $siteId, $propertyId )`** puts the screen in the settings layout: the Property chooser, the settings navigation and the `base.optionsHierarchy` view. Every settings screen calls it.
 - **`setSubview( 'hello.exampleSettings' )`** names the view that draws the screen's body inside that layout.
 
-`$this->type = 'options'` and `hierarchy_tier` are left over from 1.x and are not read. A new module can leave them out.
-
 ## The view
 
 ```php
 <?php
 namespace OWA\Module\Hello\View;
 
-
-//
-// Open Web Analytics - An Open Source Web Analytics Framework
-//
-// Copyright 2006 Peter Adams. All rights reserved.
-//
-// Licensed under GPL v2.0 http://www.gnu.org/copyleft/gpl.html
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-//
-// $Id$
-//
-
-
 /**
- * Options View
- *
- * @author      Peter Adams <peter@openwebanalytics.com>
- * @copyright   Copyright &copy; 2006 Peter Adams <peter@openwebanalytics.com>
- * @license     http://www.gnu.org/copyleft/gpl.html GPL v2.0
- * @category    owa
- * @package     owa
- * @version        $Revision$
- * @since        owa 1.0.0
+ * Example Settings View
  */
-
 class ExampleSettings extends \OWA\Core\View {
 
     public function __construct() {
@@ -378,21 +251,16 @@ class ExampleSettings extends \OWA\Core\View {
     }
 
     /**
-     * Names the template. The heading is not set here: Core\View hands every
-     * registered settings page its title as settings_page_title, from
-     * Module::registerSettingsPage(), so the page and its nav link carry the
-     * same name. A value of the view's own goes to the template with
-     * $this->body->set( $name, $value ).
+     * Names the template. The heading comes from the title passed to
+     * registerSettingsPage(), as settings_page_title.
      *
-     * @param  array<string, mixed> $data the view's data, View::$data: name => value
+     * @param  array<string, mixed> $data the view's data: name => value
      * @return void
      */
     public function render($data) {
 
         $this->body->setTemplateFile('hello', 'example_settings.php');
     }
-
-
 }
 ```
 
@@ -422,11 +290,11 @@ $this->setSubview( 'hello.exampleSettings', array(
 </div>
 ```
 
-A template is PHP and HTML. Its values are properties of `$view`. `$view->out()` prints a value HTML-escaped. Reading a value nothing set throws an exception naming the template and the value, so a template does not render a blank in its place.
+A template is PHP and HTML. Its values are properties of `$view`. `$view->out()` prints a value HTML-escaped. Reading a value nothing set throws an exception naming the template and the value.
 
 `settings_page_title` is the `title` the screen was registered with. Every settings screen heads itself with `<h1 class="panel_headline">` and puts its content in `<div id="panel">`.
 
-**A template's inline `<script>` cannot use `OWA`.** The admin and report screens load their scripts with `defer`, so they run once the page is parsed, after every inline script in it. What a script needs from the page is handed over as JSON instead, as OWA's own templates do:
+**A template's inline `<script>` cannot use `OWA`.** The admin and report screens load their scripts with `defer`, so they run once the page is parsed, after every inline script in it. Pass what a script needs from the page as JSON instead:
 
 | Data | In the page | Read with |
 |---|---|---|
@@ -473,6 +341,6 @@ A view's own script, added with `$this->setJs( $name, $path )` from a file under
 
 A report is a definition, not a controller. This one draws two widgets: a trend card of sessions, users and page views by date, and a table card of page views by page, highest first (`-` after a sort column sorts descending). Each widget's `query` names its metrics and dimensions; [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] lists them. The widget types are in the table under [Building a report](v2-Reports#building-a-report).
 
-A report also takes a `description`, one sentence saying what it shows. OWA's own reports all have one.
+A report also takes a `description`: one sentence saying what it shows.
 
-The report reads the Property chosen in the report header, for the date range chosen there, like every other report. See [[Reports|v2-Reports]].
+The report reads the Property and date range chosen in the report header. See [[Reports|v2-Reports]].

@@ -85,7 +85,7 @@ Called on the entity:
 | `setCompositePrimaryKey( $columns )` | A primary key over several columns. No column may also call `setPrimaryKey()`. Not for a partitioned table |
 | `setPartitionColumn( $column )` | Partition the table by range on a `yyyymmdd` column. The primary key becomes the key column plus this one, and the table is created with partitions for the current month and a year ahead |
 | `setCharacterEncoding( $encoding )` | The table's character set, where it differs from the installation's |
-| `setCachable()` | A row looked up by a column is kept for the rest of the request. There is no cache beyond the request |
+| `setCachable()` | A row looked up by a column is kept for the rest of the request |
 
 A partitioned table of an active module is maintained by the `rotate-partitions` job with OWA's own: kept partitioned ahead, and old partitions dropped by `raw_retention_months`. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
@@ -109,7 +109,7 @@ if ( $signup->wasPersisted() ) {
 
 `load()` throws an exception when `$value` is empty, including `0` and `'0'`.
 
-`$constraints` narrows the lookup without changing which row is asked for, so a partitioned table can be pruned. A lookup by id names no date. If nothing is found with the constraints, the lookup is repeated without them:
+`$constraints` adds conditions that do not change which row matches, such as a date that lets a lookup by id on a partitioned table skip partitions. If nothing matches with them, the lookup is repeated without them:
 
 ```php
 $chunk->load( $id, 'id', \OWA\Core\Db::factDateConstraint( $yyyymmdd ) );
@@ -136,7 +136,7 @@ An entity may define `<column>GetFilter( $value )` and `<column>SetFilter( $valu
 | `0`, `0.0`, `false` | Stored | Ignored |
 | `'0'` | Stored | Stored |
 
-An ignored value leaves the column as it was. Handlers rely on this: `set( 'medium', $maybeEmpty )` keeps the existing value when there is none to replace it. `set()` cannot store `NULL`.
+An ignored value leaves the column as it was: `set( 'medium', $maybeEmpty )` keeps the existing value when there is none to replace it. `set()` cannot store `NULL`.
 
 `set()` marks a column as changed when the new value differs from the old one by PHP's loose comparison (`!=`), or when one of the two is `NULL` and the other is not. `0` set over `NULL` is a change; `'1'` over `1` is not.
 

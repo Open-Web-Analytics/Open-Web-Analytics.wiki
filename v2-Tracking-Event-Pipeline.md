@@ -42,7 +42,7 @@ In order:
 | 1.x names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`. Older property spellings, and the tracker's short wire keys, become the long names |
 | Event name check | The name must be one of OWA's or a module's events, or a legal custom name. `session_start` and `first_visit` are refused: only the server creates them. Any other name is dropped |
 | Named users | With **Log Requests From Named Users** (`log_named_users`) off for the Profile, a request from a browser signed in to OWA is dropped |
-| The edge stamp | The IP address, user agent, language, request headers for spam scoring, and `ts`, the time of receipt in microseconds. These come from the request, and are the last values that can be read from it |
+| The edge stamp | The IP address, user agent, language, request headers for spam scoring, and `ts`, the time of receipt in microseconds. Later stages cannot read the request |
 | Visitor identity | With `log_visitor_pii` off, `user_id` and the visitor's name and email are removed |
 | Excluded IPs | A request from an address in **Excluded IP Addresses** (`excluded_ips`) is dropped |
 | Unknown site | An event whose site id the install does not have is dropped |

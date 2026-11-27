@@ -29,7 +29,7 @@ On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa
 | Under the data directory | Written by | When |
 |---|---|---|
 | `logs/errors_<hash>.txt` | Both | Any notice or error. The name embeds a hash derived from the install, and changes when `cmd=reset-secrets` replaces the keys. `error_log_file` names another path |
-| `logs/incoming-tracking-events/` | Both | The file queue's inbox. `log.php` writes beacons to `events_<hash>.txt`, and a beacon to retry later to `delayed_<due>_<hash>.txt`, under the install's hash. `drain-tracker-ingest` copies each file into `queue/` and removes it, and takes no other name. A beacon whose database write fails is queued here too, so it is used when queueing is off as well. With `async_log_dir` set, the inbox is `incoming-tracking-events/` in that directory |
+| `logs/incoming-tracking-events/` | Both | The file queue's inbox. `log.php` writes beacons to `events_<hash>.txt`, and a beacon to retry later to `delayed_<due>_<hash>.txt`, under the install's hash. `drain-tracker-ingest` copies each such file into `queue/` and removes it, and ignores files with other names. A beacon whose database write fails is queued here too, so the inbox is used even when queueing is off. With `async_log_dir` set, the inbox is `incoming-tracking-events/` in that directory |
 | `queue/`: `unprocessed/`, `processing/`, `delayed/`, `archive/` and `dead-letter/` | CLI | The file queue, which only `drain-tracker-ingest` writes. A link at any of its directories is refused. `async_log_dir` names another directory |
 | `conf/` | An administrator, as the CLI user | Overrides of the shipped `conf/` files: `channels.php`, which replaces the shipped rules, and `searchengines.php`, `socialnetworks.php`, `aiassistants.php`, `videosites.php`, `shoppingsites.php`, `beacon_compat.php` and `cube_columns.php`, each merged into the shipped list. See [[Channels and Attribution\|v2-Channels-and-Attribution]] and [[Filters\|v2-Filters#configuration-lists]] |
 | `conf/ua-parser/regexes.php` | CLI | `cmd=ua-update-definitions` |
@@ -41,23 +41,23 @@ The files in `conf/` are PHP, which the CLI user runs. OWA runs one only when th
 
 ## OWA's code
 
-The cron user installs updates, so it must be able to write every file and directory of OWA's code. The web server user must not.
+The CLI user installs updates, so it must be able to write every file and directory of OWA's code. The web server user must not.
 
 | | |
 |---|---|
-| Owner | The cron user |
+| Owner | The CLI user |
 | Directories | `0755` |
 | Files | `0644`, and `cli.php` `0700` |
 
-Group write is fine while the web server user is not in the files' group, for example where several trusted accounts upload the files by FTP. Where PHP runs as the account that owns the files (suexec, or a PHP-FPM pool per account), the web server user and the cron user are one account, and nothing more can be tightened.
+Group write is fine while the web server user is not in the files' group, for example where several trusted accounts upload the files by FTP. Where PHP runs as the account that owns the files (suexec, or a PHP-FPM pool per account), the web server user and the CLI user are one account, and nothing more can be tightened.
 
 OWA never changes these modes. An automatic update keeps the mode of every file it replaces, and new files take the release package's.
 
-The **System health** screen warns when the web server user can write the OWA directory, `owa.php`, `Core/` or `modules/` and does not own it: whatever compromises PHP could then change OWA's code.
+The **System health** screen warns when the web server user can write the OWA directory, `owa.php`, `Core/` or `modules/` and does not own it, because anything that compromises PHP could then change OWA's code.
 
 ## When the two accounts differ
 
-OWA creates the error log and the inbox's files with mode `0664`, and the directories both accounts write with mode `0775`, whatever the umask: the inbox and `public/tracker/`, and any missing parent of them. It creates the file queue's directories, `conf/ua-parser/` and `maxmind/`, which only the CLI user writes, with mode `0755`. A file or directory created by either account is writable by the other **only through its group**. Where the accounts differ, a link one of them puts at the name of the error log or of a file queue's file is never written through by the other: the write fails, and the line is left out of the file. Directories are made with their mode as they are created, never changed after.
+Whatever the umask, OWA creates the error log and the inbox's files with mode `0664`, and the directories both accounts write (the inbox, `public/tracker/` and any missing parent of them) with mode `0775`. It creates the directories only the CLI user writes (the file queue's, `conf/ua-parser/` and `maxmind/`) with mode `0755`. It sets a directory's mode when it creates it, and never changes it afterwards. A file or directory created by either account is writable by the other **only through its group**. Neither account writes through a link the other has put in place of the error log or a file queue file: the write fails, and that line is missing from the file.
 
 1. Put both accounts in one group, such as the web server's.
 2. Create the directories before the first request and the first cron run. The data directory, `conf/` and `queue/` belong to the CLI user and are writable by it only; `logs/` and `public/tracker/` take the shared group and the setgid bit:
@@ -78,7 +78,7 @@ OWA creates the error log and the inbox's files with mode `0664`, and the direct
 
 `cmd=install`, run as the CLI user, removes group and other write from the data directory, `conf/` and `queue/`, and gives `logs/` and its inbox the web server's group (`web-group=<group>`, else the OWA directory's group), group write and the setgid bit. It changes only directories that user owns, and prints what it changed or could not. An update changes none of these modes.
 
-Running the cron entry as the web server user avoids this, at the cost of giving that account `cli.php` and, for automatic updates, write access to OWA's code.
+Running the cron entry as the web server user avoids these steps, but gives that account `cli.php` and, for automatic updates, write access to OWA's code.
 
 ## cli.php
 
@@ -92,7 +92,7 @@ Requested over HTTP, `cli.php` answers **404** and runs nothing. Run as root, it
 
 ## Keeping files off the web
 
-The `.htaccess` in the OWA directory denies every request except `index.php`, `log.php`, `install.php`, `blank.php`, `api/` and `public/`. It takes effect only on Apache with `AllowOverride All` for the OWA directory. On nginx or any server that does not read `.htaccess`, do the same in the server configuration: serve only those, and deny everything else in the OWA directory. A list of what to deny falls behind: `owa-config.php`, `cli.php` and `owa-data/` are the obvious ones, and a release can add more. The top-level files OWA writes for itself, `release.php` (the release's version and requirements), `owa-update.php` (the install marker) and `owa-update-lock.php` (the install lock), are PHP files that exit at once, so a request for any of them shows nothing on any server. `OWA_DATA_DIR` outside the document root keeps the data directory off the web whatever the server.
+The `.htaccess` in the OWA directory denies every request except `index.php`, `log.php`, `install.php`, `blank.php`, `api/` and `public/`. It takes effect only on Apache with `AllowOverride All` for the OWA directory. On nginx or any server that does not read `.htaccess`, do the same in the server configuration: serve only those, and deny everything else in the OWA directory. Do not rely on a list of paths to deny, because a release can add files. `owa-config.php`, `cli.php` and `owa-data/` are the most important. The top-level files OWA writes for itself, `release.php` (the release's version and requirements), `owa-update.php` (the install marker) and `owa-update-lock.php` (the install lock), are PHP files that exit at once, so a request for any of them shows nothing on any server. With `OWA_DATA_DIR` outside the document root, the data directory is off the web whatever the server.
 
 On a shared server, make `owa-config.php` unreadable by other accounts: `0750`, or `0640`, with the web server's group.
 

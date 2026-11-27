@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Custom Reports|Custom-Reports]].
 
-A custom report is a report someone has built on screen, from the same widgets OWA's own reports use. A funnel is built and listed the same way. Each belongs to the Property it was built on, and shows that Property's data for the date range in the header, like any other report.
+A custom report is a report built on screen from the same widgets OWA's own reports use. A funnel is built and listed the same way. Each belongs to the Property it was built on, and shows that Property's data for the date range in the header.
 
 How to build one is on [[Reports|v2-Reports#building-a-report]] and [[Reports|v2-Reports#funnels]]; what each widget draws is on [[Report Widgets|v2-Report-Widgets]].
 
@@ -30,9 +30,9 @@ A report or funnel the reader may not open is answered the same way as one that 
 | Edit or delete one | `edit_reports`, and being its author or having `edit_users` |
 | Star one as a favorite | `view_reports`, on a report the reader may open |
 
-By default only the `admin` role has `edit_reports`, and an `admin` has `edit_users`. The author and `edit_users` rules matter on an install that gives `edit_reports` to another role through the `capabilities` setting; see [[Reports|v2-Reports#capabilities]].
+By default only the `admin` role has `edit_reports`, and an `admin` has `edit_users`. The author and `edit_users` rules apply when an install gives `edit_reports` to another role through the `capabilities` setting; see [[Reports|v2-Reports#capabilities]].
 
-Saving an edit does not change the report's author. An administrator who edits someone's report leaves it theirs.
+Saving an edit does not change the report's author, even when an administrator saves it.
 
 ## Sharing
 
@@ -52,18 +52,18 @@ A shared report can still be edited only by its author or a user with `edit_user
 | Column headings | Sort by **Report**, **Type**, **Created by** or **Last updated**. Newest first by default | `rosterSort=name`, `type`, `author` or `updated`; `rosterDesc=1` or `0` |
 | **New** | **Report** or **Funnel**. Shown with `edit_reports` | — |
 
-The sort and filter ride on the URL, so a link to the list shows the same list to whoever opens it.
+The sort and filter are kept in the URL, so a link to the list carries them.
 
 **Can't be drawn** marks a report that no longer passes the checks below; hover over it for the reason.
 
 ## Your version of a shipped report
 
-The pencil beside the title of a shipped report opens the editor on it. Saving keeps **your version**: it is drawn in that report's place, at the same address and from the same nav entry, for you, on that Property. Other users, and your other Properties, still see the report as it ships.
+The pencil beside the title of a shipped report opens the editor on it. Saving keeps **your version**, which is drawn in that report's place, at the same address and from the same navigation entry, for you on that Property. Other users, and your other Properties, still see the report as it ships.
 
 | | |
 |---|---|
 | Who | `edit_reports` on the report's Property, as for building a report |
-| Title | The shipped report's, which is not edited: it is the same report, reached by the same nav entry |
+| Title | The shipped report's. It cannot be edited |
 | Which reports | A shipped report the editor could have made: one that takes no value from the URL, and names its metrics. Not the 17 that draw the Property's metric sets as tabs (Browsers, Channels, Sources, Campaigns and the like), nor a drill-down such as the clicks on one page |
 | What the title says | **Edited**; **Edited; the default has changed since**, after a release changed the shipped report; or **Your edited version is not drawn here: …** when it no longer passes the checks below on this Property, and the shipped report is drawn |
 | Reset | **Reset to default** in the editor deletes your version: **This report is back to its default.** |
@@ -100,7 +100,18 @@ Deleting a report removes it from everyone's favorites. The event data it read i
 
 ## Where they are stored
 
-Reports and funnels are rows of `owa_custom_report`: the name, the author's `user_id`, the `property_id`, `report_type` (`report` or `visualization`, which is a funnel), `is_shared` and the definition as JSON, and, for your version of a shipped report, `replaces` (the report's id) and `replaces_hash` (the SHA-256 of the shipped definition it was made from), in the [[report definition|v2-Report-Definitions]] format for a report. A report upgraded from 1.x also keeps its 1.x definition in `v1_definition`; see [[Upgrading from 1.x|Upgrading-from-1.x]].
+Reports and funnels are rows of `owa_custom_report`:
+
+| Column | Holds |
+|---|---|
+| `name` | The report's name |
+| `user_id` | The author |
+| `property_id` | The Property |
+| `report_type` | `report`, or `visualization` for a funnel |
+| `is_shared` | Whether it is shared |
+| `definition` | The definition as JSON; a report's is in the [[report definition\|v2-Report-Definitions]] format |
+| `replaces`, `replaces_hash` | For your version of a shipped report: the report's id, and the SHA-256 of the shipped definition it was made from |
+| `v1_definition` | For a report upgraded from 1.x, its 1.x definition; see [[Upgrading from 1.x\|Upgrading-from-1.x]] |
 
 There is no REST route for custom reports. Each widget's data is an ordinary result set from `GET base/v1/reports`; see [[Data Access API|v2-Data-Access-API]].
 

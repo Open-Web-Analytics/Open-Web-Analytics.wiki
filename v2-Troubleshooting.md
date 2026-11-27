@@ -83,7 +83,7 @@ owa_cmds.push(['setDebug', true]);
 | `404` | The tracking URL is wrong: `OWA_TRACKING_URL`, or the public URL the bundle was published with. Republish after changing either |
 | `500` | OWA did not start. Read the error log |
 
-**A `200` or `302` does not mean the event was stored.** `log.php` answers before OWA starts, so the browser never waits on it. What OWA decides afterwards is visible only in the database and the error log.
+**A `200` or `302` does not mean the event was stored.** `log.php` answers before OWA starts. Whether the event was stored shows only in the database and the error log.
 
 ### 4. On the server
 
@@ -142,7 +142,7 @@ See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 | HTTP 503 on every request, `OWA_ROLE_CAPABILITIES names the role …, which does not exist` in the error log | `OWA_ROLE_CAPABILITIES` names a role OWA does not have. See [[User Permissions\|v2-User-Permissions#changing-roles-and-capabilities]] |
 | HTTP 503 on every request, otherwise | A setting the server's role needs is missing from `owa-config.php`, or `OWA_SERVER_ROLE` names no role. The error log names the cause; `php cli.php cmd=server-check` too. See [[Server Roles\|v2-Server-Roles#what-a-server-refuses]] |
 | HTTP 404 on `index.php` | The server's role does not serve the admin screens, such as a collector |
-| HTTP 503, "OWA is updating" | An automatic update is being installed. It usually takes a minute or two. When the page says the update may be stuck, see [[Automatic Updates\|v2-Automatic-Updates#when-an-install-fails]] |
+| HTTP 503, "OWA is updating" | An automatic update is being installed. It usually takes a minute or two. When the page says the update may be stuck, see [[Automatic Updates\|v2-Automatic-Updates#failures-and-recovery]] |
 | `cli.php` commands answer "OWA is installing an update; try again in a minute." | The same. `php cli.php cmd=core-update-status` is refused too until it finishes |
 
 ## Debug logging

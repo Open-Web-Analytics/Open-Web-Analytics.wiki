@@ -17,7 +17,7 @@ Paste the Profile's tag into your pages. It loads the Profile's tracking bundle,
 
 The [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) sends 1.x-format beacons. Against 2.0, **page views, purchases and actions are recorded; feeds and delayed transactions are not.** Its REST client works with an application password.
 
-This was determined by comparing what the SDK sends (its source at commit `600cfb9`, October 2026) with what 2.0's `log.php` admits. It has not been run against a 2.0 server.
+The table below is based on the SDK's source as of October 2026. It has not been tested against a 2.0 server.
 
 | SDK call | It sends | On 2.0 |
 |---|---|---|
