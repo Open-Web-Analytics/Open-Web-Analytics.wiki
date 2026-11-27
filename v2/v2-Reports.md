@@ -269,7 +269,7 @@ A funnel counts how many people reached each step of a path, in order, and where
 | Rule | Detail |
 |---|---|
 | Steps | One to ten |
-| The event | Picked in the field chooser, as a goal's is: one of the **Built-in events**, or under **Your events** one the Property's sites sent in the last 90 days, or **Another event of yours…** and a name you type. See [[Goals\|v2-Goals#the-event-that-counts]] |
+| The event | Picked in the field chooser, as a goal's is: one of the **Built-in events**, or under **Custom events** one the Property's sites sent in the last 90 days, or **Another custom event…** and a name you type. See [[Goals\|v2-Goals#the-event-that-counts]] |
 | Conditions | At most 10 per step. Only properties the chosen event carries, plus the Property's [[custom dimensions\|v2-Custom-Dimensions]]. A step with no conditions matches every event of that name. |
 | A **Page path** condition | A path such as `/basket`. A full URL is refused under exact, not and begins-with comparisons, and a `?` under exact and not: test the query string with **Page query**. The path is folded as stored paths are: the trailing slash and a directory index file such as `index.html` are dropped. |
 

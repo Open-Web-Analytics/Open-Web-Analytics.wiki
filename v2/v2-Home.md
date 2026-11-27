@@ -31,7 +31,7 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 - [[Javascript Tracker|v2-Javascript-Tracker]]: every command and option
 - [[Sending Events|v2-Sending-Events]]: the tracking tag and the PHP SDK
 - [[Event Properties|v2-Event-Properties]]: event types, what each property is and where it is stored
-- [[Custom Events|v2-Custom-Events]]: naming, sending and reporting on your own events
+- [[Custom Events|v2-Custom-Events]]: naming, sending and reporting on custom events
 - [[Campaign Tracking|v2-Campaign-Tracking]]: tagging links with campaign parameters
 - [[Goals|v2-Goals]]: goal event definitions and funnels
 - [[Ecommerce Tracking|v2-Ecommerce-Tracking]]: purchases, refunds and what is stored

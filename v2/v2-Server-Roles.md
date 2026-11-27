@@ -95,7 +95,7 @@ On the `full` server, which builds pages and tracking bundles, set `OWA_TRACKING
 
 A collector reads only `owa-config.php` and the defaults. Settings stored in the database, and settings for a Property or Profile, do not apply on a collector.
 
-Before a beacon is queued, a collector removes the identity fields when `log_visitor_pii` is off, and refuses a beacon from an IP address on the install's exclusion list. Anything else that depends on a stored or per-Property setting is applied by the `full` server as it ingests the queue.
+Before a beacon is queued, a collector refuses a beacon from an IP address on the install's exclusion list. Anything else that depends on a stored or per-Property setting is applied by the `full` server as it ingests the queue.
 
 ## Changes from 1.x
 

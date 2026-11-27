@@ -143,7 +143,7 @@ $this->registerTrackingProperties( 'regular', [
 
 The processor is a controller action, registered with `registerAction()`, that receives the event as its `event` parameter. An exact name outranks `tracking.*`, so Base's processor never sees the event and it is not dispatched to Base's handlers. Base's checks do not run on the event: the processor makes its own, such as the spam score (`\OWA\Module\Base\Classes\Spam\Score::admit( $event )`).
 
-**A first-class OWA event.** One of the names OWA's own vocabulary declares, such as `page_view` or `purchase`, processed by Base and stored in `owa_event_raw`. These are listed in `modules/Base/config/tracking_events.php`, with the description that appears on [[Event Properties|v2-Event-Properties]]. Adding one is a change to OWA itself:
+**A built-in event.** One of the names OWA declares, such as `page_view` or `purchase`, processed by Base and stored in `owa_event_raw`. These are listed in `modules/Base/config/tracking_events.php`, with the description that appears on [[Event Properties|v2-Event-Properties]]. Adding one is a change to OWA itself:
 
 1. Add the name and its description to `modules/Base/config/tracking_events.php`. `'goal_trigger' => false` stops it triggering a goal event definition; `'materialized' => true` marks one OWA creates at ingest and never accepts from a beacon.
 2. Add its properties to `modules/Base/config/tracking_properties.json`, naming the event in each property's `events`.

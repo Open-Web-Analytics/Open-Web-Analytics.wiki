@@ -40,10 +40,8 @@ In order:
 | Step | What happens |
 |---|---|
 | Older names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`. Older property spellings, and the tracker's short wire keys, become the long names |
-| Event name check | The name must be one of OWA's or a module's events, or a legal custom name. `session_start` and `first_visit` are refused. The server creates them at stage 7. Any other name is dropped |
-| Named users | With **Log Requests From Named Users** (`log_named_users`) off for the Profile, a request from a browser signed in to OWA is dropped |
+| Event name check | The name must be a built-in event, a module's event, or a legal custom event name. `session_start` and `first_visit` are refused. The server creates them at stage 7. Any other name is dropped |
 | The edge stamp | The IP address, user agent, language, request headers for spam scoring, and `ts`, the time of receipt in microseconds. Later stages cannot read the request |
-| Visitor identity | With `log_visitor_pii` off, `user_id` and the visitor's name and email are removed |
 | Excluded IPs | A request from an address in **Excluded IP Addresses** (`excluded_ips`) is dropped |
 | Unknown site | An event whose site id the install does not have is dropped |
 
@@ -57,7 +55,7 @@ A queued event keeps the edge stamp from stage 4. Its `ts` is the time it arrive
 
 ## 6. Property
 
-The event goes to the processor registered for its name: `base.processRequest` for OWA's events and every custom event. A module may register its own: the Domstream module's `domstream` events go to its own processor and tables, and none of the stages below apply to them.
+The event goes to the processor registered for its name: `base.processRequest` for every built-in event and every custom event. A module may register its own: the Domstream module's `domstream` events go to its own processor and tables, and none of the stages below apply to them.
 
 `base.processRequest`:
 
@@ -85,7 +83,7 @@ The event goes to the processor registered for its name: `base.processRequest` f
 5. **One transaction** writes every row, and the visitor store (`owa_visitor_acquisition`): the visitor's acquisition, from the landing of their first session (the beacon that raises `first_visit`); the user properties (`vps_`, `vpn_`); and the visitor's last non-direct visit, from a session's landing event with tags or a referrer. If any write fails, none is kept, and the event is queued to retry.
 6. **After the commit**:
    - a row for a day before yesterday queues a `cube-rebuild` job for that day and Property, five minutes later. The routine build covers only yesterday and today;
-   - `base.new_session`, `base.new_visitor` and `base.new_page_view` are announced to listeners, such as visitor notification emails.
+   - `base.new_session`, `base.new_visitor` and `base.new_page_view` are announced to listeners.
 
 ## 8. Build
 

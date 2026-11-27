@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Action Tracking|Action-Tracking]].
 
-A custom event is an event you name yourself, for something a visitor does that OWA does not record on its own, such as printing a recipe. It is stored and reported like any of OWA's own events.
+A custom event is an event you name yourself, for something a visitor does that OWA does not record on its own, such as printing a recipe. It is stored and reported like any built-in event.
 
 ## Sending a custom event
 
@@ -16,7 +16,7 @@ owa_cmds.push( [ 'trackCustomEvent', 'recipe_print', {
 
 | Part | Rule |
 |---|---|
-| The name | A letter, then up to 39 letters, digits and underscores. Not one of OWA's own event names, and not starting `owa_`. The tracker sends nothing for any other name. See [[Event Properties\|v2-Event-Properties#custom-events]] |
+| The name | A letter, then up to 39 letters, digits and underscores. Not the name of a built-in event, and not starting `owa_`. The tracker sends nothing for any other name. See [[Event Properties\|v2-Event-Properties#custom-events]] |
 | `eps_` properties | Text |
 | `epn_` properties | Numbers. A value that is not a number is dropped at ingest |
 | How many | Up to 25 custom properties per event |
@@ -42,7 +42,7 @@ To send custom events from PHP, see [[Sending Events|v2-Sending-Events]].
 
 | 1.x | 2.0 |
 |---|---|
-| Action name | The event name, lowercased, each run of other characters made one underscore (`Recipe Print` → `recipe_print`), cut to 40 characters. A name that would not start with a letter, starts `owa_`, or is one of OWA's own events gets `action_` in front |
+| Action name | The event name, lowercased, each run of other characters made one underscore (`Recipe Print` → `recipe_print`), cut to 40 characters. A name that would not start with a letter, starts `owa_`, or is the name of a built-in event gets `action_` in front |
 | Action group, label and numeric value | The properties `group`, `label` and `value` |
 | **Action Tracking** and **Action Groups** reports | The **Events** report |
 | `trackAction` | `trackCustomEvent`. A `trackAction` call from an old tag or the PHP SDK is stored as the custom event above |

@@ -76,3 +76,7 @@ The list is not paged, and is capped at 1,000 rows. The badge is counted from it
 - [[Scheduled Jobs|v2-Scheduled-Jobs]]: the scheduler `core-update` runs on
 - [[Automatic Updates|v2-Automatic-Updates]]: what the update notices are about
 - [[Data Retention|v2-Data-Retention]]: what 2.0 keeps and prunes
+
+## Changes from 1.x
+
+**Announce New Visitors Via E-mail** (`announce_visitors`) is removed. No e-mail is sent when a session starts.

@@ -4,7 +4,7 @@ This page lists what the tracker sends, what OWA adds at ingest, and where each 
 
 ## Event types
 
-These are OWA's first-class events. Each has the same properties on every install.
+These are the built-in events. Each has the same properties on every install.
 
 <!-- BEGIN GENERATED: event-types -->
 
@@ -39,13 +39,13 @@ A **goal event definition** (**Settings** > **Property** > **Goal event definiti
 
 A goal event's `value`, in minor units with its `currency`, is its definition's value in the Property's currency. When the definition has no value and a purchase met it, the goal event carries the purchase's revenue and currency. Otherwise it has no value. The **Goal Value** metric adds them up.
 
-A definition is triggered by one of OWA's events, such as `page_view` or `click`, or by an event of your own sent with `trackCustomEvent`. `exception` cannot trigger one. Conditions and naming rules are on [[Goals|v2-Goals]].
+A definition is triggered by a built-in event, such as `page_view` or `click`, or by a custom event sent with `trackCustomEvent`. `exception` cannot trigger one. Conditions and naming rules are on [[Goals|v2-Goals]].
 
 Goal events are made when the event arrives. A definition you create today does not mark earlier events.
 
 ### Custom events
 
-Send an event of your own with `trackCustomEvent`:
+Send a custom event with `trackCustomEvent`:
 
 ```javascript
 owa_cmds.push(['trackCustomEvent', 'video_play', { eps_title: 'Intro', epn_seconds: 42 }]);

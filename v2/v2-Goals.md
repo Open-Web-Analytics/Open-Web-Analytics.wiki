@@ -21,7 +21,7 @@ You need the `edit_settings` capability.
 | **How often** | **Once per event** or **Once per session**. A new definition starts as **Once per event** |
 | **Status** | **Active** or **Inactive**. An inactive definition is kept and stops counting |
 
-The list on **Goal event definitions** shows each definition's name, what it counts, how often, its value and its status. A definition on your own event with no conditions is listed as **every** *event*. One on an OWA event with no conditions is listed as **no condition set — counts nothing**.
+The list on **Goal event definitions** shows each definition's name, what it counts, how often, its value and its status. A definition on a custom event with no conditions is listed as **every** *event*. One on a built-in event with no conditions is listed as **no condition set — counts nothing**.
 
 ## The event that counts
 
@@ -29,12 +29,12 @@ The event is the button in the sentence (**A** *page_view* **event where**…). 
 
 | Group | Offers |
 |---|---|
-| **Built-in events** | OWA's own events, such as `page_view`, `click`, `form_submit`, `file_download`, `purchase`, `session_start` and `first_visit`, each with what it is. `exception` cannot trigger a goal |
-| **Your events** | The custom events the Property's sites sent in the last 90 days, most frequent first, up to 100. **Another event of yours…** shows a field beside the button to type any other name |
+| **Built-in events** | The built-in events, such as `page_view`, `click`, `form_submit`, `file_download`, `purchase`, `session_start` and `first_visit`, each with what it is. `exception` cannot trigger a goal |
+| **Custom events** | The custom events the Property's sites sent in the last 90 days, most frequent first, up to 100. **Another custom event…** shows a field beside the button to type any other name |
 
-A definition on one of OWA's events needs at least one condition. A definition on your own event, sent with `trackCustomEvent`, needs none: every one of those events is a goal event. To count a signup your site reports as `newsletter_signup`, choose it and leave the conditions empty.
+A definition on a built-in event needs at least one condition. A definition on a custom event, sent with `trackCustomEvent`, needs none: every one of those events is a goal event. To count a signup your site reports as `newsletter_signup`, choose it and leave the conditions empty.
 
-An event name of your own must start with a letter, have up to 40 letters, digits and underscores, and must not start with `owa_`. See [[Event Properties|v2-Event-Properties#custom-events]].
+A custom event's name must start with a letter, have up to 40 letters, digits and underscores, and must not start with `owa_`. See [[Event Properties|v2-Event-Properties#custom-events]].
 
 ## Conditions
 
@@ -73,11 +73,11 @@ The form refuses a definition it could never count, with one of these messages:
 
 | Message | Cause |
 |---|---|
-| **Enter a value to compare against.** | An OWA event with no condition that has a value |
+| **Enter a value to compare against.** | A built-in event with no condition that has a value |
 | **A** *event* **event does not carry** *property***.** | A condition on a property the chosen event does not have |
 | **The regular expression is not valid.** | The pattern does not compile |
 | **A goal event definition cannot have the name of the event that triggers it,** *event***.** | The name is the trigger's name |
-| *Name* **is an event OWA collects.** | The name is one of OWA's events |
+| *Name* **is a built-in event.** | The name is the name of a built-in event |
 | **Another goal event definition is called** *name***.** | The Property already has a definition with that name |
 
 ## How often a goal counts

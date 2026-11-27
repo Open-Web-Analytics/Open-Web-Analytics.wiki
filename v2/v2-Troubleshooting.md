@@ -94,7 +94,6 @@ An event that reached `log.php` is not stored when:
 | `owa-config.php` uses `$this` | PHP's error log has `OWA: owa-config.php is not read: it uses $this …` | Replace each line it names with its constant. See [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
 | The tag's site id is not a Profile of this installation | With `OWA_DEBUG` on, the log has `Not logging event: site id "…" is not registered on this installation.` | Copy the tag again from the Profile's **Tracking tag** tab. Look for a site id cut short by a CMS field |
 | The visitor's IP address is in **Excluded IP Addresses** (`excluded_ips`) | With `OWA_DEBUG` on: `Not logging event. IP address found in exclusion list.` | Remove it, at the install or Profile level |
-| The browser is signed in to OWA and **Log Requests From Named Users** (`log_named_users`) is off | With `OWA_DEBUG` on: `Not logging named user.` | Sign out, or turn the setting on |
 | The request's spam score reached **Spam Threshold** | The **System health** screen's **Blocked as spam** finding counts blocks by rule | See [[Spam Detection\|v2-Spam-Detection]] |
 | Beacons are queued (`OWA_QUEUE_TRACKING_EVENTS`, or a collector) and nothing drains the queue | `cmd=instance-info`, **Tracker ingest** | The `drain-tracker-ingest` job runs on servers whose role runs the scheduler. Check the cron entry there. See [[Server Roles\|v2-Server-Roles#the-tracking-queue]] |
 

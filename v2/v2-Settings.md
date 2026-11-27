@@ -12,7 +12,7 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 |---|---|---|---|---|
 | **My preferences** | **User profile** | `base.myProfile` | `view_site_list` | Your own account |
 | | **Application passwords** | `base.myAppPasswords` | `view_site_list` | See [[Application Passwords\|v2-Application-Passwords]] |
-| **Server configuration** | **General** | `base.optionsGeneral` | `edit_settings` | **Tracking Request Processing** (including spam detection: see [[Spam Detection\|v2-Spam-Detection]]), **Visitor Announcements**, **Reporting**, **REST API**, and the tracking tag groups |
+| **Server configuration** | **General** | `base.optionsGeneral` | `edit_settings` | **Tracking Request Processing** (including spam detection: see [[Spam Detection\|v2-Spam-Detection]]), **Reporting**, **REST API**, and the tracking tag groups |
 | | **Modules** | `base.optionsModules` | `edit_modules` | None: activates and deactivates modules |
 | | **Reporting cubes** | `base.cubeStatus` | `edit_modules` | None: see [[Reporting Cubes\|v2-Reporting-Cubes]] |
 | | **System health** | `base.systemHealth` | `edit_modules` | None: the scheduler, its jobs, the job queue, tracker ingest and spam blocks |
@@ -38,7 +38,7 @@ A Profile's page has three tabs:
 | Tab | Action (`do=`) | Settings on it |
 |---|---|---|
 | **Tracking tag** | `base.sitesInvocation` | The tracking tag groups, under **Tracker Settings**. **Save and republish** republishes the Profile's tracking bundle. |
-| **Observation settings** | `base.profileSettings` | `query_string_filters` under **Page URLs**; `campaignKeys` under **Campaign parameters**; `anonymize_ips`, `excluded_ips`, `log_named_users` under **Privacy and exclusions**; `announce_visitors`, `notice_email` under **Visitor announcements** |
+| **Observation settings** | `base.profileSettings` | `query_string_filters` under **Page URLs**; `campaignKeys` under **Campaign parameters**; `anonymize_ips`, `excluded_ips` under **Privacy and exclusions** |
 | **Details** | `base.sitesProfile` | The Profile's name, domain and other details |
 
 The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors** and **Visits and cookies**, plus **Page interaction recording** while the Domstream module is active. See [[Tracking Tag|v2-Tracking-Tag#tag-settings]].

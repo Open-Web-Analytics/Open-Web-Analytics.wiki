@@ -11,13 +11,11 @@ The privacy-related behaviour of OWA's tracker and server, and the settings that
 | **Anonymize IP Addresses** (`anonymize_ips`) | **Tracking Request Processing**; a Profile's **Observation settings** | install, profile | off | Masks the stored IP address |
 | **Excluded IP Addresses** (`excluded_ips`) | The same | install, profile | empty | Requests from these addresses are not recorded |
 | `trusted_proxies` (`OWA_TRUSTED_PROXIES`) | `owa-config.php` | config only | empty | Proxies passed over when the client address is chosen |
-| `log_visitor_pii` (`OWA_LOG_VISITOR_PII`) | `owa-config.php` | config only | on | Off, user ids, user names and e-mail addresses are not stored |
-| **Log Requests From Named Users** (`log_named_users`) | **Tracking Request Processing**; a Profile's **Observation settings** | install, profile | on | Off, requests that carry OWA's sign-in cookie are not recorded |
 | **URL Parameters** (`query_string_filters`) | **Tracking Request Processing**; a Profile's **Observation settings** | install, profile | empty | Parameters removed from stored URLs |
 | Cookie lifetimes and domain | Tracking tag settings | See [[Tracking Tag\|v2-Tracking-Tag#tag-settings]] | 364 days; the page's domain | See [Cookies](#cookies) |
 | `raw_retention_months`, `cube_retention_months` | **Data retention** | install; install, property | keep everything | See [[Data Retention\|v2-Data-Retention]] |
 
-**Tracking Request Processing** is on **Settings** > **Server configuration** > **General**. A Profile's **Observation settings** is a tab of the Profile's page; the IP and named-user settings are under **Privacy and exclusions**, and **URL Parameters** under **Page URLs**. Tracking tag settings are set where [[Tracking Tag|v2-Tracking-Tag#where-each-setting-is-set]] says.
+**Tracking Request Processing** is on **Settings** > **Server configuration** > **General**. A Profile's **Observation settings** is a tab of the Profile's page; the IP settings are under **Privacy and exclusions**, and **URL Parameters** under **Page URLs**. Tracking tag settings are set where [[Tracking Tag|v2-Tracking-Tag#where-each-setting-is-set]] says.
 
 ## Do Not Track and Global Privacy Control
 
@@ -160,19 +158,11 @@ The tracker sends these only when your page sets them:
 
 Call `setUserId` with no value when the person signs out, to clear the id from the visitor cookie. Events sent before `setUserId` keep no id. See [[Javascript Tracker|v2-Javascript-Tracker#setuserid]].
 
-With `log_visitor_pii` off, OWA removes `user_id`, `user_name` and `user_email` from each event as it arrives, before it is queued or stored:
+OWA stores `user_id`, `user_name` and `user_email` as the page sends them. To keep one out of storage, do not set it on the page.
 
-```php
-define( 'OWA_LOG_VISITOR_PII', false );
-```
+### Visits by your own users
 
-It also removes them from events that were queued before the setting changed. The tracker still writes the user id to the `owa_v` cookie in the visitor's browser. Other user properties you set with `setUserProperty` are stored whatever the setting.
-
-### Visits by OWA's own users
-
-With **Log Requests From Named Users** off, OWA records nothing from a tracking request that carries the `owa_u` cookie, which OWA sets on its own domain when a user signs in.
-
-The tracker sends its requests without cookies in browsers that support `fetch` with `keepalive`. OWA records those requests whatever the setting.
+OWA records a request from a user signed in to OWA like any other. To leave out your own visits, add your addresses to **Excluded IP Addresses**. On WordPress, see [[Integration Plugins|v2-Integration-Plugins#excluding-signed-in-users]].
 
 ## Page URLs and page content
 
@@ -230,7 +220,6 @@ The tracker loads from your OWA server and sends events only to its `log.php`, o
 |---|---|---|
 | The MaxMind GeoIP module uses the web service (`OWA_MAXMIND_LOOKUP_METHOD` is `geoip_city_isp_org_web_service`) | MaxMind | Each event's stored IP address. See [[MaxMind GeoIP\|v2-MaxMind-GeoIP#the-maxmind-web-service]] |
 | Beacons are queued on AWS SQS | The SQS queue in your AWS account | Each beacon, with the client address. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
-| **Announce New Visitors Via E-mail** (`announce_visitors`) is on for a Profile | The **Notice E-mail Address** | An e-mail for each new session, with the visitor id, location and entry page |
 
 The local GeoLite2 database lookup, the user-agent pattern download (`cmd=ua-update-definitions`) and the release check send no visitor data. See [[Automatic Updates|v2-Automatic-Updates#what-the-release-check-sends]].
 
@@ -240,4 +229,4 @@ The local GeoLite2 database lookup, the user-agent pattern download (`cmd=ua-upd
 - `setConsentState` and `consent_state` are new.
 - 1.x read `Client-IP`, `X-Cluster-Client-IP` and `Forwarded-For` as well as `X-Forwarded-For`. 2.0 reads only `X-Forwarded-For` and the connection's address, from the right, with `OWA_TRUSTED_PROXIES`.
 - IP addresses migrated from 1.x are copied as 1.x stored them. **Anonymize IP Addresses** does not mask them.
-- With `log_visitor_pii` off, the migration leaves out user ids, user names and e-mail addresses.
+- **Log Requests From Named Users** (`log_named_users`), `log_visitor_pii` and **Announce New Visitors Via E-mail** (`announce_visitors`) are removed. `user_id`, `user_name` and `user_email` are stored as sent, and 1.x's `user_name` migrates as `user_id`.

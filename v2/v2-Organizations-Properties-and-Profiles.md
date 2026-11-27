@@ -29,7 +29,7 @@ The Property chooser above the navigation rail lists the Organization, the Prope
 | **Property → Access** | `edit_sites` | Which users can see the Property. See [Access](#access) |
 | **Property → Goal event definitions**, **Custom dimensions**, **Data retention** | `edit_settings` | See [[Event Properties\|v2-Event-Properties#goal-events]], [[Custom Dimensions\|v2-Custom-Dimensions]], [[Data Retention\|v2-Data-Retention]] |
 | **Profiles → Add profile** | `edit_sites` | A new Profile of the Property |
-| A Profile's **Tracking tag**, **Observation settings** and **Details** tabs | `edit_sites` | Its tag and bundle; its **Page URLs**, **Campaign parameters**, **Privacy and exclusions** and **Visitor announcements** settings; its name and domain. **Delete Profile** is on **Details** |
+| A Profile's **Tracking tag**, **Observation settings** and **Details** tabs | `edit_sites` | Its tag and bundle; its **Page URLs**, **Campaign parameters** and **Privacy and exclusions** settings; its name and domain. **Delete Profile** is on **Details** |
 
 A Profile's domain is checked against the page each beacon names; see [[Spam Detection|v2-Spam-Detection]].
 
@@ -51,7 +51,7 @@ A setting may be stored at the install, a Property or a Profile, as the setting 
 |---|---|
 | Tracking tag settings (`tracker_*`), **Campaign Parameter Names** (`campaignKeys`) | install, Property, Profile (`tracker_visitor_cookie_days` and `tracker_cookie_domain`: install and Property) |
 | `attribution_lookback_days`, `campaignUtmParams`, `enableEcommerceReporting`, `currencyISO3`, `cube_retention_months` | install, Property |
-| `excluded_ips`, `anonymize_ips`, `log_named_users`, `query_string_filters`, `announce_visitors`, `notice_email` | install, Profile |
+| `excluded_ips`, `anonymize_ips`, `query_string_filters` | install, Profile |
 
 `excluded_ips` and `anonymize_ips` cannot be set on a Property: set them on the install, or on each Profile. The **Scopes** column on [[Settings|v2-Settings#settings-reference]] lists every setting's levels, and [[Settings|v2-Settings#how-a-value-is-inherited]] describes the **Override** switch.
 

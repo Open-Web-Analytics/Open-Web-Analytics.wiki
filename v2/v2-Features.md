@@ -1,65 +1,55 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Features]].
 
-What OWA 2.0 does.
+What you can do with OWA 2.0.
 
-## Tracking
+## Track your sites and apps
 
-- **A first-party JavaScript tracker**, served from your OWA server. Each Observation Profile has its own **tracking bundle**, which carries the Profile's tag settings. A setting changed in OWA reaches your pages without editing the tag. See [[Tracking Tag|v2-Tracking-Tag]].
-- **Events**: page views, clicks and outbound links, file downloads, scroll depth, form starts and submits, site search, JavaScript errors, engagement time, and in-page route changes for single-page apps. Most are switched on or off per Profile. See [[Event Properties|v2-Event-Properties]].
-- **Custom events** with any name and properties, sent with `trackCustomEvent`. See [[Javascript Tracker|v2-Javascript-Tracker]].
-- **Ecommerce**: purchases with line items, and refunds. See [[Ecommerce Tracking|v2-Ecommerce-Tracking]].
-- **Campaign tracking** from campaign parameters and ad click ids. See [[Campaign Tracking|v2-Campaign-Tracking]].
-- **Page interaction recording** for playback, with the Domstream module.
-- **Location** from the visitor's IP address, with the MaxMind GeoIP module. See [[MaxMind GeoIP|v2-MaxMind-GeoIP]].
-- **Device, browser and operating system** from the user agent.
-- Other ways to send events: [[Sending Events|v2-Sending-Events]] and [[Integration Plugins|v2-Integration-Plugins]].
+- **Track any number of websites** from one OWA server, with first-party tracking served from your own domain. See [[Tracking Tag|v2-Tracking-Tag]].
+- **Change what is tracked from OWA**, without editing the tag on your pages.
+- **See how visitors use your pages**: page views, clicks, outbound links, file downloads, scroll depth, forms, site search, engagement time and JavaScript errors. Single-page apps are tracked as they change route. See [[Event Properties|v2-Event-Properties]].
+- **Track anything else** your site does with custom events. See [[Custom Events|v2-Custom-Events]].
+- **Measure sales**: purchases, line items and refunds. See [[Ecommerce Tracking|v2-Ecommerce-Tracking]].
+- **Measure campaigns** from campaign links and ad click ids. See [[Campaign Tracking|v2-Campaign-Tracking]].
+- **Know where visitors are and what they use**: location, device, browser and operating system. See [[MaxMind GeoIP|v2-MaxMind-GeoIP]].
+- **Send events from your server** or through a plugin. See [[Sending Events|v2-Sending-Events]] and [[Integration Plugins|v2-Integration-Plugins]].
 
-## Privacy
+## Understand the data
 
-- **Do Not Track and Global Privacy Control** honoured by default, per Profile. Browsers under automation are not tracked.
-- **Anonymize IP Addresses**, per Profile.
-- **Consent state** recorded on each event with `setConsentState`.
-- **Visitor identity** (a user id, name or email address a page sends) can be kept out of storage with `log_visitor_pii`.
-- **Visitor cookie lifetime** set per Property, from closing with the browser up to 400 days.
-- **Data retention** windows for event data and for each Property's reports. Nothing is deleted unless a window is set. See [[Data Retention|v2-Data-Retention]].
+- **45+ standard reports and dashboards**, with date range presets and a custom range. See [[Reports|v2-Reports]].
+- **Build your own dashboards and reports**, and share them. See [[Custom Reports|v2-Custom-Reports]].
+- **Explore data** using 40+ metrics and 90+ dimensions, plus your own custom dimensions. See [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] and [[Custom Dimensions|v2-Custom-Dimensions]].
+- **Watch activity as it happens** in the realtime view.
+- **See where people click and replay their visits** with click heatmaps and session recordings. See [[Heatmaps and Recordings|v2-Heatmaps-and-Recordings]].
+- **Measure conversions** with goals and funnels. See [[Goals|v2-Goals]].
+- **Report on sales**: revenue, orders and products.
+- **See which traffic sources, channels and campaigns bring visitors and conversions.** See [[Channels and Attribution|v2-Channels-and-Attribution]].
 
-## Spam
+## Respect visitors' privacy
 
-Every tracking request gets a **spam score**. One whose score reaches the threshold is not recorded. See [[Spam Detection|v2-Spam-Detection]].
+- **Keep all data on your own servers.** See [[Privacy|v2-Privacy]].
+- **Honour Do Not Track and Global Privacy Control**, on by default.
+- **Anonymize IP addresses** per website.
+- **Choose how long visitor cookies last**, from the browser session up to 400 days.
+- **Keep data only as long as you need it**, with retention windows for events and reports. See [[Data Retention|v2-Data-Retention]].
 
-## Reporting
+## Keep reports clean
 
-- **Reports of a Property**, covering every Profile in it, with a Property chooser, date range presets and a custom range. See [[Reports|v2-Reports]].
-- **Overview** reports of cards, and **detail** reports of a trend chart above a table whose dimension and filters can be changed in place.
-- **Any metric by any dimension**. See [[Metrics and Dimensions|v2-Metrics-and-Dimensions]].
-- **Realtime**: events as they arrive.
-- **Heatmaps** of clicks drawn over the page, and **recordings** with the Domstream module.
-- **Custom reports** and **funnels**, each of one Property, private or shared. See [[Custom Reports|v2-Custom-Reports]].
-- **Goal events**: a definition on the Property names an event, its conditions, how it counts and its value. See [[Goals|v2-Goals]].
-- **Channels and attribution**: source, medium and campaign for every session, a channel from rules an installation can change, and three ways to credit a visit. See [[Channels and Attribution|v2-Channels-and-Attribution]].
-- **Custom dimensions** from any property your site sends. See [[Custom Dimensions|v2-Custom-Dimensions]].
-- **Ecommerce reports**, per Property.
+- **Spam and bot traffic is scored and left out** of your reports. See [[Spam Detection|v2-Spam-Detection]].
 
-## Running an installation
+## Run it yourself
 
-- **Organizations, Properties and Profiles**: any number of websites on one OWA server. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
-- **Users and roles**, with access granted per Property. See [[User Permissions|v2-User-Permissions]].
-- **REST API** for sites, users and reports, signed in with named, revocable [[application passwords|v2-Application-Passwords]]. See [[REST API|v2-REST-API]].
-- **Automatic updates**: patch and minor releases download, verify and install themselves, in a window you set. See [[Automatic Updates|v2-Automatic-Updates]].
-- **Command line interface** for installing, updating, building reports and maintenance. See [[Command Line Interface|v2-Command-Line-Interface]].
-- **Scheduled jobs** from one cron entry. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
-- **Reporting cubes**: one reporting table per Property, built from the event table every five minutes. See [[Reporting Cubes|v2-Reporting-Cubes]].
-- **Date partitioning** of the event table and the cubes. Old data is dropped a partition at a time. See [[Partitioning|v2-Partitioning]].
-- **Server roles**: tracking, admin screens, REST API and scheduled work can run on separate servers, with collectors queueing beacons to AWS SQS. See [[Server Roles|v2-Server-Roles]].
-- **System health** and **Reporting cubes** screens, and `cmd=instance-info`, to check on an installation.
-- **Notifications** of OWA releases in the admin screens. See [[Notifications|v2-Notifications]].
+- **Organize websites** into Organizations, Properties and Profiles. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
+- **Give each person the access they need**, with roles and per-Property access. See [[User Permissions|v2-User-Permissions]].
+- **Stay up to date automatically**: verified patch and minor releases install themselves in a window you choose. See [[Automatic Updates|v2-Automatic-Updates]].
+- **Integrate other systems** through the REST API, with revocable application passwords. See [[REST API|v2-REST-API]].
+- **Automate administration** from the command line, and run every background job from one cron entry. See [[Command Line Interface|v2-Command-Line-Interface]] and [[Scheduled Jobs|v2-Scheduled-Jobs]].
+- **Scale out tracking** with collector servers that queue to AWS SQS. See [[Server Roles|v2-Server-Roles]].
+- **Check on an installation** from the System Health screen. See [[Troubleshooting|v2-Troubleshooting]].
 
-## Extending OWA
+## Extend it
 
-- **Modules** add settings, reports, events, event handlers, scheduled jobs, CLI commands and screens without changing Base. See [[Writing a Module|v2-Writing-a-Module]] and [[Third Party Modules|v2-Third-Party-Modules]].
-- **Reports as configuration**: each report is a JSON definition. See [[Report Definitions|v2-Report-Definitions]].
-- **Settings** declared by each module, with defaults, scopes and their screen. See [[Settings API|v2-Settings-API]].
-- **Event handlers**, **filters**, **entities** and a database layer. See [[Framework Overview|v2-Framework-Overview]].
+- **Add reports, events, settings, screens and commands** with modules. See [[Writing a Module|v2-Writing-a-Module]].
+- **Define reports as configuration** without writing code. See [[Report Definitions|v2-Report-Definitions]].
 
 ## Changes from 1.x
 
@@ -71,6 +61,8 @@ These 1.x features are not in 2.0. See [[Changes from 1.x|v2-Changes-from-1.x]] 
 | Ad impression tracking | Removed |
 | Resolving the visitor's host name, and the **Domains** report | Removed |
 | Robot filtering by user agent (`log_robots`) | Replaced by the spam score |
+| Not recording users signed in to OWA (`log_named_users`) | Removed. Use **Excluded IP Addresses** |
+| New-visitor e-mails (`announce_visitors`) | Removed |
 | Posting tracking events to the REST API | The REST API has no tracking endpoint. Beacons go to `log.php` |
 | The **Products**, **Visitor Age** and other 1.x reports listed on [[Upgrading from 1.x\|Upgrading-from-1.x#reports]] | No 2.0 equivalent |
 | Action tracking and action groups | Custom events, reported under **Events** |
