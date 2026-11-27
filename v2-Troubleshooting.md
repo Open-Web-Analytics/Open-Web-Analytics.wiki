@@ -167,7 +167,7 @@ To write the log elsewhere, set it in `owa-config.php`:
 define( 'OWA_ERROR_LOG_FILE', '/var/log/owa/owa.log' );
 ```
 
-Notices and errors are written by default. Commands run from `cli.php` also print them. The web server user and the cron user both write the file, so it must be writable by both: `cmd=instance-info` checks it.
+Notices and errors are written by default. Commands run from `cli.php` also print them. The web server user and the cron user both write the file. It must be writable by both; `cmd=instance-info` checks it.
 
 ### Turning debug on
 

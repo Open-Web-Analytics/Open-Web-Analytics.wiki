@@ -123,7 +123,7 @@ A constraint narrows the rows a report or a widget reads. Write it as a list of 
 
 A part needs `value` or `fromParam`, and `empty` and `notEmpty` take neither. `constraints` may instead be a plain constraints string, such as `"eventName==click"`, which is used as written after `{name}` replacement.
 
-**A widget's constraints are added to the report's; they never replace them.** A widget with `constraints` of its own gets the report's and its own, joined. `constraints` written inside a widget's `query` is refused, because `query` replaces and would drop the report's.
+**A widget's constraints are added to the report's; they never replace them.** A widget with `constraints` of its own gets the report's and its own, joined. `constraints` written inside a widget's `query` is refused.
 
 `constraints` is the only key of `settings` that OWA reads.
 
@@ -260,4 +260,4 @@ See also [[Report Widgets|v2-Report-Widgets]] · [[Custom Reports|v2-Custom-Repo
 | `browser-badge` | Not drawn |
 | `view` and `subview` | Refused as unknown keys. Every definition is drawn by the same renderer |
 | A metric set per goal group | One **Goals** set, shown when the Property has an active goal event definition |
-| Metrics in one widget must share a fact table | Every metric reads the same cube, so any metrics combine |
+| Metrics in one widget must share a fact table | Any metrics combine in one widget |

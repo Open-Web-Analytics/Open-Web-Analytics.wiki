@@ -2,7 +2,7 @@
 
 An entity is a class that declares one database table and holds one row of it. It extends `\OWA\Core\Entity`. The same object creates the table, reads a row into itself, and writes it back.
 
-Reports do not read through entities: they read the reporting cube through the result set layer (see [[Declaring Metrics|v2-Declaring-Metrics]]). Entities are for the tables a module reads and writes row by row: settings, Profiles, users, goal event definitions, and a module's own tables.
+Report data is read through metrics and dimensions (see [[Declaring Metrics|v2-Declaring-Metrics]]), not through entities. Entities are for the tables a module reads and writes row by row: settings, Profiles, users, goal event definitions, and a module's own tables.
 
 ## Names
 
@@ -69,8 +69,8 @@ Called on the `DbColumn` before `setProperty()`:
 | `setIndex()` | A single-column index |
 | `setNotNull()` | `NOT NULL` |
 | `setDefaultValue( $n )` | A column default. Numbers only: a string default is not written |
-| `setNullable()` | An unset value is written as `NULL` rather than `''` or `0`. For new columns: on a column that already holds `''`, absence would then be stored two ways |
-| `setTruncatable( false )` | An over-long string is not cut to the column's width. By default it is, in characters, so the row is not refused under strict SQL mode |
+| `setNullable()` | An unset value is written as `NULL`, not `''` or `0`. Use it on new columns only. On a column that already holds `''`, an absent value would be stored two ways |
+| `setTruncatable( false )` | An over-long string is not cut to the column's width, and under strict SQL mode the database refuses the row. By default the string is cut, in characters |
 
 A table is created in `utf8`, MySQL's three-byte encoding, unless the entity names another with `setCharacterEncoding()`. In a `utf8` table, characters above U+FFFF are removed from a value before it is stored.
 
@@ -80,7 +80,7 @@ Called on the entity:
 
 | Method | Effect |
 |---|---|
-| `addCompositeIndex( $name, $columns )` | An index over several columns, in key order. Named, so an update can drop it by name |
+| `addCompositeIndex( $name, $columns )` | An index over several columns, in key order. The index is created with `$name` as its name, which `dropIndex()` takes |
 | `addUniqueIndex( $name, $columns )` | A `UNIQUE` index |
 | `setCompositePrimaryKey( $columns )` | A primary key over several columns. No column may also call `setPrimaryKey()`. Not for a partitioned table |
 | `setPartitionColumn( $column )` | Partition the table by range on a `yyyymmdd` column. The primary key becomes the key column plus this one, and the table is created with partitions for the current month and a year ahead |
@@ -162,7 +162,7 @@ $entity->update();
 
 Each returns `true` on success and `false` when the database refused the statement.
 
-`delete()` with no value and no id is refused rather than run: it would have no `WHERE` clause. The error log says `Refusing to delete from <table>: no <column> given, from <file>:<line>.` The database layer refuses an unfiltered `UPDATE` or `DELETE` too: see [[Database Access|v2-Database-Access#where-drops-empty-values]].
+`delete()` with no value and no id is refused. The error log says `Refusing to delete from <table>: no <column> given, from <file>:<line>.` The database layer refuses an unfiltered `UPDATE` or `DELETE` too: see [[Database Access|v2-Database-Access#where-drops-empty-values]].
 
 ## Entities worth knowing
 

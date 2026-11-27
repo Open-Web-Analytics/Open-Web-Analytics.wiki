@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
 
-OWA's event tables are partitioned by day of event (`yyyymmdd`), with MySQL `RANGE` partitioning. Old data is deleted by dropping a partition instead of deleting rows, and a cube build replaces one day at a time. Every partitioned table is created partitioned; there is nothing to convert.
+OWA's event tables are partitioned by day of event (`yyyymmdd`), with MySQL `RANGE` partitioning. Old data is deleted by dropping whole partitions, and a cube build replaces one day at a time. Every partitioned table is created partitioned.
 
 ## What is partitioned
 
@@ -22,16 +22,16 @@ From oldest to newest:
 |---|---|---|
 | **The old tier** | Periods older than `partition_detail_months` (36 by default), merged into blocks of whole calendar years. A block grows past one year, up to five, only when the table would otherwise exceed the partition ceiling | `rotate-partitions` merges, and splits back when the ceiling allows |
 | **The detail window** | The last `partition_detail_months` months, at the table's own granularity | — |
-| **The lead** | Empty partitions for the next twelve months, so every new row has a dated partition | `rotate-partitions` extends it |
+| **The lead** | Empty partitions for the next twelve months | `rotate-partitions` extends it |
 | **The catch-all** | `pmax`, `VALUES LESS THAN (MAXVALUE)`, after the lead. Empty in normal operation | — |
 
-A granularity is `monthly`, `half-month` (cut on the 1st and 16th) or `quarter-month` (the 1st, 8th, 15th and 22nd). Every boundary falls on a month's cut points, so a change of granularity rewrites one month at a time.
+A granularity is `monthly`, `half-month` (cut on the 1st and 16th) or `quarter-month` (the 1st, 8th, 15th and 22nd). A change of granularity rewrites one month at a time.
 
 A table created by an install covers the current month and the next twelve. The first cube build of a Property adds partitions to its cube back to the earliest day it builds.
 
 ### The catch-all
 
-The catch-all holds any row dated after the last bounded partition, so the row is not refused. A retention window cannot drop rows in it, because it has no upper bound, and a cube build cannot replace them. The next `partition-rotate` moves them into dated partitions as it extends the lead, taking longer the more rows there are.
+The catch-all holds any row dated after the last bounded partition. A retention window does not drop rows in it, and a cube build does not replace them. The next `partition-rotate` moves them into dated partitions as it extends the lead. The more rows there are, the longer that takes.
 
 With the scheduler running, the catch-all stays empty. If `rotate-partitions` stops, the lead lasts a year before rows reach it. `cmd=partition-status` reports the rows in the catch-all and how many days of lead are left, and the **Reporting cubes** screen shows a cube with rows in it as **Action needed**.
 
@@ -89,7 +89,7 @@ For each table: its partition count against the ceiling, what it covers at what 
 
 <!-- END GENERATED: cli-partition-rotate -->
 
-How much is kept is a setting, not an argument, and `keep=` is refused. With `--dry-run`, `raw-months=`, `cube-months=` and `property=` try a window without saving it:
+`keep=` is refused. The [[Data Retention|v2-Data-Retention]] settings set how much is kept. With `--dry-run`, `raw-months=`, `cube-months=` and `property=` try a window without saving it:
 
 ```bash
 php cli.php cmd=partition-rotate --dry-run

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Campaign Tracking|Campaign-Tracking]].
 
-Campaign parameters on a link tell OWA where a visit came from: the newsletter, the ad network, the post. Add them to the links you place on other sites, in email and in ads. This page covers how to tag a link. How OWA classifies the tags into source, medium, campaign and channel, and which visit gets the credit, is on [[Channels and Attribution|v2-Channels-and-Attribution]].
+Campaign parameters on a link tell OWA where a visit came from. Add them to the links you place on other sites, in email and in ads. This page covers how to tag a link. How OWA classifies the tags into source, medium, campaign and channel, and which visit gets the credit, is on [[Channels and Attribution|v2-Channels-and-Attribution]].
 
 ## Tagging a link
 
@@ -16,7 +16,7 @@ The same link with `utm_` parameters:
 https://www.example.com/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale&utm_content=header_button
 ```
 
-Nothing needs to be added to the page itself. The tracker sends the page's URL, and OWA reads the tags from it.
+Add nothing to the page itself. OWA reads the tags from the page URL the tracker sends.
 
 ## Parameters
 

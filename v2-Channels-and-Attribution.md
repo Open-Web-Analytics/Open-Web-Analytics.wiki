@@ -8,7 +8,7 @@ Two stages produce these values, and a rebuild can change only the second.
 
 | Stage | What it writes | Changed by a cube rebuild? |
 |---|---|---|
-| **Ingest**, when the beacon arrives | The campaign tags read off the landing URL (`tagged_source`, `tagged_medium`, `tagged_campaign`, `tagged_search_terms`, `tagged_ad`), the referring host (`referer_host`) and the user's last non-direct visit (`prior_touch_*`), stored in `owa_event_raw` | **No.** They are what the visit claimed, kept as collected |
+| **Ingest**, when the beacon arrives | The campaign tags read off the landing URL (`tagged_source`, `tagged_medium`, `tagged_campaign`, `tagged_search_terms`, `tagged_ad`), the referring host (`referer_host`) and the user's last non-direct visit (`prior_touch_*`), stored in `owa_event_raw` | **No.** Kept as collected |
 | **Build**, when the scheduler builds the [[reporting cube\|v2-Reporting-Cubes]] | `source`, `medium`, `campaign`, `ad`, `channel` and their first-visit and attributed counterparts | **Yes.** A corrected site list, channel rule or lookback reaches history when you rebuild the affected days with `php cli.php cmd=cube-rebuild` |
 
 A setting that changes how tags are read, such as **Read utm_ Campaign Parameters**, applies only to visits recorded after the change.
@@ -88,7 +88,7 @@ The tagged medium, lowercased, if there is one. An untagged visit gets one of fo
 
 The AI assistant list is tested first, so an assistant hosted on a search engine's domain, such as `gemini.google.com`, is `ai-agent`, not `organic`.
 
-Medium does not say whether a visit was social or paid; the [channel](#channels) does. An untagged visit from a social network is medium `referral` and channel Organic Social.
+Whether a visit was social or paid is in its [channel](#channels). An untagged visit from a social network is medium `referral` and channel Organic Social.
 
 ### Campaign
 
@@ -133,7 +133,7 @@ The rules are an **ordered list, and the first rule that matches wins**. A sessi
 - A condition tests `source`, `medium` or `campaign`. Values are compared **lowercased**.
 - Operators: `equals`, `one_of`, `contains`, `starts_with`, `ends_with`, `regex`, and `in_list`, which tests against one of the [site lists](#site-lists) (`search`, `social`, `ai`, `video`, `shopping`).
 
-In the shipped rules, AI Agent comes before the organic rules, so an assistant's referral is never counted as Referral or Organic Search.
+In the shipped rules, AI Agent (9) is tested before the organic rules (10 to 14). An assistant's referral is AI Agent.
 
 The shipped rules, in evaluation order:
 
@@ -243,7 +243,7 @@ A user who first arrives from a search and later comes back by typing the addres
 | Arrived directly, and the user's last tagged or referred visit is within the lookback | That earlier visit's values |
 | Arrived directly, with no such visit within the lookback | The session's own: source `(direct)`, medium `(none)`, campaign `(direct)`, channel Direct |
 
-At ingest, OWA stamps each session's first event with the user's most recent tagged or referred visit before it (`prior_touch_*`). The build applies the lookback window, so if you change the lookback and rebuild, past attribution changes in either direction.
+At ingest, OWA stamps each session's first event with the user's most recent tagged or referred visit before it (`prior_touch_*`). The build applies the lookback window. After a lookback change, a rebuild changes past attribution in either direction.
 
 ### The attribution lookback
 

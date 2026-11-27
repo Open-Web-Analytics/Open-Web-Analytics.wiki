@@ -59,6 +59,7 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 - [[Scheduled Jobs|v2-Scheduled-Jobs]]: the one cron entry, and every job it runs
 - [[Data Retention|v2-Data-Retention]]: what 2.0 keeps, what prunes it, and the refreshes
 - [[Partitioning|v2-Partitioning]]: which tables are partitioned and how the rotate job keeps them
+- [[Privacy|v2-Privacy]]: privacy signals, consent, IP addresses, visitor identity, cookies, and where visitor data goes
 - [[Spam Detection|v2-Spam-Detection]]: the spam score, the threshold, and what a blocked request leaves behind
 - [[Notifications|v2-Notifications]]: the bell, and where its messages come from
 - [[Server Roles|v2-Server-Roles]]: splitting an install across servers, collectors on AWS SQS, and the tracking queue

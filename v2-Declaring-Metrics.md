@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Metrics]].
 
-A metric is a number a report shows: page views, sessions, revenue, engagement rate. Every metric is computed from a Property's **reporting cube**, one row per event, and is declared as data: a name, a column of the cube, and a kind of aggregate. A metric has no SQL and runs no query of its own.
+A metric is a number a report shows: page views, sessions, revenue, engagement rate. Every metric is computed from a Property's **reporting cube**, one row per event. A metric is declared with a name, a column of the cube and a kind of aggregate. It has no SQL and runs no query of its own.
 
 Every metric OWA ships, and how each is computed, is on [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. The cube's columns are on [[Data Model|v2-Data-Model#reporting-cubes-owa_event_property-id]].
 
@@ -109,7 +109,7 @@ Most of OWA's metrics are a condition on `event_type` or on a flag the cube buil
 
 ## Session and user metrics
 
-A session value is on every row of the session, and a visitor's on every row of theirs, so a session or user metric is a `distinct_count` of `session_id` or `visitor_id` with a condition on that value. `engagedSessions` is the distinct sessions where `is_engaged_session` is 1. Grouped by any dimension, it counts the sessions with at least one row in each group.
+A session or user metric is a `distinct_count` of `session_id` or `visitor_id`, with a condition on a session or visitor value. Such a value is on every row of the session, or of the visitor. `engagedSessions` is the distinct sessions where `is_engaged_session` is 1. Grouped by any dimension, it counts the sessions with at least one row in each group.
 
 ## What a metric can count
 

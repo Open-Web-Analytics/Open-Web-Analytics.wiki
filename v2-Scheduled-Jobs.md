@@ -3,16 +3,16 @@
 # Scheduled Jobs
 
 OWA 2.0 runs its periodic work from **one** cron entry. Jobs are registered in
-code, and any installation can retune them, add its own, or turn one off without
-touching crontab again.
+code. An installation can retune them, add its own, or turn one off in
+`owa-config.php`, with the same cron entry.
 
 ```
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-**This entry is required.** Reports read a reporting cube that only a
-scheduled job builds, so an installation without the cron entry collects
-tracking data but shows no reports. See [[Reporting Cubes|v2-Reporting-Cubes]].
+**This entry is required.** Without it, OWA collects tracking data but shows no
+reports. Reports read a reporting cube that only a scheduled job builds. See
+[[Reporting Cubes|v2-Reporting-Cubes]].
 
 ## Quick start
 
@@ -28,15 +28,16 @@ line to add. The admin screens show the same warning in a banner.
 
 ## Why every minute
 
-The crontab line is **not the schedule**. It sets how finely a schedule can be
-expressed. Each job decides how often it runs, and most ticks start nothing.
+The crontab line is **not the schedule**. Each job has its own schedule, and
+each run of `schedule-run` (a tick) starts the jobs that are due. Most ticks
+start nothing.
 
-A minute is the finest interval cron can express, so every schedule runs as
-written. With a coarser entry such as `*/5`, a job configured for `* * * * *`
-would run only every five minutes, without warning.
+A job runs no more often than the crontab line. With `*/5`, a job scheduled
+`* * * * *` runs every five minutes, with no warning. Keep the line at every
+minute.
 
-A tick that finds nothing due costs one OWA boot, about 66ms. A full day of idle
-ticks is roughly 95 seconds of CPU.
+A tick that finds nothing due costs one OWA boot, about 66ms. A day of idle
+ticks is about 95 seconds of CPU.
 
 ## What runs by default
 
@@ -65,19 +66,17 @@ installation to see its exact minutes (see the next section).
 ### Spread schedules
 
 Most daily and frequent jobs do not run on a fixed minute. Each installation
-derives its own minute (and, for daily jobs, its own hour) from a seed that is
-stable for that installation and includes the job's name, and keeps it:
+derives its own minute for each job (and, for daily jobs, its own hour), and
+keeps it:
 
-- **Daily** jobs run once a day at a derived hour and minute, not at midnight,
-  so installations sharing a database server do not all start at once.
+- **Daily** jobs run once a day at a derived hour and minute.
 - **`core-update`** runs every hour at a derived minute, and lists the releases
   through the update host in four of those hours, also derived, after a derived
   number of seconds.
 - **Every-N-minute** jobs (the cube build every 5, custom-dimension columns every
-  15) run at a derived offset, for example `3,8,13,…` rather than `0,5,10,…`.
+  15) run at a derived offset, for example `3,8,13,…`.
 
-Because the minute is derived from the installation, `schedule-status` on your
-install is the authority for when a job next runs.
+`schedule-status` on your installation shows when each job next runs.
 
 ### What the default jobs do not do
 
@@ -93,9 +92,9 @@ install is the authority for when a job next runs.
   its bundle at once. A change that affects several Profiles queues a one-off
   `publish-trackers` job (see [One-off jobs](#one-off-jobs)), and a release with a
   new tracker republishes bundles when its update is applied with `cmd=core-update-schema`.
-- **The user-agent pattern refresh is not scheduled**, because it makes an
-  outbound request to a third party. To schedule it, add it yourself (see
-  below).
+- **The user-agent pattern refresh is not scheduled.** `ua-update-definitions`
+  downloads the patterns from the uap-core project. To schedule it, add it
+  yourself (see below).
 
 ## Configuring jobs
 
@@ -138,15 +137,14 @@ The keys an entry can give, all optional on an existing job:
 
 <!-- END GENERATED: job-config-keys -->
 
-**The array key is the job's identity; `command` is what runs.** They are separate
-so the same command can be scheduled more than once under different names. The
-shipped jobs show the split: `rotate-partitions` runs `partition-rotate`,
+**The array key is the job's name; `command` is what runs.** The same command can
+be scheduled more than once, under different names. The shipped jobs' names
+differ from their commands: `rotate-partitions` runs `partition-rotate`, and
 `rebuild-cube` runs `cube-rebuild`.
 
-The key is matched against the **name**, never the command. A key matching no
-registered job name is read as a new job, so `'cube-rebuild' => array( 'schedule'
-=> ... )` does not configure `rebuild-cube`; it is refused as an incomplete new
-entry. The name is also what `schedule-status` prints and what
+The key is matched against job names only. A key matching no registered job name
+is read as a new job: `'cube-rebuild' => array( 'schedule' => ... )` does not
+configure `rebuild-cube`, and is refused as an incomplete new entry. The name is also what `schedule-status` prints and what
 `schedule-run job=<name>` takes.
 
 ### Overrides are per key
@@ -161,7 +159,7 @@ A mistake disables **that job and nothing else**.
 | Case | What happens |
 |---|---|
 | `command` names something unregistered | Refused, named in a notice. Other jobs run. |
-| `command` is one of the commands below | Refused. Checked against the *command*, so a different job name cannot get one past. |
+| `command` is one of the commands below | Refused, whatever the job's name. |
 | `schedule` cannot be parsed | That job never runs, and is **never** given a default. |
 | New entry missing `command` or `schedule` | Refused, named. |
 | `schedule` is `off` | Still registered and still listed, never due. |
@@ -207,20 +205,13 @@ standard cron: `0 0 1 * 1` means "the 1st, and every Monday".
 
 ## A missed job runs once, not once per miss
 
-Each job records the **occurrence** its last run satisfied. Being due is then
-"has a matching moment passed since then", not "is it exactly 04:00 now". A job
-stays due until it has actually run, and a tick that arrives late still runs it.
+A job is due from its scheduled time until it has run. A tick that arrives late
+still runs it. If the machine is off for three days, a daily job runs **once**
+when it comes back.
 
-If the machine is off for three days, a daily job runs **once** when it comes
-back, not three times.
-
-Anything you schedule must therefore be **convergent, not incremental**: one run
-after a gap must leave the same state as several runs would have. A job that
-processes only "yesterday's data" would silently skip days after a gap. The
-shipped jobs work this way: `partition-rotate` extends *to* a boundary computed
-from today, and `cube-rebuild` walks back from today past every partition that
-has not settled since it was last built, then rebuilds forward from there,
-oldest first.
+Anything you schedule must be **convergent**: one run after a gap must leave the
+same state as several runs would have. A job that processes only "yesterday's
+data" skips days after a gap, with no error.
 
 ## A run has a time budget
 
@@ -242,14 +233,13 @@ If a run fails, it is tried again after each wait in turn, up to
 
 - a **one-off job** is kept as `failed`, with its error, until you retry or
   delete it ([One-off jobs](#one-off-jobs));
-- a **scheduled job** runs again at its next scheduled time. That is the
-  schedule, not a retry, and it takes the place of a retry still waiting.
+- a **scheduled job** runs again at its next scheduled time. A retry still
+  waiting then does not run.
 
 A scheduled job's waits are counted from the run's scheduled time: with
 `backoff` 60, 300, attempt 2 may start a minute after it and attempt 3 six
 minutes after it. A one-off job's waits are counted from its last failure. A
-wait that passed while the scheduler was not running is not made up, as a
-missed run is not.
+wait that passed while the scheduler was not running is not made up.
 
 **Where a policy comes from**, each filling in what the one above leaves out:
 
@@ -279,38 +269,34 @@ attempt says `No attempts left, not retried`. These give up:
 |---|---|
 | Any command | Given an argument it cannot use, or one it does not take. A job's arguments are the same on every attempt. |
 | `geoip-update-db` | MaxMind rejects the licence key. |
-| `core-update` | The temporary directory cannot be written, files belong to another user, or a download or install failed. The release check retries those itself: the next hourly run, and a failed install 6 hours on. |
+| `core-update` | The temporary directory cannot be written, files belong to another user, or a download or install failed. The next hourly run tries again, and a failed install is tried again 6 hours later. |
 | `core-install` | Anything but another install already running. |
 
 ## One-off jobs
 
-Some work is queued to run once rather than on a schedule: republishing tracking
-bundles after a change that affects several Profiles, or rebuilding a cube after
-its retention window was lengthened. These go into the `owa_job_queue` table, and
-`schedule-run` drains it after the scheduled jobs, in what is left of the time
-budget.
+Some work is queued to run once: republishing tracking bundles after a change
+that affects several Profiles, or rebuilding a cube after its retention window
+was lengthened. These go into the `owa_job_queue` table, and `schedule-run`
+drains it after the scheduled jobs, in what is left of the time budget.
 
-- **A job is claimed with a lease.** If the process running it dies (a fatal
-  error, the OOM killer, a reboot), the job is claimed again once its lease
-  passes.
+- **A job whose process dies** (a fatal error, the OOM killer, a reboot) runs
+  again once its lease passes.
 - **Failures are retried by the job's [retry policy](#retries).** A job that
   uses up its attempts, or gives up, stays in the queue as `failed`, with its
   error, until you retry or delete it.
 - **Duplicates collapse.** A job queued with a key that is already pending
-  updates that job instead of adding another, so ten saves in a minute leave one
-  job.
+  updates that job instead of adding another.
 - **Finished jobs are pruned** by the `prune-job-queue` job, once they are older
   than the times in [Limits](#limits).
-- **Only some commands can be queued.** The web server user can write the
-  table, and the drain runs each job as the scheduler's user, so it runs only
-  commands marked as queueable. OWA's are `publish-trackers`, `cube-rebuild`,
-  `core-update` and `core-install`. A job naming any other command is marked
-  `failed` without running ("reset-secrets cannot be queued.").
+- **Only some commands can be queued.** The drain runs each job as the
+  scheduler's user, and runs only commands marked as queueable. OWA's are
+  `publish-trackers`, `cube-rebuild`, `core-update` and `core-install`. A job
+  naming any other command is marked `failed` without running ("reset-secrets
+  cannot be queued.").
 - **A queued job takes only the arguments its command declares**, as a
-  scheduled job does: one naming any other is recorded as failed and not run.
+  scheduled job does. One naming any other is recorded as failed and not run.
 - **A queued job never runs with `force`.** The argument is dropped before the
-  job runs: a forced run as the scheduler's user can install an older release or
-  drop partitions that hold data.
+  job runs.
 
 `cmd=jobs` lists the queue's counts and its most recent jobs:
 
@@ -388,18 +374,16 @@ A tick with nothing to do is **silent** and writes nothing.
 
 ### schedule-status
 
-Read-only. Running it before cron has ever fired does not make the scheduler
-look as though it has run.
+Read-only.
 
 For each job it shows the schedule and **where it came from** (`code`, `config`,
 or `config-override`), when it is next due, and how its last run went. It flags a
-job whose arguments have changed since its last run, so a change is visible
-before it takes effect.
+job whose arguments have changed since its last run.
 
 ## Why a job is not running
 
-`schedule-status` states two causes at the top of its report, because they stop
-every job:
+`schedule-status` states at the top of its report the two causes that stop every
+job:
 
 | It reports | Meaning |
 |---|---|
@@ -430,10 +414,10 @@ are listed separately as orphaned (see [Removing a job](#removing-a-job)).
 
 After deploying a release that changes the schema, the dispatcher runs **no**
 jobs, scheduled or queued, until `php cli.php cmd=core-update-schema` has applied the
-updates. Cubes are not rebuilt in that time, so reports stop advancing.
+updates. Cubes are not rebuilt in that time, and reports stop advancing.
 
-The one exception is `core-update`, so that a release fixing a failed update
-can still be installed (see [[Automatic Updates|v2-Automatic-Updates]]).
+`core-update` still runs, and can install a release that fixes a failed update
+(see [[Automatic Updates|v2-Automatic-Updates]]).
 
 A release that changes only the tracker also asks for `cmd=core-update-schema`, but does not
 stop jobs.
@@ -450,22 +434,21 @@ The admin screens warn when the dispatcher has stopped:
 ## A job does not overlap itself while its lease holds
 
 Each job takes its own lock while it runs. If a job is still working when the
-next tick arrives, that tick **skips it**. The occurrence stays unsatisfied, so
-the job runs at the first tick after the lock clears.
+next tick arrives, that tick **skips it**, and the job runs at the first tick
+after the lock clears.
 
-Locks are per job, so a long cube build never blocks `rotate-partitions`. Two
-runs of `cube-rebuild` (scheduled and by hand, say) cannot collide on a cube
-either: each takes that cube's lock, and the second skips it.
+A long cube build does not hold up `rotate-partitions`. A `cube-rebuild` run by
+hand while the scheduled one runs skips each cube the other holds.
 
-Each lock carries a **lease**, a crash-recovery timeout: if the process holding
-it dies, the next tick after the lease expires takes the lock over. A running
-job is not stopped when its lease expires, so a run that outlives its lease
-without renewing it can overlap the next one. The lease of
+Each lock carries a **lease**. If the process holding it dies, the next tick
+after the lease expires takes the lock over. A running job is not stopped when
+its lease expires. A run that outlives its lease without renewing it can overlap
+the next one. The lease of
 `drain-tracker-ingest` is twice its time budget. The lease of `cube-rebuild` is
 ten minutes, renewed after each partition.
 
 The command sets the lease, and it is **not configurable**. A command that sets none gets the default in
-[Limits](#limits). To clear a stuck lock deliberately:
+[Limits](#limits). To clear a stuck lock:
 
 ```bash
 /path/to/php cli.php cmd=schedule-run --force-release job=rotate-partitions
@@ -476,16 +459,15 @@ The command sets the lease, and it is **not configurable**. A command that sets 
 Take it out of `OWA_SCHEDULED_JOBS`, or deactivate the module that registered it,
 and it stops running immediately.
 
-**Its history is kept.** `schedule-status` lists it under "orphaned", so a job
-that vanished because of a typo is visible. Nothing is deleted automatically.
-Clear them when you mean to:
+**Its history is kept.** `schedule-status` lists it under "orphaned". Nothing is
+deleted automatically. To clear the orphaned jobs:
 
 ```bash
 /path/to/php cli.php cmd=schedule-run --prune-orphans
 ```
 
-Put a job back and it resumes from where it left off. If its stored occurrence is
-stale it is due, and runs **once**.
+Put a job back and it resumes. If a scheduled time passed while it was out, it
+is due, and runs **once**.
 
 ## Turning the whole scheduler off
 
@@ -532,29 +514,28 @@ function registerJobs() {
 }
 ```
 
-The name, command, schedule and params are stated every time. `$command` is not
-defaulted to `$name`. The last argument, or the `retry` key of a job in the
+Give the name, command, schedule and params every time. `$command` does not
+default to `$name`. The last argument, or the `retry` key of a job in the
 module's `config/jobs.php`, is the job's own [retry policy](#retries). The description is a sentence or two for an
 administrator: the System Health screen shows it, and it becomes the job's entry
 in the generated table on this page.
 
 For a daily or frequent job, use `Cron::dailySpreadFor()` or
-`Cron::minutelySpreadFor( $seed, $minutes )` (where `$minutes` divides 60) rather
-than a fixed time, so installations sharing a database server do not all start
-at once.
+`Cron::minutelySpreadFor( $seed, $minutes )` (where `$minutes` divides 60) in
+place of a fixed time.
 
-A job **is** a CLI command, so anything scheduled can be run by hand with the
-same name and produce the same output. The dispatcher applies the command's own
+A job **is** a CLI command. Anything scheduled can be run by hand with the same
+command, and produces the same output. The dispatcher applies the command's own
 capability check.
 
 Two rules for anything you register:
 
 - It must be **convergent** (see above).
 - If it is loop-shaped and long-running, call `$this->heartbeat()` every so often
-  to extend its lock. The dispatcher runs your job in-process and cannot do this
-  for you. `heartbeat()` does nothing when the command is run by hand.
+  to extend its lock. The dispatcher runs your job in-process, and does not
+  extend the lock itself. `heartbeat()` does nothing when the command is run by hand.
 
-To report an outcome rather than silently succeeding:
+To report an outcome:
 
 ```php
 return $this->refuse( 'nothing to do, and here is why' );   // declined; occurrence consumed
@@ -565,9 +546,7 @@ return $this->usageError( 'from= takes yyyymmdd' );          // failed, gave up;
 
 Give up (`fail( $msg, true )`) only for a failure the command can name that a
 retry would meet again: a rejected credential, a required setting missing, the
-thing it works on deleted. Anything else is retried. A transient failure called
-final loses the run, while a permanent one called transient costs only the
-policy's attempts.
+thing it works on deleted. Let anything else be retried.
 
 A command takes only the arguments its `usage()` declares. From `cli.php`,
 any other argument is refused, and the command does nothing and exits 2. A job
@@ -583,9 +562,10 @@ To queue a command to run once from your own code:
 
 The third argument is the dedupe key. The command's controller must declare
 `const QUEUEABLE = true;`, or `enqueueJob()` returns `false`, logs `Not queueing
-"my-command": it cannot be queued.`, and queues nothing. Declare it only on a
-command that is safe to run with any arguments its `usage()` accepts: whoever can
-write the job table chooses them. The fifth argument is the job's own [retry
+"my-command": it cannot be queued.`, and queues nothing. The web server user can
+write the job table, and a queued job runs with the arguments written there.
+Declare `QUEUEABLE` only on a command that can run with any arguments its
+`usage()` accepts. The fifth argument is the job's own [retry
 policy](#retries); a command declares its default with a static `retryPolicy()`
 on its controller, and a fixed lock lease as `const JOB_LEASE`.
 
@@ -598,8 +578,8 @@ on its controller, and a fixed lock lease as `const JOB_LEASE`.
 ## Changes from 1.x
 
 - If your 1.x installation ran `partition-rotate` or `processEventQueue` from its
-  own crontab lines, remove them. The job lock does not cover a command you run
-  yourself, so both would run. 1.x's event queue does not exist in 2.0.
+  own crontab lines, remove them. The job lock does not cover a command run from
+  another crontab line, and both run. 1.x's event queue does not exist in 2.0.
 - `rotate-partitions` takes no `keep=` argument, and a run given one is refused.
   Retention is set by the Data Retention settings; see
   [[Upgrading from 1.x|Upgrading-from-1.x#retention]].

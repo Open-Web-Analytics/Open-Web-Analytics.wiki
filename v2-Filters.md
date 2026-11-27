@@ -49,7 +49,7 @@ In the order a beacon meets them:
 
 | Filter | Value | Context | Runs |
 |---|---|---|---|
-| `ingest.request.pre` | The request's `owa_` parameters, as an array | — | In `log.php`, before the allowlist of properties a beacon may set. A name an older tracker sends is admitted here or not at all |
+| `ingest.request.pre` | The request's `owa_` parameters, as an array | — | In `log.php`, before the allowlist of properties a beacon may set. A name not on the allowlist, such as one an older tracker sends, can be admitted only here |
 | `ingest.request.post` | The event | — | In `log.php`, once the event is built, before it is logged |
 | `ingest.edge.pre` | The event | — | In `CoreAPI::logEvent()`, before the request's own properties (IP address, user agent, receipt time) are read |
 | `ingest.edge.post` | The event | — | After them, and after the edge checks, before the event is queued or processed. The last point that can read the request: a queued event is processed later, possibly on another server |

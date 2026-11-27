@@ -4,7 +4,7 @@ What OWA 2.0 does.
 
 ## Tracking
 
-- **A first-party JavaScript tracker**, served from your OWA server. Each Observation Profile has its own **tracking bundle**, which carries the Profile's tag settings, so a setting changed in OWA reaches your pages without editing the tag. See [[Tracking Tag|v2-Tracking-Tag]].
+- **A first-party JavaScript tracker**, served from your OWA server. Each Observation Profile has its own **tracking bundle**, which carries the Profile's tag settings. A setting changed in OWA reaches your pages without editing the tag. See [[Tracking Tag|v2-Tracking-Tag]].
 - **Events**: page views, clicks and outbound links, file downloads, scroll depth, form starts and submits, site search, JavaScript errors, engagement time, and in-page route changes for single-page apps. Most are switched on or off per Profile. See [[Event Properties|v2-Event-Properties]].
 - **Custom events** with any name and properties, sent with `trackCustomEvent`. See [[Javascript Tracker|v2-Javascript-Tracker]].
 - **Ecommerce**: purchases with line items, and refunds. See [[Ecommerce Tracking|v2-Ecommerce-Tracking]].
@@ -49,7 +49,7 @@ Every tracking request gets a **spam score**. One whose score reaches the thresh
 - **Command line interface** for installing, updating, building reports and maintenance. See [[Command Line Interface|v2-Command-Line-Interface]].
 - **Scheduled jobs** from one cron entry. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 - **Reporting cubes**: one reporting table per Property, built from the event table every five minutes. See [[Reporting Cubes|v2-Reporting-Cubes]].
-- **Date partitioning** of the event table and the cubes, so old data is dropped a partition at a time. See [[Partitioning|v2-Partitioning]].
+- **Date partitioning** of the event table and the cubes. Old data is dropped a partition at a time. See [[Partitioning|v2-Partitioning]].
 - **Server roles**: tracking, admin screens, REST API and scheduled work can run on separate servers, with collectors queueing beacons to AWS SQS. See [[Server Roles|v2-Server-Roles]].
 - **System health** and **Reporting cubes** screens, and `cmd=instance-info`, to check on an installation.
 - **Notifications** of OWA releases in the admin screens. See [[Notifications|v2-Notifications]].
@@ -57,7 +57,7 @@ Every tracking request gets a **spam score**. One whose score reaches the thresh
 ## Extending OWA
 
 - **Modules** add settings, reports, events, event handlers, scheduled jobs, CLI commands and screens without changing Base. See [[Writing a Module|v2-Writing-a-Module]] and [[Third Party Modules|v2-Third-Party-Modules]].
-- **Reports as configuration**: a report is a JSON definition, not code. See [[Report Definitions|v2-Report-Definitions]].
+- **Reports as configuration**: each report is a JSON definition. See [[Report Definitions|v2-Report-Definitions]].
 - **Settings** declared by each module, with defaults, scopes and their screen. See [[Settings API|v2-Settings-API]].
 - **Event handlers**, **filters**, **entities** and a database layer. See [[Framework Overview|v2-Framework-Overview]].
 

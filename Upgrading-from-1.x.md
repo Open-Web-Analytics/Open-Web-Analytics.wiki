@@ -1,41 +1,41 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For updating within 1.x, see [[Updating]].
 
-OWA 2.0 stores tracking data differently from 1.x. 1.x kept a star schema: a fact table per kind of event (`owa_request`, `owa_session`, `owa_click`, …) joined to dimension tables. 2.0 writes every event to one table, `owa_event_raw`, and reports from a reporting cube per Property built from it. Upgrading a 1.x installation includes a **one-time migration** that reads 1.x's history and writes it into the 2.0 tables.
+1.x stores tracking data in a table per kind of event (`owa_request`, `owa_session`, `owa_click`, …). 2.0 writes every event to one table, `owa_event_raw`, and reports from a reporting cube per Property built from it. Upgrading a 1.x installation includes a **one-time migration** that reads 1.x's history and writes it into the 2.0 tables.
 
 This page covers what the migration does, how long it takes, what it needs from your database server, and what is different in 2.0 once it has run.
 
 > **Migrate only the history you intend to keep in 2.0.**
 >
-> 2.0 needs roughly **twice the disk space per event** that 1.x did (see [Storage](#storage)), and the migration's running time grows with every row it reads. History migrated and then dropped by a retention window still costs both.
+> 2.0 needs roughly **twice the disk space per event** that 1.x did (see [Storage](#storage)), and the migration's running time grows with every row it reads. History that a retention window later drops is still migrated, and takes that time and space.
 >
 > Decide your [retention window](#retention) first, and migrate to match it: if you will keep two years, run `cmd=core-update-schema since=2years`, not `--all`.
 
 ## Before you start
 
-| Requirement | Why |
+| Requirement | Notes |
 |---|---|
-| **The last 1.x release (1.14) is installed and its updates have run** | 2.0's update chain starts at the 1.14 schema. An older installation is refused before anything is applied. |
+| **The last 1.x release (1.14) is installed and its updates have run** | An older installation is refused before anything is applied. |
 | **The server meets 2.0's requirements** | PHP 8.2, and MySQL 8.0.21 or MariaDB 10.11. See [[Technical Requirements\|v2-Technical-Requirements]]. |
 | **Queueing is off on 1.x, and its queue is empty** | Beacons waiting in 1.x's file queue are in a format 2.0 does not read. If 1.x queues beacons (`OWA_QUEUE_EVENTS` in `owa-config.php`), turn it off, then run `php cli.php cmd=processEventQueue` on 1.x until the queue is empty, and only then deploy 2.0. Lines still in the queue when the update runs are not ingested: the update moves them to `update062-v1-queue-<date>-<time>.txt` in 1.x's queue directory (`owa-data/logs/`, or `OWA_ASYNC_LOG_DIR`) and names the file. |
-| **A database backup** | The migration never writes to 1.x's tables, but it adds a large amount of data. |
+| **A database backup** | The migration adds a large amount of data. |
 | **Free disk space on the database server** | See [Storage](#storage). |
 | **Command-line access** | The migration runs only from the CLI. |
 | **The scheduler's cron entry** | Reports are built by a scheduled job. See [[Scheduled Jobs\|v2-Scheduled-Jobs]]. |
 
-You do not need to wait for failed events in `owa_queue_item`: they are retries whose 1.x handlers had already failed. The upgrade reports how many there are and drops the table.
+The upgrade drops `owa_queue_item`, 1.x's retries of events whose handlers had failed, and reports how many it held.
 
 ## Running the upgrade
 
 Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run `cmd=core-update-schema` from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
 
-**Tracking requests that arrive before the update has run are queued, not lost.** Each one is written to `owa-data/logs/incoming-tracking-events/`, and the first `cmd=schedule-run` after the update records it, with the time and address it arrived with. The web server must be able to write `owa-data/logs/`.
+**Tracking requests that arrive before the update has run are queued.** Each one is written to `owa-data/logs/incoming-tracking-events/`, and the first `cmd=schedule-run` after the update records it, with the time and address it arrived with. The web server must be able to write `owa-data/logs/`.
 
 ### owa-config.php
 
 2.0 reads only constants from `owa-config.php`. A file with a 1.x `$this->set()` or `$this->addCapabilityToRole()` is not read, and every request is refused until it is changed: screens and REST answer 503, `cli.php` exits 1, and **`log.php` drops every beacon**. Change the file as soon as the 2.0 code is in place:
 
 1. Run `php cli.php cmd=core-update-schema`. With such a file it stops before applying anything and prints each line and the constant that replaces it, such as `owa-config.php line 12: $this->set( 'base', 'mailer-host', … ). Replace it with define( 'OWA_MAILER_HOST', … );`.
-2. Replace each line it names. Put every role grant in one `OWA_ROLE_CAPABILITIES`, which the output writes out, and leave `view_reports_ecommerce` out of it: 2.0 has no such capability, and `view_reports` covers the e-commerce reports.
+2. Replace each line it names. Put every role grant in one `OWA_ROLE_CAPABILITIES`, which the output writes out. Leave `view_reports_ecommerce` out of it. 2.0 has no such capability; `view_reports` covers the e-commerce reports.
 3. Run `cmd=core-update-schema` again.
 
 See [[Configuration|v2-Configuration#a-file-that-uses-this]] and [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]].
@@ -68,9 +68,9 @@ When the update needs something from you, it ends with **`Updates paused: one ne
 
 Only sites that still exist are migrated. Rows belonging to a site that has been deleted are left in 1.x's tables.
 
-**Not migrated:** domstream recordings (`owa_domstream`), feed requests (`owa_feed_request`) and ad impressions (`owa_impression`). 2.0 records page interactions in a different format. These rows stay in their tables until you drop them.
+**Not migrated:** domstream recordings (`owa_domstream`), feed requests (`owa_feed_request`) and ad impressions (`owa_impression`). These rows stay in their tables until you drop them.
 
-**The migration is resumable.** It works in batches and records its position after each one. An interrupted run continues where it stopped, a finished site is not read again, and a later run must use the same cutoff. To watch progress from another terminal:
+**The migration is resumable.** An interrupted run continues where it stopped, a finished site is not read again, and a later run must use the same cutoff. To watch progress from another terminal:
 
 ```sql
 SELECT source, site_id, rows_read, rows_written, rows_refused, completed_at
@@ -90,7 +90,7 @@ A 1.x row that cannot identify a visitor, a session, a time or a day is not migr
 | `no_name` | action name (actions only) |
 | `not_stored` | event 2.0 can store. Not expected: report any count here as a bug |
 
-Old 1.x trackers recorded some clicks with no visitor or session id, so a large `no_visitor` count on clicks from early years is expected.
+Old 1.x trackers recorded some clicks with no visitor or session id. Expect a large `no_visitor` count on clicks from early years.
 
 1.x ids from before January 2012 are 32-bit, and about half of them are negative. They are migrated unchanged.
 
@@ -100,13 +100,13 @@ The goal completions step counts `goal_not_located` for a completion it cannot p
 
 2.0's reports read from a cube per Property, and **the cube is built by the scheduler, not by the upgrade**. Until it is built, report screens say so.
 
-The scheduled `rebuild-cube` job creates the cube on its first run and builds it back to the Property's first day of data. That first build covers all migrated history and takes much longer than the routine runs that follow. To build it straight away rather than wait for the job:
+The scheduled `rebuild-cube` job creates the cube on its first run and builds it back to the Property's first day of data. That first build covers all migrated history and takes much longer than the routine runs that follow. To build it straight away:
 
 ```bash
 php cli.php cmd=cube-rebuild
 ```
 
-It can be run again at any time; rebuilding a partition twice gives the same result. See [[Reporting Cubes|v2-Reporting-Cubes]].
+Rebuilding a partition again gives the same result. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
 Replace any 1.x cron lines with the single `schedule-run` entry. See [[Scheduled Jobs|v2-Scheduled-Jobs#changes-from-1x]].
 
@@ -119,7 +119,7 @@ php cli.php cmd=v1-drop          # lists what would be dropped and what it holds
 php cli.php cmd=v1-drop --drop   # drops it
 ```
 
-`v1-drop` is refused until the migration has run. Rows older than the migration's cutoff, and everything that is not migrated, exist only in those tables, so dropping them deletes that history.
+`v1-drop` is refused until the migration has run. Rows older than the migration's cutoff, and everything that is not migrated, exist only in those tables. Dropping them deletes that history.
 
 ## What is different in 2.0
 
@@ -139,7 +139,7 @@ This section covers what the upgrade changes in an existing installation. For an
 
 These 1.x reports have no 2.0 equivalent: **Products**, **Product SKUs**, **Product Categories**, **Visits To Purchase**, **Days To Purchase**, **Feeds**, **Domains**, **Visitor Recency**, **Visitor Age**, **Inbound Link Text**, **Ad Types** and **Attribution History**. **Action Tracking** and **Action Groups** are replaced by **Events**. For the 2.0 report set, see [[Reports|v2-Reports]].
 
-**Domains** and the **Resolve Host Names** setting (`resolve_hosts`) are gone because 2.0 does not look up or store the visitor's network host. The update drops the column that held it.
+2.0 does not look up or store the visitor's network host. **Domains** and the **Resolve Host Names** setting (`resolve_hosts`) are gone, and the update drops the column that held it.
 
 ### Actions
 
@@ -205,7 +205,7 @@ A sign-in ends one to two days after its last request. Signing out, or changing 
 | New and returning visitors | Recomputed: a visitor's first session is their first visit. 1.x's own new-visitor flag and prior-session count were recorded differently by different tracker versions, and some versions did not record them at all. |
 | Pages | **Pages** groups by path and query string. 1.x also split each page by its title and page type. |
 | Page types | A page's 1.x page type becomes its content group, which **Page Types** groups by. |
-| Text values | 1.x stored page titles, URLs, campaign names and the like HTML-escaped, as `Caf&eacute;`. They are migrated as the text they were, so a title from 1.x and the same title recorded by 2.0 are one value. |
+| Text values | 1.x stored page titles, URLs, campaign names and the like HTML-escaped, as `Caf&eacute;`. They are migrated unescaped. A title from 1.x and the same title recorded by 2.0 are one value. |
 | Goal events | The same for migrated definitions, which count once per session as 1.x did. |
 | Sources | Classified from each session's referrer and campaign parameters by 2.0's rules, which name the referring host where 1.x often recorded none. See [[Channels and Attribution\|v2-Channels-and-Attribution]]. |
 
@@ -226,9 +226,9 @@ The upper end of the cube-build rate applies when the database server does not h
 
 ## Memory
 
-**PHP:** the migration reads and writes in batches of 500 rows, so its memory does not grow with the amount of history. Expect a peak of roughly 150–200 MB for the CLI process.
+**PHP:** the migration reads and writes in batches of 500 rows. Its memory does not grow with the amount of history. Expect a peak of roughly 150–200 MB for the CLI process.
 
-**The database server matters more.** The migration writes `owa_event_raw`, and two later stages read it back: reconciliation, and the first cube build. When `owa_event_raw` fits in the InnoDB buffer pool those reads come from memory. When it is larger than `innodb_buffer_pool_size`, they become random disk reads, and those stages run **two to three times slower per row**.
+**Database server:** reconciliation and the first cube build read `owa_event_raw` back. When the table is larger than `innodb_buffer_pool_size`, those stages run **two to three times slower per row**.
 
 To compare the two:
 
@@ -242,14 +242,14 @@ WHERE table_schema = DATABASE() AND table_name = 'owa_event_raw';
 
 If the table will be much larger than the buffer pool, you can:
 
-- **Accept the longer run.** The migration is a one-time job and is correct either way.
+- **Accept the longer run.** The result is the same either way.
 - **Give the database server more memory for the upgrade**, then raise the buffer pool. On a managed database this usually means a larger instance class, which may need a restart.
 
-Do not raise the buffer pool on a server that is already short of free memory. A server that starts swapping is slower than one reading from disk, and on a shared server every database on it slows down.
+Do not raise the buffer pool on a server that is already short of free memory. If the server swaps, every database on it slows down.
 
 ## Storage
 
-**2.0 stores every event twice**: once in `owa_event_raw`, the record of what was tracked, and once in its Property's cube, the copy the reports read, with each session's values worked out and stamped on every row. 1.x stored a page view once, as a row in `owa_request` plus its share of `owa_session`.
+**2.0 stores every event twice**: in `owa_event_raw` and in its Property's reporting cube.
 
 | | Rough size, relative to 1.x's tracking tables* |
 |---|---|
@@ -271,20 +271,20 @@ WHERE table_schema = DATABASE()
                      'owa_visitor');
 ```
 
-A full disk stops every database on the server, not only OWA's. On a managed database, space freed by dropping tables can take an hour or so to show in the free-storage figure.
+A full disk stops every database on the server. On a managed database, space freed by dropping tables can take an hour or so to show in the free-storage figure.
 
 ## Retention
 
-2.0 keeps everything by default. **Nothing is deleted unless you ask for it.** Two settings decide how long data is kept, both for users with the `edit_settings` capability:
+2.0 keeps everything by default. Two settings decide how long data is kept, both for users with the `edit_settings` capability:
 
 | Window | Where | Blank means | Covers |
 |---|---|---|---|
 | **Keep event data (months)** | **Settings → Server configuration → Data retention** | keep everything | `owa_event_raw`, the record of every tracked event |
 | **Keep reporting data (months)** | The same screen for the install's default, and **Settings → Property → Data retention** for each Property | the same as event data | that Property's reporting cube |
 
-A Property's reporting window can be shorter than the event-data window, never longer, since reports are built from event data.
+A Property's reporting window can be shorter than the event-data window, never longer.
 
-**Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. A partition goes only once all of it is outside the window. Partitions hold a month or less; on each run, months older than `partition_detail_months` (36 by default) are merged into blocks of whole years. Dropping a partition takes milliseconds however much data it holds.
+**Changes take effect at the next daily maintenance run** (`rotate-partitions`), which drops whole partitions outside each window. A partition goes only once all of it is outside the window. Partitions hold a month or less; on each run, months older than `partition_detail_months` (36 by default) are merged into blocks of whole years.
 
 What each change does:
 
@@ -295,7 +295,7 @@ What each change does:
 | Reporting data shorter | Reports stop showing older months at the next run | The event data is kept |
 | Reporting data longer | The newly covered months are rebuilt from event data in the background | Saving says roughly how long the rebuild takes |
 
-The visitor store, which recognises returning visitors and records how they first arrived, is not governed by these windows. A visitor not seen for 14 months, longer than any browser keeps a cookie, is deleted once no event of theirs is left.
+The visitor store, which recognises returning visitors and records how they first arrived, is not governed by these windows. A visitor not seen for 14 months is deleted once no event of theirs is left.
 
 To see what the windows would do before changing them, or to delete sooner than the next run:
 
@@ -307,9 +307,9 @@ php cli.php cmd=partition-drop older-than=2years only=raw           # event data
 php cli.php cmd=partition-drop older-than=12months property=<id>    # one Property's reporting data only
 ```
 
-`partition-drop` is a manual prune and is not bound by the settings. Reporting months whose event data has been pruned are kept as they are rather than rebuilt empty.
+`partition-drop` is a manual prune and is not bound by the settings. Reporting months whose event data has been pruned keep their reports.
 
-**Migrate to match the window you will set.** The settings screens open once the upgrade has finished, so set a window straight after it. A migration with `since=2years` followed by a 24-month event window keeps 2.0's tables at their steady-state size from the start. A migration with `--all` followed by the same window writes the older history, then deletes it at the next run.
+**Migrate to match the window you will set.** The settings screens open once the upgrade has finished. Set a window straight after it. With `--all` and a 24-month event window, the older history is written, then deleted at the next run.
 
 See [[Partitioning|v2-Partitioning]] for how partitions are kept and merged.
 
@@ -325,4 +325,4 @@ For a large installation, or one whose database server is shared, a rehearsal on
 6. **Compare a few report ranges** with the live 1.x installation's.
 7. **Drop the scratch database** and remove the checkout.
 
-The copy runs on the same database server as the live data, so schedule it when the server is quiet.
+The copy runs on the same database server as the live data. Schedule it when the server is quiet.

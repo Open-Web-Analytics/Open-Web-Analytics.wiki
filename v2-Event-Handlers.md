@@ -89,7 +89,7 @@ A handler that throws an exception stops the dispatch, and the exception reaches
 
 ### Tracking events
 
-A tracking event is dispatched as `tracking.` followed by the name the tracker sent: `tracking.page_view`, `tracking.purchase`, or `tracking.signup` for a site's custom event `signup`. A handler registered for `tracking.*` hears every one, including custom events, which nothing can name in advance. Base writes `owa_event_raw` this way.
+A tracking event is dispatched as `tracking.` followed by the name the tracker sent: `tracking.page_view`, `tracking.purchase`, or `tracking.signup` for a site's custom event `signup`. A handler registered for `tracking.*` hears every one, including custom events. Base writes `owa_event_raw` this way.
 
 Any dispatch name can be heard by namespace, at any depth: `acme.*` hears `acme.signup` and `acme.billing.paid`. A handler registered both by name and by namespace runs once.
 
@@ -113,7 +113,7 @@ Name the event `<module>.<event>`. A name nothing has registered for is dispatch
 
 ## New tracking event types
 
-A tracking event's name is data: it is stored in `owa_event_raw.event_type` and reported as the **Event Name** dimension. There are three kinds.
+A tracking event's name is stored in `owa_event_raw.event_type` and reported as the **Event Name** dimension. There are three kinds.
 
 **A custom event.** A name the tracker sends with `trackCustomEvent`, and nothing on the server declares. It is accepted if it is a legal custom name, and stored by Base with its custom properties in `params`. Nothing needs registering. The rules for a name are on [[Event Properties|v2-Event-Properties#custom-events]].
 
@@ -141,7 +141,7 @@ $this->registerTrackingProperties( 'regular', [
 ] );
 ```
 
-The processor is a controller action, registered with `registerAction()`, that receives the event as its `event` parameter. An exact name outranks `tracking.*`, so Base's processor never sees the event and it is not dispatched to Base's handlers. The processor does the checks Base's would, such as the spam score (`\OWA\Module\Base\Classes\Spam\Score::admit( $event )`).
+The processor is a controller action, registered with `registerAction()`, that receives the event as its `event` parameter. An exact name outranks `tracking.*`, so Base's processor never sees the event and it is not dispatched to Base's handlers. Base's checks do not run on the event: the processor makes its own, such as the spam score (`\OWA\Module\Base\Classes\Spam\Score::admit( $event )`).
 
 **A first-class OWA event.** One of the names OWA's own vocabulary declares, such as `page_view` or `purchase`, processed by Base and stored in `owa_event_raw`. These are listed in `modules/Base/config/tracking_events.php`, with the description that appears on [[Event Properties|v2-Event-Properties]]. Adding one is a change to OWA itself:
 

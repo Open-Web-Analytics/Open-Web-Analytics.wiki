@@ -61,7 +61,7 @@ It returns `true` when the value is now the setting's. It returns `false`, and l
 | `install` is not among its scopes | `Refusing to persist <module>.<name>: it is declared for <scopes> scope.` |
 | The value breaks the declaration's rule | `Refusing to persist <module>.<name>: ` followed by the problem, such as `Visitor Cookie Lifetime (days) is a whole number from 0 to 400.` |
 
-A value equal to the declared default is not stored, and a stored copy is removed, so the install keeps following the default if it changes.
+A value equal to the declared default is not stored, and a stored copy is removed. The install then follows the default when a release changes it.
 
 ### At a Profile or Property
 
@@ -71,7 +71,7 @@ A value equal to the declared default is not stored, and a stored copy is remove
 
 Stored at once. It returns `false` when no module declares the setting (`Refusing to store <module>.<name> at <scope> scope: no module declares it.`), when it is not declared for that scope (`Refusing to store <module>.<name> at <scope> scope: it is declared for <scopes>.`), or when the value breaks the declaration's rule.
 
-A scoped value is stored whatever it is, including `false` or a value equal to the default, because it is what stops the level inheriting. A Profile set to `false` overrides its Property's `true`.
+A scoped value is stored whatever it is, including `false` or a value equal to the default. A stored value stops the level inheriting: a Profile set to `false` overrides its Property's `true`.
 
 To make a level inherit again, remove its value:
 

@@ -19,11 +19,11 @@ One read-only report: environment, modules, schema, scheduler, partitioned table
 | `raw_retention_months` | **Keep event data (months)** | **Settings → Server configuration → Data retention** | keep everything | `owa_event_raw`, and the Domstream module's recording tables while it is active |
 | `cube_retention_months` | **Keep reporting data (months)** | The same screen for the install's default; **Property → Data retention** for one Property | the same as event data | That Property's reporting cube, `owa_event_<property id>` |
 
-Both take 1 to 1200 months and need `edit_settings`. A Property's reporting window longer than the event-data window is treated as the event-data window: a cube is built from raw, so it cannot reach further back. Both are stored in the database; see [[Settings|v2-Settings]].
+Both take 1 to 1200 months and need `edit_settings`. A Property's reporting window longer than the event-data window is treated as the event-data window. Both are stored in the database; see [[Settings|v2-Settings]].
 
 ### When data is deleted
 
-The daily `rotate-partitions` job (`cmd=partition-rotate`) applies the windows. It drops a partition only when every day in it is older than the window, so data can outlive its window by up to one partition. Dropping a partition takes milliseconds whatever it holds. See [[Partitioning|v2-Partitioning]].
+The daily `rotate-partitions` job (`cmd=partition-rotate`) applies the windows. It drops a partition only when every day in it is older than the window. Data can outlive its window by up to one partition. Dropping a partition takes milliseconds whatever it holds. See [[Partitioning|v2-Partitioning]].
 
 | Change | What happens at the next run |
 |---|---|
@@ -57,7 +57,7 @@ php cli.php cmd=partition-rotate --dry-run cube-months=6 property=<id>    # a 6-
 | Notifications | `owa_notification` | Nothing | See [[Notifications\|v2-Notifications]] |
 | The error log | `owa-data/logs/errors_<hash>.txt` | Nothing | Rotate it with your system's log rotation |
 
-With `raw_retention_months` blank and `archive_old_events` on (the default), every processed batch of the file queue stays in `archive/`, including beacons queued only because their database write failed. To prune it without a retention window, run `cmd=prune-event-queue-archives interval=<seconds>` by hand or from a job of your own in `OWA_SCHEDULED_JOBS`. Or set `archive_old_events` off in `owa-config.php`, so processed batches are deleted:
+With `raw_retention_months` blank and `archive_old_events` on (the default), every processed batch of the file queue stays in `archive/`, including beacons queued only because their database write failed. To prune it without a retention window, run `cmd=prune-event-queue-archives interval=<seconds>` by hand or from a job of your own in `OWA_SCHEDULED_JOBS`. Or set `archive_old_events` off in `owa-config.php`, and processed batches are deleted:
 
 ```php
 define( 'OWA_ARCHIVE_OLD_EVENTS', false );
@@ -67,7 +67,7 @@ The jobs are on [[Scheduled Jobs|v2-Scheduled-Jobs]]; each runs only while the `
 
 ## Reference data that goes stale
 
-Two lookups read data files that age. A stale file causes no error: lookups still answer, and the reports look normal.
+Two lookups read data files that age. A stale file causes no error, and the reports look normal.
 
 | Data | Refreshed by | Scheduled? | `instance-info` warns |
 |---|---|---|---|
@@ -80,9 +80,9 @@ Two lookups read data files that age. A stale file causes no error: lookups stil
 php cli.php cmd=ua-update-definitions
 ```
 
-Downloads the current patterns that identify browsers, devices and crawlers from the uap-core project, and writes them to `owa-data/conf/ua-parser/` (`ua_regexes_dir`), outside the code, so an upgrade keeps them. The patterns that ship with OWA are only as recent as the parser library's last release. `--dry-run` downloads and reports, writing nothing.
+Downloads the current patterns that identify browsers, devices and crawlers from the uap-core project, and writes them to `owa-data/conf/ua-parser/` (`ua_regexes_dir`). An upgrade keeps them. The patterns that ship with OWA are only as recent as the parser library's last release. `--dry-run` downloads and reports, writing nothing.
 
-It is not scheduled, because it makes an outbound request to a third party. To schedule it, add a job in `owa-config.php`:
+It is not scheduled. To schedule it, add a job in `owa-config.php`:
 
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(

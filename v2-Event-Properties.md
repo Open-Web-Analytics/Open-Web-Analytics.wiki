@@ -4,7 +4,7 @@ This page lists what the tracker sends, what OWA adds at ingest, and where each 
 
 ## Event types
 
-These are OWA's first-class events. Each has a fixed meaning and a fixed set of properties on every install.
+These are OWA's first-class events. Each has the same properties on every install.
 
 <!-- BEGIN GENERATED: event-types -->
 
@@ -30,7 +30,7 @@ Every event carries: `HTTP_REFERER`, `HTTP_USER_AGENT`, `beacon_version`, `brows
 
 ### Goal events
 
-A **goal event definition** (**Settings** > **Property** > **Goal event definitions**) names a trigger event, optional conditions, how often it counts and a value. When an event meets a definition, OWA adds a **goal event** at ingest: a row of its own, named by the definition, with `is_goal_event` = 1. The event that met it stays an ordinary row with `is_goal_event` = 0, so each goal event is counted once. An event that meets two definitions adds two goal events.
+A **goal event definition** (**Settings** > **Property** > **Goal event definitions**) names a trigger event, optional conditions, how often it counts and a value. When an event meets a definition, OWA adds a **goal event** at ingest: a row of its own, named by the definition, with `is_goal_event` = 1. The event that met it stays an ordinary row with `is_goal_event` = 0. An event that meets two definitions adds two goal events.
 
 | How often | What it adds |
 |---|---|

@@ -45,7 +45,7 @@ A grant matters only for the capabilities that need access to the Profile: `view
 
 ## Settings follow the hierarchy
 
-A setting may be stored at the install, a Property or a Profile, as the setting allows. A value applies at the level it is saved at and below. A Profile with nothing stored inherits from its Property, then the install, then the code default. A stored `false` or empty value is a value, not "inherit".
+A setting may be stored at the install, a Property or a Profile, as the setting allows. A value applies at the level it is saved at and below. A Profile with nothing stored inherits from its Property, then the install, then the code default. A stored `false` or empty value is used; it does not inherit.
 
 | Settings | Levels |
 |---|---|

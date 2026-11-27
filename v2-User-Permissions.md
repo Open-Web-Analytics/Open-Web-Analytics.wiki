@@ -96,7 +96,7 @@ Any signed-in user can open **Profile** in the account menu, or **My preferences
 
 | Field | Editable |
 |---|---|
-| **Username** | No. Custom reports and access grants are stored against it |
+| **Username** | No |
 | **Role** | No: **Your role cannot change it; ask an administrator.** |
 | **Name** | Yes |
 | **Email address** | With `edit_own_email` only. Password resets are sent there. Without it, a change is refused with **Your role cannot change the account email address.** |

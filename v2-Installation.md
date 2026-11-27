@@ -14,7 +14,7 @@ OWA creates its tables with the `owa_` prefix.
 
 ### A release package
 
-Download `owa_<version>_packaged.tar` from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It holds `vendor/` and the built JavaScript and CSS, so it needs neither Composer nor npm.
+Download `owa_<version>_packaged.tar` from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It holds `vendor/` and the built JavaScript and CSS. Composer and npm are not needed.
 
 The tar holds OWA's files with no wrapping folder. Unpack it into a directory made for it, under your web server's document root:
 
@@ -36,7 +36,7 @@ npm ci
 npm run build
 ```
 
-| Step | Why |
+| Step | What it does |
 |---|---|
 | `composer install` | Installs `vendor/`, which is not committed. On a development checkout, leave out `--no-dev --optimize-autoloader`. |
 | `npm ci`, `npm run build` | Builds `public/` (the tracker, and the scripts and styles of the admin and report screens) and the tracker build manifest under `modules/Base/build/`. None of them is committed. Without the manifest no Profile's tracking bundle can be published. |
@@ -60,7 +60,7 @@ Open `https://example.com/path/to/owa/install.php`.
 | Field | Notes |
 |---|---|
 | **Public URL** | The URL of OWA's directory. It must begin with `http://` or `https://` and end with a slash. |
-| **Database Type** | **MySQL / MariaDB**. OWA tells MySQL from MariaDB once it connects. |
+| **Database Type** | **MySQL / MariaDB**, for either server. |
 | **Database Port** | 3306 when left empty. |
 | **Database** | **Use an existing database for this install**, and type its name. Or **Let OWA create a new database for this install (CREATE permissions required)**: OWA creates `owa_org_<id>`, named for the install's Organization. The wizard refuses to create a database that already exists. |
 
@@ -114,7 +114,7 @@ Run it as the user that will run cron. It leaves the data directory and its `con
 
 ## 3. Add the cron entry
 
-**2.0 requires it.** Reports read a reporting cube that only a scheduled job builds, so without the cron entry OWA records events and shows no reports.
+**2.0 requires it.** Without the cron entry, OWA records events but builds no reporting cube, and shows no reports.
 
 Add this to the crontab of the user that owns the OWA files:
 
@@ -122,7 +122,7 @@ Add this to the crontab of the user that owns the OWA files:
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-The finish screen and `cmd=install` print the line with your installation's path. [[Automatic updates|v2-Automatic-Updates]] run as this user, so it must be able to write OWA's files; `cmd=install` warns when the user running it cannot write a directory of OWA's code.
+The finish screen and `cmd=install` print the line with your installation's path. [[Automatic updates|v2-Automatic-Updates]] run as this user. It must be able to write OWA's files; `cmd=install` warns when the user running it cannot write a directory of OWA's code.
 
 After a minute, check the scheduler:
 

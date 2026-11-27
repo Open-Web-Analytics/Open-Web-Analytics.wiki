@@ -15,7 +15,7 @@ Most module code does not build SQL. Rows of a table are read and written throug
 
 <!-- END GENERATED: database-servers -->
 
-Why these versions, and the session SQL mode OWA sets on connect (`STRICT_ALL_TABLES` unless `OWA_DB_SQL_MODE` says otherwise), are on [[Technical Requirements|v2-Technical-Requirements#database-server]].
+The session SQL mode OWA sets on connect (`STRICT_ALL_TABLES` unless `OWA_DB_SQL_MODE` says otherwise) is on [[Technical Requirements|v2-Technical-Requirements#database-server]].
 
 ## Drivers
 
@@ -28,7 +28,7 @@ The `db_type` setting, or `OWA_DB_TYPE` in `owa-config.php`, picks the driver:
 | `mysqli` | `OWA\Core\Db\Mysql` | mysqli, built on mysqlnd |
 | anything else, `<type>` | `owa_db_<type>` | The third-party driver's own |
 
-Both bundled drivers bind values to `?` placeholders rather than escaping them into the statement, and return every value as a string or `NULL`.
+Both bundled drivers bind values to `?` placeholders, and return every value as a string or `NULL`.
 
 ### A third-party driver
 
@@ -49,7 +49,7 @@ The driver supplies two things:
 $db = \OWA\Core\CoreAPI::dbSingleton();
 ```
 
-One object per request, holding one connection, opened on the first query. It builds **one statement at a time**: each query resets the builder, so finish one statement before starting the next.
+One object per request, holding one connection, opened on the first query. It builds **one statement at a time**. Each query resets the builder: finish one statement before starting the next.
 
 `$db->lastQueryError()` is what the server said about the most recent statement it refused. It is not cleared by a later success, so read it straight after the call that returned `false`.
 
@@ -154,7 +154,7 @@ A second `where()` on the same column replaces the first. To apply two condition
 
 `where()` ignores a condition whose value is empty: `''`, `null`, `false` or an empty array. `0` and `'0'` are values and are kept. To match an empty string, pass `' '` (one space).
 
-An `UPDATE` or `DELETE` whose conditions were all dropped would touch every row, so the builder refuses to run one with no `WHERE` clause. It returns `false`, resets the builder, and the error log says:
+The builder refuses an `UPDATE` or `DELETE` with no `WHERE` clause, including one whose conditions were all empty and dropped. It returns `false`, resets the builder, and the error log says:
 
 ```
 Refusing DELETE on owa_acme_signup with no WHERE clause, from modules/Acme/Classes/Signups.php:42.
@@ -201,7 +201,7 @@ And on `$db`, by table name:
 | `addColumn( $table, $column, $definition )` | For a column no entity declares any more, such as one a `down()` restores |
 | `addColumnRebuilding()`, `alterColumnsRebuilding()`, `rebuildTable()` | Column changes that rewrite every row. A reporting cube needs these: see [[Schema Updater\|v2-Schema-Updater#helpers]] |
 
-The partition operations (`partitionTable()`, `dropPartition()`, `reorganizePartitions()`, `exchangePartition()` and the rest) are used by the `rotate-partitions` job and the cube build. A module's partitioned table is maintained by that job: see [[Entities|v2-Entities#table-options]].
+A module's partitioned table is maintained by the `rotate-partitions` job: see [[Entities|v2-Entities#table-options]].
 
 ## Column types
 
@@ -225,7 +225,7 @@ The driver's dialect defines the types a column is declared with. The MySQL valu
 | `OWA_DTD_BLOB` | `BLOB` | text |
 | `OWA_DTD_TIMESTAMP` | `TIMESTAMP` | neither |
 
-Whether a type is numeric or text decides which falsy values an entity stores and what it writes for an unset column: see [[Entities|v2-Entities#falsy-values]]. Compare a column's type against these constants, never against the MySQL spelling: another dialect spells them differently.
+Whether a type is numeric or text decides which falsy values an entity stores and what it writes for an unset column: see [[Entities|v2-Entities#falsy-values]]. Compare a column's type against these constants, not the MySQL spelling. Another dialect spells them differently.
 
 ## Changes from 1.x
 

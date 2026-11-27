@@ -28,7 +28,7 @@ The URL uses the scheme and host of OWA's configured `public_url`.
 
 ### Sending details from a page
 
-The tag works as it is. To send what the tracker cannot see for itself, such as a content group, a signed-in user or a purchase, queue commands on `owa_cmds` before the tag:
+To send what the tracker cannot see for itself, such as a content group, a signed-in user or a purchase, queue commands on `owa_cmds` before the tag:
 
 ```html
 <script>
@@ -274,13 +274,13 @@ Until the update is applied, the admin screens open the updater instead. Trackin
 
 ## Browser caching: `no-cache` is required
 
-Browsers must revalidate a bundle on every page view. A bundle keeps the same URL for its whole life; a cached copy can keep a change from returning visitors for hours or days. OWA's `.htaccess` sends this header for every `.js` file in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter:
+A bundle keeps the same URL for its whole life. Without revalidation on every page view, a change can take hours or days to reach returning visitors. OWA's `.htaccess` sends this header for every `.js` file in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter:
 
 ```
 Cache-Control: no-cache
 ```
 
-With `no-cache` the browser keeps its copy but asks the server each time. An unchanged file answers `304 Not Modified`: one small request per page view.
+With `no-cache`, the browser asks the server on each page view whether its copy is current. An unchanged file answers `304 Not Modified`.
 
 On Apache, this needs `mod_headers` and `AllowOverride` for OWA's directory. Without `mod_headers`, the `.htaccess` falls back to `mod_expires` with an expiry of 0 seconds. On another web server, configure the same header for those two directories yourself.
 

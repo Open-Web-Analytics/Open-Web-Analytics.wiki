@@ -14,7 +14,7 @@ $this->required_schema_version = 2;
 
 | | |
 |---|---|
-| Activating the module | Creates its tables from their entities. If every table was created new, records `required_schema_version`: a new table already has every column a later update would add |
+| Activating the module | Creates its tables from their entities. If every table was created new, records `required_schema_version` |
 | Recorded version below `required_schema_version` | Updates are pending for the module |
 | No recorded version | Read as 1 |
 
@@ -115,11 +115,11 @@ An update pending only for a new tracker build redirects the admin screens and s
 
 **`down()` must be the exact inverse of `up()`**: every column, index and table `up()` added or removed, put back as it was. It must be idempotent too: a rollback that stopped part way has to be runnable again. Where `up()` deletes data that cannot be recovered, say what in `$down_does_not_restore`.
 
-**A `down()` that restores a column cannot ask the entity for its definition**, because the entity stopped declaring the column when `up()` removed it. `getColumn()` throws `<class> does not declare a column called "<column>"`. Spell the type out in the update instead.
+**A `down()` that restores a column cannot ask the entity for its definition.** The entity stopped declaring the column when `up()` removed it, and `getColumn()` throws `<class> does not declare a column called "<column>"`. Spell the type out in the update instead.
 
 **Do not test `addColumn()`'s result for failure.** It returns `false` when the column is already there, as well as when it could not be added. An update that stops on that `false` never records its version, and the admin screens keep asking for it. Use `addColumnIfMissing()`. OWA's test suite fails an update that treats the `false` as failure.
 
-**Keep a copy of what you delete.** An update that deletes or rewrites settings rows stores the rows first, in a setting of its own, so `down()` can put them back exactly. `SettingRows` does this.
+**Keep a copy of what you delete.** An update that deletes or rewrites settings rows stores the rows first, in a setting of its own, and `down()` puts them back from it. `SettingRows` does this.
 
 **Write data with SQL, not entities.** An entity describes the table as the current code has it, which is not necessarily the table at this update's version.
 
@@ -137,14 +137,14 @@ Two traits in `OWA\Module\Base\Update`, for `use` in an update class:
 
 | Trait | Method | |
 |---|---|---|
-| `CubeColumn` | `addRawColumn( $column )` | Adds a column to `owa_event_raw` and to every reporting cube. The cube has every raw column, so a column on raw alone fails the next cube build |
+| `CubeColumn` | `addRawColumn( $column )` | Adds a column to `owa_event_raw` and to every reporting cube. A column added to raw alone fails the next cube build |
 | | `addCubeColumn( $column )`, `addCubeColumns( $columns )` | Adds columns to every cube, rebuilding each cube once |
 | | `dropCubeColumn( $column )`, `dropCubeColumns( $columns )` | The inverses |
 | | `dropColumns( $columns )` | Drops columns from every cube, then from raw, by name |
 | | `restoreColumn( $column, $type )` | Adds a column back to raw and every cube, empty, with an explicit `OWA_DTD_*` type |
-| `SettingRows` | `record()`, `writeRecord()`, `deleteRecord()`, `restoreRow()` | Keeps install-scope `owa_setting` rows in a record setting so `down()` can restore them. The class defines `BEFORE`, the record's name, and `INSTALL_SCOPE_ID` |
+| `SettingRows` | `record()`, `writeRecord()`, `deleteRecord()`, `restoreRow()` | Keeps install-scope `owa_setting` rows in a record setting, and restores them from it in `down()`. The class defines `BEFORE`, the record's name, and `INSTALL_SCOPE_ID` |
 
-Change a cube's columns through `CubeColumn`, not `addColumn()`. A column added with MySQL's instant algorithm makes the cube build's partition swap fail (error 1731), so `CubeColumn` rewrites every row instead, and rebuilds any cube left with instant columns.
+Change a cube's columns through `CubeColumn`, not `addColumn()`. A column added with MySQL's instant algorithm makes the cube build fail (error 1731). `CubeColumn` rewrites every row, and rebuilds any cube left with instant columns.
 
 ## Rolling back
 

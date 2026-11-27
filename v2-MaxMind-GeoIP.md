@@ -4,7 +4,7 @@ The MaxMind GeoIP module (`maxmind_geoip`) resolves each visitor's IP address to
 
 ## What it records
 
-Each event gets `country`, `country_code`, `city` and `region` in `owa_event_raw`, reported as the **Country**, **Country Code**, **City** and **Region** dimensions (`country`, `countryCode`, `city`, `stateRegion`). The tracker cannot send these: they come only from the address OWA received.
+Each event gets `country`, `country_code`, `city` and `region` in `owa_event_raw`, reported as the **Country**, **Country Code**, **City** and **Region** dimensions (`country`, `countryCode`, `city`, `stateRegion`). The tracker cannot send these. They come only from the address OWA received.
 
 The lookup is made when the event is ingested: by `log.php`, or by `drain-tracker-ingest` for a queued beacon. Each server that ingests (`full` or `worker`, see [[Server Roles|v2-Server-Roles]]) needs the module active and its own copy of the database. A location is looked up for events ingested while the module is active; earlier events are not looked up again.
 
@@ -58,7 +58,7 @@ The **GeoIP** screen shows whether the database is in place and when it was last
 | `GeoLite2-City` (default) | City, region and country | Large |
 | `GeoLite2-Country` | Country only. City and region stay empty | A fraction of City |
 
-MaxMind's other free database, GeoLite2-ASN, holds no location and is not offered.
+MaxMind's other free database, GeoLite2-ASN, is not offered.
 
 ## Where the database is kept
 
@@ -92,7 +92,7 @@ php cli.php cmd=geoip-update-db
 
 <!-- END GENERATED: cli-geoip-update-db -->
 
-Before downloading, the command asks MaxMind when their copy last changed; this check does not count against the account's download limit. When the local copy is as new, it stops with **Already current: MaxMind last changed** … **Nothing downloaded.** The download goes to a temporary file, and the database in place stays readable until the new one is complete.
+Before downloading, the command asks MaxMind when their copy last changed. The check does not count against the account's download limit. When the local copy is as new, it stops with **Already current: MaxMind last changed** … **Nothing downloaded.** Lookups use the database in place until the new one is completely downloaded.
 
 ### The scheduled job
 
@@ -116,7 +116,7 @@ define( 'OWA_MAXMIND_WS_USER_NAME', '123456' );
 define( 'OWA_MAXMIND_WS_LICENSE_KEY', 'your-key-here' );
 ```
 
-The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/geoip/v2.1/city/<ip>`) directly, with the account id and licence key as HTTP basic auth and a 3-second timeout. Nothing more needs installing. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
+The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/geoip/v2.1/city/<ip>`) directly, with a 3-second timeout. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
 
 ## Troubleshooting
 

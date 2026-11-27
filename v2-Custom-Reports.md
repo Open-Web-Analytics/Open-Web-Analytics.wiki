@@ -52,7 +52,7 @@ A shared report can still be edited only by its author or a user with `edit_user
 | Column headings | Sort by **Report**, **Type**, **Created by** or **Last updated**. Newest first by default | `rosterSort=name`, `type`, `author` or `updated`; `rosterDesc=1` or `0` |
 | **New** | **Report** or **Funnel**. Shown with `edit_reports` | — |
 
-The sort and filter are kept in the URL, so a link to the list carries them.
+The sort and filter are kept in the URL. A link to the list carries them.
 
 **Can't be drawn** marks a report that no longer passes the checks below; hover over it for the reason.
 

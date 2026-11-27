@@ -7,7 +7,7 @@ Events reach OWA from one of two clients:
 | [The tracking tag](#the-tracking-tag) | Web pages. The tracker records page views, clicks, forms, scrolling and the rest by itself |
 | [The OWA PHP SDK](#the-owa-php-sdk) | PHP applications. Page views, actions and purchases: see the table below |
 
-Both send their events to `log.php`. Requests built by hand are not supported: the wire format is the tracker's, and it changes with the tracker. What happens to a request once it arrives is on [[Tracking Event Pipeline|v2-Tracking-Event-Pipeline]].
+Both send their events to `log.php`. Requests built by hand are not supported. The wire format changes with the tracker. What happens to a request once it arrives is on [[Tracking Event Pipeline|v2-Tracking-Event-Pipeline]].
 
 ## The tracking tag
 

@@ -67,7 +67,7 @@ The period's totals, one box per metric, with no dimensions. An info box widget 
 
 ## Funnels
 
-A funnel is built from steps rather than widgets. It counts how many people reached each step of a path, in order, and where they left. See [[Reports|v2-Reports#funnels]].
+A funnel has no widgets; it is built from steps. It counts how many people reached each step of a path, in order, and where they left. See [[Reports|v2-Reports#funnels]].
 
 ## What a widget must satisfy
 

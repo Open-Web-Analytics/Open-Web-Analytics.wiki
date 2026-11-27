@@ -12,7 +12,7 @@ OWA 2.0 keeps tracking data in three kinds of table:
 
 Raw and the visitor store are shared by every Property in the installation. Each Property has its own cube.
 
-Raw holds what was **observed**. The cube holds the **readings** taken from it, such as which source a session came from or whether it was engaged. A reading lives only in the cube, so a corrected rule reaches history when the cube is rebuilt from raw; see [[Reporting Cubes|v2-Reporting-Cubes]].
+A build derives values from raw, such as which source a session came from or whether it was engaged, and stores them only in the cube. A changed rule reaches past data when the cube is rebuilt from raw; see [[Reporting Cubes|v2-Reporting-Cubes]].
 
 ## Raw events: `owa_event_raw`
 
@@ -33,11 +33,11 @@ The event that met a definition stays an ordinary row with `is_goal_event` = 0. 
 
 All of a beacon's rows, its visitor store write and its user properties go in **one transaction**. If any part fails, nothing from that beacon is stored.
 
-An event that cannot say which site, visitor, session and instant it belongs to is refused, not stored with gaps.
+An event that cannot say which site, visitor, session and instant it belongs to is refused.
 
 ### Ids
 
-A row's `id` is derived from the event's own content: a hash of the site id, visitor id, session id, `ts`, event name and `event_seq`. A beacon delivered twice derives the same ids, so it is stored once. The primary key is `(id, yyyymmdd)`.
+A row's `id` is a hash of the site id, visitor id, session id, `ts`, event name and `event_seq`. A beacon delivered twice derives the same ids and is stored once. The primary key is `(id, yyyymmdd)`.
 
 `event_seq` is the tracker's count of events within the session, and tells apart two beacons that reach the server in the same microsecond. An event without one, such as one from an older tracker, derives its id from the other five values.
 
@@ -57,7 +57,7 @@ A row's `id` is derived from the event's own content: a hash of the site id, vis
 
 `created_at` differs from `ts` when an event waited in a queue. `yyyymmdd` is the partition key and the column every date range filters on.
 
-The timezone is set once for the installation. Changing it later affects new rows only: `yyyymmdd` is fixed at collection.
+The timezone is set once for the installation. `yyyymmdd` is fixed when the row is stored, and a change of timezone affects new rows only.
 
 ### Columns and `params`
 
@@ -65,7 +65,7 @@ Every property OWA knows the name of has its own column. The JSON column `params
 
 Where a value was not sent, the column holds `NULL`, never an empty string or a placeholder. Reports show `NULL` as **(not set)**.
 
-Raw also keeps the evidence readings are taken from: the full page URL and referrer, the user agent, and the campaign tags as collected (`tagged_source`, `tagged_medium`, …). Tags are recorded on the first event of a session only, because only the landing URL carries them.
+Raw also keeps the inputs a build derives from: the full page URL and referrer, the user agent, and the campaign tags as collected (`tagged_source`, `tagged_medium`, …). Tags are recorded on the first event of a session only.
 
 <!-- BEGIN GENERATED: raw-columns -->
 
@@ -154,7 +154,7 @@ Raw also keeps the evidence readings are taken from: the full page URL and refer
 
 ## The visitor store: `owa_visitor_acquisition`
 
-The visitor store holds the few things about a visitor that originate in one event and are needed on events long after it. It has one row per visitor, unique on `visitor_id`, and is not split by Property, because one tracking cookie identifies a visitor across every Property on the installation.
+The visitor store has one row per visitor, unique on `visitor_id`. It is not split by Property: a visitor has one row across every Property on the installation.
 
 A row holds three things, each with its own write rule:
 
@@ -162,11 +162,11 @@ A row holds three things, each with its own write rule:
 |---|---|---|
 | **Acquisition** | `acq_source`, `acq_medium`, `acq_campaign`, `acq_ad`, `acq_search_terms`, `acq_referer_url`, `acq_referer_host`, `acq_ts` | Written once, by the landing of the visitor's first session (the beacon that raises `first_visit`), and never changed. No other event writes it. |
 | **Last non-direct touch** | `last_touch_source`, `last_touch_medium`, `last_touch_campaign`, `last_touch_ad`, `last_touch_referer_host`, `last_touch_ts` | Replaced by every later session that arrives with campaign tags or a referrer, unless a newer touch is already stored. |
-| **User-scoped properties** | `properties` (JSON) | Last value wins, ordered by event time, so a late beacon cannot overwrite a newer value. |
+| **User-scoped properties** | `properties` (JSON) | The value with the latest event time wins. A late beacon does not overwrite a newer value. |
 
-Acquisition is stored as collected (the tags and the referring host), not as a classification. A build classifies it when it stamps it onto cube rows as `acq_source`, `acq_medium`, `acq_channel` and so on.
+Acquisition is stored as collected: the tags and the referring host. A build classifies it into the cube's `acq_source`, `acq_medium`, `acq_channel` and other `acq_*` columns.
 
-When a returning visitor starts a session, ingest copies their last touch onto that session's first raw rows as `prior_touch_*`, and builds fill the `attributed_*` columns from there (see [[Channels and Attribution|v2-Channels-and-Attribution]]). The store keeps only the latest touch, so without that copy a later rebuild would find a touch that came after the session.
+When a returning visitor starts a session, ingest copies their last touch onto that session's first raw rows as `prior_touch_*`, and builds fill the `attributed_*` columns from there (see [[Channels and Attribution|v2-Channels-and-Attribution]]).
 
 A visitor whose first landing was never seen, for example because its beacon was lost, has no acquisition. Their cube rows show **(unknown)** in the acquisition columns. A first visit with no tags and no referrer is recorded as **direct**, not as unknown.
 
@@ -175,15 +175,15 @@ A visitor whose first landing was never seen, for example because its beacon was
 There is no retention setting for the visitor store. Each run of the `rotate-partitions` job checks it, and deletes a visitor's row only if:
 
 - raw holds none of their events, **and**
-- they have not been seen in the last **14 months**, which outlasts the longest a browser keeps a first-party cookie.
+- they have not been seen in the last **14 months**.
 
-While raw keeps everything, which is the default, nothing is deleted from the store.
+While raw keeps everything (the default), nothing is deleted from the store.
 
 ## Reporting cubes: `owa_event_<property id>`
 
 A cube is the table reports read. There is one per Property, named after the Property's id. It does not exist until the first build after the Property has collected data. Reports for a Property with no cube show a notice in place of the report (see [[Reporting Cubes|v2-Reporting-Cubes#before-a-cube-exists]]).
 
-A cube row is a raw row with readings added. It has:
+A cube row has:
 
 - **every column of raw**, in the same order, except `created_at` and the `prior_touch_*` evidence;
 - **derived columns**, the same in every cube;
@@ -202,14 +202,14 @@ The derived columns fall into groups:
 | The Profile | `profile_name` | The Observation Profile's name when the day was last built |
 | Freshness | `built_at` | When the build wrote this partition. Reports show it as **Data as of**. |
 
-Session-level values are stamped onto **every row of the session**, so "page views by source" is a plain group-by with no join. A session that runs past midnight is one session on both days: a build reads the next day's rows of the sessions in its partition, and both days' rows carry the same session values.
+Session-level values are stamped onto **every row of the session**. A session that runs past midnight carries the same session values on both days' rows.
 
 Two values mean "no value" in a cube, and reports label them differently:
 
 | Label | Meaning |
 |---|---|
 | **(not set)** | The event did not carry the value. Stored as `NULL`. |
-| **(unknown)** | OWA could not work the value out, such as an acquisition that was never captured. Written only by a build, as a control character no URL or tag can contain, so a crafted campaign link cannot forge it. |
+| **(unknown)** | OWA could not work the value out, such as an acquisition that was never captured. Written only by a build, as a control character no URL or tag can contain. |
 
 <!-- BEGIN GENERATED: cube-columns -->
 

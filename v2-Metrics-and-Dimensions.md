@@ -2,7 +2,7 @@
 
 A **metric** is a number a report measures, such as Sessions or Bounce Rate. A **dimension** is a value a report groups or filters by, such as Page Path or Channel.
 
-Every 2.0 metric and dimension reads the Property's reporting cube (see [[Data Model|v2-Data-Model]]), so you can break any metric down by any dimension. Custom dimensions are registered per Property and are not listed here. See [[Custom Dimensions|v2-Custom-Dimensions]].
+Every 2.0 metric and dimension reads the Property's reporting cube (see [[Data Model|v2-Data-Model]]). Any metric can be broken down by any dimension. Custom dimensions are registered per Property and are not listed here. See [[Custom Dimensions|v2-Custom-Dimensions]].
 
 ## Where you use them
 
@@ -37,11 +37,11 @@ A filter, or **constraint**, is written `name` + operator + value. Separate seve
 
 For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews>10`, `pagePath=~^/blog/`, `pageTitle=@pricing`.
 
-`(not set)` stands for an empty value, so `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`; on a metric it is refused. A metric calculated from others, such as a ratio, cannot be constrained on at all. A comma in a value is written `%2C` and a `%` as `%25`, so the comma does not end the filter; any other `%` is read as itself.
+`(not set)` stands for an empty value: `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`; on a metric it is refused. A metric calculated from others, such as a ratio, cannot be constrained on. A comma in a value is written `%2C` and a `%` as `%25`; any other `%` is read as itself.
 
 ### Regular expressions
 
-`=~` and `!~` run the pattern in the database, against every row in the period. MySQL and MariaDB match by backtracking, so on a row that almost matches some patterns take far longer than the rest of the query. A filter with such a pattern is refused with an error, not run or dropped:
+`=~` and `!~` run the pattern in the database, against every row in the period. A filter with one of these patterns is refused with an error, and the query is not run:
 
 <!-- BEGIN GENERATED: regex-limits -->
 

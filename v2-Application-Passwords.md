@@ -23,13 +23,13 @@ Every signed-in role can make passwords for itself.
 
 **Read only** is the default, in the dialog and in `app-password-create`.
 
-**The password is shown once**, in the dialog. OWA does not store the password itself, so neither the user nor an admin can see it again. A lost password cannot be recovered: revoke it and make another.
+**The password is shown once**, in the dialog. Neither the user nor an admin can see it again. A lost password cannot be recovered: revoke it and make another.
 
 Passwords are made only from a signed-in browser session. An application password cannot be used to make another one.
 
 ![The Add an application password dialog showing a new password and its Copy button](images/v2/app-passwords-dialog.png)
 
-A password has no expiry. It acts as its user with the role that user has at the time of each request, so a role change applies from the next request.
+A password has no expiry. It has its user's current role: a change of role applies from the next request.
 
 From the command line, [`app-password-create`](v2-Command-Line-Interface#app-password-create) makes one for any user and prints it to the terminal, without asking for a password. It needs the `edit_users` capability, and its access defaults to read only. OWA's log records only the password's id.
 
@@ -70,7 +70,7 @@ A request whose `Authorization` header carries an application password either au
 
 A request that carries an API key or a request signature, as the `apiKey` or `signature` parameter (with or without the `owa_` prefix) or the `X-API-KEY` or `X-SIGNATURE` header, gets a **401** whose message names application passwords, even if it also carries a valid application password or a signed-in session.
 
-A Basic auth header whose password is not shaped like an application password is ignored rather than refused, so an install behind site-wide HTTP Basic auth keeps working.
+A Basic auth header whose password is not shaped like an application password, such as one sent for site-wide HTTP Basic auth, is ignored.
 
 ### HTTPS behind a proxy
 
@@ -103,7 +103,7 @@ The **Application Passwords** screen lists each password's **Name**, **Access**,
 
 An admin with the `edit_users` capability sees the same list in the **Application Passwords** section of that user's edit screen (**Settings → Organization → Users**, then the user), with a **Revoke** button for each. An admin cannot make a password for another user on the web screens, and never sees one.
 
-The link in the e-mail sent when a password is made works signed out. Opening it asks **Revoke** *name***?** with a **Revoke** button. Only the button revokes, so a mail scanner that opens the link revokes nothing. After the password is revoked, the link does nothing.
+The link in the e-mail sent when a password is made works signed out. Opening it asks **Revoke** *name***?** with a **Revoke** button. Only the button revokes. Opening the link, as a mail scanner does, revokes nothing. After the password is revoked, the link does nothing.
 
 **A password change revokes no application password.** After a change, through a reset link, **User profile** or `cmd=change-password`, an account that has any gets a bell notice, **Your password was changed. Review your** *n* **application passwords.**, which links to this screen on an HTTPS install.
 
@@ -115,7 +115,7 @@ From the command line, [`app-password-list`](v2-Command-Line-Interface#app-passw
 
 ## How they are stored
 
-A password is 44 letters and digits. The first 12 are its id, which is not secret: the list, the CLI and the log show it. OWA stores a keyed hash of the password, made with `OWA_AUTH_KEY` and `OWA_AUTH_SALT` from `owa-config.php`.
+A password is 44 letters and digits. The first 12 are its id. The id is not secret; the list, the CLI and the log show it. OWA stores a keyed hash of the password, made with `OWA_AUTH_KEY` and `OWA_AUTH_SALT` from `owa-config.php`.
 
 **Changing `OWA_AUTH_KEY` or `OWA_AUTH_SALT` makes every application password stop working**, including through [`reset-secrets`](v2-Command-Line-Interface#reset-secrets). The passwords stay in the lists until revoked, and each user has to make new ones.
 

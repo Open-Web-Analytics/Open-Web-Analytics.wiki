@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Configuration|Configuration]].
 
-OWA gives every tracking request a **spam score**, the way a mail server scores a message. Each rule the request meets adds its points, and the score is the sum. A request whose score reaches the **spam threshold** is **blocked**: none of its events are recorded.
+OWA gives every tracking request a **spam score**. Each rule the request meets adds its points, and the score is the sum. A request whose score reaches the **spam threshold** is **blocked**: none of its events are recorded.
 
 ## Settings
 
@@ -24,7 +24,7 @@ Every recorded event carries its request's score in two columns of `owa_event_ra
 
 A blocked request writes no rows. It is counted in `owa_spam_block`, one row per day, Profile and rule, plus a row named `*` for the total. That table is never pruned.
 
-When anything was blocked today or yesterday, **Settings → Server configuration → System health** shows a **Blocked as spam** finding under **Tracker ingest**, with the total and the count for each rule. It is informational, not a warning.
+When anything was blocked today or yesterday, **Settings → Server configuration → System health** shows a **Blocked as spam** finding under **Tracker ingest**, with the total and the count for each rule. The finding is green.
 
 To see what a threshold would block before you set it, query `owa_event_raw`:
 
@@ -36,7 +36,7 @@ SELECT spam_rules, COUNT(*) FROM owa_event_raw
 
 ## What is not scored
 
-These requests are refused before scoring, are not spam, and are not counted in `owa_spam_block`:
+These requests are refused before scoring, and are not counted in `owa_spam_block`:
 
 - requests from a user excluded from tracking;
 - requests from an excluded IP address;
@@ -60,7 +60,7 @@ A level's sets go through the `spam_rule_sets` filter before they run:
 CoreAPI::filter( 'spam_rule_sets', $sets, $level )
 ```
 
-`$sets` is set name => list of rule class names, for the level being scored (`normal` or `strict`). Whatever the filter returns is what runs. Drop a set to stop its rules, or add one of your module's own.
+`$sets` is set name => list of rule class names, for the level being scored (`normal` or `strict`). The sets the filter returns are the sets that run. Drop a set to stop its rules, or add one of your module's own.
 
 A rule is a class extending `OWA\Module\Base\Classes\Spam\Rule`, with:
 

@@ -101,7 +101,7 @@ A file that uses `$this` outside a comment is **not read**, and OWA refuses ever
 | `cli.php` | The message on stderr, exit code 1 |
 | `log.php` | The beacon is answered and dropped |
 
-For a web request or `log.php` the message is also written to PHP's error log, since the path of OWA's own log may be set in the unread file. It starts `owa-config.php is not read: it uses $this, which it cannot. Change these lines, then try again.` Each use then gets one sentence naming its line, without its values:
+For a web request or `log.php` the message is also written to PHP's error log. It starts `owa-config.php is not read: it uses $this, which it cannot. Change these lines, then try again.` Each use then gets one sentence naming its line, without its values:
 
 | Use | Sentence |
 |---|---|

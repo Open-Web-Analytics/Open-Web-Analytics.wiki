@@ -23,7 +23,7 @@ It replaces OWA's files, keeps your own, and puts the installed release back if 
 
 ### By hand
 
-Download `owa_<version>_packaged.tar` from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It holds `vendor/` and the built JavaScript and CSS, so there is no Composer or npm step. It unpacks into the current directory, with no wrapping folder.
+Download `owa_<version>_packaged.tar` from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It holds `vendor/` and the built JavaScript and CSS. There is no Composer or npm step. It unpacks into the current directory, with no wrapping folder.
 
 These hold your installation's own files. The tar has none of them; its `owa-data/` holds only placeholder `index.php` files.
 
@@ -68,7 +68,7 @@ With `OWA_QUEUE_TRACKING_EVENTS` on, beacons that arrive between step 3 and step
 
 #### Why not unpack over the top
 
-Unpacking over the existing install keeps your files, since none of them are in the tar, but does not remove files the new release deleted. A module dropped from a release stays on disk, and the **Modules** screen goes on listing it.
+Unpacking over the existing install keeps your files and does not remove files the new release deleted. A module dropped from a release stays on disk, and the **Modules** screen goes on listing it.
 
 ## Updating a Git checkout
 
@@ -81,15 +81,15 @@ npm run build
 php cli.php cmd=core-update-schema
 ```
 
-| Step | Why |
+| Step | What it does |
 |---|---|
 | `composer install` | Brings `vendor/` in line with `composer.lock`, and regenerates the autoloader |
-| `npm ci`, `npm run build` | `public/` and the tracker build manifest are not committed, so a pull never updates them |
+| `npm ci`, `npm run build` | Builds `public/` and the tracker build manifest. Neither is committed, and a pull does not update them |
 | `cmd=core-update-schema` | Applies the schema updates, and republishes the bundles when the tracker build changed |
 
-**Use `composer install`, not `composer update`**, and `npm ci`, not `npm update`. `install` and `ci` reproduce the versions in the lock files, which are the ones the release was tested with. `update` resolves new versions of everything.
+**Use `composer install`, not `composer update`**, and `npm ci`, not `npm update`. `install` and `ci` install the versions in the lock files. `update` resolves new versions of everything.
 
-**Run `composer install` after every pull**, even when no dependency changed. With `--optimize-autoloader`, the class map records each class's file when it is generated. After a pull that removes or renames a class, PHP logs a warning that the old file could not be opened. `composer dump-autoload --optimize` on its own also fixes it.
+**Run `composer install` after every pull**, even when no dependency changed. Otherwise, after a pull that removes or renames a class, PHP logs a warning that the old file could not be opened. `composer dump-autoload --optimize` on its own also fixes it.
 
 Run `cmd=core-update-schema` straight after the build. Until it has run, the admin screens show the updater.
 
@@ -136,7 +136,7 @@ An update that cannot run over the web stops with "Apply these updates from the 
 | Scheduled jobs | None run but `core-update`: "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run |
 | Tracking (`log.php`) | Queued, and ingested once the updates are applied | Not stopped |
 
-`cmd=core-update-schema` itself, and the updater, run in every case. `core-update` runs so that a release that fixes a failed update can be installed.
+`cmd=core-update-schema` itself, and the updater, run in every case.
 
 While an automatic update is being installed, `cmd=core-update-schema` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
 

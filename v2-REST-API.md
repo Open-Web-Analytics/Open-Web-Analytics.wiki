@@ -125,7 +125,7 @@ The request must name its Property: `propertyId`, or `siteId` for a Profile's Pr
 | `propertyId` | **Required**, or `siteId` to name a Profile's Property. Naming neither is refused with the same 422 as `reports` |
 | `visitorId` | One visitor's events in the window, instead of the summary |
 
-Read from incoming events, not the cube, so it answers even before a Property's first cube build. The summary holds `window` (`start`, `end`, `minutes`, 30, and `recentMinutes`, 5), `activeUsers` (`window`, the visitors in the window, and `recent`, those in its last `recentMinutes`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
+Read from incoming events. It answers before a Property's first cube build. The summary holds `window` (`start`, `end`, `minutes`, 30, and `recentMinutes`, 5), `activeUsers` (`window`, the visitors in the window, and `recent`, those in its last `recentMinutes`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
 
 ### `GET base/v1/notifications`
 
@@ -190,7 +190,7 @@ An unknown route answers exactly as a failed sign-in does. To clear the 503 for 
 
 A browser request from another origin is allowed only from the domain of a live web Observation Profile. `www.example.com` and `example.com` count as one domain; a port stored with the domain must match. The answer then carries `Access-Control-Allow-Origin` with the request's origin and `Access-Control-Allow-Credentials: true`. Every answer carries `Vary: Origin`.
 
-A preflight allows the methods `GET, POST, DELETE, OPTIONS` and the headers `Authorization, X-API-KEY, X-SIGNATURE, Content-Type`, for 600 seconds. The two key headers are allowed so that a request sending them reaches the 401 that names their replacement.
+A preflight allows the methods `GET, POST, DELETE, OPTIONS` and the headers `Authorization, X-API-KEY, X-SIGNATURE, Content-Type`, for 600 seconds. A request sending either key header gets the 401 that names their replacement.
 
 See also [[Reporting API|v2-Reporting-API]] · [[Application Passwords|v2-Application-Passwords]] · [[Server Roles|v2-Server-Roles]]
 

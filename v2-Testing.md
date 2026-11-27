@@ -23,12 +23,12 @@ vendor/bin/phpunit --filter testName           # by test name
 
 ### With and without a database
 
-A test that needs the database requires `tests/bootstrap_owa.php`, which boots OWA in the `tracking` request type, as `log.php` does, against the database `owa-config.php` names. When no database answers, `owa_test_db_available()` returns false and those tests skip. Without `owa-config.php`, `tests/bootstrap.php` defines `OWA_DB_TYPE` and `OWA_AUTH_KEY` so the classes still load.
+A test that needs the database requires `tests/bootstrap_owa.php`, which boots OWA in the `tracking` request type, as `log.php` does, against the database `owa-config.php` names. When no database answers, `owa_test_db_available()` returns false and those tests skip. Without `owa-config.php`, the suite still runs: `tests/bootstrap.php` defines `OWA_DB_TYPE` and `OWA_AUTH_KEY`.
 
 With a database:
 
 - the tests write to it, and each removes what it wrote;
-- for as long as the PHPUnit process runs, it holds the lease of every scheduled job, so `schedule-run` on the same install skips each job ("already running") instead of building cubes under the tests. A job already running when the suite starts is waited for, up to two minutes;
+- for as long as the PHPUnit process runs, it holds the lease of every scheduled job, and `schedule-run` on the same install skips each job ("already running"). A job already running when the suite starts is waited for, up to two minutes;
 - tracking bundles a test publishes go to a temporary directory, not the install's `public/tracker/`.
 
 Base classes for tests: `IngestionTestCase`, `RestControllerTestCase` and `CliControllerTestCase` in `tests/`.
@@ -48,7 +48,7 @@ A suite that passes on a development install can fail in CI, which runs it once 
 
 ## The upgrade cycle
 
-Every other test environment is a fresh install: `Module::install()` builds the tables from the current entities and records the latest schema version, so no update runs. `composer test:upgrade` (`tests/tools/upgrade_cycle_run.sh`) makes a database with a history and runs the updates against it:
+No other test environment runs a schema update: each is a fresh install, at the latest schema version. `composer test:upgrade` (`tests/tools/upgrade_cycle_run.sh`) makes a database with a history and runs the updates against it:
 
 1. `selfhost_harness.php up` installs into a scratch database.
 2. `upgrade_cycle.php down` fingerprints the schema, then rolls the updates back one at a time, as far as their `down()`s go.
@@ -70,9 +70,9 @@ The tests in `tests/js/reporting/` load the built reporting bundle, `public/base
 
 ## Playwright
 
-The specs are `tests/e2e/*.spec.js`. They use relative URLs against Playwright's `baseURL`, so the same specs run against any installed OWA.
+The specs are `tests/e2e/*.spec.js`. They use URLs relative to Playwright's `baseURL`, and run against any installed OWA.
 
-**Every configuration runs one worker** (`workers: 1`, `fullyParallel: false`): the specs share one database and one set of fixtures. Retries are off.
+**Every configuration runs one worker** (`workers: 1`, `fullyParallel: false`). The specs share one database and one set of fixtures. Retries are off.
 
 | Command | Configuration | Runs against |
 |---|---|---|
@@ -96,7 +96,7 @@ Every configuration adds ` Open Web Analytics` to Chromium's user agent, and kee
 
 `npm run test:e2e:selfhost`:
 
-1. Playwright starts `php -S 127.0.0.1:8964` at the checkout's root, through `tests/e2e/selfhost_router.php`, which answers nothing of OWA until step 3 has written the scratch config.
+1. Playwright starts `php -S 127.0.0.1:8964` at the checkout's root, through `tests/e2e/selfhost_router.php`.
 2. Setup refuses to start when the build is missing (`public/base/dist/owa.reporting-combined-min.js`, `public/base/dist/owa.tracker.js`, `public/base/css/owa.reporting-css-combined.css`, `modules/Base/build/owa.tracker.manifest.json`), with "The built assets are missing: … Run `npm run build` in this checkout first."
 3. `selfhost_harness.php up` renames any `owa-config.php` to `owa-config.php.e2e-selfhost-bak`, creates the database `owa_e2e_selfhost`, writes a config for it and the `php -S` URL, and runs `php cli.php cmd=install`. The file queue and error log go to `owa-data/e2e-selfhost-logs/`.
 4. `seed_reporting_fixtures.php seed` adds the fixtures.
@@ -123,7 +123,7 @@ After an interrupted run: `npm run test:e2e:install:doctor`.
 
 `npm run test:e2e` runs against an install that is already up. Set `OWA_E2E_BASE_URL` to its `index.php`. Setup seeds the fixtures into that install's database and teardown removes them.
 
-It is the only runner that runs `access-hardening.spec.js`, tagged `@server-config`, which checks what the web server allows and denies under OWA's `.htaccess`. `php -S` ignores `.htaccess`, so the other runners skip it.
+It is the only runner that runs `access-hardening.spec.js`, tagged `@server-config`, which checks what the web server allows and denies under OWA's `.htaccess`. The other runners skip it. `php -S` does not read `.htaccess`.
 
 ### Fixtures
 

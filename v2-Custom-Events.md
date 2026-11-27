@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Action Tracking|Action-Tracking]].
 
-A custom event is an event you name yourself, for something a visitor does that OWA does not record on its own: printing a recipe, playing a video, opening a chat. It is stored and reported like any of OWA's own events.
+A custom event is an event you name yourself, for something a visitor does that OWA does not record on its own, such as printing a recipe. It is stored and reported like any of OWA's own events.
 
 ## Sending a custom event
 
@@ -21,7 +21,7 @@ owa_cmds.push( [ 'trackCustomEvent', 'recipe_print', {
 | `epn_` properties | Numbers. A value that is not a number is dropped at ingest |
 | How many | Up to 25 custom properties per event |
 
-Names are compared without regard to case, so `recipe_print` and `Recipe_Print` are counted as one event. Use one spelling.
+Names are compared without regard to case: `recipe_print` and `Recipe_Print` are counted as one event. Use one spelling.
 
 The event is stored in `owa_event_raw` with its name in `event_type` and its properties in `params`, without their prefixes.
 

@@ -6,7 +6,7 @@ This page builds a small module, **Hello**, with a settings screen and a report.
 
 ## What a module is
 
-A module is a directory under `modules/`. Composer autoloads `OWA\Module\` from `modules/`, so the directory and namespace follow PSR-4:
+A module is a directory under `modules/`. Composer autoloads `OWA\Module\` from `modules/`. The directory and namespace must follow PSR-4:
 
 | | Hello |
 |---|---|
@@ -67,8 +67,7 @@ class Module extends \OWA\Core\Module {
     }
 
     /**
-     * Map this module's actions to their classes. The class name is the PSR-4
-     * name, so Composer autoloads it and no path is needed.
+     * Map this module's actions to their classes, by PSR-4 class name.
      */
     public function registerActions() {
 
@@ -79,7 +78,7 @@ class Module extends \OWA\Core\Module {
 
     /**
      * Puts the settings page in the options navigation, in the Instance
-     * section after Base's pages: the nav drops a section it does not build.
+     * section after Base's pages.
      */
     public function registerAdminPanels() {
 
@@ -100,8 +99,7 @@ class Module extends \OWA\Core\Module {
 
     public function registerNavigation() {
 
-        // reportRef() builds the link to a registered report, so the nav cannot
-        // name a report that does not exist.
+        // reportRef() builds the link to a registered report.
         $this->addNavigationSubGroup(
             'Hello World', $this->reportRef( 'hello-dashboard' ), \OWA\Core\CoreAPI::t( 'Hello Dashboard' ) );
     }
@@ -169,9 +167,12 @@ return array(
 );
 ```
 
-`settings.php` declares the settings a module stores. OWA reads it before any module class is loaded, because whether a module loads at all is a stored setting. `module` is the runtime name: OWA cannot derive it from the directory, since `maxmind_geoip` and `maxmindGeoip` both map to `MaxmindGeoip`.
+`settings.php` declares the settings a module stores. OWA reads it before any module class is loaded. `module` is the module's runtime name, and must be given: OWA does not take it from the directory. A file that does not return both `module` and a `settings` array is ignored, and the error log says `<file> must return an array with a module name and a settings array; ignoring it.`
 
-**Ship the file when the module has settings of its own.** OWA stores only declared settings, and this file is where a module declares them. `is_active` and `schema_version` are written by OWA when the module is installed, activated or updated, and need no declaration, so a module with no settings of its own can be activated without the file. A module that stores nothing may ship one with an empty `settings` array, as Hello does, to tell boot there is nothing else to load for it.
+| The module stores | `settings.php` |
+|---|---|
+| Settings of its own | Required. OWA stores only declared settings |
+| Only `is_active` and `schema_version` | Optional. OWA writes both when the module is installed, activated or updated, with no declaration. Hello ships the file with an empty `settings` array |
 
 A setting the module stores is an entry under `settings`. From `modules/MaxmindGeoip/settings.php`:
 
@@ -193,7 +194,7 @@ A setting the module stores is an entry under `settings`. From `modules/MaxmindG
 | `storable` | A value can be stored. Without it the setting is a constant in code, and is never read from the database |
 | `autoload` | Read at boot. Without it the setting is read the first time something asks for it |
 | `type`, `label`, `description`, `options` | How a settings screen draws it. A setting without them is on no screen |
-| `config_constant` | The constant that sets it from `owa-config.php`, such as `OWA_MAXMIND_LICENSE_KEY` in `modules/MaxmindGeoip/settings.php`. The name must start with `OWA_`. A setting that is not storable needs one to be changeable outside code: `owa-config.php` defines constants only |
+| `config_constant` | The constant that sets it from `owa-config.php`, such as `OWA_MAXMIND_LICENSE_KEY` in `modules/MaxmindGeoip/settings.php`. The name must start with `OWA_`. A setting that is not storable can be changed outside code only through its constant |
 
 Read a setting with `\OWA\Core\CoreAPI::getSetting( 'hello', 'key' )`.
 
@@ -294,12 +295,12 @@ A template is PHP and HTML. Its values are properties of `$view`. `$view->out()`
 
 `settings_page_title` is the `title` the screen was registered with. Every settings screen heads itself with `<h1 class="panel_headline">` and puts its content in `<div id="panel">`.
 
-**A template's inline `<script>` cannot use `OWA`.** The admin and report screens load their scripts with `defer`, so they run once the page is parsed, after every inline script in it. Pass what a script needs from the page as JSON instead:
+**A template's inline `<script>` cannot use `OWA`.** The admin and report screens load their scripts with `defer`. They run after the page is parsed, after every inline script in it. Pass what a script needs from the page as JSON instead:
 
 | Data | In the page | Read with |
 |---|---|---|
 | The page's settings: URLs, the locale, its strings | `<script type="application/json" data-ui="owa:config">` | `OWA.config`, filled from it when the bundle loads (`OWA.readPageConfig()`) |
-| A report's parameters | `<script type="application/json" data-ui="report:item">`, holding `dom_id` and `properties` | `OWA.report.item( dom_id )`, which makes the report object the first time it is asked for |
+| A report's parameters | `<script type="application/json" data-ui="report:item">`, holding `dom_id` and `properties` | `OWA.report.item( dom_id )` |
 
 A view's own script, added with `$this->setJs( $name, $path )` from a file under `public/`, is deferred too, and the page's scripts run in the order they were added.
 
@@ -339,7 +340,7 @@ A view's own script, added with `$this->setJs( $name, $path )` from a file under
 }
 ```
 
-A report is a definition, not a controller. This one draws two widgets: a trend card of sessions, users and page views by date, and a table card of page views by page, highest first (`-` after a sort column sorts descending). Each widget's `query` names its metrics and dimensions; [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] lists them. The widget types are in the table under [Building a report](v2-Reports#building-a-report).
+This definition draws two widgets: a trend card of sessions, users and page views by date, and a table card of page views by page, highest first (`-` after a sort column sorts descending). Each widget's `query` names its metrics and dimensions; [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] lists them. The widget types are in the table under [Building a report](v2-Reports#building-a-report).
 
 A report also takes a `description`: one sentence saying what it shows.
 

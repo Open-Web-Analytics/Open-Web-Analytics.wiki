@@ -56,7 +56,7 @@ The root `composer.json` requires PHP and `wikimedia/composer-merge-plugin`, whi
 
 The development tools are in the root `require-dev`: PHPUnit 10.5, PHPStan 2.1 and PHP-CS-Fixer 3.
 
-- `config.platform.php` is `8.2.0`, so dependencies resolve for PHP 8.2 whichever PHP runs Composer.
+- Dependencies resolve for PHP 8.2 whichever PHP runs Composer (`config.platform.php` is `8.2.0`).
 - Composer's `pre-autoload-dump` script removes every AWS SDK service but SQS.
 - The autoloader maps `OWA\Core\` to `Core/` and `OWA\Module\` to `modules/`. See [[Framework Overview|v2-Framework-Overview#namespaces-and-layout]].
 
@@ -69,7 +69,7 @@ After editing a module's `composer.json`, run `composer update`.
 | `npm run build` | A production build of every package (`webpack-cli --mode production`) |
 | `npm start` | A development build that rebuilds on change (`webpack-cli --mode development --watch`) |
 
-Webpack 5 builds all of OWA's JavaScript and CSS. `webpack.config.js` holds no list of bundles: it reads `build.manifest.json` from each module directory, in directory-name order, and makes one webpack configuration per package, named `<Dir>:<package>`. To build one package:
+Webpack 5 builds all of OWA's JavaScript and CSS. `webpack.config.js` reads `build.manifest.json` from each module directory, in directory-name order, and makes one webpack configuration per package, named `<Dir>:<package>`. To build one package:
 
 ```bash
 npx webpack-cli --mode production --config-name Base:owa.tracker.js
@@ -77,7 +77,7 @@ npx webpack-cli --mode production --config-name Base:owa.tracker.js
 
 ### build.manifest.json
 
-Paths are relative to the module's directory. `outputDir` may leave it: OWA's packages write into `public/`.
+Paths are relative to the module's directory. `outputDir` may be outside it; OWA's packages write into `public/`.
 
 | Key | Package type | |
 |---|---|---|
@@ -166,7 +166,7 @@ Run it after adding or rewording a string. `StringsCatalogueTest` fails with "co
 | `no_closing_tag` | No `?>` at the end of a file that is only PHP |
 | `single_blank_line_at_eof` | The file ends in one newline |
 
-Nothing else about the layout is changed, so the blank line after an opening brace stays. Templates are checked too; the rules touch PHP tokens only, not the HTML between them.
+No other layout rule is applied. Keep the blank line after an opening brace. Templates are checked too; the rules change only the PHP in them.
 
 It checks every `.php` file except git-ignored paths, `vendor/`, `node_modules/` and the two generated string files. `owa-data/index.php` and `owa-data/logs/index.php` are checked although `owa-data/` is ignored.
 
@@ -186,8 +186,8 @@ Both run sequentially, in one process.
 
 PHPStan runs at **level 6** with **no baseline**, over `Core`, `modules` (templates included), `api` and the root entry points (`owa.php`, `owa_env.php`, `log.php`, `index.php`, `cli.php`, `install.php`, `blank.php`). It leaves out `vendor/`, `node_modules/`, `public/`, `tests/` and `owa-config*.php`.
 
-- `$view` in a template is an `OWA\Core\ViewScope`, declared a universal object crate, so `$view->anything` is not reported as an undefined property.
-- The `owa-config.php` constants (`OWA_DB_*`, `OWA_PUBLIC_URL`, `OWA_SERVER_ROLE` and the rest) are declared dynamic, so PHPStan does not take a value from one `define()` it finds.
+- `$view->anything` in a template is not reported as an undefined property. `$view` is an `OWA\Core\ViewScope`, declared a universal object crate.
+- The `owa-config.php` constants (`OWA_DB_*`, `OWA_PUBLIC_URL`, `OWA_SERVER_ROLE` and the rest) are declared dynamic. PHPStan does not take a value from one `define()` it finds.
 - `tests/phpstan/EntityFactoryReturnType.php` gives `CoreAPI::entityFactory()` the class of the entity it is asked for. Composer's `autoload-dev` loads it.
 - Paths in `phpstan.neon` are relative to that file. A copy elsewhere analyses nothing and reports no errors.
 

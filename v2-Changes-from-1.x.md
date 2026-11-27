@@ -11,9 +11,9 @@ This page lists the major differences between OWA 1.x and 2.0, area by area, wit
 | Tracking data | A fact table per event type (`owa_request`, `owa_session`, `owa_click`, `owa_action_fact`, …) and dimension tables | Every event in one table, `owa_event_raw`, with each visitor's acquisition in `owa_visitor_acquisition` |
 | What reports read | The fact and dimension tables, joined when the report is requested | A **reporting cube** per Property, `owa_event_<property id>`, built by the scheduler every five minutes |
 | Sessions | A session row, written when a page view arrived | A session id on every event. The event that starts a session gets a `session_start` event beside it at ingest, and any event can start one, not only a page view |
-| Breaking a metric down | Each report had the dimensions its fact table carried | Any metric by any dimension, because every one reads the same cube |
+| Breaking a metric down | Each report had the dimensions its fact table carried | Any metric by any dimension |
 | Your own values | Action group and label | **Custom dimensions**: any key the tracker sends, given a column in a Property's cube once registered |
-| Disk space | — | About twice as much per event, since every event is in raw and in its cube |
+| Disk space | — | About twice as much per event. Every event is stored in raw and in its cube |
 
 See [[Data Model|v2-Data-Model]], [[Reporting Cubes|v2-Reporting-Cubes]] and [[Custom Dimensions|v2-Custom-Dimensions]].
 
@@ -32,7 +32,7 @@ See [[Data Model|v2-Data-Model]], [[Reporting Cubes|v2-Reporting-Cubes]] and [[C
 | Privacy signals | Do Not Track honoured | Do Not Track and Global Privacy Control honoured, and both can be turned off with `honorPrivacySignals`. Automated browsers are not tracked |
 | Spam and robots | **Log Requests From Known Robots** (`log_robots`) | A **spam score** for every request. One whose score reaches the **Spam Threshold** is not recorded |
 
-Tags copied from 1.x keep working. They load the generic tracker, so they do not read the Profile's bundle or its tag settings.
+Tags copied from 1.x keep working. They load the generic tracker and do not read the Profile's bundle or its tag settings.
 
 See [[Tracking Tag|v2-Tracking-Tag]], [[Javascript Tracker|v2-Javascript-Tracker]], [[Event Properties|v2-Event-Properties]] and [[Spam Detection|v2-Spam-Detection]].
 
@@ -108,16 +108,16 @@ See [[Scheduled Jobs|v2-Scheduled-Jobs]], [[Reporting Cubes|v2-Reporting-Cubes#p
 
 ## Removed in 2.0
 
-| 1.x | Why |
+| 1.x | In 2.0 |
 |---|---|
 | **Resolve Host Names** (`resolve_hosts`) and the **Domains** report | 2.0 does not look up or store the visitor's network host |
 | **Default Page** (`default_page`) | `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names |
 | Feed and ad impression tracking | Not carried into 2.0. Their 1.x rows are not migrated |
-| `processEventQueue`, `flush-processed-events`, `clear-field-values`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document` | Each worked on 1.x's tables or its event queue |
-| The `owa_*` class names (`owa_coreAPI`, `owa_entity`, `owa_module` and the rest) | 1.x still resolved them through an alias bridge. Code that uses one gets "class not found" on 2.0: use the namespaced class, such as `\OWA\Core\CoreAPI`. On 1.14, `define('OWA_DISABLE_COMPAT_BRIDGE', true);` shows which names a module or integration still uses |
+| `processEventQueue`, `flush-processed-events`, `clear-field-values`, `rederive-dimension-ids`, `backfill-visitor-acquisition`, `repair-geo-encoding` and `update-document` | Not in 2.0. Run `processEventQueue` on 1.x before upgrading: see [[Upgrading from 1.x\|Upgrading-from-1.x]] |
+| The `owa_*` class names (`owa_coreAPI`, `owa_entity`, `owa_module` and the rest) | Code that uses one gets "class not found" on 2.0: use the namespaced class, such as `\OWA\Core\CoreAPI`. On 1.14, `define('OWA_DISABLE_COMPAT_BRIDGE', true);` shows which names a module or integration still uses |
 | `queue.php` and the RemoteQueue module | Replaced by the tracker-ingest queue on AWS SQS: a server whose role is `collector` queues beacons and a `worker` drains them. See [[Server Roles\|v2-Server-Roles]] |
 | The path and version constants: `OWA_PATH`, `OWA_DIR`, `OWA_BASE_DIR`, `OWA_BASE_CLASSES_DIR`, `OWA_BASE_CLASS_DIR`, `OWA_BASE_MODULE_DIR`, `OWA_MODULES_DIR`, `OWA_PLUGIN_DIR`, `OWA_THEMES_DIR`, `OWA_CONF_DIR`, `OWA_VENDOR_DIR`, `OWA_VERSION` | Code that reads one gets an undefined-constant error on 2.0. Use `\OWA\Core\Env`: `Env::root()`, `Env::modulesDir()`, `Env::confDir()`, `Env::vendorDir()`, `Env::dataDir()`, `Env::VERSION`. `OWA_DATA_DIR` and `OWA_MAXMIND_DATA_DIR` remain, set in `owa-config.php` only |
 | The API key (`apiKey`, `X-API-KEY`) and request signature (`signature`, `X-SIGNATURE`), and the API Key row on the user edit screen | Replaced by [[application passwords\|v2-Application-Passwords]], sent in the `Authorization` header. A request that carries a key or a signature is refused with a **401** naming them |
 | `OWA_SCHEDULER_ENABLED` | A server's [[role\|v2-Server-Roles]] decides: `full` and `worker` run the scheduler |
 | The periods `last_half_hour`, `last_hour`, `last_24_hours`, `time_range`, `same_day_last_week`, `same_week_last_year` and `same_month_last_year` | A report link naming one of the last three opens on the default period. Any other request naming one is refused. The periods 2.0 offers are on [[Reports\|v2-Reports#choosing-the-date-range]] |
-| The File Cache and Memcached modules, `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` and `cmd=flush-cache` | The cache was off by default, saved about a third of a millisecond a lookup, and could serve a row up to a week out of date. 2.0 keeps looked-up rows for the rest of the request only. The upgrade removes the modules' stored settings |
+| The File Cache and Memcached modules, `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` and `cmd=flush-cache` | Removed. 2.0 keeps looked-up rows for the rest of the request only. The upgrade removes the modules' stored settings |

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** For the current release, see [[Home]].
 
-By default one server does everything, and nothing needs to be set. To split an install across servers, give each one a role with `OWA_SERVER_ROLE` in its `owa-config.php`. The servers share the database, and collectors and workers share a queue.
+By default one server does everything, as the `full` role. To split an install across servers, give each one a role with `OWA_SERVER_ROLE` in its `owa-config.php`. The servers share the database, and collectors and workers share a queue.
 
 ## The roles
 
@@ -18,7 +18,7 @@ A comma list combines roles, such as `console,api`. `full` in a list is all of t
 
 ## What a server refuses
 
-The role is checked at boot, before stored settings are read:
+The role is checked at boot:
 
 | Case | Answer |
 |---|---|
@@ -79,7 +79,7 @@ On the servers that build pages and tracking bundles (`full`, `console`, `worker
 
 | | |
 |---|---|
-| The queue setting | `OWA_SQS_QUEUE_URL` activates the AWS SQS module on any server and makes SQS the tracking queue. The Modules screen is not needed |
+| The queue setting | `OWA_SQS_QUEUE_URL` activates the AWS SQS module on any server and makes SQS the tracking queue |
 | Dead-letter queue | The same URL with `-dlq` on the end. The `replay-tracker-ingest` job gives each beacon in it one more try |
 | Region | Read from the URL. `OWA_SQS_REGION` overrides it |
 | Credentials | The AWS SDK's default chain: the environment, `~/.aws`, then the instance or task role. Or `OWA_SQS_KEY`, `OWA_SQS_SECRET` and, for temporary credentials, `OWA_SQS_TOKEN`. OWA never stores them |
@@ -88,7 +88,7 @@ On the servers that build pages and tracking bundles (`full`, `console`, `worker
 
 ### What a collector reads
 
-A collector reads only `owa-config.php` and the defaults. Every setting it consults answers with the install-wide value from there, never a stored value or one set for a Property or Profile.
+A collector reads only `owa-config.php` and the defaults. Settings stored in the database, and settings for a Property or Profile, do not apply on a collector.
 
 Before a beacon is queued, a collector removes the identity fields when `log_visitor_pii` is off, and refuses a beacon from an IP address on the install's exclusion list. Anything else that depends on a stored or per-Property setting is applied by the worker as it ingests the queue.
 

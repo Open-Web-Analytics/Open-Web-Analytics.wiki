@@ -38,7 +38,7 @@ A row marked — in the last column is a hit the tag queues, not a feature the t
 
 <!-- END GENERATED: tracker-features -->
 
-Route changes are not in the default list: a single-page app that sends its own page view per route would count each route twice with `trackRouteChanges` on.
+Route changes are not in the default list. With `trackRouteChanges` on, a single-page app that sends its own page view per route counts each route twice.
 
 Page views are not a feature. Send them with `trackPageView`, which the bundle and classic tags queue for you.
 

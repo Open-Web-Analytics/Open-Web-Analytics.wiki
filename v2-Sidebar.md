@@ -47,6 +47,7 @@
 - [Scheduled Jobs](v2-Scheduled-Jobs)
 - [Data Retention](v2-Data-Retention)
 - [Partitioning](v2-Partitioning)
+- [Privacy](v2-Privacy)
 - [Spam Detection](v2-Spam-Detection)
 - [Notifications](v2-Notifications)
 - [Server Roles](v2-Server-Roles)

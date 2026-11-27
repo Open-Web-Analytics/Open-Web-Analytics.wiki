@@ -80,15 +80,15 @@ location / {
 }
 ```
 
-`absolute_redirect off` sends the redirect as a path, so the browser keeps its own scheme when a proxy in front of nginx terminates TLS. nginx passes the `Authorization` header to PHP-FPM without any setting.
+`absolute_redirect off` sends the redirect as a path, so the browser keeps its own scheme when a proxy in front of nginx terminates TLS. nginx passes the `Authorization` header to PHP-FPM by default.
 
 ### Cache headers for the tracking tag
 
-Each Profile's tracking bundle (`public/tracker/<site id>.js`) and the generic tracker (`public/base/dist/owa.tracker.js`) keep one URL for life. Browsers must revalidate them on every page view, or a settings change can take days to reach returning visitors. OWA's `.htaccess` sends `Cache-Control: no-cache` for them with `mod_headers`. Without `mod_headers` it falls back to `mod_expires`, whose directives also need `Indexes` in `AllowOverride`.
+Each Profile's tracking bundle (`public/tracker/<site id>.js`) and the generic tracker (`public/base/dist/owa.tracker.js`) keep one URL for life. Browsers must revalidate them on every page view. Without `no-cache`, a settings change can take days to reach returning visitors. OWA's `.htaccess` sends `Cache-Control: no-cache` for them with `mod_headers`. Without `mod_headers` it falls back to `mod_expires`, whose directives also need `Indexes` in `AllowOverride`.
 
-The admin and report screens load their scripts and stylesheets from `public/` with the build's version in the URL (`?version=`), so each build has new URLs. For those, the `.htaccess` sends `Cache-Control: public, max-age=31536000, immutable`.
+The admin and report screens load their scripts and stylesheets from `public/` with the build's version in the URL (`?version=`). For those, the `.htaccess` sends `Cache-Control: public, max-age=31536000, immutable`.
 
-OWA reads back the header it gets when it publishes a bundle. The **Tracking Tag** screen and the **System Health** screen both say when it is missing. See [[Tracking Tag|v2-Tracking-Tag#browser-caching-no-cache-is-required]].
+The **Tracking Tag** screen and the **System Health** screen both say when the header is missing. See [[Tracking Tag|v2-Tracking-Tag#browser-caching-no-cache-is-required]].
 
 ## PHP
 
@@ -158,16 +158,6 @@ The **System Health** screen and [`instance-info`](v2-Command-Line-Interface#ins
 
 OWA is tested on MySQL 8.0 and MariaDB 10.11. A MySQL-compatible server that reports a MySQL version, such as Percona Server or Aurora MySQL 3, is held to the MySQL floor.
 
-The floors come from features the code uses:
-
-| Feature | Used for | MySQL |
-|---|---|---|
-| Window functions | Session values in the cube build | 8.0.2 |
-| `CAST(… AS DOUBLE)` | Numeric custom-dimension values | 8.0.17 |
-| `JSON_VALUE` | Custom dimensions in the cube build | 8.0.21 |
-
-MariaDB has all three in 10.11, its oldest long-term release still supported.
-
 The version is checked before anything is written: by the install wizard's database step, by schema installation, and before the schema updates run. On an older server the install or upgrade stops with a message naming the version it found. **Upgrade the database server before upgrading OWA.**
 
 ### SQL mode
@@ -182,11 +172,11 @@ OWA sets the session `sql_mode` on each connection. The server's own setting doe
 
 ### Row format
 
-OWA creates its tables with `ROW_FORMAT=DYNAMIC`, whatever the server's `innodb_default_row_format`, so nothing needs configuring. The reporting cube cannot be created under `COMPACT` or `REDUNDANT`.
+OWA creates its tables with `ROW_FORMAT=DYNAMIC`, whatever the server's `innodb_default_row_format`. The reporting cube cannot be created under `COMPACT` or `REDUNDANT`.
 
 ### Partitioning
 
-The event tables and reporting cubes are partitioned by date. This needs no configuration. The `rotate-partitions` job keeps partitions ahead of the calendar; see [[Scheduled Jobs|v2-Scheduled-Jobs]].
+The event tables and reporting cubes are partitioned by date. The `rotate-partitions` job keeps partitions ahead of the calendar; see [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 ### Disk space
 
@@ -200,7 +190,7 @@ OWA needs **one cron entry** and the ability to run PHP from a shell:
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-**The cron entry is required.** Reports read a reporting cube that only the scheduler builds; without it an installation collects data and shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+**The cron entry is required.** Without it, an installation collects data but builds no reporting cube, and shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 Several maintenance commands run only from the command line. See [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -231,5 +221,5 @@ A release package ships `vendor/` and the built JavaScript and CSS. A Git checko
 ## Changes from 1.x
 
 - **Upgrading** is from 1.14 only, and runs from the command line. See [[Upgrading from 1.x|Upgrading-from-1.x]].
-- **Disk space**: about twice as much per event as 1.x. The upgrade keeps 1.x's tables until you drop them, so have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
+- **Disk space**: about twice as much per event as 1.x. The upgrade keeps 1.x's tables until you drop them. Have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
 - **1.x tags** load the tracker from `modules/base/js/owa.tracker-combined-min.js` or `modules/base/dist/owa.tracker.js`. The 301 redirect under [Web server](#web-server) sends them to `public/base/dist/owa.tracker.js`.

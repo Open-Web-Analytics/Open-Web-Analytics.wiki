@@ -10,7 +10,7 @@ Read and dismissed are per user: marking or dismissing one changes nothing for a
 
 ## Release announcements
 
-The `core-update` job reads OWA's releases from the update host four times a day, at times each install derives for itself, and stores each release it does not already have. [[Automatic updates|v2-Automatic-Updates]] choose from the same listing. The bell reads only the database, so a slow or unreachable update host does not slow the page.
+The `core-update` job reads OWA's releases from the update host four times a day, at times each install derives for itself, and stores each release it does not already have. [[Automatic updates|v2-Automatic-Updates]] choose from the same listing. Opening the bell shows what is stored, and does not contact the update host.
 
 To run it now:
 
@@ -69,7 +69,7 @@ The bell uses three routes of the `base` module's `v1` API. Each answers for the
 | `POST` | `notifications`, with `notificationId` | Marks it read | 202 |
 | `DELETE` | `notifications`, with `notificationId` | Dismisses it | 202 |
 
-The list is not paged, because the badge is counted from it, and is capped at 1,000 rows. `POST` and `DELETE` need a nonce, which the page supplies. No parameter names a user. See [[REST API|v2-REST-API]].
+The list is not paged, and is capped at 1,000 rows. The badge is counted from it. `POST` and `DELETE` need a nonce, which the page supplies. No parameter names a user. See [[REST API|v2-REST-API]].
 
 ## Related
 

@@ -178,7 +178,7 @@ A constraint is a name, an operator and a value, such as `deviceType==mobile`. S
 | A clause with no operator | Refused: "… is not a constraint: it needs a name, an operator and a value." |
 | `(not set)` | Only a dimension can be tested for it, with `==` or `!=`. On a metric it is refused: `<name> is a metric; only a dimension can be (not set).` |
 
-A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `constraints` value is URL-encoded as well, so a comma inside a value travels as `%252C`.
+A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `constraints` value is URL-encoded as well: a comma inside a value is sent as `%252C`.
 
 `=~` and `!~` run in the database, and a pattern that could run for too long is refused: see [[Metrics and Dimensions|v2-Metrics-and-Dimensions#regular-expressions]]. A query that runs for more than 60 seconds is stopped.
 

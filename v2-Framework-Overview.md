@@ -17,7 +17,7 @@ Composer autoloads OWA's classes by PSR-4. A class's namespace is its path.
 
 A module's directory is its runtime name in PascalCase: `maxmind_geoip` is `modules/MaxmindGeoip/`. The runtime name stays lowercase in settings keys, action names (`base.optionsGeneral`) and entity names (`base.site`).
 
-Without `vendor/`, `owa_env.php` registers the same two PSR-4 prefixes for OWA's own classes, so the installer can say the dependencies are missing.
+Without `vendor/`, OWA's own classes still load (`owa_env.php` registers the same two PSR-4 prefixes), and the installer says the dependencies are missing.
 
 ## Entry points
 
@@ -90,7 +90,7 @@ A screen or command is an **action**, named `<module>.<action>`, which a module 
 
 `CoreAPI::configSingleton()` answers the `\OWA\Module\Base\Classes\Settings` of the process: every module's settings, from declared defaults, stored values and `owa-config.php` constants. Read and write them through CoreAPI. See [[Settings API|v2-Settings-API]], and [[Settings|v2-Settings]] for every setting.
 
-`owa-config.php` is written by the installer and is not part of the release, so an upgrade does not overwrite it. See [[Configuration|v2-Configuration]].
+`owa-config.php` is written by the installer and is not part of the release. An upgrade does not overwrite it. See [[Configuration|v2-Configuration]].
 
 ## Database access
 

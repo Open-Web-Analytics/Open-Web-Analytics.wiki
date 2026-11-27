@@ -22,7 +22,7 @@ index.php?owa_do=base.report&owa_reportId=pages&owa_propertyId=<property id>
 | `owa_period` | A predefined period, such as `last_thirty_days`. See [Choosing the date range](#choosing-the-date-range). |
 | `owa_startDate`, `owa_endDate` | A date range, each as `YYYYMMDD`. Give both or neither. |
 
-An `owa_period` that is not on the list is refused with an error, not replaced by the default.
+An `owa_period` that is not on the list is refused with an error.
 
 To open a report, the **Ecommerce** reports included, you need the `view_reports` capability on a Profile of the Property.
 
@@ -85,7 +85,7 @@ When the range is a single day, trend charts are drawn by hour.
 
 ### "Data as of"
 
-When the range includes today or yesterday, the days a scheduled build still rewrites, the header shows **Data as of** and the time the cube was last built. It also warns when the scheduled build is not running or the last build stopped on this Property's cube. If you have `edit_modules`, the warning links to the details. See [[Reporting Cubes|v2-Reporting-Cubes]].
+When the range includes today or yesterday, the header shows **Data as of** and the time the cube was last built. It also warns when the scheduled build is not running or the last build stopped on this Property's cube. If you have `edit_modules`, the warning links to the details. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
 ## Reading a report
 
@@ -197,12 +197,12 @@ Some tables give each row an **Actions** menu beside its first value. An action 
 
 **Heatmap** opens the page at its Profile's domain and draws the clicks recorded on it in the report's date range:
 
-- On a table grouped by **Page Path**, as **Pages** and **Top Content** are, it opens the path with no query string and draws the clicks of every query string of it. A link's tracking parameters, such as an email's subscriber id, therefore do not split one page's clicks.
+- On a table grouped by **Page Path**, as **Pages** and **Top Content** are, it opens the path with no query string and draws the clicks of every query string of it.
 - On a table grouped by **Page Path + Query String**, it opens that exact page and draws only its clicks.
 
 Each click is drawn on the element it landed on, at the point inside it. A click with no recorded element is drawn at its page position, and only when the window it was made in was as wide as yours.
 
-The page must carry the OWA tracking tag, because the tracker draws the overlay, and be served from the domain of one of the Property's Profiles; `www.example.com` and `example.com` count as the same domain. The link holds a token that lets the page fetch its click data for a few minutes, so open the heatmap from the report each time rather than saving its address.
+The page must carry the OWA tracking tag and be served from the domain of one of the Property's Profiles; `www.example.com` and `example.com` count as the same domain. The link's token lets the page fetch its click data for a few minutes. Open the heatmap from the report each time, not from a saved address.
 
 ## Custom reports
 

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Command Line Interface (CLI)|Command-Line-Interface-(CLI)]].
 
-`cli.php` runs OWA's administration commands from a shell. Run it as the user that owns the installation's files, the account the scheduler's cron entry runs as, so that what a command writes stays writable by the scheduler. See [[File System Permissions|v2-File-System-Permissions]].
+`cli.php` runs OWA's administration commands from a shell. Run it as the user that owns the installation's files, the account the scheduler's cron entry runs as. A file a command writes as another user may not be writable by the scheduler. See [[File System Permissions|v2-File-System-Permissions]].
 
 ## How a command runs
 
