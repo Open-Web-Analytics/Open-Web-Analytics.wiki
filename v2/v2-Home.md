@@ -14,6 +14,7 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 - [[Configuration|v2-Configuration]]: `owa-config.php`, its constants, and which value wins
 - [[Updating|v2-Updating]]: moving a 2.0 install to a newer release
 - [[Automatic Updates|v2-Automatic-Updates]]: how 2.0 installs its own patch and minor releases
+- [[Update Fetcher|v2-Update-Fetcher]]: the requests an installation makes to the update host, and its User-Agent
 - [[Troubleshooting|v2-Troubleshooting]]: install problems, nothing recorded, empty reports
 - [[Support|v2-Support]]: where to ask, and reporting a security problem
 

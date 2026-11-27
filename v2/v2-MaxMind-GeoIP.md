@@ -6,7 +6,7 @@ The MaxMind GeoIP module (`maxmind_geoip`) resolves each visitor's IP address to
 
 Each event gets `country`, `country_code`, `city` and `region` in `owa_event_raw`, reported as the **Country**, **Country Code**, **City** and **Region** dimensions (`country`, `countryCode`, `city`, `stateRegion`). The tracker cannot send these. They come only from the address OWA received.
 
-The lookup is made when the event is ingested: by `log.php`, or by `drain-tracker-ingest` for a queued beacon. Each server that ingests (`full` or `worker`, see [[Server Roles|v2-Server-Roles]]) needs the module active and its own copy of the database. A location is looked up for events ingested while the module is active; earlier events are not looked up again.
+The lookup is made when the event is ingested: by `log.php`, or by `drain-tracker-ingest` for a queued beacon. The server that ingests (`full`, see [[Server Roles|v2-Server-Roles]]) needs the module active and its own copy of the database. A location is looked up for events ingested while the module is active; earlier events are not looked up again.
 
 An address with no match, or a missing database, leaves the fields empty, which reports show as **(not set)**.
 

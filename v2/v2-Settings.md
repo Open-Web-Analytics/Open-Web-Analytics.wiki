@@ -89,7 +89,6 @@ Saving with the switch off removes any value stored at this level. A field has n
 | `campaignKeys` | — | `[]` | map | install, property, profile | database | **Campaign Parameter Names** — Renames the URL parameters campaign tags are read from, as role=parameter pairs separated by commas, such as source=src, medium=channel. The roles are source, medium, campaign, search_terms and ad; a role not named keeps its ns-prefixed name, such as owa_source. |
 | `campaignUtmParams` | — | `true` | boolean | install, property | database | **Read utm_ Campaign Parameters** — Reads utm_source, utm_medium, utm_campaign, utm_term and utm_content from a landing URL as well as OWA’s own owa_ parameters. When a URL carries both, the owa_ value is used. Applies to visits recorded after the change. |
 | `capabilities` | `OWA_ROLE_CAPABILITIES` | `{"admin":["install_schema","view_site_list","view_reports","edit_settings","edit_sites","create_properties","edit_users","edit_modules","edit_reports","edit_own_email"],"analyst":["install_schema","view_site_list","view_reports"],"viewer":["install_schema","view_site_list","view_reports"],"everyone":["install_schema"]}` | — | — | config only | Which capabilities each user role has, as role => list of capabilities. OWA_ROLE_CAPABILITIES adds capabilities to these roles. |
-| `capabilitiesThatRequireSiteAccess` | — | `["view_reports","edit_sites"]` | — | — | config only | The capabilities a user holds only on the Properties they have been given access to, rather than on every Property. |
 | `config_file` | — | — | — | — | config only | The path of the configuration file OWA reads at boot. Defaults to owa-config.php in the OWA directory. |
 | `cookie_persistence` | `OWA_COOKIE_PERSISTENCE` | `true` | — | — | config only | Whether the cookies OWA's server sets, such as the login cookie, outlast the browser session. Off makes them session cookies. |
 | `cube_rebuild_window_days` | `OWA_CUBE_REBUILD_WINDOW_DAYS` | `7` | — | — | config only | How many recent days of the reporting cube stay in daily partitions that partition-rotate will not merge, so events arriving late for those days are cheap to rebuild. Default 7. |
@@ -131,7 +130,6 @@ Saving with the switch off removes any value stored at this level. A field has n
 | `nonce_expiration_period` | `OWA_NONCE_EXPIRATION_PERIOD` | `7200` | — | — | config only | The length, in seconds, of the time window a form nonce is issued for. Default 7200 (2 hours). |
 | `notice_email` | — | (empty) | text; an e-mail address, or several separated by commas. | install, profile | database | **Notice E-mail Address** — The e-mail address new visit announcements are sent to. Separate several with commas. |
 | `ns` | `OWA_NS` | `owa_` | — | — | config only | The prefix on OWA's cookie names and on the URL parameters it reads from tracked pages, such as owa_source and owa_state. Default owa_. Changing it orphans every existing cookie and campaign link. |
-| `owa_user_agent` | `OWA_USER_AGENT` | `Open Web Analytics Bot master` | — | — | config only | The User-Agent header OWA sends on its own outbound HTTP requests. |
 | `partition_detail_months` | `OWA_PARTITION_DETAIL_MONTHS` | `36` | — | — | config only | How many recent months of a partitioned table keep their fine-grained partitions before partition-rotate may merge older ones. Default 36. |
 | `partition_max_partitions` | `OWA_PARTITION_MAX_PARTITIONS` | `0` | — | — | config only | The most partitions partition-rotate lets one table hold. 0 uses the built-in ceiling of 400. |
 | `public_path` | `OWA_PUBLIC_PATH` | (empty) | — | — | config only | The filesystem path of OWA's public/ directory. Empty uses public/ inside the OWA directory. |
@@ -142,7 +140,7 @@ Saving with the switch off removes any value stored at this level. A field has n
 | `report_wrapper` | `OWA_REPORT_WRAPPER` | `wrapper_default.php` | — | — | config only | The template that wraps OWA's admin and report pages. Default wrapper_default.php. |
 | `reserved_words` | `OWA_RESERVED_WORDS` | `{"do":"action"}` | — | — | config only | Request parameters read under another name, as name => alias. By default a parameter named action is read as do. |
 | `scheduled_jobs` | `OWA_SCHEDULED_JOBS` | `[]` | — | — | config only | Changes to the scheduled jobs, keyed by job name: a different schedule or params, a job turned off, or a job of your own. |
-| `server_role` | `OWA_SERVER_ROLE` | `full` | — | — | config only | What this server does, set by OWA_SERVER_ROLE: full (everything; the default), collector (receives beacons and queues them, with no database), worker (the CLI and the scheduler), console (the admin and report screens) or api (the REST API). A comma list combines roles, such as console,api. |
+| `server_role` | `OWA_SERVER_ROLE` | `full` | — | — | config only | What this server does, set by OWA_SERVER_ROLE: full (everything, and the only role that runs the scheduler; the default), collector (receives beacons and queues them, with no database) or api (the REST API). A comma list combines roles, such as collector,api. |
 | `session_length` | `OWA_SESSION_LENGTH` | `1800` | — | — | config only | How long a visitor can be inactive before their next event starts a new session, in seconds. Default 1800 (30 minutes). |
 | `spam_detection` | — | `normal` | select; one of `Normal`, `Strict` | install | database | **Spam Detection** — **Normal** blocks requests whose user agent names a robot or crawler. **Strict** also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL. |
 | `spam_threshold` | — | `5` | text; a number of at least 0.1 with at most one decimal place, or blank. | install | database | **Spam Threshold** — A request whose spam score reaches this number is not recorded. Leave blank to record every request; each one still gets a score. |
@@ -168,7 +166,6 @@ Saving with the switch off removes any value stored at this level. A field has n
 | `ua-regexes` | `OWA_UA_REGEXES` | (empty) | — | — | config only | The path of a user-agent regexes.php file to parse user agents with. Empty uses the one in ua_regexes_dir if present, otherwise the bundled one. |
 | `ua_regexes_dir` | `OWA_UA_REGEXES_DIR` | — | — | — | config only | The directory ua-update-definitions writes refreshed user-agent patterns to, and OWA reads them from. Empty uses owa-data/conf/ua-parser/. Used only when nobody but the owner of OWA's files can write it. |
 | `user_id_illegal_chars` | `OWA_USER_ID_ILLEGAL_CHARS` | `[" ",";","'","\"","\|",")","("]` | — | — | config only | Characters a user name may not contain. |
-| `wiki_url` | `OWA_WIKI_URL` | `https://github.com/Open-Web-Analytics/Open-Web-Analytics/wiki` | — | — | config only | The base URL of the documentation OWA's screens link to. |
 
 ### `domstream`
 
@@ -204,12 +201,13 @@ Constants paired with a setting are in the **Constant** column above. These othe
 | Constant | What it does |
 |---|---|
 | `OWA_DB_SQL_MODE` | The session `sql_mode`. Default `STRICT_ALL_TABLES`. `''` sets the permissive mode; `null` keeps the server's. |
+| `OWA_MYSQL_CLIENT_FLAGS` | The client flags the mysqli driver connects with, such as `MYSQLI_CLIENT_SSL`. Read only by the mysqli driver (`OWA_DB_TYPE` `mysqli`, or `mysql` where pdo_mysql is not present); pdo_mysql ignores it. |
 | `OWA_NONCE_KEY`, `OWA_NONCE_SALT`, `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Secrets for form nonces, login cookies and application passwords. [`reset-secrets`](v2-Command-Line-Interface#reset-secrets) replaces them. |
 | `OWA_SECRET` | Salt for the installation-specific hash, which names the default error log file. |
 | `OWA_DEBUG` | `true` writes debug lines to OWA's error log, routes PHP's own errors there, and has the tracker log to the browser console. |
 | `OWA_LOCALE` | The locale of OWA's user-facing strings. Default English. |
 | `OWA_MAXMIND_DATA_DIR` | Where the MaxMind GeoIP databases are kept. Default `owa-data/maxmind/`. |
-| `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-and-workers-on-aws-sqs]]. |
+| `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]]. |
 | `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET`, `OWA_SQS_TOKEN` | The queue's AWS region and credentials. The region is read from `OWA_SQS_QUEUE_URL`; `OWA_SQS_REGION` takes precedence over it and over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. `OWA_SQS_TOKEN` is the session token of temporary credentials. |
 
 `OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` and `OWA_DATA_DIR` are paired with settings and listed in the table above.

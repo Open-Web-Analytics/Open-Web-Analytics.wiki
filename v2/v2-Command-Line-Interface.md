@@ -98,7 +98,7 @@ Installs and activates a module.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -110,7 +110,7 @@ Adds a tracked website or app as a Profile, under an existing Property or a new 
 
 Requires the `edit_sites` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -128,7 +128,7 @@ Makes an application password for a user and prints it. It is shown once and can
 
 Requires the `edit_users` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -142,7 +142,7 @@ Lists a user's application passwords, with the id app-password-revoke takes.
 
 Requires the `edit_users` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -154,7 +154,7 @@ Revokes a user's application password, or all of them. Anything using one stops 
 
 Requires the `edit_users` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -168,7 +168,7 @@ Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -181,7 +181,7 @@ Sets a user's password.
 
 Requires the `edit_settings` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -207,7 +207,7 @@ Automatic updates: stores new OWA releases as notifications, then finds the rele
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -218,7 +218,7 @@ Runs on server roles: `full`, `worker`.
 
 Applies pending schema updates for every module, in order. When an update needs a choice from the operator, it stops and says what to run.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -235,7 +235,7 @@ Shows what automatic updates will do: the settings in effect, each downloaded re
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 ```bash
 php cli.php cmd=core-update-status
@@ -249,7 +249,7 @@ Rebuilds the reporting cubes from the raw event table, one partition at a time. 
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -266,7 +266,7 @@ Adds the columns of newly registered custom dimensions to the reporting cubes. R
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -278,7 +278,7 @@ Removes a custom dimension from a Property, and drops its cube column with the v
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -292,7 +292,7 @@ Lists registered custom dimensions and how many more each Property has room for.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -304,7 +304,7 @@ Registers a collected key as a custom dimension, adding a column to the Property
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -322,7 +322,7 @@ Deactivates a module.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -334,7 +334,7 @@ Ingests the beacons waiting in the tracker-ingest queue, until it is empty or th
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`, `collector`.
+Runs on server roles: `full`, `collector`.
 
 | Argument | Description |
 |---|---|
@@ -348,7 +348,7 @@ Downloads the MaxMind GeoLite2 database that IP lookups resolve against. Needs a
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 Available while the `maxmind_geoip` module is active.
 
@@ -364,7 +364,7 @@ Available while the `maxmind_geoip` module is active.
 
 Installs OWA: applies the database schema, creates the admin user and adds the first tracked website. owa-config.php must exist first.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -382,7 +382,7 @@ Prints one read-only report on the whole installation: versions, scheduler, rete
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `collector`, `worker`, `console`, `api`.
+Runs on server roles: `full`, `collector`, `api`.
 
 | Argument | Description |
 |---|---|
@@ -395,7 +395,7 @@ Lists the one-off job queue.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -408,7 +408,7 @@ Deletes one job from the one-off job queue.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -420,7 +420,7 @@ Deletes finished one-off jobs: done ones after 7 days, failed ones after 30. Run
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 ```bash
 php cli.php cmd=jobs-prune
@@ -434,7 +434,7 @@ Makes a failed one-off job due now, with its attempts cleared.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -446,7 +446,7 @@ Drops partitions holding only data older than a cutoff. A partition that straddl
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -463,7 +463,7 @@ Changes the partition granularity of the event tables, one month at a time. On a
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -480,7 +480,7 @@ Adds the partitions ahead, merges old periods, and drops what the retention sett
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -499,7 +499,7 @@ Reports how each partitioned table is laid out: what it covers, at what granular
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -511,7 +511,7 @@ Deletes archived files of the file-based event queues.
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -523,7 +523,7 @@ Runs on server roles: `full`, `worker`.
 
 Publishes the Profiles' tracking bundles that are not current. Saves and cmd=core-update-schema publish on their own; run it after a change neither sees, such as a config-file constant.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -536,7 +536,7 @@ Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-co
 
 Requires the `edit_settings` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 ```bash
 php cli.php cmd=reset-secrets
@@ -550,7 +550,7 @@ Runs every scheduled job that is due. The one command that belongs in cron, ever
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -566,7 +566,7 @@ Reports what the scheduler is doing and, for a job that is behind, the first cau
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`, `console`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -578,7 +578,7 @@ Prints this server's role, what it serves, the tracking queue backend and anythi
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `collector`, `worker`, `console`, `api`.
+Runs on server roles: `full`, `collector`, `api`.
 
 ```bash
 php cli.php cmd=server-check
@@ -590,7 +590,7 @@ Takes no arguments.
 
 Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() and CoreAPI::tn() calls in the code and the OWA.l() and OWA.ln() calls in the reporting JavaScript. Also writes conf/strings/script-keys.php, the keys the JavaScript uses, and reports calls whose text is not a literal.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -602,7 +602,7 @@ Reports the tables under OWA's prefix that this version does not use, such as a 
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -614,7 +614,7 @@ Creates the tracker-ingest queue and its dead-letter queue, or confirms they exi
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 ```bash
 php cli.php cmd=tracker-ingest-provision
@@ -628,7 +628,7 @@ Sends the tracker-ingest dead letters that decode back to the intake, and delete
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -640,7 +640,7 @@ Downloads the latest user-agent patterns OWA identifies browsers and crawlers wi
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -652,7 +652,7 @@ Reports the 1.x tracking tables and what they hold; with --drop, drops them. Ref
 
 Requires the `edit_modules` capability.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|
@@ -662,7 +662,7 @@ Runs on server roles: `full`, `worker`.
 
 Prints what this code is as JSON: its version, what it needs of a server, each module's schema and every schema update, with whether its rollback restores what it changed. Runs without OWA booted.
 
-Runs on server roles: `full`, `worker`.
+Runs on server roles: `full`.
 
 | Argument | Description |
 |---|---|

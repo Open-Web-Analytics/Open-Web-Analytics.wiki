@@ -18,8 +18,8 @@ Select **Settings**, then **Users** under **Organization**. The screen needs the
 |---|---|
 | **User Name** | Required. Not in use by another account. It cannot contain a space or any of `;` `'` `"` `\|` `(` `)`; the list is the `user_id_illegal_chars` setting. It cannot be changed later. |
 | **Real Name** | Optional. Shown on the user list. |
-| **Role** | `admin`, `analyst` or `viewer`: every role the `capabilities` setting names except `everyone`. **The field starts at `admin`.** See [[User Permissions\|v2-User-Permissions#roles]]. |
-| **E-mail Address** | Required. Not in use by another account. Password resets are sent to it. |
+| **Role** | `admin`, `analyst` or `viewer`: every role the `capabilities` setting names except `everyone`. The field starts at the role with the fewest capabilities, the last one listed when several have as few: `viewer` by default. See [[User Permissions\|v2-User-Permissions#roles]]. |
+| **E-mail Address** | Required. A valid address, not in use by another account. Password resets are sent to it. |
 
 The form has no password field. Nobody can sign in to the account until its owner sets a password. OWA emails the user an invitation, **OWA User Account Setup**, with their user name and a link to set a password. **The link works for 7 days.**
 
@@ -28,14 +28,15 @@ The form has no password field. Nobody can sign in to the account until its owne
 | **User added.** | The account was made and the invitation sent. |
 | **User added, but the invitation email was not sent. Check the mail settings and the error log, then send the user a password reset from the login screen.** | The account was made. Once mail works, enter the user's address under **Forgot your password?**; see [Resetting a password](#resetting-a-password). |
 | **That user name is already taken.** | Another account has the user name. |
+| **Enter a valid email address.** | The address is not one. |
 | **A user with that email address already exists.** | Another account has the address. |
-| **The user name contains characters that are not allowed.** | See **User Name** above. |
+| **The user name contains characters that are not allowed.** | See **User Name** above, in any position. |
 | **A user's role is one of: admin, analyst, viewer.** | The role is not one an account can have. |
 | **The user was not added. The error log says why.** | The account could not be saved. |
 
 A new user who is not an `admin` sees no Property until you grant one. See [Property access](#property-access).
 
-From the REST API, [`POST base/v1/users`](v2-REST-API#post-basev1users) adds a user the same way, with `user_id`, `email_address`, `role` and `real_name`, and needs `edit_users`. Its response says in `invitation_sent` whether the invitation went. The command line has no command that adds a user.
+From the REST API, [`POST base/v1/users`](v2-REST-API#post-basev1users) adds a user the same way, with `user_id`, `email_address`, `role` and `real_name`, and needs `edit_users`. It checks every field as the form does, and answers a refusal with `422` and the message. Its response says in `invitation_sent` whether the invitation went. The command line has no command that adds a user.
 
 ## Editing a user
 
@@ -46,11 +47,17 @@ Select **Edit** beside the user. **Edit user profile** shows:
 | **User Name** | Not editable |
 | **Real Name** | Editable |
 | **Role** | Editable. The new role applies from the user's next request |
-| **E-mail Address** | Required, a valid address, and not another account's: **Enter a valid email address.** or **A user with that email address already exists.** |
+| **E-mail Address** | Required, a valid address, and not another account's |
 
-**Save** shows **User profile saved.**
+**Save** shows **User profile saved.** A refused save draws **Edit user profile** again, with what was entered and the reason:
 
-For the account the installer made, the screen shows only **User Name** and **E-mail Address**. Its name and role cannot be changed there.
+| Message | Meaning |
+|---|---|
+| **Enter a valid email address.** | The address is not one |
+| **A user with that email address already exists.** | Another account has the address |
+| **The only admin account keeps the admin role. Give another user the admin role first.** | The account is the only one with the `admin` role, and another role was chosen |
+
+Every account is edited the same way, the one the installer made included.
 
 Below the form:
 
@@ -58,6 +65,24 @@ Below the form:
 - **Application Passwords** lists the user's application passwords, with when each was made and last used, and from where. **Revoke** revokes one. See [[Application Passwords|v2-Application-Passwords#seeing-and-revoking-them]].
 
 Users change their own name, email address and password on **User profile**; see [[User Permissions|v2-User-Permissions#your-own-account]].
+
+### Changing your own email address
+
+On **User profile**, change **Email address**, enter **Current password**, then select **Save Profile**. The field is editable with `edit_own_email` only, which by default only `admin` has. Saving the profile with the address unchanged needs no password. The session stays signed in.
+
+| Refused with | When |
+|---|---|
+| **Current password is required.** | The address changed and **Current password** is empty |
+| **That is not your current password.** | The address changed and the password is not the account's |
+| **Enter a valid email address.** | The address is not one |
+| **A user with that email address already exists.** | Another account has the address |
+| **Your role cannot change the account email address.** | The role does not have `edit_own_email` |
+
+A refused save leaves the address unchanged.
+
+After the change OWA emails the previous address, **Your account email address was changed**, with the user name, the new address, the date and the client address it was changed from, chosen as a tracked event's is. If you did not make the change, an administrator restores the address under **Edit user profile**. A mail that is not sent is logged, and the address stays changed.
+
+An administrator changing another user's address under **Edit user profile** needs no password, and no email is sent.
 
 ## Deleting a user
 
@@ -68,13 +93,20 @@ Select **Delete** beside the user, then **Delete user** in the **Delete this use
 | The account | Deleted. Its sessions stop working at their next request |
 | Its Property access | Removed from every Property |
 | Its application passwords | Revoked |
-| Its custom reports and funnels | Kept. Administrators still see them, and a shared one stays in everyone's list |
+| Its custom reports and funnels, not shared | Deleted, with every user's favourite of them |
+| Its shared custom reports and funnels | Kept, in everyone's list. The administrator who deleted the account becomes their author |
+| Its own versions of shipped reports | Deleted. The shipped reports are unchanged |
+| Its favourites | Deleted |
+| Notifications addressed to it, and what it read or dismissed | Deleted |
 
-**A new account given the same user name becomes the author of those custom reports and funnels.**
+A new account given the same user name starts with none of these.
 
-You cannot delete your own account. The list has no **Delete** for the first account, the one the installer made.
+| Refused with | When |
+|---|---|
+| **You cannot delete your own account.** | The account is the signed-in user's. The list has no **Delete** beside it |
+| **The only admin account cannot be deleted. Give another user the admin role first.** | The account is the only one with the `admin` role |
 
-From the REST API: [`DELETE base/v1/users/<user_id>`](v2-REST-API#delete-basev1usersuser_id), with `edit_users`.
+From the REST API: [`DELETE base/v1/users/<user_id>`](v2-REST-API#delete-basev1usersuser_id), with `edit_users`. It deletes the same things, and refuses the same accounts with `422` and the message.
 
 ## Property access
 
@@ -86,7 +118,22 @@ The **Login** form asks for **User name** and **Password**. **Forgot your passwo
 
 After you sign in, OWA opens the page that sent you to the login form, or else the `start_page` setting's screen. A page that changes something is not reopened; you start again from the screen that offered it.
 
-A wrong user name or password shows **Login failed** and **The user name or password is incorrect.** The message is the same for an account that does not exist. **OWA does not lock an account or slow down sign-in after repeated wrong passwords.** To limit attempts, do it at the web server or a proxy in front of OWA.
+A wrong user name or password shows **Login failed** and **The user name or password is incorrect.** The message is the same for an account that does not exist.
+
+### Repeated failed sign-ins
+
+OWA counts failed sign-ins per user name and per client address. **After 5 failures within 15 minutes of the first, every sign-in by that user name, or from that address, is refused until 15 minutes after the last failure**, with the right password too.
+
+| | |
+|---|---|
+| A refused sign-in | Shows **Login failed** and **The user name or password is incorrect.**, as a wrong password does. It is not counted |
+| The user name | Counted whatever its letter case, from any address |
+| The address | The client's, chosen as a tracked event's is: behind a proxy, not the proxy's own. See [[Privacy\|v2-Privacy#how-the-address-is-chosen]] |
+| A successful sign-in | Clears the user name's count. The address's count stays |
+| A password change, by any route | Clears the user name's count |
+| An [[application password\|v2-Application-Passwords]] that is not recognised, or is another user's | Counted against the address. From a refused address, every application password is refused with `401` |
+
+The counts are kept in `owa_login_failure`, as hashes of the user name and the address. The limits are the constants `MAX_FAILURES`, `WINDOW` and `LOCKOUT` of `Classes\LoginThrottle`.
 
 ### "This form is no longer valid"
 
@@ -115,7 +162,9 @@ A logout link from anywhere but OWA's own pages asks first: **Do you want to log
 
 ## Passwords
 
-A password must be at least 6 characters. There is no other rule.
+A password must be at least 6 characters and at most 72 bytes. There is no other rule.
+
+A longer password is refused wherever one is set, by the installer, the reset and invitation link, **User profile** and `change-password`, with **The password must be at most 72 bytes. An accented or non-Latin letter takes 2 to 4.** A password already set is unchanged.
 
 ### Changing your own
 
@@ -157,9 +206,9 @@ The REST API takes an [[application password|v2-Application-Passwords]]. Applica
 
 ## The first admin account
 
-The installer makes the first account, with the `admin` role, from **Admin User Name**, **Email Address** and **Password** in the wizard, or `user_id`, `email_address` and `password` for `cmd=install`. No invitation is sent. See [[Installation|v2-Installation#your-first-property]] and [[Installing from the command line|v2-Installation#installing-from-the-command-line]].
+The installer makes the first account, with the `admin` role, from **Admin User Name**, **Email Address** and **Password** in the wizard, or `user_id`, `email_address` and `password` for `cmd=install`. Both refuse an email address that is not one. No invitation is sent. See [[Installation|v2-Installation#your-first-property]] and [[Installing from the command line|v2-Installation#installing-from-the-command-line]].
 
-The **Users** list shows it with the **Real Name** `default admin`.
+The **Users** list shows it with the **Real Name** `default admin`. It is an ordinary `admin` account: its name and role can be changed, and it can be deleted while another account has the `admin` role.
 
 ## Emails about an account
 
@@ -167,7 +216,8 @@ The **Users** list shows it with the **Real Name** `default admin`.
 |---|---|---|
 | **OWA User Account Setup** | The new user | Their account is added. Their user name, the link to set a password (7 days) and the address to sign in at |
 | **Your New OWA Password** | The account's address | A reset is requested for it. The link to set a password (24 hours) |
-| **Password Change Complete** | The account's address | A password is set with a link from either email above. The date and the IP address it was set from |
+| **Password Change Complete** | The account's address | A password is set with a link from either email above. The date and the client address it was set from, chosen as a tracked event's is |
+| **Your account email address was changed** | The address the account had | The account's own address is changed on **User profile**. The user name, the new address, the date and the client address. See [Changing your own email address](#changing-your-own-email-address) |
 | **An application password was made for your account** | The account's address | An application password is made for it. See [[Application Passwords\|v2-Application-Passwords#making-one]] |
 | Automatic update notices | `admin_notice_email`, or every `admin` account's address while that is empty | See [[Notifications\|v2-Notifications#automatic-update-notices]] |
 

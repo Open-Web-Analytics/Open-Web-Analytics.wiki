@@ -8,6 +8,7 @@
 - [Configuration](v2-Configuration)
 - [Updating](v2-Updating)
 - [Automatic Updates](v2-Automatic-Updates)
+- [Update Fetcher](v2-Update-Fetcher)
 - [Troubleshooting](v2-Troubleshooting)
 - [Support](v2-Support)
 
@@ -70,4 +71,4 @@
 - [Third Party Modules](v2-Third-Party-Modules)
 
 ### Older releases
-- [1.x documentation](v1-Home)
+- [1.x documentation](Home)

@@ -229,7 +229,7 @@ The tracker loads from your OWA server and sends events only to its `log.php`, o
 | When | Sent to | What |
 |---|---|---|
 | The MaxMind GeoIP module uses the web service (`OWA_MAXMIND_LOOKUP_METHOD` is `geoip_city_isp_org_web_service`) | MaxMind | Each event's stored IP address. See [[MaxMind GeoIP\|v2-MaxMind-GeoIP#the-maxmind-web-service]] |
-| Beacons are queued on AWS SQS | The SQS queue in your AWS account | Each beacon, with the client address. See [[Server Roles\|v2-Server-Roles#collectors-and-workers-on-aws-sqs]] |
+| Beacons are queued on AWS SQS | The SQS queue in your AWS account | Each beacon, with the client address. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
 | **Announce New Visitors Via E-mail** (`announce_visitors`) is on for a Profile | The **Notice E-mail Address** | An e-mail for each new session, with the visitor id, location and entry page |
 
 The local GeoLite2 database lookup, the user-agent pattern download (`cmd=ua-update-definitions`) and the release check send no visitor data. See [[Automatic Updates|v2-Automatic-Updates#what-the-release-check-sends]].

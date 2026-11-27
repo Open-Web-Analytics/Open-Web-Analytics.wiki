@@ -28,7 +28,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 |---|---|---|---|---|---|---|
 | `auto_update` | `OWA_AUTO_UPDATE` | `true` | boolean | install | database | **Install Updates Automatically** — Whether OWA downloads and installs its own patch and minor releases. Never on a version control checkout, and never a major release. |
 | `auto_update_level` | `OWA_AUTO_UPDATE_LEVEL` | `minor` | select; one of `Patch and minor releases`, `Patch releases only` | install | database | **Releases To Install** — Patch releases fix bugs and security problems; minor releases also add features. |
-| `auto_update_days` | `OWA_AUTO_UPDATE_DAYS` | (empty) | text; a list of days such as sat,sun: mon, tue, wed, thu, fri, sat or sun, separated by commas. | install | database | **Update Days** — The days an update may start on, such as sat,sun. Empty: any day. |
+| `auto_update_days` | `OWA_AUTO_UPDATE_DAYS` | (empty) | text; a list of days such as sat,sun: mon, tue, wed, thu, fri, sat or sun, separated by commas. | install | database | **Update Days** — The days an update may start on, such as sat,sun: within the Update Window on those days, or at any hour of them when there is no window. Empty: any day. |
 | `auto_update_window` | `OWA_AUTO_UPDATE_WINDOW` | `02:00-06:00` | text; two times, HH:MM-HH:MM, such as 02:00-06:00. | install | database | **Update Window** — The time an update may start in, such as 02:00-06:00, in this installation's timezone; patches wait for it too. Empty: any time, as soon as a release is downloaded. |
 | `auto_update_email_success` | `OWA_AUTO_UPDATE_EMAIL_SUCCESS` | `true` | boolean | install | database | **E-mail When An Update Installs** — Whether the admins are e-mailed when an update installs. A failed update is always e-mailed. |
 | `admin_notice_email` | `OWA_ADMIN_NOTICE_EMAIL` | (empty) | text; an e-mail address, or several separated by commas. | install | database | **Admin Notice E-mail Address** — Where notices for OWA's administrators are e-mailed, such as an update that installed or failed. Separate several with commas. Empty sends them to every admin user's address. |
@@ -40,7 +40,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 | The settings say | A release installs |
 |---|---|
 | A window, such as `02:00-06:00` | At the first release check inside it, on one of the **Update Days**, in the installation's timezone. A window that crosses midnight, such as `22:00-02:00`, belongs to the day it starts on. Patch releases wait for it too |
-| No window | At the release check that downloads it, on any day. The days are not used without a window |
+| No window | At the release check that downloads it, on one of the **Update Days**, at any hour of it; with no days, on any day. A window not of the form HH:MM-HH:MM, as `OWA_AUTO_UPDATE_WINDOW` can be, is ignored the same way, and System Health and the Updates screen name it |
 
 The release check runs once an hour. A window of an hour or more always contains one. The window bounds when an install may **start**.
 
@@ -49,6 +49,8 @@ A change takes effect at the next release check, within an hour, or at once with
 ### What the release check sends
 
 The default listing is `https://updates.openwebanalytics.com/releases`, OWA's update host, which redirects to GitHub's releases API. The request adds `from=<installed version>`, and the host's access logs count installations and their versions from it. Nothing else about the installation is sent: no site URL, no installation id. The listing is requested four times a day, six hours apart, whether automatic updates are on or off. It also feeds the bell's release notifications. The tarball, its signature and `SHA256SUMS` are downloaded through the same host, from `https://updates.openwebanalytics.com/download/<version>/`, which redirects to the release's assets on GitHub. OWA requests nothing from GitHub's addresses directly. The notices and the bell link to a release's notes as `https://updates.openwebanalytics.com/tag/<version>`, which redirects to its page on GitHub.
+
+[[Update Fetcher|v2-Update-Fetcher]] lists each request, its headers, and how to turn the requests off.
 
 ## How an update happens
 

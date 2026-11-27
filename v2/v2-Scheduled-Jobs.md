@@ -388,7 +388,7 @@ job:
 | It reports | Meaning |
 |---|---|
 | Schema updates are pending | The dispatcher refuses every job but `core-update` until `cmd=core-update-schema` is run. |
-| This server does not run the scheduler | Its [[server role\|v2-Server-Roles]] is not `full` or `worker`. |
+| This server does not run the scheduler | Its [[server role\|v2-Server-Roles]] is not `full`. |
 
 For each job, it then works through the remaining causes in order and prints the
 first that applies on the job's `ACTION` line:
@@ -474,8 +474,8 @@ is due, and runs **once**.
 Remove the `schedule-run` line from crontab. **Reports stop advancing while it
 is off.** To stop one job, give it the schedule `off` in `OWA_SCHEDULED_JOBS`.
 
-The scheduler runs on a server whose [[role|v2-Server-Roles]] is `full` or
-`worker`. On any other, `cmd=schedule-run` is refused and exits 1, and
+The scheduler runs on the server whose [[role|v2-Server-Roles]] is `full`.
+On any other, `cmd=schedule-run` is refused and exits 1, and
 `schedule-status` says so at the top of its report.
 
 ## Limits

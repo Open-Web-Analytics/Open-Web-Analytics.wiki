@@ -51,7 +51,7 @@ A partition change waits at most 5 seconds for its table. When the table is in u
 
 ## Commands
 
-All four require `edit_modules` and run on the `full` and `worker` roles. Run `partition-status` first; every other command takes `--dry-run`.
+All four require `edit_modules` and run on the `full` server. Run `partition-status` first; every other command takes `--dry-run`.
 
 > The tables below are generated from the code. To change them, change the code; an edit to a generated section is overwritten.
 

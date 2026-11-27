@@ -188,7 +188,14 @@ An unknown route answers exactly as a failed sign-in does. To clear the 503 for 
 
 ## CORS
 
-A browser request from another origin is allowed only from the domain of a live web Observation Profile. `www.example.com` and `example.com` count as one domain; a port stored with the domain must match. The answer then carries `Access-Control-Allow-Origin` with the request's origin and `Access-Control-Allow-Credentials: true`. Every answer carries `Vary: Origin`.
+A browser request from another origin is allowed only from the domain of a live web Observation Profile, or a subdomain of it, over `http` or `https`. `www.example.com` and `example.com` count as one domain. The port is not compared. The answer then carries `Access-Control-Allow-Origin` with the request's origin. No answer carries `Access-Control-Allow-Credentials`. Every answer carries `Vary: Origin`.
+
+| Request | Signed in by the session cookie |
+|---|---|
+| No `Origin`, or the origin the request was made to (its scheme, `Host` and port), and no `Sec-Fetch-Site` or `same-origin` | Yes |
+| Any other | No: it answers as a request with no session, a **401** where the route needs a user |
+
+An application password and an `overlayToken` sign in from any origin.
 
 A preflight allows the methods `GET, POST, DELETE, OPTIONS` and the headers `Authorization, X-API-KEY, X-SIGNATURE, Content-Type`, for 600 seconds. A request sending either key header gets the 401 that names their replacement.
 

@@ -280,22 +280,22 @@ The funnel report draws a bar per step, scaled against the first step, with each
 
 ## Capabilities
 
-A user's role sets what they may do. These are the defaults; an install changes them with the `capabilities` setting in its config file. A capability that needs access to the Profile is held only on the Profiles the user has been given. An `admin` has access to every Profile.
+A user's role sets what they may do. These are the defaults; an install adds to them with `OWA_ROLE_CAPABILITIES` in its config file. A report of a Property also needs the Property on the user's access list; see [[User Permissions|v2-User-Permissions#property-access]]. An `admin` has access to every Property.
 
 <!-- BEGIN GENERATED: capabilities -->
 
-| Capability | Roles that have it by default | Needs access to the Profile |
-|---|---|---|
-| `install_schema` | `admin`, `analyst`, `viewer`, `everyone` | No |
-| `view_site_list` | `admin`, `analyst`, `viewer` | No |
-| `view_reports` | `admin`, `analyst`, `viewer` | Yes |
-| `edit_settings` | `admin` | No |
-| `edit_sites` | `admin` | Yes |
-| `create_properties` | `admin` | No |
-| `edit_users` | `admin` | No |
-| `edit_modules` | `admin` | No |
-| `edit_reports` | `admin` | No |
-| `edit_own_email` | `admin` | No |
+| Capability | Roles that have it by default |
+|---|---|
+| `install_schema` | `admin`, `analyst`, `viewer`, `everyone` |
+| `view_site_list` | `admin`, `analyst`, `viewer` |
+| `view_reports` | `admin`, `analyst`, `viewer` |
+| `edit_settings` | `admin` |
+| `edit_sites` | `admin` |
+| `create_properties` | `admin` |
+| `edit_users` | `admin` |
+| `edit_modules` | `admin` |
+| `edit_reports` | `admin` |
+| `edit_own_email` | `admin` |
 
 <!-- END GENERATED: capabilities -->
 

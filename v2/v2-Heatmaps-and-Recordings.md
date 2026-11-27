@@ -22,7 +22,7 @@ Both open your page in a new window, and the OWA tracker on that page draws them
 
 - **Track Clicks** on for the Profile. It is in the **Clicks and downloads** group of the tag settings; see [[Tracking Tag|v2-Tracking-Tag#tag-settings]]. A page that sets its own `features` list must include `trackClicks`.
 - The page carries the OWA tracking tag of this install. The tracker draws the overlay; a page without it opens with nothing drawn.
-- The page is served from the domain of one of the Property's live web Profiles. `www.example.com` and `example.com` count as the same domain.
+- The page is served from the domain of one of the Property's live web Profiles, or a subdomain of it. `www.example.com` and `example.com` count as the same domain. The port is not compared.
 - The clicks are in the reporting cube. New clicks appear after the next cube build; see [[Reports|v2-Reports#data-as-of]].
 
 ### Opening a heatmap
@@ -34,7 +34,7 @@ Open the **Actions** menu on a row of the **Pages** report, the **Pages** card o
 | **Page Path** | The path with no query string | The clicks of every query string of the path |
 | **Page Path + Query String** | That exact URL | Only that URL's clicks |
 
-The clicks drawn are those in the report's date range. The link carries a token that lets the page fetch its click data for **five minutes**. Choose the row action again each time; a saved heatmap address stops working. How the page and its host are chosen is on [[Reports|v2-Reports#the-heatmap]].
+The clicks drawn are those in the report's date range. Choosing **Heatmap** makes a token that lets the page fetch its click data for **five minutes**, and opens the page with it. A saved address of the opened page stops working; choose **Heatmap** again. How the page and its host are chosen is on [[Reports|v2-Reports#the-heatmap]].
 
 ### What the overlay shows
 
@@ -57,7 +57,7 @@ A click is drawn on the element it landed on, at the same point inside the eleme
 
 A **Not drawn** line appears only when it counts something.
 
-While a heatmap is open, the tracker on that page sends nothing.
+While a heatmap is open, the tracker on that page sends nothing. See [[Overlays in your own browser|v2-Heatmaps-and-Recordings#overlays-in-your-own-browser]].
 
 ## Recordings
 
@@ -158,9 +158,17 @@ With nothing to list, the report says **There are no recordings for this period.
 
 Choose **Play** on a row. The page opens in a new window, sized to the window the recording was made in, and the player starts on it.
 
-**Play** is offered only for a page served over `http` or `https` from the domain of the recording's Profile or a subdomain of it. The link carries a token that lets the page fetch the recording for **five minutes** from when the report loaded. After that, reload the report.
+**Play** is offered only for a page served over `http` or `https` from the domain of the recording's Profile or a subdomain of it, while the Profile is live. Choosing **Play** makes a token that lets the page fetch the recording for **five minutes**, and opens the page with it. A saved address of the opened page stops working; choose **Play** again.
 
-The player's panel has **Play**, **Pause** and **Hide**, and a status line. **Hide**, or the logo, folds the panel into a tab in the same corner; the tab opens it again. **Pause** stops where it is, and **Play** continues from there. **Play** after the end starts again from the beginning.
+The player's panel has **Play**, **Pause** and **Hide**, and a status line. The status line reads `...` while the recording is fetched, then:
+
+| Status line | Means |
+|---|---|
+| **Ready.** | The recording was fetched |
+| **This recording has no samples.** | The recording was fetched, and holds no samples |
+| **The recording could not be loaded.** | The fetch was refused or failed |
+
+**Hide**, or the logo, folds the panel into a tab in the same corner; the tab opens it again. **Pause** stops where it is, and **Play** continues from there. **Play** after the end starts again from the beginning.
 
 | Sample | What the player does |
 |---|---|
@@ -173,7 +181,9 @@ Samples play at the pace they were recorded, except that a pause longer than two
 
 The player replays the samples over the page as it is now. If the page has changed since the recording, positions may not match what the visitor saw.
 
-While the player is open, the tracker on that page sends nothing.
+While the player is open, the tracker on that page sends nothing. See [[Overlays in your own browser|v2-Heatmaps-and-Recordings#overlays-in-your-own-browser]].
+
+The **Play** link opens `domstream.playerLauncher` on OWA, with the recording's `siteId` and `recording_id`. It needs `view_reports` on the Property. A recording it cannot open shows **This recording cannot be played.**
 
 ## Storage and retention
 
@@ -192,7 +202,21 @@ The player reads a recording through `GET domstream/v1/domstreams`, with `siteId
 
 ## Privacy
 
-A browser that sends Do Not Track or Global Privacy Control is not tracked or recorded while **Honor Privacy Signals** is on. OWA does not enforce a consent state for recordings, and a recording does not store one. To record only after a visitor consents, leave **Record Page Interactions** off and queue `trackDomStream` once they do. See [[Privacy|v2-Privacy]] and [[Javascript Tracker|v2-Javascript-Tracker#browsers-that-are-not-tracked]].
+A browser that sends Do Not Track or Global Privacy Control is not tracked or recorded while **Honor Privacy Signals** is on. See [[Privacy|v2-Privacy]] and [[Javascript Tracker|v2-Javascript-Tracker#browsers-that-are-not-tracked]].
+
+A recording does not carry a consent state. To record only after a visitor consents, leave **Record Page Interactions** off and queue `trackDomStream` once they do.
+
+### Overlays in your own browser
+
+A heatmap or the player opens in any browser, and the page it opens on sends no tracking event:
+
+| Your browser | Overlay | Tracking events sent | OWA cookies |
+|---|---|---|---|
+| Sends no signal | Opens | None | Kept |
+| Sends Do Not Track or Global Privacy Control | Opens | None | Erased |
+| Under automation | Opens | None | Kept |
+
+An overlay link is a page address with `#owa_overlay.` in it. On a page opened without one, a browser that sends a signal or is under automation runs no tracker command.
 
 ## Troubleshooting
 
@@ -201,9 +225,7 @@ A browser that sends Do Not Track or Global Privacy Control is not tracked or re
 | Cause | What to do |
 |---|---|
 | The page does not load this install's tracker | Add the tag. See [[Tracking Tag\|v2-Tracking-Tag]] |
-| Your own browser sends Do Not Track or Global Privacy Control, or is under automation | No overlay is drawn. Open the heatmap in a browser without the signal |
-| The page is on a host that is not a live web Profile's domain | The page cannot fetch its click data from another host. See [[REST API\|v2-REST-API#cors]] |
-| The link is more than five minutes old | Choose **Heatmap** again |
+| The page was opened more than five minutes ago, or from a saved address | Choose **Heatmap** again |
 | No clicks are tracked | Check **Track Clicks**, and that the page's own `features` or `disabledFeatures` do not leave out `trackClicks` |
 | The clicks are newer than the last cube build | Wait for the next build. See [[Reports\|v2-Reports#data-as-of]] |
 | **Stats** shows clicks, but **Drawn** is low | Read the **Not drawn** lines. The page has changed since the clicks were made, or they have no element and your window is another width |
@@ -225,7 +247,9 @@ A browser that sends Do Not Track or Global Privacy Control is not tracked or re
 | Cause | What to do |
 |---|---|
 | No **Play** link | The page URL is not on the Profile's domain or a subdomain of it |
-| The status line stays at `...` | The recording was not fetched. Reload the report for a new link, since a link is good for five minutes. Check that the page loads this install's tracker, that your browser sends no privacy signal, and that the page's host is a live web Profile's domain |
+| **This recording cannot be played.** | The recording is not on that Profile, or its page is not on a live web Profile's domain or a subdomain of it |
+| No player on the page | The page does not load this install's tracker |
+| **The recording could not be loaded.** | The page was opened more than five minutes ago, or from a saved address. Choose **Play** again |
 | **This recording has no samples.** | The recording's chunks were not stored |
 
 ## Changes from 1.x

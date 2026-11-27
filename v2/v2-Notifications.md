@@ -18,7 +18,7 @@ To run it now:
 php cli.php cmd=core-update
 ```
 
-It runs on the `full` and `worker` [[server roles|v2-Server-Roles]]. Running it twice does not store a release twice.
+It runs on the `full` server (see [[Server Roles|v2-Server-Roles]]). Running it twice does not store a release twice.
 
 | | |
 |---|---|
