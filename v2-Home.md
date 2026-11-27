@@ -41,6 +41,7 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 
 - [[Reports|v2-Reports]]: reading a report, the date range and Property chooser, capabilities, and every report OWA ships
 - [[Custom Reports|v2-Custom-Reports]]: building, sharing and managing your own reports
+- [[Heatmaps and Recordings|v2-Heatmaps-and-Recordings]]: click heatmaps over your pages, and page interaction recordings: turning them on, opening them, what is recorded
 - [[Report Widgets|v2-Report-Widgets]]: the widget types and the rules a saved widget is checked against
 - [[Report Definitions|v2-Report-Definitions]]: the JSON format of a shipped report
 - [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]: every metric and dimension, and how to filter by them

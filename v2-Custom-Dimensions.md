@@ -4,7 +4,7 @@ A custom dimension is a value your site sets on its events or visitors, such as 
 
 The tracker can send any custom key, and OWA stores all of them. A key gets a column only after it is **registered**. Registering adds a column for that key to the Property's [[reporting cube|v2-Reporting-Cubes]], and each cube build fills the column from the stored values.
 
-Registrations belong to a **Property**, because each Property has its own cube. Two Properties can use the same key to mean different things.
+Registrations belong to a **Property**. Two Properties can use the same key to mean different things.
 
 ## Sending a custom value from the tracker
 
@@ -20,11 +20,11 @@ owa_cmds.push( ['setEventProperty', 'plan', 'pro'] );
 owa_cmds.push( ['setUserProperty', 'account_tier', 3] );
 ```
 
-Both methods hold the value in memory for the rest of the page and attach it to every event the tracker sends from that page. Nothing goes into a cookie: on the next page, your code must set the value again. The server keeps a user property's last value on the visitor's record.
+Both methods hold the value in memory for the rest of the page and attach it to every event the tracker sends from that page. The value is not kept in a cookie: set it again on each page. The server keeps a user property's last value on the visitor's record.
 
 - **Names** must start with a letter and contain only letters, digits and underscores, up to 40 characters. The tracker ignores any other name and writes a debug message.
 - **Numbers.** A finite JavaScript number is sent as a number. Everything else is sent as a string, including `NaN` and `Infinity`.
-- **There is no session scope.** A value that describes a session is derived from that session's own events at build time.
+- **There is no session scope.**
 - **Limit per event.** Ingest keeps a fixed number of custom properties of each scope on one event (see [Rules](#rules)). Ingest drops any beyond that, logs a notice, and still records the event.
 
 The prefixes these values travel under on the wire are on [[Event Properties|v2-Event-Properties]].
@@ -66,7 +66,7 @@ php cli.php cmd=custom-dimension-list property=<id>
 
 The [[Command Line Interface|v2-Command-Line-Interface]] page has the full argument reference for the `custom-dimension-*` commands. These commands need the `edit_modules` capability.
 
-To register several keys, list them in one `key=a,b,c` argument. Adding columns rebuilds the whole table, and one command adds all its columns in a single rebuild. `label=` applies only when you register a single key.
+To register several keys, list them in one `key=a,b,c` argument. One command adds all its columns in a single table rebuild. `label=` applies only when you register a single key.
 
 ### Rules
 
@@ -84,24 +84,24 @@ To register several keys, list them in one `key=a,b,c` argument. Adding columns 
 <!-- END GENERATED: custom-dimension-limits -->
 
 - A key follows the same rule as the tracker's names above.
-- Column names ignore case, so `Plan` and `plan` count as the same dimension, and the second registration is refused.
+- `Plan` and `plan` count as the same dimension. The second registration is refused.
 - A value that will not convert to the declared type is stored as `NULL`.
-- A Property must have collected data before a dimension can be registered, because its cube is created by the first build after data arrives (see [[Reporting Cubes|v2-Reporting-Cubes]]).
+- A dimension can be registered once the Property has collected data and its cube has been built (see [[Reporting Cubes|v2-Reporting-Cubes]]).
 
 ## How many dimensions a Property can have
 
-**Each Property has a cap**, listed under [Rules](#rules). A database server can allow fewer: each dimension adds a column to an already wide cube row, and the server's row size limit decides how many fit.
+**Each Property has a cap**, listed under [Rules](#rules). The database server's row size limit can allow fewer.
 
 | Server | Limit that applies | Room for custom dimensions on the current cube |
 |---|---|---|
 | MySQL 8.4 | 65,535 bytes, MySQL's limit on a row's declared size | the full cap |
 | MySQL 8.0 | about 8,126 bytes, InnoDB's limit on the part of a row stored on the page | 19 |
 
-OWA measures the limit on your server, using a temporary copy of the cube; the live cube is not changed. The Custom Dimensions screen shows the measured figure as "*n* of *capacity* used.", and `cmd=custom-dimension-list` as "*n* of *capacity* used, *m* left.". When the measurement cannot run, OWA allows the cap, and the server decides when the column is added.
+OWA measures the limit on your server. The Custom Dimensions screen shows the measured figure as "*n* of *capacity* used.", and `cmd=custom-dimension-list` as "*n* of *capacity* used, *m* left.". When the measurement cannot run, OWA allows the full cap, and a column the server cannot fit fails when it is added.
 
 ## Registered is not yet in the cube
 
-Registering records the request immediately. The column is added later, outside the web request, because adding it rebuilds the cube table: about 4 seconds on an empty cube, 11 seconds at 1.5 million rows, and longer on a larger cube.
+Registering records the request immediately. The column is added later. Adding it rebuilds the cube table: about 4 seconds on an empty cube, 11 seconds at 1.5 million rows, and longer on a larger cube.
 
 Each registration has one of three states:
 
@@ -117,8 +117,6 @@ The column is added by whichever of these runs first:
 - **The `apply-custom-dimensions` job**, which runs every 15 minutes. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 - **The command line.** `cmd=custom-dimension-register` adds the column immediately. Add `--defer` to leave the work to the build or the job instead. `cmd=custom-dimension-apply` applies whatever is pending, and `cmd=custom-dimension-apply property=<id>` brings that Property's cube fully into line, drops included.
 
-All changes waiting for one cube are applied in a single table rebuild.
-
 The **Reporting cubes** screen shows a registration that is waiting or failed against its cube, under the **Custom dimensions** check.
 
 ## Reading a dimension
@@ -126,10 +124,10 @@ The **Reporting cubes** screen shows a registration that is waiting or failed ag
 Once a dimension is **Reportable**, it is a dimension of its Property's reports. Its name is its cube column, `cd_<key>`, and its label is the one you registered it with, or the key when it has none.
 
 - **Report grid:** choose it in the field chooser, under **Custom**.
-- **Custom reports and funnels:** choose it in the editor's dimension pickers and filters, and as a condition of a funnel step. A custom report belongs to one Property, so its editor offers that Property's dimensions.
+- **Custom reports and funnels:** choose it in the editor's dimension pickers and filters, and as a condition of a funnel step. The editor offers the dimensions of the custom report's Property.
 - **REST API:** name it in `dimensions` or `constraints`, for example `dimensions=cd_plan&constraints=cd_plan==pro`, with the Property's `propertyId` or one of its Profiles' `siteId`.
 
-A Property that has not registered the key does not know the name, so a query of it is refused with "not a registered dimension". A user-scoped dimension also has a `cd_<key>_set_ts` column, which is not a dimension. You can also read the cube with SQL, for example:
+A query of a dimension the Property has not registered is refused: `not a registered dimension`. A user-scoped dimension also has a `cd_<key>_set_ts` column, which is not a dimension. You can also read the cube with SQL, for example:
 
 ```sql
 SELECT cd_plan, COUNT(*) AS page_views
@@ -169,7 +167,7 @@ The registration is deleted immediately. From then on, builds stop filling the c
 - The command line drops it immediately unless you pass `--defer`.
 - After a removal on the screen, or with `--defer`, the next cube build drops it. The `apply-custom-dimensions` job does not.
 
-Dropping the column loses only values that can be rebuilt: the originals stay in the raw data, so registering the key again and rebuilding the range restores them.
+The original values stay in the raw data. To restore a dropped column, register the key again and rebuild the range.
 
 ## Changes from 1.x
 

@@ -172,13 +172,13 @@ The version is checked before anything is written: by the install wizard's datab
 
 ### SQL mode
 
-OWA sets its own session `sql_mode` on connect, so the server's configured mode does not need changing. It defaults to `STRICT_ALL_TABLES`: the database refuses a value that does not fit rather than trimming or coercing it.
+OWA sets the session `sql_mode` on each connection. The server's own setting does not matter.
 
-If a third-party module starts reporting rejected writes, you can set the permissive mode while you deal with it:
-
-```php
-define( 'OWA_DB_SQL_MODE', '' );
-```
+| `OWA_DB_SQL_MODE` | Session mode |
+|---|---|
+| Not defined | `STRICT_ALL_TABLES`. A value that does not fit its column is refused |
+| `''` | Permissive. A value that does not fit is trimmed or converted |
+| `null` | The server's configured mode |
 
 ### Row format
 

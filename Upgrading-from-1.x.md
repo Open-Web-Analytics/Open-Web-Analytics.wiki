@@ -28,7 +28,7 @@ You do not need to wait for failed events in `owa_queue_item`: they are retries 
 
 Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run `cmd=core-update-schema` from the installation directory straight away. Admin and report screens send you to the updates screen until it has completed.
 
-**Tracking requests that arrive between the deploy and the end of the update's first step are dropped.** 2.0 writes each event to `owa_event_raw`, which that step creates, and does not retry a request it cannot store. The step takes seconds. Queueing on 1.x does not cover the window: 2.0 does not read 1.x's queue.
+**Tracking requests that arrive before the update has run are queued, not lost.** Each one is written to `owa-data/logs/incoming-tracking-events/`, and the first `cmd=schedule-run` after the update records it, with the time and address it arrived with. The web server must be able to write `owa-data/logs/`.
 
 ### owa-config.php
 

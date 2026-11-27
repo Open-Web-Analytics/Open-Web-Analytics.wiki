@@ -98,7 +98,7 @@ Medium does not say whether a visit was social or paid; the [channel](#channels)
 | Tagged, but without a campaign | No value, shown as **(not set)** |
 | Untagged | A placeholder named for how it arrived (below) |
 
-The placeholders follow the untagged medium, so a campaign row and its medium row count the same sessions:
+The placeholders follow the untagged medium. A campaign row and its medium row count the same sessions:
 
 <!-- BEGIN GENERATED: campaign-placeholders -->
 
@@ -111,7 +111,7 @@ The placeholders follow the untagged medium, so a campaign row and its medium ro
 
 <!-- END GENERATED: campaign-placeholders -->
 
-A tagged visit with no campaign is kept out of the placeholders. **(not set)** under the **Campaign** dimension shows links that are missing their campaign tag. The **Campaigns** report leaves out both **(not set)** and the placeholders, so it lists only tagged campaigns.
+A tagged visit with no campaign is kept out of the placeholders. **(not set)** under the **Campaign** dimension shows links that are missing their campaign tag. The **Campaigns** report lists only tagged campaigns, without **(not set)** or the placeholders.
 
 ### Ad
 
@@ -203,7 +203,7 @@ A search engine's search-term parameter is shown in brackets.
 
 An entry matches **whole labels** of the host or tagged source. `google` matches `www.google.com` and a tagged `utm_source=google`. `t.co` matches `t.co` and its subdomain `x.t.co`, but not `microsoft.com`.
 
-To add entries, put a file of the same name in `owa-data/conf/`, under the same rule as the channel rules' copy. Unlike the channel rules, a site list file is **merged** with the shipped one, so it needs only the new entries. A search engine entry also names the query parameter its search terms are in:
+To add entries, put a file of the same name in `owa-data/conf/`, under the same rule as the channel rules' copy. Unlike the channel rules, a site list file is **merged** with the shipped one: put only the new entries in it. A search engine entry also names the query parameter its search terms are in:
 
 ```php
 <?php
@@ -250,7 +250,7 @@ At ingest, OWA stamps each session's first event with the user's most recent tag
 **Attribution lookback (days)** (`attribution_lookback_days`) sets how far back a direct session looks for the user's last non-direct visit.
 
 - Default **90** days. Any whole number from **0** to **365**. At 0, every direct session is attributed to `(direct)`.
-- Set it for the installation under **Reporting** on **Settings** > **Server configuration** > **General**, or for one Property on its **Details** screen. It is not a Profile setting: each Property's cube applies it.
+- Set it for the installation under **Reporting** on **Settings** > **Server configuration** > **General**, or for one Property on its **Details** screen. It is not a Profile setting.
 - A change applies to days built after it. To apply it to history, rebuild those days with `cmd=cube-rebuild`.
 
 ## Reports

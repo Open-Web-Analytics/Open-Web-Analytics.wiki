@@ -27,6 +27,7 @@
 ### Reporting & Data
 - [Reports](v2-Reports)
 - [Custom Reports](v2-Custom-Reports)
+- [Heatmaps and Recordings](v2-Heatmaps-and-Recordings)
 - [Report Widgets](v2-Report-Widgets)
 - [Report Definitions](v2-Report-Definitions)
 - [Metrics and Dimensions](v2-Metrics-and-Dimensions)
