@@ -88,8 +88,11 @@ A 1.x row that cannot identify a visitor, a session, a time or a day is not migr
 | `no_timestamp` | timestamp |
 | `no_day` | valid `yyyymmdd` |
 | `no_name` | action name (actions only) |
+| `not_stored` | event 2.0 can store. Not expected: report any count here as a bug |
 
 Old 1.x trackers recorded some clicks with no visitor or session id at all, so a large `no_visitor` count on clicks from early years is expected.
+
+Ids from before 1.x moved to 64-bit ids in January 2012 are 32-bit, and about half of them are negative. They are migrated as they are.
 
 The goal completions step counts `goal_not_located` for a completion it cannot place: no migrated event of the session meets the goal event, because the goal was deleted or its condition changed. Nothing is marked for it.
 
