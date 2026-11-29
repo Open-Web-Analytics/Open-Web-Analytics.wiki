@@ -46,7 +46,6 @@ The medium values each channel matches are in the channel rules on [[Channels an
 
 ## How the parameters are read
 
-- **The prefix.** `owa_` is the install's `ns` setting. An install with another `ns` reads its own prefix.
 - **`utm_` parameters** are read while **Read utm_ Campaign Parameters** (`campaignUtmParams`) is on, the default. It is set for the install on **Settings** > **Server configuration** > **General**, or for one Property on its **Details** screen.
 - **Both conventions on one URL.** The `owa_` value is used.
 - **An empty parameter**, such as `owa_campaign=`, counts as absent.
@@ -99,7 +98,7 @@ OWA removes every campaign parameter it reads, `utm_` included, from the stored 
 
 | To see | Use |
 |---|---|
-| The tags as they were on the links | The **Tagged Source**, **Tagged Medium** and **Tagged Campaign** dimensions |
+| The tags as they were on the links | The **Tagged Source**, **Tagged Medium** and **Tagged Campaign** dimensions, on every row of the tagged session |
 | Tagged campaigns and the sessions they are credited with | The **Campaigns** report |
 | Which ad or link was clicked | The **Ad Performance** and **Creative Performance** reports |
 | Every session's source, tagged or not | The **Channels** report and the **Source** and **Medium** dimensions |

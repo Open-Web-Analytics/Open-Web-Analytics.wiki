@@ -117,6 +117,10 @@ Reports read the Property's reporting cube, which **only the scheduler builds**.
 
 See [[Reporting Cubes|v2-Reporting-Cubes#troubleshooting]].
 
+### Hour, Minute and Date + Hour show only (not set)
+
+The database server's time zone tables are not loaded. **System Health** shows **Database time zones** under **Installation**. Load them on the database server with `mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root mysql`, or on a managed database ask the hosting provider to load them. The reports show the hours at once: nothing is rebuilt. See [[Technical Requirements|v2-Technical-Requirements#time-zone-tables]].
+
 ## Scheduled jobs
 
 | Symptom | Cause and fix |
@@ -124,7 +128,7 @@ See [[Reporting Cubes|v2-Reporting-Cubes#troubleshooting]].
 | **OWA's Job Scheduler is not running.** on every admin screen | No job has ever run: the cron entry is missing. Add `* * * * * cd /path/to/owa && php cli.php cmd=schedule-run` to the crontab of the user that owns the OWA files |
 | **OWA's Job Scheduler may have stopped.** | The scheduler ran once and has been silent since. Check the cron entry still exists and its user can run `cli.php` |
 | A job does not run | `php cli.php cmd=schedule-status` names the first cause that applies, such as pending schema updates, a schedule that cannot be read, a lock left by a run that died, or the job's last failure |
-| "Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema." | Run `php cli.php cmd=core-update-schema`. See [[Updating\|v2-Updating]] |
+| "Schema updates are pending: running only core-update. Apply them with cmd=core-update-schema." | Run `php cli.php cmd=core-update-schema`. See [[Updating\|v2-Updating]] |
 | `schedule-run` is refused, naming the roles it runs under | The server's role is `collector` or `api`, which do not run the scheduler. Run it on the `full` server. See [[Server Roles\|v2-Server-Roles]] |
 | Jobs fail writing files | The cron user cannot write `owa-data/logs/`, `owa-data/queue/` or `public/tracker/`. Give it the same access as the web server user to `logs/` and `public/tracker/`, and make it the owner of `queue/` |
 | **Queue directory not private** under **Tracker ingest** on **System health** | Someone other than the owner of OWA's files can write `owa-data/queue/` or a directory above it. Remove group and other write: `chmod go-w`. The web server needs only the inbox, `owa-data/logs/incoming-tracking-events/`. See [[File System Permissions\|v2-File-System-Permissions#the-data-directory]] |

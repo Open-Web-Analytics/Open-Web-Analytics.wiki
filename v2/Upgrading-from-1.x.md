@@ -40,6 +40,14 @@ Deploy the 2.0 code (see [[Updating|v2-Updating]]), then run `cmd=core-update-sc
 
 See [[Configuration|v2-Configuration#a-file-that-uses-this]] and [[User Permissions|v2-User-Permissions#changing-roles-and-capabilities]].
 
+### OWA_SECRET
+
+Where `owa-config.php` does not define `OWA_SECRET`, `cmd=core-update-schema` adds a generated one: update 106, which runs only from the CLI. The file is rewritten as `cmd=reset-secrets` rewrites it, keeping its mode. When the CLI user cannot write it, the update stops and prints the line to add. Add it with a random value, which `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"` prints, and run `cmd=core-update-schema` again. From update 106 on, a server without `OWA_SECRET` refuses every request. See [[Configuration|v2-Configuration#owa_secret]].
+
+The error log and the file queue's inbox files are named from it, so they have new names from the next run. Errors logged before are in the old `errors_<hash>.txt` in `owa-data/logs/`, which **System health** lists until you delete it. Inbox files under the old name are still taken in.
+
+A collector needs an `OWA_SECRET` of its own, added by hand. See [[Server Roles|v2-Server-Roles#collectors-on-aws-sqs]].
+
 ### Choosing how much history to migrate
 
 ```bash
@@ -132,6 +140,7 @@ This section covers what the upgrade changes in an existing installation. For an
 | What a report covers | One site | A Property and every Profile in it. The **Profile Name** and **Profile ID** dimensions break a report out by Profile. |
 | When data appears | At request time | After the next cube build, every few minutes. See [[Reporting Cubes\|v2-Reporting-Cubes]]. |
 | Saved custom reports | 1.x metric and dimension names | Rewritten to 2.0's names during the update, each change printed per report. The original definition is kept in the report's `v1_definition`. A report that still does not validate is left as it was and named in the output. |
+| Date parts in saved reports | `month` was the year and month, `202410`; `dayofweek` was `Sun` to `Sat`; `dayofyear` counted from 0 | `month` becomes **Year / Month** (`yearMonth`). A day-of-week filter value becomes 1 for Sunday to 7 for Saturday, and a day-of-year value gains 1, as **Day of Week** and **Day of Year** count. A filter value the update cannot convert is dropped, and the output says the widget now counts more. |
 | Funnels from before 1.13 | Steps inside a Profile's goals | Funnel visualizations on the Profile's Property, shared and owned by the first administrator |
 | Funnel steps | A page, or a goal | An event, with optional conditions. A page step becomes a `page_view` with a **Page path** condition, a goal step a copy of its definition's trigger and conditions. The update names any step it cannot convert. |
 | Custom reports and funnels | Seen from every site | Each belongs to one Property: a 1.x funnel to its Profile's Property, any other to the one Property its creator can see, else the first Property. The update prints each. |
@@ -169,8 +178,8 @@ The update also changes goal definitions:
 | **Resolve Host Names** (`resolve_hosts`) | A setting | Removed |
 | **Default Page** (`default_page`) | Per Profile | Removed. `/store/index.html` and `/store` are one page on every site, by an install-wide list of directory index names (`directory_index_pages`). A Profile's own default page name is added to the list. |
 | Queueing incoming beacons | `OWA_QUEUE_EVENTS` | `OWA_QUEUE_TRACKING_EVENTS`. `OWA_QUEUE_EVENTS` is still read while it is not set. |
-| A logging server that reads no stored settings | `OWA_USE_STATIC_CONFIG_ONLY` | `OWA_SERVER_ROLE` set to `collector`. The 1.x constant is still read. See [[Server Roles\|v2-Server-Roles]]. |
-| Turning the scheduler off | `OWA_SCHEDULER_ENABLED` set to `false` | Not read. The scheduler runs on a server whose role is `full` or `worker`; remove the `schedule-run` cron line to stop it. See [[Scheduled Jobs\|v2-Scheduled-Jobs#turning-the-whole-scheduler-off]]. |
+| A logging server that reads no stored settings | `OWA_USE_STATIC_CONFIG_ONLY` | `OWA_SERVER_ROLE` set to `collector`. The 1.x constant is not read. See [[Server Roles\|v2-Server-Roles]]. |
+| Turning the scheduler off | `OWA_SCHEDULER_ENABLED` set to `false` | Not read. The scheduler runs on a server whose role is `full`; remove the `schedule-run` cron line to stop it. See [[Scheduled Jobs\|v2-Scheduled-Jobs#turning-the-whole-scheduler-off]]. |
 | A config-only setting, such as the mailer or the error log path | `$this->set()` in `owa-config.php` | Its constant, such as `OWA_MAILER_HOST` or `OWA_ERROR_LOG_FILE`. See [owa-config.php](#owa-configphp). |
 | Adding capabilities to a role | `$this->addCapabilityToRole()` in `owa-config.php` | `OWA_ROLE_CAPABILITIES`. A role that does not exist is refused; none can be created or have a capability taken away. |
 | **Ecommerce** reports | `view_reports_ecommerce` | `view_reports`. A grant that still names it is ignored, with a notice. |

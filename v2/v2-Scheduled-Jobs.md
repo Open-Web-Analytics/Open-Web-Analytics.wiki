@@ -154,27 +154,33 @@ the registered arguments.
 
 ### What happens to a bad entry
 
-A mistake disables **that job and nothing else**.
+A refused entry is skipped with a notice that names it. Other entries apply. **A refused override of a shipped job leaves that job running as shipped**; a refused new job is not added.
 
 | Case | What happens |
 |---|---|
-| `command` names something unregistered | Refused, named in a notice. Other jobs run. |
+| `OWA_SCHEDULED_JOBS` is not an array | Ignored, with no notice. |
+| An entry is not an array | Refused. |
+| An entry has a key not in the table above | Refused, the key named. |
+| `command` names something unregistered | Refused. |
 | `command` is one of the commands below | Refused, whatever the job's name. |
-| `schedule` cannot be parsed | That job never runs, and is **never** given a default. |
-| New entry missing `command` or `schedule` | Refused, named. |
+| `retry` cannot be used | Refused. |
+| New entry missing `command` or `schedule` | Refused. |
+| `schedule` cannot be parsed | Applied: that job never runs, and is **never** given a default. |
 | `schedule` is `off` | Still registered and still listed, never due. |
 
 These commands are never scheduled:
 
 <!-- BEGIN GENERATED: job-refused-commands -->
 
-| Command | Why it is refused |
-|---|---|
-| `install` | Re-runs schema installation. |
-| `core-update-schema` | Changes the schema underneath the running process. |
-| `reset-secrets` | Rewrites owa-config.php. |
+| Command |
+|---|
+| `core-install` |
+| `core-update-schema` |
+| `reset-secrets` |
 
 <!-- END GENERATED: job-refused-commands -->
+
+`core-install` still runs as a one-off job: the Updates screen's **Install now** queues it.
 
 `cmd=schedule-status` shows each of these against the job it affects.
 
@@ -345,6 +351,9 @@ capability. Its sections include:
   and **Next** run. Hover over a job's name for its description.
 - **Job queue**: the one-off jobs, and each failed job with its command, attempts
   and error.
+- A section of each active module that adds one, after Base's: **GeoIP**, with
+  the MaxMind module's web service as its lookup method, shows the last failed
+  lookup. See [[MaxMind GeoIP|v2-MaxMind-GeoIP#the-maxmind-web-service]].
 
 ![The System Health screen: scheduler, recurring jobs and job queue](images/v2/scheduled-jobs-system-health.png)
 
@@ -370,11 +379,15 @@ due, it takes:
 
 <!-- END GENERATED: cli-schedule-run -->
 
+`--force` needs `job=`; without it the command is a usage error and exits 2.
+With `--dry-run`, `--prune-orphans` and `--force-release` print what they would
+prune or release, and change nothing.
+
 A tick with nothing to do is **silent** and writes nothing.
 
 ### schedule-status
 
-Read-only.
+Read-only. It runs while schema updates are pending.
 
 For each job it shows the schedule and **where it came from** (`code`, `config`,
 or `config-override`), when it is next due, and how its last run went. It flags a
@@ -387,7 +400,7 @@ job:
 
 | It reports | Meaning |
 |---|---|
-| Schema updates are pending | The dispatcher refuses every job but `core-update` until `cmd=core-update-schema` is run. |
+| Schema updates are pending, so the dispatcher runs only `core-update` | Every other job waits until `cmd=core-update-schema` is run. |
 | This server does not run the scheduler | Its [[server role\|v2-Server-Roles]] is not `full`. |
 
 For each job, it then works through the remaining causes in order and prints the
@@ -410,14 +423,16 @@ A job whose schedule is `off` is listed and not flagged. A job is not called
 overdue until it is later than the grace in [Limits](#limits). Jobs that are no longer registered
 are listed separately as orphaned (see [Removing a job](#removing-a-job)).
 
-### Pending schema updates stop every job
+### Pending schema updates stop every job but core-update
 
-After deploying a release that changes the schema, the dispatcher runs **no**
-jobs, scheduled or queued, until `php cli.php cmd=core-update-schema` has applied the
-updates. Cubes are not rebuilt in that time, and reports stop advancing.
+After deploying a release that changes the schema, the dispatcher runs only
+`core-update` until `php cli.php cmd=core-update-schema` has applied the
+updates. Every other scheduled job, and every queued job, waits. Cubes are not
+rebuilt in that time, and reports stop advancing. `schedule-run job=<name>` for
+another job is refused, and so are `--prune-orphans` and `--force-release`.
 
-`core-update` still runs, and can install a release that fixes a failed update
-(see [[Automatic Updates|v2-Automatic-Updates]]).
+`core-update` can install a release that fixes a failed update (see
+[[Automatic Updates|v2-Automatic-Updates]]).
 
 A release that changes only the tracker also asks for `cmd=core-update-schema`, but does not
 stop jobs.
@@ -443,9 +458,11 @@ hand while the scheduled one runs skips each cube the other holds.
 Each lock carries a **lease**. If the process holding it dies, the next tick
 after the lease expires takes the lock over. A running job is not stopped when
 its lease expires. A run that outlives its lease without renewing it can overlap
-the next one. The lease of
-`drain-tracker-ingest` is twice its time budget. The lease of `cube-rebuild` is
-ten minutes, renewed after each partition.
+the next one. A run that renews its lease after another run has taken it over
+stops there, and records no outcome: the run holding the lease records its own.
+The lease of `drain-tracker-ingest` is twice its time budget. The lease of
+`cube-rebuild` is ten minutes, renewed after each partition. The lease of
+`apply-custom-dimensions` is 15 minutes, renewed after each cube.
 
 The command sets the lease, and it is **not configurable**. A command that sets none gets the default in
 [Limits](#limits). To clear a stuck lock:
@@ -453,6 +470,9 @@ The command sets the lease, and it is **not configurable**. A command that sets 
 ```bash
 /path/to/php cli.php cmd=schedule-run --force-release job=rotate-partitions
 ```
+
+Add `--dry-run` to print the lock's holder and when it was taken, without
+releasing it.
 
 ## Removing a job
 
@@ -465,6 +485,8 @@ deleted automatically. To clear the orphaned jobs:
 ```bash
 /path/to/php cli.php cmd=schedule-run --prune-orphans
 ```
+
+Add `--dry-run` to list the jobs it would prune, without pruning them.
 
 Put a job back and it resumes. If a scheduled time passed while it was out, it
 is due, and runs **once**.

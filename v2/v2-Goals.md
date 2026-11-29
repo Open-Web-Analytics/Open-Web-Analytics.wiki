@@ -89,6 +89,8 @@ The form refuses a definition it could never count, with one of these messages:
 
 An event that meets two definitions adds two goal events, one under each name. Two events of one session that arrive at the same moment can each add a goal event under **Once per session**.
 
+A goal event records the name of the event that met it, in `goal_trigger_event_name` on `owa_event_raw`.
+
 ## Value
 
 | The definition | The goal event's value |
@@ -117,7 +119,7 @@ Goal events are made as each event arrives, from the definitions active at that 
 | **Model Comparison** report | Goal events and goal value by first channel beside the same by attributed channel |
 | **Goal Event** dimension (`isGoalEvent`) | Whether a row is a goal event. Filter a custom report by it |
 | **Event Name** dimension (`eventName`) | The definition's name, for a goal event |
-| **Engaged Sessions** | A session with a goal event is engaged |
+| **Engaged Sessions** | A session with a goal event is engaged, unless `session_start` or `first_visit` met the goal |
 
 The goal metrics (`goalEvents`, `goalValue`, `goalEventsPerSession`, `goalEventsPerUser`) are on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#goals]]. A new goal event is in reports after the next cube build.
 

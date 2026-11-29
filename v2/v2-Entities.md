@@ -14,7 +14,7 @@ Report data is read through metrics and dimensions (see [[Declaring Metrics|v2-D
 
 The class is found by convention: the part after the dot, snake_case to PascalCase, under the module's `Entity` namespace. `base.custom_report` is `OWA\Module\Base\Entity\CustomReport`. A name with no class throws an exception naming the class it looked for. Module layout is on [[Writing a Module|v2-Writing-a-Module]].
 
-The table prefix is always `owa_` (`Entity::TABLE_PREFIX`). It is not the `ns` setting.
+The table prefix is always `owa_` (`Entity::TABLE_PREFIX`).
 
 ## Declaring an entity
 
@@ -47,13 +47,10 @@ class Signup extends \OWA\Core\Entity {
 }
 ```
 
-The module lists it, and activating the module creates the table:
+The module class lists it, and activating the module creates the table:
 
 ```php
-public function _registerEntities() {
-
-    $this->registerEntity( 'signup' );
-}
+const ENTITIES = [ 'signup' ];
 ```
 
 A table added after the module's first release is created by a schema update, not by activation. See [[Schema Updater|v2-Schema-Updater]].

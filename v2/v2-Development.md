@@ -36,7 +36,7 @@ Setting up a checkout of OWA 2.0 to work on, building it, and the style and stat
    npm run build
    ```
 
-4. Install OWA into a database, with the web installer or `php cli.php cmd=install`. See [[Installation|v2-Installation]].
+4. Install OWA into a database, with the web installer or `php cli.php cmd=core-install`. See [[Installation|v2-Installation]].
 
 5. Add the scheduler's cron entry. Reports stay empty until it has built a cube. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 

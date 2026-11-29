@@ -49,6 +49,20 @@ owa_cmds.push(['setOption', 'disabledFeatures', ['trackScroll']]);
 owa_cmds.push(['setOption', 'features', ['trackClicks', 'trackForms']]);
 ```
 
+## Page URLs and hash routes
+
+The tracker never sends the part of a URL after `#`. Every event's page URL is the page's URL without it, a click's included, and so is a form's destination when the form has no action. A change to the fragment alone, such as an in-page anchor or a hash route, is not a route change, and `trackRouteChanges` sends no page view for it.
+
+A site that routes on the fragment (`example.com/app#/settings`) sends each route as a page view with its own path:
+
+```javascript
+owa_cmds.push(['trackPageView', '/settings']);
+```
+
+## Sessions on a page left open
+
+A page left open longer than the session length (`sessionLength`, 1800 seconds by default) with no event starts a new session on its next event, whatever the event is. The engagement time accrued before the gap is discarded: the new session starts with none. A recording chunk (`domstream`) never starts a session; see [[Heatmaps and Recordings|v2-Heatmaps-and-Recordings#how-a-recording-is-sent]].
+
 ## Browsers that are not tracked
 
 The tracker runs no command and sends nothing when the browser reports one of these:
@@ -66,6 +80,29 @@ owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
 ```
 
 `honorPrivacySignals` does not admit automated browsers. `owa_track_automated_browsers` is for automating your own site, such as end-to-end tests or synthetic monitoring. A refused automated browser writes one line to the console that names the cause.
+
+In a browser that is not tracked, `OWATracker` is still defined. Its methods do nothing, so a page that calls one directly does not need to check for it. `shareStateByLink` still goes to the URL and `shareStateByPost` still submits the form, with no state added.
+
+## Pausing tracking
+
+`pause-owa` stops tracking until `unpause-owa`:
+
+```javascript
+owa_cmds.push(['pause-owa']);
+// later, for example once the visitor consents
+owa_cmds.push(['unpause-owa']);
+owa_cmds.push(['trackPageView']);
+```
+
+While paused, every tracker the queue made sends nothing, including clicks, scrolls and form events from listeners already in place, and the features in the `features` option do not start. Commands pushed while paused are dropped, not held. `unpause-owa` restarts the trackers and starts the features that were held. The page view the tag queued is one of the dropped commands when `pause-owa` comes before it, so push `trackPageView` after `unpause-owa`. This works the same under a Profile's bundle tag and a hand-written tag.
+
+## Cross-domain state
+
+`shareStateByLink( url )` and `shareStateByPost( form )` carry the visitor and session to OWA's tracker on another domain, which reads them with `checkForLinkedState`. The state rides the URL's fragment as `owa_state.<token>`. A user id containing dots, such as an e-mail address, is carried intact.
+
+On arrival, `checkForLinkedState` restores only the stores the tracker shares, and skips a part it cannot read. It then removes the token from the address bar, so the page's events do not carry it. With no state to carry, the link and form are left unchanged.
+
+`shareStateByPost` submits with the browser's `requestSubmit()`, so the form's submit handlers and validation run. Called from the form's own submit handler, it submits the form directly.
 
 ## Commands
 
@@ -591,6 +628,7 @@ Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 
 - A tag copied from 1.x starts the default feature list, as a hand-written tag does. See [[Tracking Tag|v2-Tracking-Tag#changes-from-1x]].
 - 1.x honoured only Do Not Track, with no way to turn it off. 2.0 also honours Global Privacy Control.
+- The `owa_state` token is a new format. A 2.0 tracker still reads a token from a 1.x tracker; a 1.x tracker does not read one from 2.0.
 
 | 1.x | 2.0 |
 |---|---|

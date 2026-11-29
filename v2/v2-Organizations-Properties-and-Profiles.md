@@ -33,7 +33,15 @@ The Property chooser above the navigation rail lists the Organization, the Prope
 
 A Profile's domain is checked against the page each beacon names; see [[Spam Detection|v2-Spam-Detection]].
 
-From the command line, `cmd=add-site` adds a Profile under an existing Property (`propertyId=`) or under the oldest Property with its domain that is not archived, creating a Property when there is none. See [[Command Line Interface|v2-Command-Line-Interface#add-site]].
+From the command line, `cmd=add-site` adds a Profile under an existing Property (`propertyId=`) or under the live Property with its domain, creating a Property when there is none. See [[Command Line Interface|v2-Command-Line-Interface#add-site]].
+
+## One live Property per domain
+
+Only one live Property may have a domain. Domains are compared by host: case, a scheme, a port, a path and a leading `www.` are ignored, so `https://www.example.com/` and `example.com` are the same domain. Archived Properties and app Properties are not counted, and any number of archived Properties may share a domain.
+
+- **Property → Details** and the chooser's **add new** refuse a domain a live Property has, naming that Property.
+- A new Profile, from **Add profile**, `cmd=add-site` or `POST /v1/sites`, goes into the live Property with its domain's host.
+- The schema update that adds the rule stops when two live Properties share a domain, and names them. Archive the ones to drop with `cmd=property id=<property id> --archive`, then run `cmd=core-update-schema` again.
 
 ## Access
 
@@ -53,7 +61,7 @@ A setting may be stored at the install, a Property or a Profile, as the setting 
 | `attribution_lookback_days`, `campaignUtmParams`, `enableEcommerceReporting`, `currencyISO3`, `cube_retention_months` | install, Property |
 | `excluded_ips`, `anonymize_ips`, `query_string_filters` | install, Profile |
 
-`excluded_ips` and `anonymize_ips` cannot be set on a Property: set them on the install, or on each Profile. The **Scopes** column on [[Settings|v2-Settings#settings-reference]] lists every setting's levels, and [[Settings|v2-Settings#how-a-value-is-inherited]] describes the **Override** switch.
+`excluded_ips` and `anonymize_ips` cannot be set on a Property: set them on the install, or on each Profile. `query_string_filters` adds rather than inherits: a Profile's list is used together with the install's, including when the Profile's is empty. The **Scopes** column on [[Settings|v2-Settings#settings-reference]] lists every setting's levels, and [[Settings|v2-Settings#how-a-value-is-inherited]] describes the **Override** switch.
 
 A collector reads no stored settings: every setting there has its value from `owa-config.php` or its default, at every level. See [[Server Roles|v2-Server-Roles#what-a-collector-reads]].
 
@@ -68,9 +76,21 @@ Deleting either one archives it: the row gets an `archived_date`. Nothing else i
 | Lists, chooser and settings | The Profile is no longer listed. A user granted it no longer has access through it | The Property is no longer listed |
 | Kept | Access grants, stored settings, and every event it collected. Cube builds of its Property still include those events | The same, and the Property's reporting cube |
 | Its Property | Unchanged. A Property whose last Profile is deleted stays, with no Profiles, and new ones can be added to it | — |
-| Its domain | — | No longer matched. A new Profile for the domain goes into a Property with that domain that is not archived, or a new Property |
+| Its domain | — | Free for another Property. A new Profile for the domain goes into the live Property with that domain, or a new Property |
 
-There is no restore screen or command. To restore one, clear `archived_date` on its row in `owa_site` (and `owa_property`) in the database. Its grants and settings come back with it. Its tracking bundle is published again by `cmd=publish-trackers`.
+`cmd=property` archives and restores a Property from the command line:
+
+```
+php cli.php cmd=property id=<property id> --status
+php cli.php cmd=property domain=example.com --archive
+php cli.php cmd=property id=<property id> --restore
+```
+
+`--archive` does what **Delete Property** does. `--restore` makes the Property live again with the Profiles archived with it, and publishes their tracking bundles. A Profile deleted on its own before the Property stays archived. Grants and settings come back with them. A restore is refused while another live Property has the domain. Each says what it changed, and running one again changes nothing.
+
+`--status` prints the Property, whether it is live or archived, its Profiles and its cube, and changes nothing. When `domain=` matches more than one Property, live or archived, each is printed and nothing is done: name one with `id=`. An app Property has no domain, and is named with `id=`. See [[Command Line Interface|v2-Command-Line-Interface#property]].
+
+There is no restore screen. A Profile deleted on its own is restored by clearing `archived_date` on its row in `owa_site`; its tracking bundle is published again by `cmd=publish-trackers`.
 
 ## Related
 

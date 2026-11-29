@@ -1,21 +1,27 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Home]].
 
-A module adds code to OWA without changing OWA's own files: controllers and screens, settings, reports and their navigation, CLI commands, scheduled jobs, event handlers, entities and their tables. OWA's own code is laid out the same way: `Base` holds the core, and `Domstream`, `MaxmindGeoip` and `Sqs` ship beside it.
+A module adds code to OWA without changing OWA's own files: controllers and screens, settings, reports and their navigation, CLI commands, scheduled jobs, event handlers, entities and their tables. OWA's own modules are laid out the same way, in `modules/`: `Base` holds the core, and `CurrencyConversion`, `Domstream`, `MaxmindGeoip` and `Sqs` ship beside it. A module of your own goes in `extensions/`.
 
 This page builds a small module, **Hello**, with a settings screen and a report.
 
 ## What a module is
 
-A module is a directory under `modules/`. Composer autoloads `OWA\Module\` from `modules/`. The directory and namespace must follow PSR-4:
+A module you write is a directory under `extensions/` in the OWA directory. Create `extensions/` if it is not there. Composer autoloads `OWA\Extension\` from `extensions/`. The directory and namespace must follow PSR-4:
 
 | | Hello |
 |---|---|
 | Runtime name: the settings key, and the prefix of the module's actions, views and entities | `hello` |
-| Directory, PascalCase | `modules/Hello/` |
-| Namespace | `OWA\Module\Hello` |
-| Module class | `OWA\Module\Hello\Module`, in `modules/Hello/Module.php` |
+| Directory, PascalCase | `extensions/Hello/` |
+| Namespace | `OWA\Extension\Hello` |
+| Module class | `OWA\Extension\Hello\Module`, extending `\OWA\Core\Module`, in `extensions/Hello/Module.php` |
 
-The directory is the runtime name in PascalCase: underscores are dropped and each word capitalised, so `maxmind_geoip` is `modules/MaxmindGeoip/`. A directory with no `OWA\Module\<Dir>\Module` class is not loaded, and the error log names it.
+The directory is the runtime name in PascalCase: underscores are dropped and each word capitalised, so `acme_reports` is `extensions/AcmeReports/`. A directory with no `OWA\Extension\<Dir>\Module` class is not loaded, nor is one whose class does not declare its own `NAME`, and the error log names it.
+
+`modules/` is OWA's: installing a release deletes any module directory there that the release does not ship. An install never touches `extensions/`.
+
+### Names
+
+OWA's modules register first. Prefix every name your module registers with its own name: its settings, entities and their tables, CLI commands, scheduled jobs, REST routes and event types, as `hello-greet` for a command and `hello_greeting` for a table. A module whose directory or `NAME` is one of OWA's, or that registers a table, CLI command, scheduled job or event type a module loaded before it registers, is refused: it is not loaded, not activated, and nothing of it is registered. The error log and **System health** name the module and the clashing name. Rename it in your module.
 
 A module loads when its `is_active` setting is true. Activate one from **Settings → Server configuration → Modules**, or from the command line:
 
@@ -29,7 +35,7 @@ php cli.php cmd=deactivate module=hello
 ## The files
 
 ```
-modules/Hello/
+extensions/Hello/
     Module.php                               the module: what it registers
     settings.php                             the settings it stores
     Controller/ExampleSettingsController.php the settings screen's controller
@@ -44,17 +50,21 @@ Other directories a module may have: `Entity/` (one class per table), `Handler/`
 
 ```php
 <?php
-namespace OWA\Module\Hello;
+namespace OWA\Extension\Hello;
 
 /**
  * Hello World Module
  */
 class Module extends \OWA\Core\Module {
 
+    const NAME = 'hello';
+
+    // The entities whose tables this module owns, by name: 'greeting' would be
+    // Entity\Greeting. Hello has none.
+    const ENTITIES = [];
 
     public function __construct() {
 
-        $this->name = 'hello';
         $this->display_name = 'Hello World';
         $this->group = 'hello';
         $this->author = 'Peter Adams';
@@ -73,7 +83,7 @@ class Module extends \OWA\Core\Module {
 
         $this->registerAction(
             'hello.exampleSettings',
-            'OWA\\Module\\Hello\\Controller\\ExampleSettingsController' );
+            'OWA\\Extension\\Hello\\Controller\\ExampleSettingsController' );
     }
 
     /**
@@ -110,15 +120,12 @@ class Module extends \OWA\Core\Module {
     public function _registerEventHandlers() {
 
     }
-
-    public function _registerEntities() {
-
-        //$this->entities[] = 'myentity';
-    }
 }
 ```
 
-**The constructor** names the module and calls `parent::__construct()` last. `name` is the runtime name. `display_name`, `author`, `version` and `description` are shown on the Modules screen. `required_schema_version` is the schema version this code needs: when the version recorded for the module is lower, OWA reports an update pending, and `php cli.php cmd=core-update-schema` runs the module's `Update/UpdateNNN.php` classes up to it. A module with no tables leaves it at 1.
+**`NAME`** is the runtime name. OWA reads it from the class, without building the module, and the constructor sets `$this->name` from it. **`ENTITIES`** lists the module's entities. OWA reads it from the class too, for every module directory, active or not: `cmd=tables-cleanup` leaves those tables, and `cmd=backup` puts each in the group its entity declares.
+
+**The constructor** sets the module's details and calls `parent::__construct()` last. `display_name`, `author`, `version` and `description` are shown on the Modules screen. `required_schema_version` is the schema version this code needs: when the version recorded for the module is lower, OWA reports an update pending, and `php cli.php cmd=core-update-schema` runs the module's `Update/UpdateNNN.php` classes up to it. A module with no tables leaves it at 1.
 
 OWA calls these hooks. Override only the ones the module uses.
 
@@ -129,7 +136,6 @@ OWA calls these hooks. Override only the ones the module uses.
 | `registerReports()` | When a report is needed | The report `hello-dashboard` |
 | `registerNavigation()` | When the report navigation is built | A navigation entry for the report |
 | `_registerEventHandlers()` | When the module is constructed | Nothing |
-| `_registerEntities()` | When the module is constructed | Nothing |
 
 **Actions.** `registerAction( $name, $class )` maps an action name to a controller class. The name is `<module>.<action>`, and a request reaches it as `?do=hello.exampleSettings`. A name no module registered is answered as a missing page.
 
@@ -146,7 +152,7 @@ OWA calls these hooks. Override only the ones the module uses.
 
 **Report navigation.** `addNavigationSubGroup( $subgroup, $ref, $label )` adds an entry to the report navigation's Reports group, visible to users with `view_reports`. `reportRef( $id )` makes the link to a registered report.
 
-**Event handlers and entities.** Hello has none. A module with tables lists its entity classes in `_registerEntities()`; `activate` creates their tables.
+**Event handlers and entities.** Hello has none. A module with tables lists its entities in `ENTITIES`; `activate` creates their tables.
 
 **Text.** `\OWA\Core\CoreAPI::t()` translates a string. A string with no translation in the locale in use is shown as written.
 
@@ -194,6 +200,7 @@ A setting the module stores is an entry under `settings`. From `modules/MaxmindG
 | `storable` | A value can be stored. Without it the setting is a constant in code, and is never read from the database |
 | `autoload` | Read at boot. Without it the setting is read the first time something asks for it |
 | `type`, `label`, `description`, `options` | How a settings screen draws it. A setting without them is on no screen |
+| `note` | A callable, such as `[ Classes\Notes::class, 'greetingNote' ]`, given the value in force. The line it returns is shown under the field on a Property or Profile screen |
 | `config_constant` | The constant that sets it from `owa-config.php`, such as `OWA_MAXMIND_LICENSE_KEY` in `modules/MaxmindGeoip/settings.php`. The name must start with `OWA_`. A setting that is not storable can be changed outside code only through its constant |
 
 Read a setting with `\OWA\Core\CoreAPI::getSetting( 'hello', 'key' )`.
@@ -202,7 +209,7 @@ Read a setting with `\OWA\Core\CoreAPI::getSetting( 'hello', 'key' )`.
 
 ```php
 <?php
-namespace OWA\Module\Hello\Controller;
+namespace OWA\Extension\Hello\Controller;
 
 /**
  * Example Settings Controller
@@ -237,7 +244,7 @@ The class registered for the action. `\OWA\Core\AdminController` is the base for
 
 ```php
 <?php
-namespace OWA\Module\Hello\View;
+namespace OWA\Extension\Hello\View;
 
 /**
  * Example Settings View
@@ -265,7 +272,7 @@ class ExampleSettings extends \OWA\Core\View {
 }
 ```
 
-A view name `<module>.<view>` is the class `OWA\Module\<Dir>\View\<View>`: `hello.exampleSettings` is `OWA\Module\Hello\View\ExampleSettings`.
+A view name `<module>.<view>` is the class `<namespace>\View\<View>`: `hello.exampleSettings` is `OWA\Extension\Hello\View\ExampleSettings`.
 
 `render( $data )` receives what the controller set. `$this->body` is the template: `setTemplateFile( $module, $file )` picks a file from that module's `templates/`, and `$this->body->set( $name, $value )` gives the template a value.
 
@@ -346,6 +353,85 @@ A report also takes a `description`: one sentence saying what it shows.
 
 The report reads the Property and date range chosen in the report header. See [[Reports|v2-Reports]].
 
+## Rewriting a metric's input
+
+A metric's SQL aggregates one value per row: `sum(event.revenue)`, `count(event.id)`, or `sum(CASE WHEN <condition> THEN 1 ELSE 0 END)` for a count with a condition. Two filters receive that value, the input, as an SQL expression, before it is aggregated. The aggregate, the condition and the `COALESCE` around them stay OWA's.
+
+| Filter | Runs | Value it is given |
+|---|---|---|
+| `currency_amount_sql` | First, for each metric whose data type is `currency` | The amount as reported: the row's amount in its own currency's major units, in minor units of the Property's currency. ¥1000 on a USD Property is 100000 |
+| `metric_input_sql.<metricName>` | Second, for every metric, such as `metric_input_sql.pageViews` | What `currency_amount_sql` returned, or else the metric's column, or `1` for a count with a condition |
+
+Both are given the same context array after the value:
+
+| Key | |
+|---|---|
+| `definition` | The metric's declaration from `config/metrics.php`, with `name`, `data_type`, `metric_type`, `column` and `condition`. Empty for a metric declared as a class |
+| `name`, `data_type` | The metric's name and data type |
+| `table_alias` | The alias the query gives the Property's table: `event` |
+| `column` | The metric's column, qualified: `event.revenue` |
+| `currency_column` | `event.currency`, or null for a table with no currency column |
+| `date_column` | The row's day, `event.yyyymmdd`, or null for a table with no partition column |
+| `property_id` | The Property the query is of, or `''` |
+| `property_currency` | The Property's **Currency**, such as `USD` |
+
+Return an SQL expression with one value per row. It is placed inside the aggregate, so it must not aggregate itself. Only an active module's filters are registered.
+
+The Currency Conversion module (`modules/CurrencyConversion`, see [[Currency Conversion|v2-Currency-Conversion]]) answers `currency_amount_sql`. It multiplies the amount as reported by the ratio of two rates, each a scalar subquery on its rates table's key, and leaves the amount as reported where a rate is missing. Its callbacks are static, so registering them twice registers them once:
+
+```php
+public function registerFilters() {
+
+    $this->registerFilter( 'currency_amount_sql', Classes\Conversion::class . '::amountSql' );
+    $this->registerFilter( 'currency_conversion_status', Classes\Conversion::class . '::status' );
+}
+```
+
+```php
+public static function amountSql( $sql, $context = [] ) {
+
+    $property = \OWA\Module\Base\Classes\Currency::normalize( $context['property_currency'] ?? '' );
+
+    // Nothing to convert by: the amount as reported.
+    if ( $property === '' || empty( $context['currency_column'] ) || empty( $context['date_column'] ) ) {
+
+        return $sql;
+    }
+
+    // Base's value is round(<amount>); the ratio goes inside, so the amount is rounded once.
+    $amount = self::unrounded( $sql ) ?? $sql;
+
+    return sprintf( 'round((%s) * %s)', $amount,
+        self::factorSql( $context['currency_column'], $context['date_column'], $property ) );
+}
+```
+
+The Property's Details screen shows a line under **Currency** saying how revenue in other currencies is added. A module that changes it answers `currency_conversion_status`, which is given `null` and the chosen currency code, with the line to show. With no answer, the line is OWA's: "Revenue in other currencies is added as reported, without conversion." The Currency Conversion module answers that conversion is on, or that the currency is not one the European Central Bank publishes.
+
+## Adding a System Health section
+
+The **System health** screen shows Base's sections, then each active module's. A module adds its own through the `system_health_sections` filter, which is given the modules' sections so far, keyed by name, and returns them with its own added. A key Base uses, such as `scheduler`, is not taken. `SystemHealth::section()` makes a section from a title and its findings, and `SystemHealth::finding()` makes a finding from a level (`red`, `yellow` or `green`), a label, a sentence and, optionally, a command to run. The section's level is its worst finding's.
+
+```php
+public function registerFilters() {
+
+    $this->registerFilter( 'system_health_sections', $this, 'systemHealthSection' );
+}
+
+public function systemHealthSection( $sections ) {
+
+    $H = \OWA\Module\Base\Classes\SystemHealth::class;
+
+    $sections['example'] = $H::section( \OWA\Core\CoreAPI::t( 'Example' ), [
+        $H::finding( 'green', \OWA\Core\CoreAPI::t( 'Lookups' ), \OWA\Core\CoreAPI::t( 'No lookup has failed.' ) ),
+    ] );
+
+    return $sections;
+}
+```
+
+The MaxMind GeoIP module's **GeoIP** section is one: its `Module::systemHealthSection()`.
+
 ## Changes from 1.x
 
-A 1.x module, in a lowercase directory with a `module.php`, is not loaded, and the error log names it.
+A 1.x module, in a lowercase directory with a `module.php`, is not loaded, and the error log names it. A third-party module is in `extensions/`, namespace `OWA\Extension\`, not in `modules/`.

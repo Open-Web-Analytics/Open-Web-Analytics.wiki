@@ -41,7 +41,7 @@ A suite that passes on a development install can fail in CI, which runs it once 
 |---|---|
 | `composer test:configless [file]` | Copies the working tree, `vendor/` included, to a temporary directory without `owa-config.php` or `owa-data/`, and runs PHPUnit there: the CI unit job's conditions. Uncommitted changes are included |
 | `composer test:isolation [files…]` | Runs each test file in its own PHPUnit process and lists the files that pass in the suite but fail alone, which depend on something an earlier test did |
-| `composer test:scratch [--via cli\|web] [phpunit args]` | Stashes `owa-config.php`, installs into scratch databases (with `cmd=install`, or through the web installer with Playwright), runs PHPUnit against that install, and restores the config on any exit |
+| `composer test:scratch [--via cli\|web] [phpunit args]` | Stashes `owa-config.php`, installs into scratch databases (with `cmd=core-install`, or through the web installer with Playwright), runs PHPUnit against that install, and restores the config on any exit |
 | `composer test:upgrade [--verbose]` | The upgrade cycle, below |
 
 `test:scratch` and `test:upgrade` take the install's `owa-config.php` away while they run, so the install they run on is down until they finish. If one is killed, recover with `php tests/e2e/install_harness.php doctor` (`test:scratch`) or `php tests/e2e/selfhost_harness.php doctor` (`test:upgrade`).
@@ -77,7 +77,7 @@ The specs are `tests/e2e/*.spec.js`. They use URLs relative to Playwright's `bas
 | Command | Configuration | Runs against |
 |---|---|---|
 | `npm run test:e2e:selfhost` | `playwright.selfhost.config.js` | A scratch install it creates, served by `php -S`. The one to use locally, and what CI runs |
-| `npm run test:e2e:install` | `playwright.install.config.js` | The web installer and `cmd=install`, each into scratch databases |
+| `npm run test:e2e:install` | `playwright.install.config.js` | The web installer and `cmd=core-install`, each into scratch databases |
 | `npm run test:e2e` | `playwright.config.js` | An install that is already running, at `OWA_E2E_BASE_URL` |
 
 `playwright.install-nostash.config.js` is the install configuration without its setup and teardown, for `test:scratch --via web`. It is not run directly.
@@ -98,7 +98,7 @@ Every configuration adds ` Open Web Analytics` to Chromium's user agent, and kee
 
 1. Playwright starts `php -S 127.0.0.1:8964` at the checkout's root, through `tests/e2e/selfhost_router.php`.
 2. Setup refuses to start when the build is missing (`public/base/dist/owa.reporting-combined-min.js`, `public/base/dist/owa.tracker.js`, `public/base/css/owa.reporting-css-combined.css`, `modules/Base/build/owa.tracker.manifest.json`), with "The built assets are missing: … Run `npm run build` in this checkout first."
-3. `selfhost_harness.php up` renames any `owa-config.php` to `owa-config.php.e2e-selfhost-bak`, creates the database `owa_e2e_selfhost`, writes a config for it and the `php -S` URL, and runs `php cli.php cmd=install`. The file queue and error log go to `owa-data/e2e-selfhost-logs/`.
+3. `selfhost_harness.php up` renames any `owa-config.php` to `owa-config.php.e2e-selfhost-bak`, creates the database `owa_e2e_selfhost`, writes a config for it and the `php -S` URL, and runs `php cli.php cmd=core-install`, the admin's password on standard input. The file queue and error log go to `owa-data/e2e-selfhost-logs/`.
 4. `seed_reporting_fixtures.php seed` adds the fixtures.
 5. The specs run. Some run only under this runner: they check for `OWA_E2E_SELFHOST=1`, which this configuration sets.
 6. Teardown removes the fixtures, drops the database and puts the config back, whether the specs passed or not.
@@ -115,7 +115,7 @@ After an interrupted run: `npm run test:e2e:selfhost:doctor`.
 
 ### The installer runner
 
-`npm run test:e2e:install` runs three projects in order: `install-web` (the web installer), `install-web-create` (the web installer creating its own database) and `install-cli` (`cmd=install`). Setup stashes `owa-config.php` and creates `owa_e2e_install_scratch` and `owa_e2e_installcli_scratch`; teardown drops them and restores the config. With `OWA_E2E_DB_HOST` set it serves the checkout with `php -S` on port 8965; without it, it drives the installer at `OWA_E2E_BASE_URL`. The timeout is 120 seconds a test, against 60 elsewhere.
+`npm run test:e2e:install` runs three projects in order: `install-web` (the web installer), `install-web-create` (the web installer creating its own database) and `install-cli` (`cmd=core-install`). Setup stashes `owa-config.php` and creates `owa_e2e_install_scratch` and `owa_e2e_installcli_scratch`; teardown drops them and restores the config. With `OWA_E2E_DB_HOST` set it serves the checkout with `php -S` on port 8965; without it, it drives the installer at `OWA_E2E_BASE_URL`. The timeout is 120 seconds a test, against 60 elsewhere.
 
 After an interrupted run: `npm run test:e2e:install:doctor`.
 

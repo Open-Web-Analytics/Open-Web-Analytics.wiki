@@ -171,9 +171,11 @@ The filter conditions depend on the field:
 
 A row must match every filter. A value cannot contain a comma.
 
+A filter on a channel or on **New vs Returning** takes the words the table shows. A filter on **Visit Start** compares whole days in the installation's timezone: **Before** 1 November is every session that started before that day.
+
 The first row is the **Total** for the period. For a metric that adds up, such as Sessions or Page Views, each row also shows its share of the total.
 
-In some tables a row's value links to a report about it. On **Entry Pages** and **Exit Pages**, a page opens **Page Detail** for that page.
+In some tables a row's value links to a report about it. On **Entry Pages** and **Exit Pages**, a page opens **Page Detail** for that page. A row whose value is **(not set)** has no link.
 
 ![The Pages report table with the Change dimension panel open](images/v2/reports-table-explorer.png)
 

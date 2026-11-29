@@ -66,7 +66,7 @@ owa_cmds.push( [ 'trackTransaction' ] );
 | City, state, country | — | Accepted and discarded. Location comes from the visitor's IP address |
 | Line items | `items` | `addTransactionLineItem( order_id, sku, product_name, category, unit_price, quantity )`, stored as `item_id`, `item_name`, `item_category`, `price` and `quantity` |
 
-`addTransactionLineItem` before `addTransaction` does nothing.
+`addTransactionLineItem` before `addTransaction` does nothing, and so does one with neither a `sku` nor a `product_name`. An argument left out of `addTransaction` is not sent.
 
 ## Recording a refund
 
@@ -83,7 +83,7 @@ owa_cmds.push( [ 'trackRefund', { transaction_id: 'T-1001',
 2. each item's `price` times its `quantity`;
 3. the revenue of the purchase with that transaction id on the same Profile.
 
-`tax`, `shipping` and `currency` are taken as on a purchase.
+`tax` and `shipping` are taken as on a purchase. A refund's currency is the first of: its own `currency` or the page's `setCurrency`, the currency of the purchase with that transaction id, the Property's **Currency**.
 
 ## Currency
 
@@ -93,11 +93,13 @@ The currency of a purchase or refund is the first of: its own `currency`, the pa
 owa_cmds.push( [ 'setCurrency', 'EUR' ] );
 ```
 
-OWA converts each amount into the currency's minor units as it arrives (cents for USD, none for JPY) and stores whole numbers.
+OWA converts each amount into the currency's minor units as it arrives (cents for USD, none for JPY) and stores whole numbers. An amount that is not a number, such as `49,17`, is stored as empty: a purchase whose total is not a number has no revenue. Events other than purchases, refunds and goal events store no currency.
+
+Reports show revenue in the Property's **Currency**. Revenue in another currency is added as reported, without conversion: ¥1000 on a USD Property adds $1000.00, and €19.99 adds $19.99. With the Currency Conversion module active, it is converted at the European Central Bank's daily reference rates instead (see [[Currency Conversion|v2-Currency-Conversion]]). An amount with no currency is in the Property's. Group a report by the **Currency** dimension (`currencyCode`) to see how much of the total each currency added. The Property's Details screen says under **Currency** how revenue in other currencies is added.
 
 ## Each order is recorded once
 
-A purchase whose transaction id the Profile already has is not stored again. A reloaded receipt page is counted once. The check is per Profile, and only for a purchase that has a transaction id. Two copies that arrive at the same moment can both be stored.
+A purchase whose transaction id the Profile already has is not stored again. A reloaded receipt page is counted once. The check is per Profile, and only for a purchase that has a transaction id. Transaction ids are compared case-sensitively: `AB12` and `ab12` are two orders. A transaction id sent as the text `undefined` or `null`, as an older tracker's `addTransaction` did for an omitted id, is no transaction id. Two copies that arrive at the same moment can both be stored.
 
 ## What is stored
 

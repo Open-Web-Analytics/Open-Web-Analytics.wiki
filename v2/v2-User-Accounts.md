@@ -105,8 +105,10 @@ A new account given the same user name starts with none of these.
 |---|---|
 | **You cannot delete your own account.** | The account is the signed-in user's. The list has no **Delete** beside it |
 | **The only admin account cannot be deleted. Give another user the admin role first.** | The account is the only one with the `admin` role |
+| **There is no user with that user name.** | No account has the user name |
+| **The user was not deleted. The error log says why.** | The database did not delete the account |
 
-From the REST API: [`DELETE base/v1/users/<user_id>`](v2-REST-API#delete-basev1usersuser_id), with `edit_users`. It deletes the same things, and refuses the same accounts with `422` and the message.
+From the REST API: [`DELETE base/v1/users/<user_id>`](v2-REST-API#delete-basev1usersuser_id), with `edit_users`. It deletes the same things, and refuses the same accounts with `422` and the message. A user name no account has answers `404`, and a delete the database did not make `500`.
 
 ## Property access
 
@@ -133,7 +135,14 @@ OWA counts failed sign-ins per user name and per client address. **After 5 failu
 | A password change, by any route | Clears the user name's count |
 | An [[application password\|v2-Application-Passwords]] that is not recognised, or is another user's | Counted against the address. From a refused address, every application password is refused with `401` |
 
-The counts are kept in `owa_login_failure`, as hashes of the user name and the address. The limits are the constants `MAX_FAILURES`, `WINDOW` and `LOCKOUT` of `Classes\LoginThrottle`.
+The counts are kept in `owa_login_failure`, as hashes of the user name and the address.
+
+| Constant in `owa-config.php` | Default | |
+|---|---|---|
+| `OWA_LOGIN_THROTTLE_MAX_FAILURES` | `5` | The failures that refuse further sign-ins. `0` counts and refuses nothing |
+| `OWA_LOGIN_THROTTLE_WINDOW` | `900` | Seconds. How long after the first failure the next ones are counted with it, and how long after the last sign-ins are refused |
+
+See the `login_throttle_*` rows of [[Settings|v2-Settings#base]].
 
 ### "This form is no longer valid"
 
@@ -206,7 +215,7 @@ The REST API takes an [[application password|v2-Application-Passwords]]. Applica
 
 ## The first admin account
 
-The installer makes the first account, with the `admin` role, from **Admin User Name**, **Email Address** and **Password** in the wizard, or `user_id`, `email_address` and `password` for `cmd=install`. Both refuse an email address that is not one. No invitation is sent. See [[Installation|v2-Installation#your-first-property]] and [[Installing from the command line|v2-Installation#installing-from-the-command-line]].
+The installer makes the first account, with the `admin` role, from **Admin User Name**, **Email Address** and **Password** in the wizard, or `user_id` and `email_address` for `cmd=core-install`. Both check them by the same rules, and refuse an email address that is not one. `cmd=core-install` generates the password and prints it once, unless `--password-stdin` reads it from standard input; it refuses `password=`. No invitation is sent. See [[Installation|v2-Installation#your-first-property]] and [[Installing from the command line|v2-Installation#install-with-cmdcore-install]].
 
 The **Users** list shows it with the **Real Name** `default admin`. It is an ordinary `admin` account: its name and role can be changed, and it can be deleted while another account has the `admin` role.
 

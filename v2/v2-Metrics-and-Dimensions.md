@@ -37,7 +37,13 @@ A filter, or **constraint**, is written `name` + operator + value. Separate seve
 
 For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews>10`, `pagePath=~^/blog/`, `pageTitle=@pricing`.
 
-`(not set)` stands for an empty value: `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". Only a dimension can be tested for `(not set)`; on a metric it is refused. A metric calculated from others, such as a ratio, cannot be constrained on. A comma in a value is written `%2C` and a `%` as `%25`; any other `%` is read as itself.
+`(not set)` stands for an empty value: `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". On a number dimension, such as `priorSessionCount` or `hour`, it is a missing number: `priorSessionCount==(not set)` does not select 0. Only a dimension can be tested for `(not set)`; on a metric it is refused, and so is on a Yes/No dimension such as `isOutbound`, which is filtered on `Yes` or `No`. A metric calculated from others, such as a ratio, cannot be constrained on. A comma in a value is written `%2C` and a `%` as `%25`; any other `%` is read as itself.
+
+`(unknown)` selects the values OWA could not work out: `firstSource==(unknown)`. In a dimension joined from several, it stands for one part: `firstSourceMedium==(unknown) / referral`.
+
+The channel dimensions (`sessionChannel`, `attributedChannel`, `firstChannel`) and `newVsReturning` are shown in the reader's language, and a filter on them takes either the English or the translated word.
+
+On `sessionStartTime`, a date written `yyyymmdd` compares whole days in the installation's timezone: `sessionStartTime<20261101` is the sessions that started before 1 November, and `sessionStartTime==20261101` those that started on it. A value in epoch seconds is compared as given.
 
 ### Regular expressions
 

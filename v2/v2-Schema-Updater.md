@@ -14,11 +14,18 @@ $this->required_schema_version = 2;
 
 | | |
 |---|---|
-| Activating the module | Creates its tables from their entities. If every table was created new, records `required_schema_version` |
+| Activating the module | Creates its tables from their entities and records `required_schema_version` |
 | Recorded version below `required_schema_version` | Updates are pending for the module |
 | No recorded version | Read as 1 |
+| No recorded version, one of its tables exists, and the install is complete | Unknown state: read as 0, and no update runs |
 
-A module with no tables leaves the version at 1. A module whose tables existed when it was activated, with no recorded version, has the version left unset and gets the notice `Module <name> has tables but no recorded schema version, so its version was left unset rather than assumed current. Run "cmd=core-update-schema" to apply any pending updates and record it.`
+In the unknown state nothing says which updates the tables have had. Activating the module, `cmd=core-update-schema`, the update screen and `cmd=core-install` refuse it and change nothing:
+
+```
+Module <name> has tables but no recorded schema version, so the state of its tables is unknown. Run php cli.php cmd=core-install --force to move them aside and install the module fresh.
+```
+
+`cmd=core-install --force` renames the module's tables to `<table>_before_<yyyymmddHHMMSS>` and installs the module fresh. See [[Installation|v2-Installation#tables-with-no-recorded-schema-version]].
 
 Base's version also covers the tracker: Base is up to date only when its `tracker_build` setting matches the hash of the tracker this release built. A release that changes the tracker therefore asks for an update even when the schema has not changed, and that update publishes the Profiles' tracking bundles. See [[Tracking Tag|v2-Tracking-Tag]].
 
@@ -91,7 +98,7 @@ The file name, class name and namespace must agree: a class Composer cannot auto
 
 ## How updates are applied
 
-1. `cmd=core-update-schema`, or **Apply updates** on the update screen, takes each module with pending updates.
+1. `cmd=core-install`, `cmd=core-update-schema`, or **Apply updates** on the update screen, takes each module with pending updates. `cmd=core-install` first creates every missing table from the current entities.
 2. For each, it applies `UpdateNNN` for every `NNN` above the recorded version and up to `required_schema_version`, lowest first.
 3. Each update runs `pre()`, `up()`, `post()`. When all three return `true`, the module's `schema_version` is set to `NNN`.
 4. The first update to fail or wait stops the run. The recorded version is that of the last update that succeeded, so the next run starts with the one that failed.
@@ -104,7 +111,7 @@ While a schema update is pending:
 |---|---|
 | Admin screens | Redirect to the update screen |
 | Command line commands other than `core-update-schema`, and the REST API | Refuse with `Cannot perform action. OWA Updates required.` |
-| The scheduler | Runs no job: `Schema updates are pending, so no job can run. Apply them with cmd=core-update-schema.` |
+| The scheduler | Runs only `core-update`: `Schema updates are pending: running only core-update. Apply them with cmd=core-update-schema.` |
 | Tracking | Not checked. A beacon that needs a table the update has not created yet is lost |
 
 An update pending only for a new tracker build redirects the admin screens and stops nothing else.
@@ -112,6 +119,8 @@ An update pending only for a new tracker build redirects the admin screens and s
 ## Writing an update
 
 **`up()` must be idempotent.** An update can be re-run with `--force`, and more often finds its change already made: a table created by an earlier update is built from the current entity, so it already has every column later updates add.
+
+**An update gives the same result when its tables already exist.** `cmd=core-install` creates every missing table from the current entities before it applies the updates, so an update that creates, renames or copies into a table can find that table there, empty. It must not skip work because the table exists. An update that renames a table and finds both names migrates the old table's rows into the new one and drops the old one; see `Update076`. OWA's test suite runs the upgrade a second time with the missing tables created first, and fails when any table's definition or rows differ from the plain upgrade.
 
 **`down()` must be the exact inverse of `up()`**: every column, index and table `up()` added or removed, put back as it was. It must be idempotent too: a rollback that stopped part way has to be runnable again. Where `up()` deletes data that cannot be recovered, say what in `$down_does_not_restore`.
 

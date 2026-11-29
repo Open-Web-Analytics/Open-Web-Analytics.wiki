@@ -8,11 +8,13 @@ An install has exactly one `full` server. It is the only server that runs the sc
 
 | Role | Serves | Scheduler | Database | Needs in `owa-config.php` |
 |---|---|---|---|---|
-| `full` (the default) | `log.php`, the admin and report screens (`index.php`), the REST API (`api/`), the CLI, the installer | yes | yes | The database settings, the four keys and salts, `OWA_PUBLIC_URL`; with collectors, their `OWA_SQS_QUEUE_URL` |
-| `collector` | `log.php`, and the CLI commands marked for it | no | **no** | `OWA_SERVER_ROLE` and a queue other than the file queue, such as `OWA_SQS_QUEUE_URL` |
+| `full` (the default) | `log.php`, the admin and report screens (`index.php`), the REST API (`api/`), the CLI, the installer | yes | yes | The database settings, the four keys and salts, `OWA_SECRET`, `OWA_PUBLIC_URL`; with collectors, their `OWA_SQS_QUEUE_URL` |
+| `collector` | `log.php`, and the CLI commands marked for it | no | **no** | `OWA_SERVER_ROLE`, `OWA_SECRET` and a queue other than the file queue, such as `OWA_SQS_QUEUE_URL` |
 | `api` | The REST API, and the CLI commands marked for it | no | yes | As `full` |
 
 A comma list combines roles, such as `collector,api`. `full` in a list is all of them.
+
+The Profiles' tracking bundles, `public/tracker/`, are written on the `full` server only, by its scheduler. A Profile created or saved on any server, through the admin screens or `POST /v1/sites` on an `api` server, queues its bundle in the shared database, and the `full` server's scheduler writes it within a minute. Serve `public/tracker/` from the `full` server, or copy it from there to where your tags load it. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
 
 `cmd=server-check` and `cmd=instance-info` run under every role. Each command's roles are on [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -26,6 +28,9 @@ The role is checked at boot:
 | `OWA_SERVER_ROLE` names something that is not a role | HTTP 503 on every request |
 | `OWA_SERVER_ROLE` names `worker` or `console`, roles of earlier 2.0 code | HTTP 503 on every request. The error log names the roles there are |
 | A setting the role needs is missing from `owa-config.php` | HTTP 503 on every request |
+| A key or salt on a server with a database is empty, shorter than 32 characters or the example value from `owa-config-dist.php` | HTTP 503 on every web request, beacons included. A CLI command runs and prints a warning |
+| `OWA_SECRET` is not defined | HTTP 503 on every request, CLI commands included. On a server with a database, from the upgrade's update 106 on |
+| `OWA_SECRET` is empty, shorter than 32 characters or the example value, on any server | HTTP 503 on every web request, beacons included. A CLI command runs and prints a warning |
 | Two queue backends are configured | HTTP 503 on every request |
 | A collector with no queue backend | HTTP 503 on every request |
 
@@ -41,7 +46,19 @@ Automatic updates update the `full` server only (see [[Automatic Updates|v2-Auto
 php cli.php cmd=server-check
 ```
 
-Prints the role, what it serves, whether it runs the scheduler, the queue backend, whether beacons are written as they arrive or queued, and anything `owa-config.php` is missing for the role. On a collector it also sends a test message to the queue, then receives and deletes it. With `OWA_TRACKING_URL` set, it requests its own `log.php` through that URL. It exits 1 when something is missing or a test fails.
+Prints the role, what it serves, and anything `owa-config.php` is missing for the role. When nothing is missing, it runs the checks the role uses, and lists only those:
+
+| Check | Roles | What it does |
+|---|---|---|
+| Database | `full`, `api` | Connects and runs `SELECT 1` |
+| Scheduler | `full` | Whether cron is running `schedule-run` |
+| Queue backend | `full`, `collector` | Names the tracking queue's backend |
+| Queue | `full`, with SQS | One `GetQueueAttributes` call: the approximate number of messages waiting, and the dead-letter queue and receive limit of its redrive policy. A queue with no redrive policy fails |
+| Queue send | `collector` | Sends one test message to the queue. It receives nothing and reads no attributes, so an IAM policy that allows only `sqs:SendMessage` passes. The drain deletes the test message |
+| Tracking URL | `collector`, with `OWA_TRACKING_URL` | Requests its own `log.php` through that URL, with no event |
+| REST API | `full`, `api` | Requests `base/v1/sites` at `rest_api_url` twice: with no credentials it expects 401 with "Check the API credentials or this user's permissions."; with `Authorization: Bearer x` it expects 401 with "The application password in the Authorization header was not accepted." The second answer shows the web server passes the `Authorization` header to PHP. Neither request writes anything |
+
+A combined role runs the checks of each of its roles. It exits 1 when something is missing or a check fails.
 
 ## The tracking queue
 
@@ -70,7 +87,10 @@ Collector:
 ```php
 define('OWA_SERVER_ROLE', 'collector');
 define('OWA_SQS_QUEUE_URL', 'https://sqs.us-east-1.amazonaws.com/123456789012/owa-tracker-ingest');
+define('OWA_SECRET', 'RANDOM');
 ```
+
+with a random string of at least 32 characters in place of `RANDOM`, such as the output of `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. It names the collector's own error log and file-queue files, so it need not match the `full` server's. See [[Configuration|v2-Configuration#owa_secret]].
 
 with this in its crontab:
 
@@ -80,7 +100,7 @@ with this in its crontab:
 
 The `full` server: the same `OWA_SQS_QUEUE_URL`, and the one `schedule-run` cron entry from [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
-On the `full` server, which builds pages and tracking bundles, set `OWA_TRACKING_URL` to the collectors' address, such as `https://t.example.com/`. Tags and bundles send beacons there. Changing it republishes the bundles. A collector needs neither `OWA_TRACKING_URL` nor `OWA_ASSETS_URL`.
+On the `full` server, which builds pages and tracking bundles, set `OWA_TRACKING_URL` to the collectors' address, such as `https://t.example.com/`. Tags and bundles send beacons there. After changing it, run `php cli.php cmd=publish-trackers`. A collector needs neither `OWA_TRACKING_URL` nor `OWA_ASSETS_URL`.
 
 | | |
 |---|---|
@@ -95,13 +115,15 @@ On the `full` server, which builds pages and tracking bundles, set `OWA_TRACKING
 
 A collector reads only `owa-config.php` and the defaults. Settings stored in the database, and settings for a Property or Profile, do not apply on a collector.
 
-Before a beacon is queued, a collector refuses a beacon from an IP address on the install's exclusion list. Anything else that depends on a stored or per-Property setting is applied by the `full` server as it ingests the queue.
+A collector queues each beacon with the address it chose, unmasked. The `full` server applies the Profile's **Excluded IP Addresses** (`excluded_ips`) and **Anonymize IP Addresses** (`anonymize_ips`) as it ingests the queue: it drops an event whose address is excluded, then masks the address when the Profile anonymizes. Other stored and per-Profile settings, such as **URL Parameters** (`query_string_filters`), are applied by the `full` server as it ingests the queue too.
+
+Until it is ingested, a beacon's full address is in the queue: SQS, or the collector's file queue while SQS does not answer. A beacon that is not ingested in six attempts moves to the dead-letter queue (`-dlq`) with it, and stays there until it is replayed or deleted. See [[Privacy|v2-Privacy#on-a-collector-server]].
 
 ## Changes from 1.x
 
 | Constant | Instead |
 |---|---|
 | `OWA_QUEUE_EVENTS` | The 1.x name of `OWA_QUEUE_TRACKING_EVENTS`, still read while that is not set. Rename it |
-| `OWA_USE_STATIC_CONFIG_ONLY` | The 1.x switch, still read: stored settings are not read at boot. Set `OWA_SERVER_ROLE` instead, `collector` for a server that only receives beacons |
+| `OWA_USE_STATIC_CONFIG_ONLY` | Not read. A server with a database reads stored settings; a collector reads none. Set `OWA_SERVER_ROLE` to `collector` for a server that only receives beacons |
 
 See also [[Settings|v2-Settings]] for every setting and its constant.

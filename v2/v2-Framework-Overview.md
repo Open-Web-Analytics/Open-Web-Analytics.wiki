@@ -39,7 +39,7 @@ Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoload
 
 1. The settings object is built: Base's defaults, then `owa-config.php`, then every module's `settings.php`, then the constants from `owa-config.php`.
 2. The request type is set, and the server role checks it. A request the role does not serve, or a configuration it cannot run on, is refused here.
-3. Stored settings are read from the database, unless the role has no database, `OWA_USE_STATIC_CONFIG_ONLY` is set, `owa-config.php` is missing, or the installer is running.
+3. Stored settings are read from the database, unless the role has no database, `owa-config.php` is missing, or the installer is running.
 4. The timezone is set.
 5. The caller's `$config` is applied over the settings, for this request.
 6. The error handler is set, and messages logged before it are written.

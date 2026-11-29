@@ -59,7 +59,7 @@ These are the defaults.
 | `install_schema` | The installer. Held by `everyone` |
 | `view_site_list` | What any signed-in user needs: the reporting home, your own **User profile** and **Application passwords**, the custom reports list, notifications and the `sites` REST route |
 | `view_reports` | Reading reports, e-commerce reports included, Realtime and recordings of a Property, and the `reports` REST route |
-| `edit_settings` | **Server configuration → General**, **Data retention**, **GeoIP** and **AWS SQS**, the Organization's details, and a Property's goal event definitions, custom dimensions and reporting retention |
+| `edit_settings` | **Server configuration → General**, **Data retention**, **Updates**, **GeoIP** and **AWS SQS**, the Organization's details, and a Property's goal event definitions, custom dimensions and reporting retention |
 | `edit_sites` | Managing a Property the user has been given: its details, its **Access** screen, adding, editing and deleting its Profiles, and a Profile's tracking tag and observation settings |
 | `create_properties` | Creating and deleting Properties: the Property chooser's **add new**, **Delete Property**, and adding a Profile on the web or through `POST base/v1/sites` when that makes a new Property. A user who is not an administrator is granted each Profile they add, and so its Property |
 | `edit_users` | **Users**: adding, editing and deleting user accounts, and revoking another user's application passwords |

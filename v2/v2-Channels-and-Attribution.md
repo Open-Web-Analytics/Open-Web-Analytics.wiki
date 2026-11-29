@@ -29,7 +29,6 @@ OWA reads tags from the URL the session landed on. It reads its own parameters a
 
 <!-- END GENERATED: campaign-parameters -->
 
-- **The `owa_` prefix** is the install's `ns` setting, so an install with a different namespace reads its own prefix.
 - **`utm_` parameters** are read while **Read utm_ Campaign Parameters** (`campaignUtmParams`) is on. It is on by default. Set it for the installation under **Tracking Request Processing** on **Settings** > **Server configuration** > **General**, or for one Property on its **Details** screen.
 - **When a URL carries both** conventions for the same role, the `owa_` value is used.
 - **An empty parameter** (`owa_campaign=`) counts as absent.
@@ -84,9 +83,9 @@ The tagged medium, lowercased, if there is one. An untagged visit gets one of fo
 | Had no referrer | `(none)` |
 | Came from a site on the AI assistant list | `ai-agent` |
 | Came from a site on the search engine list | `organic` |
-| Came from any other site, social networks included | `referral` |
+| Came from any other site, social networks and webmail included | `referral` |
 
-The AI assistant list is tested first, so an assistant hosted on a search engine's domain, such as `gemini.google.com`, is `ai-agent`, not `organic`.
+A host is on the [site list](#site-lists) of its longest matching entry, so `gemini.google.com` is `ai-agent` and `mail.google.com` is `referral`, although both match the search list's `google`.
 
 Whether a visit was social or paid is in its [channel](#channels). An untagged visit from a social network is medium `referral` and channel Organic Social.
 
@@ -117,9 +116,13 @@ A tagged visit with no campaign is kept out of the placeholders. **(not set)** u
 
 The tagged ad (`owa_ad` or `utm_content`), as collected. An untagged visit has none.
 
+### Search terms
+
+The tagged search terms, as collected. Without them, the terms the search engine that referred the session put in its URL, read from the parameter the [search list](#site-lists) names for it. The engine is the referring host's longest matching entry, so `olive.example` is not `live` and a webmail host is no engine. Either way the terms are the session's first event's, on every row of the session. Most search engines no longer put the terms in the URL.
+
 ### (unknown)
 
-A user whose acquiring visit was never captured has first-visit values OWA could not work out. Reports show these as **(unknown)**, which is distinct from **(not set)**.
+A user whose acquiring visit was never captured has first-visit values OWA could not work out. Reports show these as **(unknown)**, which is distinct from **(not set)**. A filter selects them with **(unknown)** as the value, such as `firstSource==(unknown)`.
 
 ## Channels
 
@@ -131,7 +134,7 @@ The rules are an **ordered list, and the first rule that matches wins**. A sessi
 
 - A rule names a channel and a set of conditions that must **all** match, or of which **any** must match. Conditions can nest.
 - A condition tests `source`, `medium` or `campaign`. Values are compared **lowercased**.
-- Operators: `equals`, `one_of`, `contains`, `starts_with`, `ends_with`, `regex`, and `in_list`, which tests against one of the [site lists](#site-lists) (`search`, `social`, `ai`, `video`, `shopping`).
+- Operators: `equals`, `one_of`, `contains`, `starts_with`, `ends_with`, `regex`, and `in_list`, which tests against one of the [site lists](#site-lists) (`search`, `social`, `ai`, `video`, `shopping`, `webmail`).
 
 In the shipped rules, AI Agent (9) is tested before the organic rules (10 to 14). An assistant's referral is AI Agent.
 
@@ -175,7 +178,7 @@ The shipped rules are in `conf/channels.php`. To change them, copy that file int
 
 ## Site lists
 
-Five lists of domains classify referrers and tagged sources:
+Six lists of domains classify referrers and tagged sources:
 
 | List | File | Used for |
 |---|---|---|
@@ -184,6 +187,7 @@ Five lists of domains classify referrers and tagged sources:
 | `ai` | `conf/aiassistants.php` | Medium `ai-agent`; the AI Agent channel |
 | `video` | `conf/videosites.php` | The Organic and Paid Video channels |
 | `shopping` | `conf/shoppingsites.php` | The Organic and Paid Shopping channels |
+| `webmail` | `conf/webmailsites.php` | Nothing of its own. A webmail host is medium `referral` and channel Referral, and gives no search terms. Email is a channel only when the link is tagged as email |
 
 The entries each list ships with:
 
@@ -203,6 +207,8 @@ A search engine's search-term parameter is shown in brackets.
 
 An entry matches **whole labels** of the host or tagged source. `google` matches `www.google.com` and a tagged `utm_source=google`. `t.co` matches `t.co` and its subdomain `x.t.co`, but not `microsoft.com`.
 
+A host or tagged source is on **one list at most**: the list of its longest matching entry, across all six. `mail.google.com` is on `webmail` and `gemini.google.com` on `ai`, although both match the search list's `google`. A host that is itself an entry is always on that entry's list. The order of the lists and of their entries makes no difference.
+
 To add entries, put a file of the same name in `owa-data/conf/`, under the same rule as the channel rules' copy. Unlike the channel rules, a site list file is **merged** with the shipped one: put only the new entries in it. A search engine entry also names the query parameter its search terms are in:
 
 ```php
@@ -213,7 +219,7 @@ return [
 ];
 ```
 
-Module developers can also change a list through its filter: `tracking.search_engine_registry`, `tracking.social_network_registry`, `tracking.ai_assistant_registry`, `tracking.video_site_registry` and `tracking.shopping_site_registry`.
+Module developers can also change a list through its filter: `tracking.search_engine_registry`, `tracking.social_network_registry`, `tracking.ai_assistant_registry`, `tracking.video_site_registry`, `tracking.shopping_site_registry` and `tracking.webmail_site_registry`.
 
 A changed list reaches past days when you rebuild them, as the channel rules do.
 
@@ -227,11 +233,11 @@ The cube carries each traffic-source value three times, once for each question:
 | How was **this user first acquired**? | `acq_source`, `acq_medium`, `acq_campaign`, `acq_ad`, `acq_channel`, `acq_search_terms` | First Source, First Medium, First Campaign, First Ad, First Channel, First Search Terms, First Source / Medium |
 | Which visit gets **the credit** for this session? | `attributed_source`, `attributed_medium`, `attributed_campaign`, `attributed_ad`, `attributed_channel` | Attributed Source, Attributed Medium, Attributed Campaign, Attributed Ad, Attributed Channel, Attributed Source / Medium |
 
-The tags as collected are also available, unclassified, as the Tagged Source, Tagged Medium and Tagged Campaign dimensions. The referring host as observed is Referring Site.
+The tags as collected are also available, unclassified, as the Tagged Source, Tagged Medium and Tagged Campaign dimensions, on every row of the session. The referring host as observed is Referring Site.
 
 ### First visit
 
-The first-visit values come from the landing of each user's first session, kept in the visitor store (`owa_visitor_acquisition`): the tags and referrer of the beacon that produced `first_visit`. A user whose landing never arrived shows **(unknown)**. They are classified by the same rules as the session's own values, so a user's First Source is the Source of their first session.
+The first-visit values come from the landing of each user's first session, kept in the visitor store (`owa_visitor_acquisition`): the tags and referrer of the beacon that produced `first_visit`. First Search Terms are the tagged terms, else the terms a search engine put in the referring URL. A user whose landing never arrived shows **(unknown)**, First Search Terms included. They are classified by the same rules as the session's own values, so a user's First Source is the Source of their first session.
 
 ### Attributed: the last non-direct visit
 

@@ -68,7 +68,7 @@ The value lasts for the page. Set it on every page, and again when the visitor c
 
 `consent_state` is a column of `owa_event_raw` and is reported as the **Consent State** dimension (`consentState`).
 
-OWA does not withhold events or cookies for any consent state. To send nothing until a visitor consents, add the tracking tag to the page only once they have.
+OWA does not withhold events or cookies for any consent state. To send nothing until a visitor consents, add the tracking tag to the page only once they have, or queue `pause-owa` before the tag and `unpause-owa` and `trackPageView` once they consent. While paused, no event is sent and no feature starts. See [[Javascript Tracker|v2-Javascript-Tracker#pausing-tracking]].
 
 ## IP addresses
 
@@ -130,7 +130,9 @@ An entry matches only one address. Ranges and wildcards are not supported. With 
 
 ### On a collector server
 
-A server with the `collector` role reads only `owa-config.php`. **Anonymize IP Addresses** and **Excluded IP Addresses** have no constant, so a collector uses their defaults: addresses are not masked, and no address is excluded. See [[Server Roles|v2-Server-Roles#what-a-collector-reads]].
+A server with the `collector` role has no database, so it cannot read a Profile's **Anonymize IP Addresses** or **Excluded IP Addresses**. It queues each beacon with the address it chose, unmasked. The `full` server applies both when it ingests the queue: it drops an event whose address is excluded for its Profile, then masks the address when the Profile anonymizes.
+
+Until then, the full address is in the queue: the files in `owa-data/queue/` on the collector, or the SQS queue. A beacon that fails to ingest six times moves to the dead-letter queue with its full address (`owa-data/queue/dead-letter/`, or the SQS dead-letter queue). See [[Server Roles|v2-Server-Roles#what-a-collector-reads]].
 
 ### Web server logs
 
@@ -168,8 +170,8 @@ OWA records a request from a user signed in to OWA like any other. To leave out 
 
 | What | Recorded |
 |---|---|
-| Page URLs | Without the part after `#`, unless **Keep URL Fragments** (`tracker_url_fragments`) is on |
-| URL parameters | Every parameter, except those in **URL Parameters** (`query_string_filters`), which are removed from page URLs, referring URLs and clicked link URLs before they are stored |
+| Page URLs | Without the part after `#`. OWA removes it from every URL it stores, page, referring, clicked link and form destination, whatever the tracker sent |
+| URL parameters | Every parameter, except those in **URL Parameters** (`query_string_filters`) and OWA's `owa_overlay` and `owa_state`, which are removed from page URLs, referring URLs, clicked link URLs and form destinations before they are stored |
 | Clicks | The element clicked: its tag, id and class, where on the page the click landed, and for a link, button or image, its text, label or alt text. A click on a text field sends no value |
 | Forms | The form's id, name and destination, its first field's id, name and type, and the submit button's text. No field values |
 | Page interaction recording | Pointer movement, scrolling, clicks and the count of key presses, never which keys. Off by default; see [[Tracking Tag\|v2-Tracking-Tag#page-interaction-recording]] |
@@ -188,9 +190,8 @@ The tracker sets two first-party cookies on the page's domain. It uses no local 
 - **0 days** makes a cookie end when the browser closes.
 - In a hand-written tag, set the lifetimes with the `stateStoreExpirations` option. See [[Tracking Tag|v2-Tracking-Tag#cookie-lifetimes]].
 - **Tracker Cookie Domain** (`tracker_cookie_domain`) sets the domain, such as `example.com` to share the cookies across its subdomains. Empty uses the page's own domain. See [[Tracking Tag|v2-Tracking-Tag#cookie-domain]].
-- The `owa_` prefix is the `ns` setting (`OWA_NS`).
 
-`shareStateByLink` and `shareStateByPost` copy the visitor and session state onto a URL, as the `owa_state` parameter, for OWA's tracker on another domain to read. See [[Javascript Tracker|v2-Javascript-Tracker#sharestatebylink]].
+`shareStateByLink` and `shareStateByPost` copy the visitor and session state onto a URL, as the `owa_state` parameter, for OWA's tracker on another domain to read. That tracker removes it from the address bar once read. See [[Javascript Tracker|v2-Javascript-Tracker#cross-domain-state]].
 
 ## Automated browsers
 
@@ -204,7 +205,7 @@ The tracker sends nothing from a browser that reports `navigator.webdriver` as `
 | Reporting data, a copy of the events with readings added | `owa_event_<property id>`, one per Property | `visitor_id`, `session_id` |
 | How the visitor arrived, and their user properties | `owa_visitor_acquisition` | `visitor_id` |
 | Page interaction recordings | `owa_domstream_chunk`, `owa_domstream_payload` | `visitor_id`, `session_id` |
-| Beacons as they arrived, while the file queue keeps them | `owa-data/queue/archive/` and `owa-data/queue/dead-letter/` | — |
+| Beacons as they arrived, while the file queue keeps them, with the full IP address when a collector queued them | `owa-data/queue/archive/` and `owa-data/queue/dead-letter/` | — |
 
 How long each is kept, and what deletes it, is on [[Data Retention|v2-Data-Retention#everything-20-keeps-and-what-removes-it]]. By default nothing is deleted.
 
@@ -219,7 +220,7 @@ The tracker loads from your OWA server and sends events only to its `log.php`, o
 | When | Sent to | What |
 |---|---|---|
 | The MaxMind GeoIP module uses the web service (`OWA_MAXMIND_LOOKUP_METHOD` is `geoip_city_isp_org_web_service`) | MaxMind | Each event's stored IP address. See [[MaxMind GeoIP\|v2-MaxMind-GeoIP#the-maxmind-web-service]] |
-| Beacons are queued on AWS SQS | The SQS queue in your AWS account | Each beacon, with the client address. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
+| Beacons are queued on AWS SQS | The SQS queue in your AWS account | Each beacon, with the client address, unmasked when a collector queued it. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
 
 The local GeoLite2 database lookup, the user-agent pattern download (`cmd=ua-update-definitions`) and the release check send no visitor data. See [[Automatic Updates|v2-Automatic-Updates#what-the-release-check-sends]].
 

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Third Party Modules or Integrations|Third-Party-Modules-or-Integrations]].
 
-A module adds to OWA without changing OWA's own files. OWA ships four: `Base`, `Domstream`, `MaxmindGeoip` and `Sqs`. How to write one is on [[Writing a Module|v2-Writing-a-Module]]. Plugins that put OWA's tracking into other software, such as WordPress, are on [[Integration Plugins|v2-Integration-Plugins]].
+A module adds to OWA without changing OWA's own files. OWA ships five: `Base`, `CurrencyConversion`, `Domstream`, `MaxmindGeoip` and `Sqs`. How to write one is on [[Writing a Module|v2-Writing-a-Module]]. Plugins that put OWA's tracking into other software, such as WordPress, are on [[Integration Plugins|v2-Integration-Plugins]].
 
 ## Adding a module to an install
 

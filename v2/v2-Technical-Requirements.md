@@ -141,7 +141,7 @@ After its welcome screen, the install wizard checks each of these. When one fail
 
 <!-- END GENERATED: environment-checks -->
 
-When `owa-config.php` exists, the wizard also checks the **Database connection**: OWA connects with the settings in that file.
+When `owa-config.php` exists, the wizard also checks the **Database connection**: OWA connects with the settings in that file. It then checks the database's [time zone tables](#time-zone-tables): without them it shows a warning and the install goes on.
 
 The **System Health** screen and [`instance-info`](v2-Command-Line-Interface#instance-info) run the same checks on a working installation.
 
@@ -159,6 +159,20 @@ The **System Health** screen and [`instance-info`](v2-Command-Line-Interface#ins
 OWA is tested on MySQL 8.0 and MariaDB 10.11. A MySQL-compatible server that reports a MySQL version, such as Percona Server or Aurora MySQL 3, is held to the MySQL floor.
 
 The version is checked before anything is written: by the install wizard's database step, by schema installation, and before the schema updates run. On an older server the install or upgrade stops with a message naming the version it found. **Upgrade the database server before upgrading OWA.**
+
+### Time zone tables
+
+The **Hour**, **Minute** and **Date + Hour** dimensions convert each event's time to the reporting timezone by its name, which the database server looks up in its time zone tables. Without the tables these three report **(not set)**. Every other report works.
+
+**System Health**, the install wizard and [`core-install`](v2-Command-Line-Interface#core-install) warn when the tables are not loaded. Load them on the database server:
+
+```
+mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root mysql
+```
+
+On a managed database, ask the hosting provider to load them.
+
+The connection's own `time_zone` does not matter.
 
 ### SQL mode
 

@@ -58,7 +58,7 @@ In the order a beacon meets them:
 | `ingest.property.post` | The event | — | Every property resolved, before it is dispatched |
 | `post_processed_tracking_event` | The event | — | Immediately after `ingest.property.post`. Not run for an event with `do_not_log` set |
 | `tracking_events_pre_save` | The list of events the beacon will be saved as | — | When the event is stored. See below |
-| `geolocation` | `ip_address`, `city`, `country`, `state`, `country_code`, `latitude`, `longitude` | — | When an IP address is looked up, while `geolocation_lookup` is on. The Maxmind GeoIP module fills it at priority 0 when `geolocation_service` is `maxmind` |
+| `geolocation` | `ip_address`, `city`, `country`, `state`, `country_code`, `latitude`, `longitude` | — | When an IP address is looked up, while `geolocation_lookup` is on. The Maxmind GeoIP module fills it at priority 0 while it is active |
 | `spam_rule_sets` | Rule set name => list of rule class names | The `spam_detection` level | When a beacon is scored. The sets returned are the ones that run. See [[Spam Detection\|v2-Spam-Detection]] |
 
 `ingest.request.*`, `ingest.edge.*` and the filters of the properties read from the request run for every tracking event. The rest run only for events Base processes, not for an event a module routes to its own processor. The properties, and which events carry each, are on [[Event Properties|v2-Event-Properties]].
@@ -120,6 +120,12 @@ See [[Tracking Tag|v2-Tracking-Tag]].
 | `nav_site_control` | The add and manage links of the Property chooser | `organization`, `properties` or `property`, and the Property id | When the chooser is drawn |
 
 For the last four, an entry is an array with `href` and `label`, and optionally `capability`: an entry with one is shown only to a user who has it. The check runs after the filter, on a module's entries as on OWA's.
+
+### System health
+
+| Filter | Value | Context | Runs |
+|---|---|---|---|
+| `system_health_sections` | The modules' sections so far, by key, each from `SystemHealth::section()` | — | When the **System health** screen is drawn, after Base's sections. A key Base uses is not taken. See [[Writing a Module\|v2-Writing-a-Module#adding-a-system-health-section]] |
 
 ### Users and access
 

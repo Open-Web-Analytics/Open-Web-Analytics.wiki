@@ -148,6 +148,8 @@ Finer partitions make a drop more precise, and add files. On a cube, it changes 
 
 Each partition is a file. OWA holds a table to **400 partitions** by default. A command that would take a table past it is refused, and says what to change; `--force` goes past it.
 
+`partition-reorganize` first merges old periods into year blocks to make room, and is refused only when the table is still over the ceiling. With `--dry-run` it prints both steps and changes nothing.
+
 | Setting | Constant | Default | Effect |
 |---|---|---|---|
 | `partition_detail_months` | `OWA_PARTITION_DETAIL_MONTHS` | `36` | Months kept at the table's own granularity before merging into year blocks |

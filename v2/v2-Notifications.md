@@ -69,7 +69,7 @@ The bell uses three routes of the `base` module's `v1` API. Each answers for the
 | `POST` | `notifications`, with `notificationId` | Marks it read | 202 |
 | `DELETE` | `notifications`, with `notificationId` | Dismisses it | 202 |
 
-The list is not paged, and is capped at 1,000 rows. The badge is counted from it. `POST` and `DELETE` need a nonce, which the page supplies. No parameter names a user. See [[REST API|v2-REST-API]].
+The list is not paged, and is capped at 1,000 rows. The badge is counted from it. `POST` and `DELETE` need a nonce, which the page supplies, and answer 404 for a notification that does not exist or is addressed to another user. No parameter names a user. See [[REST API|v2-REST-API]].
 
 ## Related
 

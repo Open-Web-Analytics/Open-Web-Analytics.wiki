@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Configuration|Configuration]].
 
-Every setting has a default in code. A setting stored in the database can be changed on a settings screen. A setting marked **config only** in the tables below is read from `owa-config.php` or from code, and no screen changes it.
+Every setting has a default in code. A setting stored in the database can be changed on a settings screen, except `directory_index_pages`, which is on no screen and has no constant. A setting marked **config only** in the tables below is read from `owa-config.php` or from code, and no screen changes it.
 
 When a setting's **Constant** is defined in `owa-config.php`, the setting takes the constant's value whatever is stored. Its field on a settings screen is read-only and names the constant.
 
@@ -17,6 +17,7 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 | | **Reporting cubes** | `base.cubeStatus` | `edit_modules` | None: see [[Reporting Cubes\|v2-Reporting-Cubes]] |
 | | **System health** | `base.systemHealth` | `edit_modules` | None: the scheduler, its jobs, the job queue, tracker ingest and spam blocks |
 | | **Data retention** | `base.optionsRetention` | `edit_settings` | `raw_retention_months`, `cube_retention_months` |
+| | **Updates** | `base.optionsUpdates` | `edit_settings` | `auto_update`, `auto_update_level`, `auto_update_days`, `auto_update_window`, `auto_update_email_success`, `admin_notice_email`. See [[Automatic Updates\|v2-Automatic-Updates]] |
 | | **GeoIP** | `maxmind_geoip.optionsGeoip` | the admin role | `db_license_key`, `db_edition`. While the MaxMind GeoIP module is active |
 | | **AWS SQS** | `sqs.optionsSqs` | the admin role | `region`. While the AWS SQS module is active |
 | **Organization** | **Details** | `base.organizationProfile` | `edit_settings` | The Organization's name |
@@ -46,6 +47,8 @@ The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**,
 ## How a value is inherited
 
 A value applies at the level it is saved at and every level below it: the install, then the Property, then each Profile of the Property. The **Scopes** column in the tables below lists the levels a setting may be stored at. You can set a value below the install only for the settings that a Property or Profile screen shows.
+
+**URL Parameters** (`query_string_filters`) adds instead: a Profile's list is used together with the install's, and the parameters of both are removed. A Profile cannot take a parameter off the install's list.
 
 On a Property or Profile screen, each such field has an **Override** switch:
 
@@ -85,7 +88,7 @@ Saving with the switch off removes any value stored at this level. A field has n
 | `auto_update_level` | `OWA_AUTO_UPDATE_LEVEL` | `minor` | select; one of `Patch and minor releases`, `Patch releases only` | install | database | **Releases To Install** — Patch releases fix bugs and security problems; minor releases also add features. |
 | `auto_update_releases_url` | `OWA_AUTO_UPDATE_RELEASES_URL` | `https://updates.openwebanalytics.com/releases` | — | — | config only | The releases listing automatic updates choose from, in GitHub's format. The default is OWA's update host, which redirects to GitHub; each request adds from=&lt;installed version>. Config-only: a web admin cannot change where the releases are chosen from; downloads come from auto_update_download_url. |
 | `auto_update_window` | `OWA_AUTO_UPDATE_WINDOW` | `02:00-06:00` | text; two times, HH:MM-HH:MM, such as 02:00-06:00. | install | database | **Update Window** — The time an update may start in, such as 02:00-06:00, in this installation's timezone; patches wait for it too. Empty: any time, as soon as a release is downloaded. |
-| `backup_dir` | `OWA_BACKUP_DIR` | (empty) | — | — | config only | The directory cmd=backup writes to when it is given no dir=. It must be outside the web root. Empty: cmd=backup needs dir=. |
+| `backup_dir` | `OWA_BACKUP_DIR` | (empty) | — | — | config only | The directory cmd=backup writes to when it is given no dir=. It must be outside OWA's directory. Empty: cmd=backup needs dir=. |
 | `campaignKeys` | — | `[]` | map | install, property, profile | database | **Campaign Parameter Names** — Renames the URL parameters campaign tags are read from, as role=parameter pairs separated by commas, such as source=src, medium=channel. The roles are source, medium, campaign, search_terms and ad; a role not named keeps its ns-prefixed name, such as owa_source. |
 | `campaignUtmParams` | — | `true` | boolean | install, property | database | **Read utm_ Campaign Parameters** — Reads utm_source, utm_medium, utm_campaign, utm_term and utm_content from a landing URL as well as OWA’s own owa_ parameters. When a URL carries both, the owa_ value is used. Applies to visits recorded after the change. |
 | `capabilities` | `OWA_ROLE_CAPABILITIES` | `{"admin":["install_schema","view_site_list","view_reports","edit_settings","edit_sites","create_properties","edit_users","edit_modules","edit_reports","edit_own_email"],"analyst":["install_schema","view_site_list","view_reports"],"viewer":["install_schema","view_site_list","view_reports"],"everyone":["install_schema"]}` | — | — | config only | Which capabilities each user role has, as role => list of capabilities. OWA_ROLE_CAPABILITIES adds capabilities to these roles. |
@@ -203,10 +206,10 @@ Constants paired with a setting are in the **Constant** column above. These othe
 | `OWA_DB_SQL_MODE` | The session `sql_mode`. Default `STRICT_ALL_TABLES`. `''` sets the permissive mode; `null` keeps the server's. |
 | `OWA_MYSQL_CLIENT_FLAGS` | The client flags the mysqli driver connects with, such as `MYSQLI_CLIENT_SSL`. Read only by the mysqli driver (`OWA_DB_TYPE` `mysqli`, or `mysql` where pdo_mysql is not present); pdo_mysql ignores it. |
 | `OWA_NONCE_KEY`, `OWA_NONCE_SALT`, `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Secrets for form nonces, login cookies and application passwords. [`reset-secrets`](v2-Command-Line-Interface#reset-secrets) replaces them. |
-| `OWA_SECRET` | Salt for the installation-specific hash, which names the default error log file. |
+| `OWA_SECRET` | The key the names of the default error log file and the file queue's inbox files in `owa-data/logs/incoming-tracking-events/` are made from. Required on every server. Generated at install and by the upgrade from 1.x; [`reset-secrets`](v2-Command-Line-Interface#reset-secrets) never changes it. When it changes, the queue still takes in the inbox files named under the old value, and **System health** names the error log written under it. See [[Configuration\|v2-Configuration#owa_secret]]. |
 | `OWA_DEBUG` | `true` writes debug lines to OWA's error log, routes PHP's own errors there, and has the tracker log to the browser console. |
 | `OWA_LOCALE` | The locale of OWA's user-facing strings. Default English. |
-| `OWA_MAXMIND_DATA_DIR` | Where the MaxMind GeoIP databases are kept. Default `owa-data/maxmind/`. |
+| `OWA_MAXMIND_DATA_DIR` | Where the MaxMind GeoIP databases are kept. Default `maxmind/` in the data directory (`owa-data/maxmind/` unless `OWA_DATA_DIR` is set). |
 | `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]]. |
 | `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET`, `OWA_SQS_TOKEN` | The queue's AWS region and credentials. The region is read from `OWA_SQS_QUEUE_URL`; `OWA_SQS_REGION` takes precedence over it and over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. `OWA_SQS_TOKEN` is the session token of temporary credentials. |
 

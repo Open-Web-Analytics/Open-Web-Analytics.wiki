@@ -118,6 +118,8 @@ define( 'OWA_MAXMIND_WS_LICENSE_KEY', 'your-key-here' );
 
 The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/geoip/v2.1/city/<ip>`) directly, with a 3-second timeout. A lookup that fails (an unknown address, a rejected key, a timeout) records no location and keeps the event.
 
+The first failure in an hour is logged at notice in the error log, as **Maxmind web service lookup failed:** and MaxMind's answer. The others in that hour are logged at debug. **Settings** > **Server configuration** > **System health** has a **GeoIP** section while the web service is the lookup method. It shows the last failure logged at notice, as **Action needed** for a day after it.
+
 ## Troubleshooting
 
 | Symptom | Cause |
@@ -125,6 +127,7 @@ The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/g
 | Locations are empty | The module is not active on the server that ingests, the database is missing, or no key is set. The **GeoIP** screen and `cmd=instance-info` say which |
 | **MaxMind rejected the licence key. Check that it is current and permits GeoLite2 downloads. The database has not been changed.** | The key is wrong or deactivated. Generate a new one |
 | *path* **is not writable by** *user* | The account running the command cannot write the database directory |
+| **Maxmind web service lookup failed:** in the error log | The web service refused the lookup or did not answer: a wrong account id or key, an exhausted account, or a network problem. The message is MaxMind's |
 | **No command named "geoip-update-db".** | The module is not active. The command exists only while it is |
 
 `cmd=instance-info` reports the age of the configured edition's file, and warns when it is over 60 days old or missing.
@@ -141,4 +144,5 @@ The module calls MaxMind's GeoIP2 City web service (`https://geoip.maxmind.com/g
 | **Options → GeoIP** | **Settings → Server configuration → GeoIP** |
 | `refresh-geoip-db` added by hand to `OWA_SCHEDULED_JOBS` | Registered by the module. Remove the 1.x entry; an entry with the same name retunes the module's job |
 | `cmd=repair-geo-encoding` for double-encoded place names | Removed. The 1.x migration repairs them as it copies each row |
+| `base.geolocation_service`, set to `maxmind` | Removed. The module looks locations up whenever it is active. The upgrade's update 108 deletes the stored setting |
 | `$this->set( 'maxmind_geoip', … )` in `owa-config.php` | The `OWA_MAXMIND_` constants above. A file still using `$this` stops OWA; see [[Configuration\|v2-Configuration#a-file-that-uses-this]] |

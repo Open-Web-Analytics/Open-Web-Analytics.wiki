@@ -17,7 +17,7 @@ An OWA installation makes these requests to `updates.openwebanalytics.com`, OWA'
 | Request | Path | When |
 |---|---|---|
 | The releases listing | `/releases?from=<installed version>` | Four times a day, six hours apart, by the hourly `core-update` job. The hours, and a wait of 0 to 59 seconds before each request, are fixed per installation. Also once for each `php cli.php cmd=core-update` or **Check now**, and once after an update installs. A failed listing can be requested again within the hour by the scheduler's retries of the job |
-| A release's tarball | `/download/<version>/owa_<version>_packaged.tar` | After a listing that names a newer release to install, once, and again if GitHub's digest for it changes. The installed release's tarball, once. `cmd=core-install --version=<version>` fetches the one it names |
+| A release's tarball | `/download/<version>/owa_<version>_packaged.tar` | After a listing that names a newer release to install, once, and again if GitHub's digest for it changes. `cmd=core-install --version=<version>` fetches the one it names |
 | Its signature | `/download/<version>/owa_<version>_packaged.tar.sig` | After each tarball |
 | `SHA256SUMS` | `/download/<version>/SHA256SUMS` | Before a tarball the listing gives no SHA-256 for |
 

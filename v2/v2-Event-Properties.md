@@ -64,7 +64,7 @@ A name starts with a letter and has up to 40 letters, digits and underscores. Th
 
 <!-- END GENERATED: custom-event-names -->
 
-Names are compared without regard to case: `my_event` and `My_Event` group as one event. Send one spelling. Reports group custom events by the **Event Name** dimension like any other.
+Names are compared without regard to case: `my_event` and `My_Event` group as one event. Send one spelling. A name that differs from a built-in event's only in case, such as `Purchase` or `Page_View`, is refused by the tracker and by the server. Reports group custom events by the **Event Name** dimension like any other.
 
 ### Other events the tracker sends
 
@@ -189,6 +189,15 @@ Names are compared without regard to case: `my_event` and `My_Event` group as on
 
 <!-- END GENERATED: event-properties -->
 
+### How values are stored
+
+- A value its property's type refuses is stored as empty: text sent for a number, such as `49,17` for `ct_total`, or a list for a one-value property, such as `p_t[]=x`. The rest of the event is stored.
+- A number its column cannot hold, such as a `scroll_depth` of 200, is stored as empty.
+- Every URL OWA stores (`page_location`, `HTTP_REFERER`, `target_url`, `form_destination`) is stored without its fragment, without the **URL Parameters** (`query_string_filters`), `owa_overlay` and `owa_state`, and at most 1024 characters long. A site that routes on the fragment sends each route as a page view with its own path, `trackPageView('/route')`.
+- A click on a link whose scheme is not `http` or `https`, such as `mailto:` or `tel:`, is stored with no `target_url`.
+- `ct_order_id` sent as the text `undefined` or `null` is stored as empty. Two order ids that differ only in case are two orders.
+- `currency` is stored on purchases, refunds and goal events only. A refund that sends no currency takes its purchase's.
+
 ## Custom properties
 
 You name these yourself and set them with `setEventProperty` or `setUserProperty`. The tracker sends a value under the number prefix when it is a finite JavaScript number, and under the text prefix otherwise.
@@ -211,7 +220,7 @@ A name after the prefix must match `/^[A-Za-z][A-Za-z0-9_]{0,39}$/`. Up to 25 cu
 | Event (`eps_`, `epn_`) | The event's `params`, under the name without its prefix |
 | Visitor (`vps_`, `vpn_`) | The visitor store (`owa_visitor_acquisition`). The last value set wins |
 
-A value sent under a number prefix that is not a number is dropped. An empty value is ignored.
+A value sent under a number prefix that is not a number is dropped. An empty value is ignored. An event property named as one of OWA's own params, such as `coupon`, `items` or `form_id` (`params.<name>` in **Stored in** above), is dropped, with a notice in the error log.
 
 To report on a custom property, register it as a [[custom dimension|v2-Custom-Dimensions]].
 

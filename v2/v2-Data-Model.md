@@ -185,7 +185,7 @@ A cube is the table reports read. There is one per Property, named after the Pro
 
 A cube row has:
 
-- **every column of raw**, in the same order, except `created_at` and the `prior_touch_*` evidence;
+- **every column of raw**, in the same order, except `created_at`, the `prior_touch_*` evidence, `spam_score`, `spam_rules` and `goal_trigger_event_name`;
 - **derived columns**, the same in every cube;
 - **one column per [[Custom Dimension|v2-Custom-Dimensions]]** the Property has registered, named `cd_<key>`. These are the only columns that differ between cubes.
 
@@ -194,9 +194,11 @@ The derived columns fall into groups:
 | Group | Columns | Read from |
 |---|---|---|
 | The session's attribution | `source`, `medium`, `campaign`, `ad`, `search_terms`, `channel` | The session's first event |
+| The session's tags, as collected | `session_tagged_source`, `session_tagged_medium`, `session_tagged_campaign` | The session's first event |
 | The session's landing page | `landing_page_location`, `landing_page_path`, `landing_page_query`, `landing_page_title` | The session's first event |
 | The session's shape | `is_entrance`, `is_exit`, `is_engaged_session`, `new_vs_returning` | The session's events, in the order the device sent them |
 | The page's place in the session | `page_depth`, `previous_page_path`, `next_page_path` | The session's page views, in order |
+| The page view's deepest scroll | `is_deepest_scroll` | The scroll events of each page view |
 | The visitor's acquisition | `acq_source`, `acq_medium`, `acq_campaign`, `acq_ad`, `acq_search_terms`, `acq_channel` | The visitor store |
 | Attribution with lookback | `attributed_source`, `attributed_medium`, `attributed_campaign`, `attributed_ad`, `attributed_channel` | The session's own evidence, or the visitor's prior touch within the Property's lookback window |
 | The Profile | `profile_name` | The Observation Profile's name when the day was last built |

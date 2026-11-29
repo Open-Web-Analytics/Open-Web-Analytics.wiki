@@ -62,7 +62,7 @@ The **Status** section at the top of the Tracking Tag screen shows whether the P
 | **Tracker** row | Meaning |
 |---|---|
 | **Published** *date and time* | The file on disk matches the Profile's current settings and the current tracker build |
-| **Waiting to publish.** | The file is missing, or it does not match the current settings or tracker build. When a save could not write the file, a publish is queued for the scheduler. If the row stays, check `php cli.php cmd=jobs`, or run `php cli.php cmd=publish-trackers` |
+| **Waiting to publish.** | The file is missing, or it does not match the current settings or tracker build. A save, or a new Profile, queues a publish, and the scheduler writes the file within a minute. If the row stays, check `php cli.php cmd=schedule-status` and `php cli.php cmd=jobs`, or run `php cli.php cmd=publish-trackers` as the cron user |
 | **Not published: the tracker has not been built on this installation.** | The tracker build manifest (`modules/Base/build/owa.tracker.manifest.json`) is missing. A packaged release includes it. A git checkout needs the JavaScript build first (see [[Installation\|v2-Installation]]) |
 
 The **Tracking** row's labels, and the tag setting that turns each one on:
@@ -86,7 +86,7 @@ A row marked — in the last column is a hit the tag queues, not a feature the t
 
 ## Tag settings
 
-The settings under **Tracker Settings** decide what the Profile's tracker records, and are built into the bundle. Each group is collapsed until you open it. **Save and republish** saves them and writes the Profile's bundle at once.
+The settings under **Tracker Settings** decide what the Profile's tracker records, and are built into the bundle. Each group is collapsed until you open it. **Save and republish** saves them and queues the Profile's bundle; the scheduler writes it within a minute.
 
 ![The Tracker Settings section with the Scroll depth group open and one setting overridden](images/v2/tracking-tag-settings.png)
 
@@ -189,6 +189,8 @@ The tracker ignores a negative value or one that is not a whole number of days, 
 
 When **Tracker Cookie Domain** is empty, the tracker sets its cookies on the page's own domain. Set a domain such as `example.com` to share the cookies across its subdomains. A visitor moving between `www.example.com` and `shop.example.com` is then one visitor.
 
+A `setCookieDomain` the page queues before the bundle tag wins over the bundle's, and the bundle's is not applied. A value that is not a string is ignored, and the page's own domain is used.
+
 ### Page interaction recording
 
 With the Domstream module active, the Tracker Settings section has a **Page interaction recording** group. When **Record Page Interactions** is on, the bundle includes the recorder's code and its sample rate, the percentage of page loads recorded. When it is off, the recorder's code is left out of the bundle.
@@ -214,7 +216,7 @@ The page makes no separate request for a plugin chunk.
 
 The preamble uses **only public tracker commands**. A hand-written tag can do anything a bundle does. The preamble queues commands in three groups around the page's own:
 
-1. **Options**: `setSiteId`, the session length, the cookie lifetimes, the cookie domain, the site search parameters, the scroll thresholds, the download extensions, URL fragments when they are kept, and the `features` option, which lists the features the Profile turns on. A module adds its own options here, such as the recording sample rate.
+1. **Options**: `setSiteId`, the session length, the cookie lifetimes, the cookie domain, the site search parameters, the scroll thresholds, the download extensions, and the `features` option, which lists the features the Profile turns on. A module adds its own options here, such as the recording sample rate.
 2. **The page's own commands**, queued on `owa_cmds` before the tag.
 3. **Hits**: `trackPageView` when **Track Page Views** is on, and a module's own commands, such as `trackDomStream`.
 
@@ -228,14 +230,14 @@ A bundle's header line holds a hash of the settings it was made from and a hash 
 
 | What changed | What publishes |
 |---|---|
-| A Profile's settings, saved with **Save and republish** | That Profile's bundle, at once. If it cannot be written, a publish is queued for the scheduler |
-| A new web Profile | Its bundle, at once |
-| A Property saved on its **Details** screen, or tag settings saved for the installation | One queued publish of every Profile's bundle, run by the scheduler within a minute. Several saves within the minute leave one job |
-| A Profile deleted with **Delete Profile** | Its bundle is removed |
+| A Profile's settings, saved with **Save and republish** | One queued publish of that Profile's bundle |
+| A new web Profile, or a Profile restored with its Property | One queued publish of its bundle |
+| A Property saved on its **Details** screen, or tag settings saved for the installation | One queued publish of every Profile's bundle |
+| A Profile deleted with **Delete Profile**, or a Property deleted | One queued publish of every Profile's bundle, which removes the deleted Profiles' bundles |
 | A new OWA release with a new tracker build | The update (below) |
 | Anything else, such as `OWA_PUBLIC_URL` changed in `owa-config.php`, or a rebuilt tracker on a development checkout | Run `php cli.php cmd=publish-trackers` |
 
-Queued publishes run as jobs on the job queue and need the scheduler's cron entry. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+Queued publishes run as jobs on the job queue, within a minute, and need the scheduler's cron entry. Several saves within the minute leave one job. Nothing on the admin screens or the REST API writes a bundle, on any server role. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 ### `cmd=publish-trackers`
 
@@ -247,7 +249,7 @@ php cli.php cmd=publish-trackers site=<id>   # one Profile's
 
 It prints how many bundles were published, already current, failed, or removed. A full run also removes the bundles of Profiles that were deleted or are no longer web streams. A run with nothing to do reads one line per Profile.
 
-Bundles are written to `tracker/` in the public directory: `public/tracker/`, or under `OWA_PUBLIC_PATH` when it is set. The directory must be writable by the user OWA runs as, both under the web server and from cron.
+Bundles are written to `tracker/` in the public directory: `public/tracker/`, or under `OWA_PUBLIC_PATH` when it is set. Only the cron user writes it. See [[File System Permissions|v2-File-System-Permissions]].
 
 ### Applying a new release
 

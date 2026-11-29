@@ -81,6 +81,8 @@ owa_cmds.push(['setDomstreamSampleRate', 25]);
 owa_cmds.push(['trackDomStream']);
 ```
 
+A sample rate that is not a number, such as `'25%'`, records nothing. A rate below 0 is 0, and one above 100 is 100.
+
 To keep one page from being recorded, add `trackDomStream` to `disabledFeatures` before the tag:
 
 ```javascript
@@ -120,19 +122,23 @@ The tracker sends a recording in chunks, each one `domstream` event. A chunk is 
 - as soon as it holds `domstreamMaxSamples` samples (200 by default) or `domstreamMaxChars` characters (24000 by default);
 - when the page is hidden or left.
 
-A recording stops after `domstreamMaxDurationMsec` milliseconds (1800000, 30 minutes, by default).
+A recording stops after `domstreamMaxDurationMsec` milliseconds (1800000, 30 minutes, by default), or after its 3600th chunk.
 
 The tracker holds these options to what the server accepts:
 
 | Option | At most |
 |---|---|
 | `domstreamMaxSamples` | `1000` |
-| `domstreamMaxChars` | `64000` |
+| `domstreamMaxChars` | `28000` |
 | `domstreamMaxDurationMsec` | `3600000` (one hour) |
 
-The server refuses a whole chunk with more than 1000 samples, more than 65000 characters of samples, or any sample it cannot read. It writes the reason to the error log as `domstream: chunk refused -- <reason>`. A chunk delivered twice is stored once.
+A chunk is sent as a form body, about twice its characters once encoded, and browsers refuse a body over 64 KiB. A chunk over that size is not sent, and the tracker writes a line to its debug log.
+
+The server refuses a whole chunk with more than 1000 samples, more than 65000 characters of samples, or any sample it cannot read, and a chunk past the 3600th of its recording or ending more than an hour after the recording started. It writes the reason to the error log as `domstream: chunk refused -- <reason>`. A chunk delivered twice is stored once.
 
 A chunk passes the same checks as every tracking event: excluded IP addresses, unknown Profiles, excluded users and [[spam detection|v2-Spam-Detection]]. Chunks are not stored in `owa_event_raw`, and appear in no report but **Recordings**.
+
+A chunk carries no engagement time and never starts a session. A new session or new visitor waiting to be marked is marked on the next ordinary event, which also carries the engagement time. A chunk sent after the session's inactivity window does not start a new session, and every chunk of a recording keeps the session of the page view it belongs to.
 
 ### The Recordings report
 
@@ -198,7 +204,7 @@ Recordings are kept for **Keep event data (months)** (`raw_retention_months`), a
 
 Deactivating the Domstream module keeps its tables.
 
-The player reads a recording through `GET domstream/v1/domstreams`, with `siteId` and `recording_id`. A script can read it with an application password. See [[REST API|v2-REST-API#get-domstreamv1domstreams]].
+The player reads a recording through `GET domstream/v1/domstreams`, with `siteId` and `recording_id`: its first 50,000 samples. A script can read it with an application password. See [[REST API|v2-REST-API#get-domstreamv1domstreams]].
 
 ## Privacy
 

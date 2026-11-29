@@ -16,7 +16,7 @@ owa_cmds.push( [ 'trackCustomEvent', 'recipe_print', {
 
 | Part | Rule |
 |---|---|
-| The name | A letter, then up to 39 letters, digits and underscores. Not the name of a built-in event, and not starting `owa_`. The tracker sends nothing for any other name. See [[Event Properties\|v2-Event-Properties#custom-events]] |
+| The name | A letter, then up to 39 letters, digits and underscores. Not the name of a built-in event and not starting `owa_`, in any case: `Purchase` and `OWA_test` are refused too. The tracker sends nothing for any other name. See [[Event Properties\|v2-Event-Properties#custom-events]] |
 | `eps_` properties | Text |
 | `epn_` properties | Numbers. A value that is not a number is dropped at ingest |
 | How many | Up to 25 custom properties per event |

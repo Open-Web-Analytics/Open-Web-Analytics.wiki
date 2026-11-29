@@ -248,7 +248,35 @@ A definition is checked each time the report is opened. These messages are writt
 | `"metricSets" must be a non-empty list …`, `metric set "<key>" needs a "label" and "metrics"; …` | |
 | `"metrics" and "metricSets" cannot both be declared: …` | |
 
-A definition is not checked for metric and dimension names when it is opened; an unknown name fails the widget's query instead, with `"<name>" cannot be queried here.` A custom report is checked for them when it is saved: see [[Custom Reports|v2-Custom-Reports#what-a-saved-report-must-satisfy]].
+A definition is not checked for metric and dimension names when it is opened; an unknown name fails the widget's query instead, with `"<name>" cannot be queried here.` A custom report is checked for them when it is saved: see [Custom reports](#custom-reports).
+
+## Custom reports
+
+A [[custom report|v2-Custom-Reports]] built in the report editor is stored in this format, as JSON, in the `definition` column of `owa_custom_report`. Its `title` is the report's name. A funnel is a row of the same table whose definition is its steps. There is no REST route for custom reports; each widget's data is an ordinary result set from `GET base/v1/reports` (see [[Reporting API|v2-Reporting-API]]).
+
+| Column | Holds |
+|---|---|
+| `name` | The report's name |
+| `user_id` | The author |
+| `property_id` | The Property it belongs to |
+| `report_type`, `visualization_type` | `report`, or `visualization` with `funnel` |
+| `is_shared` | Whether it is in everyone's list |
+| `definition` | The definition |
+| `replaces`, `replaces_hash` | On a user's own version of a shipped report: the report's id, and the SHA-256 of the shipped definition it was made from |
+
+Which users starred which report is in `owa_custom_report_favorite`.
+
+A custom report's definition is checked when it is saved, each time it is opened, and each time the Custom Reports list is drawn. It is held to the rules above, and also:
+
+| Rule | Message |
+|---|---|
+| A name, and a definition | `A custom report needs a name and at least one widget.` |
+| One to ten widgets | `A report needs at least one widget.`, `A report has at most 10 widgets; this one has 11.` |
+| Each widget's rules | See [[Report Widgets\|v2-Report-Widgets#what-a-widget-must-satisfy]] |
+| Every metric and dimension resolves for the report's Property, its [[custom dimensions\|v2-Custom-Dimensions]] included | `Widget 2 names "…", which is not a known dimension.` |
+| Its `settings` hold only `constraints`, the filter every widget applies, by dimensions that resolve and reading no URL value | `A saved report's settings take only constraints; this one has …` |
+
+A **Table** is always saved at full width. A report that fails these checks when it is opened is drawn as `This saved report cannot be drawn: … Edit the report to fix it.`
 
 See also [[Report Widgets|v2-Report-Widgets]] · [[Custom Reports|v2-Custom-Reports]] · [[Reports|v2-Reports]] · [[Writing a Module|v2-Writing-a-Module]] · [[Reporting API|v2-Reporting-API]]
 

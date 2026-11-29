@@ -18,7 +18,7 @@ Settings marked **config only** on [[Settings|v2-Settings]] are never stored. A 
 
 ## owa-config.php
 
-The install wizard writes it from `owa-config-dist.php`, with the database details, the public URL and four new random keys and salts. You can also write it yourself by copying `owa-config-dist.php`: the wizard then skips its database screen, and `cmd=install` requires it. The wizard never overwrites an existing file.
+The install wizard writes it from `owa-config-dist.php`, with the database details, the public URL, four new random keys and salts, and a random `OWA_SECRET`. You can also write it yourself by copying `owa-config-dist.php`: the wizard then skips its database screen, and `cmd=core-install` requires it. On a new installation `cmd=core-install` writes a random `OWA_SECRET` into it where it has none or the example one. The wizard never overwrites an existing file.
 
 `owa-config-dist.php` documents every constant it shows. The `.htaccess` OWA ships denies web access to the file.
 
@@ -30,6 +30,7 @@ The install wizard writes it from `owa-config-dist.php`, with the database detai
 | `OWA_DB_PORT` | Optional. 3306 by default |
 | `OWA_DB_TYPE` | Optional. `mysql` uses `pdo_mysql` where it is loaded and `mysqli` otherwise. `pdo_mysql` or `mysqli` pins one |
 | `OWA_NONCE_KEY`, `OWA_NONCE_SALT`, `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Every server but a collector. See [Keys and salts](#keys-and-salts) |
+| `OWA_SECRET` | Every server. See [OWA_SECRET](#owa_secret) |
 | `OWA_PUBLIC_URL` | Every server but a collector. The URL of OWA's directory, ending in a slash. Links, mail, tracking bundles and REST API requests are built from it |
 
 A server missing a required one answers every request with HTTP 503 and writes one line to the error log naming it. A collector needs `OWA_SERVER_ROLE` and a queue instead; see [[Server Roles|v2-Server-Roles]].
@@ -60,13 +61,27 @@ Every constant, with the setting it governs, is on [[Settings|v2-Settings]].
 | `OWA_NONCE_KEY`, `OWA_NONCE_SALT` | Form nonces, and the tokens a heatmap link carries |
 | `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Sign-in sessions and application passwords |
 
-The wizard generates them. Keep them secret. To replace all four:
+The wizard generates them. Keep them secret. Each must be a random string of at least 32 characters: a server with a database answers every web request, beacons included, with HTTP 503 while one is empty, shorter or still the example value from `owa-config-dist.php`. CLI commands run and print a warning. To replace all four, leaving `OWA_SECRET` as it is:
 
 ```bash
 php cli.php cmd=reset-secrets
 ```
 
 **Every application password stops working, and every user is signed out.** See [[Command Line Interface|v2-Command-Line-Interface#reset-secrets]].
+
+### OWA_SECRET
+
+The key the names of this server's private files are made from: its error log, `errors_<hash>.txt` in the data directory's `logs/`, and the file queue's inbox files. `<hash>` is an HMAC of `OWA_SECRET`, so the names cannot be guessed without it.
+
+The wizard and `cmd=core-install` generate it, and the upgrade from 1.x adds one (see [[Upgrading from 1.x|Upgrading-from-1.x]]). `cmd=reset-secrets` never changes it. Each server has its own, collectors included.
+
+It must be a random string of at least 32 characters. A server without one answers every request with HTTP 503, CLI commands included; on a server with a database, from the upgrade's update 106 on. One that is empty, shorter or the example value from `owa-config-dist.php` gets HTTP 503 on every web request, beacons included, and CLI commands print a warning. This prints a value to use:
+
+```bash
+php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+```
+
+A new value gives the files new names. Errors logged under the old name stay in the old file, which **System health** lists until you delete it. The file queue takes in inbox files under any name.
 
 ### Setting a config-only setting
 
@@ -127,7 +142,7 @@ Each module declares its settings: the default, whether it can be stored, and th
 | `OWA_CACHE_OBJECTS`, `OWA_CACHE_DIR` | Not read. 2.0 has no object cache beyond the request |
 | `OWA_SCHEDULER_ENABLED` | Not read. The server role decides; remove the cron line to stop the scheduler |
 | `OWA_QUEUE_EVENTS` | Still read while `OWA_QUEUE_TRACKING_EVENTS` is not set. Rename it |
-| `OWA_USE_STATIC_CONFIG_ONLY` | Still read. Set `OWA_SERVER_ROLE` instead |
+| `OWA_USE_STATIC_CONFIG_ONLY` | Not read. Set `OWA_SERVER_ROLE` to `collector` for a server that only receives beacons |
 | `OWA_REMOTE_EVENT_QUEUE_ENDPOINT` | Not read. Collectors queue to AWS SQS; see [[Server Roles\|v2-Server-Roles]] |
 
 `php cli.php cmd=server-check` and the **System health** screen name `OWA_ERROR_HANDLER`, `OWA_LOG_PHP_ERRORS`, `OWA_QUEUE_EVENTS`, `OWA_USE_STATIC_CONFIG_ONLY` and `OWA_SCHEDULER_ENABLED` when the file still defines them. They do not mention the cache constants or `OWA_REMOTE_EVENT_QUEUE_ENDPOINT`.

@@ -77,7 +77,7 @@ A handler that throws an exception stops the dispatch, and the exception reaches
 | Dispatch name | When | Properties |
 |---|---|---|
 | `init` | At the end of startup, on every request | none |
-| `install_complete` | The install's last step, in the wizard or `cmd=install`, has created the admin user and the first Profile | `u` (the admin's `user_id`), `site_id` |
+| `install_complete` | The install's last step, in the wizard or `cmd=core-install`, has created the admin user and the first Profile | `u` (the admin's `user_id`), `site_id` |
 | `base.install_settings_saved` | Install-level settings were saved, once for each module whose settings changed | `module`, `keys` |
 | `base.new_user_account` | An admin added a user. Base's handler mails the invitation and sets `mail_sent` to `true` | the user's `user_id`, `email_address`, `real_name`, `role`, and `temp_passkey` |
 | `base.reset_password` | Someone asked for a password reset | `email_address` |

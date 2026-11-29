@@ -61,7 +61,7 @@ PHP calls are not checked against any user's capabilities, and the period is not
 | `metrics` | — | **Required.** Comma-separated metric names |
 | `dimensions` | None: the totals alone | Comma-separated dimension names |
 | `propertyId` | See [Which Property](#which-property) | The Property whose cube is read |
-| `siteId` | — | A Profile's tracking id: only that Profile's events are counted. `site_id` is the same parameter |
+| `siteId` | — | A Profile's tracking id: only that Profile's events are counted |
 | `period` | `today` | A predefined period, or `date_range` |
 | `startDate`, `endDate` | — | `YYYYMMDD`, both or neither |
 | `startTime`, `endTime` | — | Unix seconds, both or neither. See [Dates and periods](#dates-and-periods) |
@@ -74,7 +74,7 @@ PHP calls are not checked against any user's capabilities, and the period is not
 | `page` | 1 | The page of rows |
 | `rowValues` | — | A JSON object of a dimension name to a list of up to 25 of its values: only those rows are returned. The dimension must be one of `dimensions`, and not `date`, `dateHour`, `yearMonth` or `year` |
 
-Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to the limits on [[Report Widgets|v2-Report-Widgets#what-a-widget-must-satisfy]].
+Any other parameter is refused with a 400 naming it, except `format`, which is not read. The REST route's own table, with each parameter's form, is on [[REST API|v2-REST-API#get-basev1reports]]. Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to the limits on [[Report Widgets|v2-Report-Widgets#what-a-widget-must-satisfy]].
 
 ## Which Property
 
@@ -126,7 +126,7 @@ Until the Property's first cube build, the request answers **409**, with the rea
 | One date and a predefined `period` | The period. The date is ignored |
 | One date and no `period`, or `period=date_range` without both dates | Refused |
 
-Days are calendar days in the install's `timezone`. A range is refused when a date is not eight digits ("The start date "…" is not a date. Dates are yyyymmdd."), or when it starts after it ends. A period not on the list is refused with `"<period>" is not an allowed value. Allowed: …`
+Days are calendar days in the install's `timezone`. Over REST, a date that is not one is refused with a 400, `startDate=<value>: Not a date. Dates are yyyymmdd.`, and so is a range that starts after it ends, `endDate=<value>: The start date (…) is after the end date (…).` A period not on the list is refused with a 400, `period=<value>: "<value>" is not an allowed value. Allowed: …`. One date alone, or `date_range` without both dates, is refused with a 422.
 
 ### Comparing two periods
 
@@ -176,7 +176,11 @@ A constraint is a name, an operator and a value, such as `deviceType==mobile`. S
 | A name that is not a metric or a dimension | Refused. The query is not run without it |
 | A constraint with no value, such as `source==` | Refused |
 | A clause with no operator | Refused: "… is not a constraint: it needs a name, an operator and a value." |
-| `(not set)` | Only a dimension can be tested for it, with `==` or `!=`. On a metric it is refused: `<name> is a metric; only a dimension can be (not set).` |
+| `(not set)` | Only a dimension can be tested for it, with `==` or `!=`. On a metric it is refused: `<name> is a metric; only a dimension can be (not set).` On a number dimension it is a missing number, not 0 |
+| `(not set)` on a Yes/No dimension | Refused: `<label> is Yes or No, so it cannot be (not set). Filter on Yes or No.` |
+| `(unknown)` | The values OWA could not work out; in a joined dimension, one part of the value: `firstSourceMedium==(unknown) / referral` |
+| A channel, or `New` or `Returning` | Taken in English or in the words the locale shows |
+| A `yyyymmdd` date on `sessionStartTime` | Compares whole days in the installation's timezone |
 
 A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `constraints` value is URL-encoded as well: a comma inside a value is sent as `%252C`.
 
@@ -236,13 +240,14 @@ A cell:
 }
 ```
 
-`result_type` is `metric` or `dimension`. A dimension whose value is empty has `formatted_value` "(not set)"; one OWA could not resolve has "(unknown)".
+`result_type` is `metric` or `dimension`. A dimension whose value is empty has `formatted_value` "(not set)"; one OWA could not resolve has "(unknown)". A channel and New or Returning are translated in `formatted_value`; `value` is the stored English. A `decimal` metric's `formatted_value` has the metric's decimal places, in the locale's number format.
 
 ## Errors
 
 | | Over REST |
 |---|---|
-| A missing `metrics`, a bad period or range, a bad `compare` | 422, with the message in `error` |
+| A missing `metrics`; a parameter the route does not take; a period, `compare`, date or number of a form its parameter does not take; a range that starts after it ends | 400, with each parameter's message in `error` |
+| One date alone, or `date_range` or `compare=date_range` without both dates | 422, with the message in `error` |
 | `request_errors`: an unknown metric or dimension (`"<name>" cannot be queried here.`), a refused constraint or segment, a bad `rowValues` | 422. The query is not run, and `data` carries the messages |
 | Neither `propertyId` nor `siteId` | 422, with the message in `error` |
 | `errors`: messages that did not stop the query | Returned with the result set, 200 |
@@ -253,9 +258,9 @@ A cell:
 
 | 1.x | 2.0 |
 |---|---|
-| `limit` | `resultsPerPage`. `limit` is not read |
-| `offset` | Not read. Use `page` |
-| `format` | Not read. The response is JSON |
+| `limit` | Refused. Use `resultsPerPage` |
+| `offset` | Refused. Use `page` |
+| `format` | Accepted and not read. The response is JSON |
 | `segment=id::<n>` | Refused |
 | `apiKey`, `signature` | Refused. See [[Application Passwords\|v2-Application-Passwords]] |
 | 1.x metric and dimension names | 2.0's names, on [[Metrics and Dimensions\|v2-Metrics-and-Dimensions]] |

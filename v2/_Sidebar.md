@@ -21,6 +21,7 @@
 - [Campaign Tracking](v2-Campaign-Tracking)
 - [Goals](v2-Goals)
 - [Ecommerce Tracking](v2-Ecommerce-Tracking)
+- [Currency Conversion](v2-Currency-Conversion)
 - [Custom Dimensions](v2-Custom-Dimensions)
 - [Tracking Event Pipeline](v2-Tracking-Event-Pipeline)
 - [Integration Plugins](v2-Integration-Plugins)

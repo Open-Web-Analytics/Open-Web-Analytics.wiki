@@ -115,7 +115,7 @@ The column is added by whichever of these runs first:
 
 - **The next cube build.** Every build adds pending columns before it starts, and the scheduled `rebuild-cube` job runs every 5 minutes. A refused column does not stop the build. The rest of the cube is built, and that dimension stays unfilled.
 - **The `apply-custom-dimensions` job**, which runs every 15 minutes. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
-- **The command line.** `cmd=custom-dimension-register` adds the column immediately. Add `--defer` to leave the work to the build or the job instead. `cmd=custom-dimension-apply` applies whatever is pending, and `cmd=custom-dimension-apply property=<id>` brings that Property's cube fully into line, drops included.
+- **The command line.** `cmd=custom-dimension-register` adds the column immediately. Add `--defer` to leave the work to the build or the job instead. `cmd=custom-dimension-apply` applies whatever is pending, and `cmd=custom-dimension-apply property=<id>` brings that Property's cube fully into line, drops included. A cube whose build is running is counted as busy, `1 cube busy: its build will apply the columns. 0 changed.`, and the build adds the columns.
 
 The **Reporting cubes** screen shows a registration that is waiting or failed against its cube, under the **Custom dimensions** check.
 

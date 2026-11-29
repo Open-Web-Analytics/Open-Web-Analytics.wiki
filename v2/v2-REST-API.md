@@ -21,6 +21,7 @@ Path segments after the route name fill the route's parameters in order: `api/ba
 - Every parameter can be written with or without the `owa_` prefix: `owa_siteId` and `siteId` are the same parameter. When a request carries both spellings, the prefixed one is used.
 - `GET` and `HEAD` read the query string. A `HEAD` request is answered by the route's `GET`. `POST` reads the query string and a form-encoded body (`application/x-www-form-urlencoded` or `multipart/form-data`). `DELETE` reads the query string and a URL-encoded body.
 - A JSON request body is not read.
+- Each route takes the parameters in its table under [Routes](#routes), and every route also takes `module`, `version`, `do`, `rest_params` and `nonce`. A parameter the route does not take, or a value of a form the parameter does not take, is refused with a **400** before the route acts. The answer's `error` names each refused parameter and what it takes.
 - Parameter values are stripped of HTML tags on arrival: a `<` followed by a letter, `/`, `!` or `?`, to the next `>`, and comments. Any other `<`, as in `pageViews<5`, is kept.
 
 ## Authentication
@@ -52,7 +53,7 @@ Modules register routes with `registerRestApiRoute()` in their `registerApiMetho
 | `GET` | `base/v1/users` | `edit_users` | 200 | Lists users |
 | `POST` | `base/v1/users` | `edit_users` | 201 | Adds a user and emails them an invitation |
 | `DELETE` | `base/v1/users/<user_id>` | `edit_users` | 202 | Deletes a user |
-| `POST` | `base/v1/siteUsers` | `edit_sites` | 201 | Gives a user access to a Profile |
+| `POST` | `base/v1/siteUsers` | `edit_sites` | 201, or 200 when the user had access | Gives a user access to a Profile |
 | `GET` | `base/v1/reports` | `view_reports` | 200 | A result set. See [[Reporting API\|v2-Reporting-API]] |
 | `GET` | `base/v1/realtime` | `view_reports` | 200 | A Property's last thirty minutes |
 | `GET` | `base/v1/notifications` | `view_site_list` | 200 | The user's notifications |
@@ -71,16 +72,21 @@ The Observation Profiles the user may see: every live one for an administrator, 
 
 ### `POST base/v1/sites`
 
-| Parameter | |
-|---|---|
-| `domain` | **Required** for a web Profile. A scheme or path given with it is dropped |
-| `propertyId` | The Property to add the Profile to. Without it, a new Property is made for the Profile |
-| `name` | **Required** without `propertyId`: the new Property's name. The Profile is named "Observation Profile" and a number |
-| `description`, `site_family` | Stored on the Profile |
-| `streamType` | `web` (the default) or `app` |
-| `appId` | **Required** for an `app` Profile: its bundle ID or package name |
+<!-- BEGIN GENERATED: rest-post-base-v1-sites -->
 
-`data` is the new Profile's row. A new web Profile's tracking bundle is published at once. When no Profile was made, the answer is a 422, `The Observation Profile could not be added.`
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `domain` | `<url>` |  | Required for a web Profile. Its domain: an http:// or https:// prefix and trailing slashes are dropped, and a port or a path is kept. |
+| `propertyId` | An existing Property's id. |  | The Property to add the Profile to. Without it, the live Property with the same domain, else a new one. |
+| `name` | Text. |  | Required when a new Property is made: its name. |
+| `streamType` | One of `web`, `app`. | `web` | What the Profile observes. |
+| `appId` | `<id>` |  | Required for an app Profile: its bundle ID or package name. |
+| `description` | Text. |  | Stored on the Profile. |
+| `site_family` | Text. |  | Stored on the Profile. |
+
+<!-- END GENERATED: rest-post-base-v1-sites -->
+
+The Profile is named "Observation Profile" and a number. `data` is the new Profile's row. A new web Profile's tracking bundle is published at once. When no Profile was made, the answer is a 422, `The Observation Profile could not be added.` A `propertyId` naming an archived Property is refused with a 422, `That Property is archived. Restore it first, or add the Profile to another Property.`
 
 ### `GET base/v1/users`
 
@@ -88,27 +94,50 @@ The Observation Profiles the user may see: every live one for an administrator, 
 
 ### `POST base/v1/users`
 
-| Parameter | |
-|---|---|
-| `user_id` | **Required.** Not in use by another user, and only of the characters a user name allows |
-| `email_address` | **Required.** Not in use by another user |
-| `role` | **Required.** A role named in the `capabilities` setting other than `everyone`, such as `admin`, `analyst` or `viewer`. Any other is refused with `A user's role is one of: <roles>.` |
-| `real_name` | |
+<!-- BEGIN GENERATED: rest-post-base-v1-users -->
 
-The new account has no password. OWA emails the user a link to set one. When the account cannot be created, the request is refused with `The user was not added. The error log says why.` `data` holds `user_id`, `email_address`, `real_name`, `role` and `invitation_sent`, which is `false` when the email could not be sent.
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `user_id` | `<user id>` | Required | The new user's user name. Not in use by another user, and only of the characters a user name allows. |
+| `email_address` | An email address. | Required | Where the invitation is sent. Not in use by another user. |
+| `role` | One of `admin`, `analyst`, `viewer`. | Required | A role named in the capabilities setting, other than everyone. |
+| `real_name` | Text. |  | The user's name. |
+
+<!-- END GENERATED: rest-post-base-v1-users -->
+
+A `user_id` or `email_address` another user has is refused with a 422. The new account has no password. OWA emails the user a link to set one. When the account cannot be created, the request is refused with `The user was not added. The error log says why.` `data` holds `user_id`, `email_address`, `real_name`, `role` and `invitation_sent`, which is `false` when the email could not be sent.
 
 ### `DELETE base/v1/users/<user_id>`
 
-Deletes the user and their application passwords. A user cannot delete themselves.
+<!-- BEGIN GENERATED: rest-delete-base-v1-users -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `user_id` | `<user id>` | Required | The user to delete. Also the path segment: `base/v1/users/<user_id>`. |
+
+<!-- END GENERATED: rest-delete-base-v1-users -->
+
+Deletes the user, their access to Profiles, their application passwords, notifications and favourites. The reports they shared pass to the user deleting them; their other reports are deleted.
+
+| Answer | When |
+|---|---|
+| 202 | The user was deleted |
+| 404 | No user has that user name |
+| 422 | The user is the caller, `You cannot delete your own account.`, or the only admin account, `The only admin account cannot be deleted. Give another user the admin role first.` |
+| 500 | The database did not delete the user: `The user was not deleted. The error log says why.` |
 
 ### `POST base/v1/siteUsers`
 
-| Parameter | |
-|---|---|
-| `siteId` | **Required.** An existing Profile's tracking id |
-| `user_id` | **Required.** An existing user |
+<!-- BEGIN GENERATED: rest-post-base-v1-siteusers -->
 
-Access to one Profile of a Property is access to the Property. `data` holds `site` and `allowed_user`.
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `siteId` | An existing Profile's site id. | Required | The Profile to give the user access to. A grant on one Profile of a Property is a grant on the Property. |
+| `user_id` | An existing user's user id. | Required | The user given access. |
+
+<!-- END GENERATED: rest-post-base-v1-siteusers -->
+
+`data` holds `site` and `allowed_user`. The answer is 201 when the access is given, and 200 when the user had it already; either way the user has one grant for the Profile. An archived Profile is refused with a 422, `Profile <siteId> is archived.`
 
 ### `GET base/v1/reports`
 
@@ -116,37 +145,114 @@ A result set: metrics by dimensions over a date range, read from a Property's re
 
 The request must name its Property: `propertyId`, or `siteId` for a Profile's Property. Naming neither is refused with a 422, `Name the Property with propertyId, or a Profile with siteId.`, whoever asks. The REST API never reads or writes the last-Property cookie (`lpr`) the report screens use.
 
-`api/base/v1/reports/<name>`, or a `report_name` parameter, is refused with a 422: `report_name is not supported. Ask for metrics and dimensions instead.`
+`api/base/v1/reports/<name>`, or a `report_name` parameter, is refused with a 400: `report_name is not supported. Ask for metrics and dimensions instead.`
+
+<!-- BEGIN GENERATED: rest-get-base-v1-reports -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `propertyId` | An existing Property's id. |  | The Property the report is of. Required unless siteId is given. |
+| `siteId` | An existing Profile's site id. |  | One of the Property's Profiles, to report on it alone. Names the Property when propertyId is not given. |
+| `metrics` | `<metric>[,<metric>...]` | Required | The metrics, separated by commas. |
+| `dimensions` | `<dimension>[,<dimension>...]` |  | The dimensions to break the metrics down by, separated by commas. |
+| `period` | One of `today`, `yesterday`, `this_week`, `last_seven_days`, `last_week`, `last_28_days`, `last_thirty_days`, `this_month`, `last_month`, `last_90_days`, `quarter_to_date`, `this_year`, `last_year`, `date_range`. |  | The reporting period: today when neither it nor dates are given; date_range with startDate and endDate. |
+| `startDate` | A date, yyyymmdd. |  | The first day, with endDate. |
+| `endDate` | A date, yyyymmdd. Not before `startDate=`. |  | The last day, with startDate. |
+| `startTime` | A whole number of at least 0. |  | The start of a time range in Unix time, with endTime, in place of dates. |
+| `endTime` | A whole number of at least 0. |  | The end of a time range in Unix time, with startTime. |
+| `constraints` | Text. |  | Conditions on dimensions and metrics, separated by commas. |
+| `segment` | Text. |  | A segment, written out as constraints. |
+| `sort` | Text. |  | The sort order: names separated by commas, each followed by - for descending. |
+| `page` | A whole number of at least 1. |  | The page of rows. |
+| `resultsPerPage` | A whole number from 1 to 1000. |  | Rows per page. |
+| `compare` | One of `previous_period`, `previous_period_dow`, `previous_year`, `previous_year_dow`, `date_range`. |  | A period to compare with; date_range with compareStartDate and compareEndDate. |
+| `compareStartDate` | A date, yyyymmdd. |  | The comparison's first day, with compare=date_range. |
+| `compareEndDate` | A date, yyyymmdd. Not before `compareStartDate=`. |  | The comparison's last day, with compare=date_range. |
+| `rowValues` | `<json>` |  | A JSON object of dimension name to a list of its values: only those rows, at most 25 values a dimension. |
+| `overlayToken` | `<token>` |  | The credential of a heatmap overlay's link. |
+
+Also accepted and not read: `format`. Sent by OWA's report widgets and heatmap overlay. Every answer is JSON.
+
+<!-- END GENERATED: rest-get-base-v1-reports -->
 
 ### `GET base/v1/realtime`
 
-| Parameter | |
-|---|---|
-| `propertyId` | **Required**, or `siteId` to name a Profile's Property. Naming neither is refused with the same 422 as `reports` |
-| `visitorId` | One visitor's events in the window, instead of the summary |
+<!-- BEGIN GENERATED: rest-get-base-v1-realtime -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `propertyId` | An existing Property's id. |  | The Property. Required unless siteId is given. |
+| `siteId` | An existing Profile's site id. |  | A Profile, naming its Property in place of propertyId. |
+| `visitorId` | A visitor id is a whole number. |  | One visitor's events in the window, instead of the summary. |
+
+<!-- END GENERATED: rest-get-base-v1-realtime -->
+
+Naming neither `propertyId` nor `siteId` is refused with the same 422 as `reports`.
 
 Read from incoming events. It answers before a Property's first cube build. The summary holds `window` (`start`, `end`, `minutes`, 30, and `recentMinutes`, 5), `activeUsers` (`window`, the visitors in the window, and `recent`, those in its last `recentMinutes`), `perMinute`, `pages`, `events`, `goals`, `sources`, `countries`, `located`, `devices`, `recent` and `queued`, which is `true` when beacons are queued rather than written as they arrive. With `visitorId`, `data` is `{ "visitor": …, "events": [ … ] }`.
 
 ### `GET base/v1/notifications`
 
-`data` is `{ "notifications": [ … ] }`, at most 1,000, each with `id`, `read`, `type`, `title`, `excerpt`, `url` and `published_at` (Unix time). Read notifications stay in the list until dismissed.
+`data` is `{ "notifications": [ … ] }`, at most 1,000, each with `id`, `read`, `type`, `severity` (`info`, `warning`, `security` or `critical`; empty on a release announcement), `title`, `excerpt`, `url` and `published_at` (Unix time). Read notifications stay in the list until dismissed.
 
 ### `POST` and `DELETE base/v1/notifications/<notificationId>`
 
-`POST` marks the notification read; `DELETE` dismisses it. Each acts on the signed-in user's copy only. `notificationId` is **required**, in the path or as a parameter.
+`POST` marks the notification read; `DELETE` dismisses it. Each acts on the signed-in user's copy only. A notification that does not exist, or is addressed to another user, answers 404 and changes nothing.
+
+`POST`:
+
+<!-- BEGIN GENERATED: rest-post-base-v1-notifications -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `notificationId` | A notification id is a whole number. | Required | The notification to mark read. Also the path segment: `base/v1/notifications/<notificationId>`. |
+
+<!-- END GENERATED: rest-post-base-v1-notifications -->
+
+`DELETE`:
+
+<!-- BEGIN GENERATED: rest-delete-base-v1-notifications -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `notificationId` | A notification id is a whole number. | Required | The notification to dismiss. Also the path segment: `base/v1/notifications/<notificationId>`. |
+
+<!-- END GENERATED: rest-delete-base-v1-notifications -->
 
 ### `GET base/v1/retentionPreview`
 
-The confirmation the **Data retention** screens show before a save. Parameters are the proposed windows in months: `raw` (event data), `cube_default` (every Property's reports), or `cube` with `property_id` (one Property's), and `cube_inherit=1` for a Property going back to the install's window. An empty value means no window. `data` is `{ "preview": { "needed": …, "tone": …, "title": …, "paragraphs": [ … ], "proceed": … } }`. With `needed` false, the change needs no confirmation and the other keys are absent. See [[Data Retention|v2-Data-Retention]].
+The confirmation the **Data retention** screens show before a save. The parameters are the proposed windows in months: `raw` and `cube_default` for the install's page, `property_id` with `cube` or `cube_inherit` for a Property's.
+
+<!-- BEGIN GENERATED: rest-get-base-v1-retentionpreview -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `raw` | A whole number from 1 to 1200. Empty: keep everything. |  | The install's proposed event-data window. |
+| `cube_default` | A whole number from 1 to 1200. Empty: same as event data. |  | The install's proposed reporting window. |
+| `property_id` | An existing Property's id. |  | The Property whose reporting window is proposed, with cube or cube_inherit. |
+| `cube` | A whole number from 1 to 1200. Empty: same as event data. |  | property_id's proposed reporting window. |
+| `cube_inherit` | `1`, `true` or `yes` for on; `0`, `false` or `no` for off. |  | property_id goes back to the install's reporting window. |
+
+<!-- END GENERATED: rest-get-base-v1-retentionpreview -->
+
+`data` is `{ "preview": { "needed": …, "tone": …, "title": …, "paragraphs": [ … ], "proceed": … } }`. With `needed` false, the change needs no confirmation and the other keys are absent. See [[Data Retention|v2-Data-Retention]].
 
 ### `GET domstream/v1/domstreams`
 
-| Parameter | |
-|---|---|
-| `siteId` | **Required.** The Profile the recording was made on |
-| `recording_id` | **Required** |
+<!-- BEGIN GENERATED: rest-get-domstream-v1-domstreams -->
 
-`data` holds `recording_id`, `viewport_w`, `viewport_h` and `samples`, in recorded order. An unknown recording answers with no samples.
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `siteId` | An existing Profile's site id. | Required | The Profile the recording was made on. |
+| `recording_id` | A recording id is a whole number. | Required | The recording. |
+| `propertyId` | An existing Property's id. |  | siteId's Property. A Profile of another Property is refused. |
+| `overlayToken` | `<token>` |  | The credential of a recording player's link. |
+
+Also accepted and not read: `period`, `startDate`, `endDate`, `startTime`, `endTime`, `compare`, `compareStartDate`, `compareEndDate`. Carried by the recording player's link, with the report's period.
+
+<!-- END GENERATED: rest-get-domstream-v1-domstreams -->
+
+`data` holds `recording_id`, `viewport_w`, `viewport_h`, `samples`, in recorded order, and `truncated`. At most 50,000 samples are sent; `truncated` is `true` when the recording has more. An unknown recording answers with no samples. A recording has at most 3,600 chunks and lasts at most an hour: a chunk past either is not stored.
 
 ## Responses
 
@@ -176,11 +282,14 @@ A `GET base/v1/reports` request that is well formed but cannot be run carries it
 |---|---|---|
 | 200, 201, 202 | Success, as listed under [Routes](#routes). A `GET` answers 200 | Nothing |
 | 400 | The request names no route | "Bad request." / "The request names no route." |
+| 400 | A parameter the route does not take, or a value of a form the parameter does not take, such as a missing required parameter | "Bad request." / "A parameter is not one this route takes.", and an object of parameter name => message |
 | 401 | No credential, a wrong one, a route that does not exist, a write with a read-only password, or a session-cookie request without a valid `nonce` | "Not authenticated." / "Check the API credentials or this user's permissions." |
 | 401 | The request carries an API key or signature | "Not authenticated." / "API keys and request signatures are no longer accepted. Send an application password in the Authorization header instead." |
 | 403 | A signed-in caller whose role lacks the route's capability, or access to the Property | "Error" / "Your account does not have access to this page.", with what was refused as its detail |
+| 404 | `POST` or `DELETE notifications/<notificationId>` of a notification that does not exist or is another user's; `DELETE users/<user_id>` of no user | "Not found." / "There is no notification with that id for this user.", or the message under `user_id` |
 | 409 | `reports`: the Property has no reporting cube yet | Nothing; `data.notReady` says why |
-| 422 | A required parameter is missing or invalid; `reports` or `realtime` naming neither `propertyId` nor `siteId`; a result set request that cannot be run; `POST sites` that made no Profile | The validation messages, "Name the Property with propertyId, or a Profile with siteId.", nothing with `data.request_errors`, or "The Observation Profile could not be added." |
+| 422 | A value the route's rules refuse, such as a user name in use, half a date range, an archived Property or Profile, or deleting yourself; `reports` or `realtime` naming neither `propertyId` nor `siteId`; a result set request that cannot be run; `POST sites` that made no Profile | The validation messages, "Name the Property with propertyId, or a Profile with siteId.", nothing with `data.request_errors`, or "The Observation Profile could not be added." |
+| 500 | `DELETE users/<user_id>`: the database did not delete the user | The message under `user_id` |
 | 503 | A schema update is pending | "Cannot perform action. OWA Updates required." |
 | 503 | `reports`: the database refused a statement, or stopped one at the time limit | Nothing; `data.unavailable` says why |
 
