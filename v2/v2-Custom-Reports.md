@@ -1,26 +1,15 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Custom Reports|Custom-Reports]].
 
-A custom report is a report you build yourself: the tables, charts and totals you want to see together, on one page. A funnel counts how many people reached each step of a path, in order, and where they left. Both are kept in one list, and you can share them, star them as favorites, and change them later. You can also make your own version of one of the reports OWA ships.
+The analytics interface allows users to any number of create custom reports for Properties that hey have access to. A Custom report is property specific and can be shared with other users. There are two types of custom reports:
 
-## Finding them
-
-Select **Custom Reports** in the rail. The column beside it lists **All reports**, then, under **Favorites**, up to ten of the reports you have starred, by name.
-
-A custom report belongs to the Property it was built on. The list shows the reports of the Property chosen in the header, and a report opens only on its own Property. A report shows its Property's data for the date range chosen in the header. See [[Reports|v2-Reports#choosing-the-property]].
-
-## Who can do what
-
-| To | Who |
+| Type | Description |
 |---|---|
-| See the list and open reports | Anyone who can view reports on the Property. They see their own reports and the shared ones. Administrators see every report |
-| Star a report as a favorite | Anyone who can open it |
-| Build a report or a funnel | Administrators |
-| Edit or delete a report | Its author, and administrators |
-| Make your own version of a shipped report | Administrators |
+| **Report** | The [report editor](#the-report-editor): tables, trends and totals laid out on a grid |
+| **Funnel** | The [funnel editor](#funnels) |
 
-An installation can let other roles build reports; see [[User Permissions|v2-User-Permissions]]. A user of such a role edits and deletes only the reports they built. An administrator who edits someone else's report does not become its author.
+## Creating a Custom Report
 
-## The Custom Reports list
+The roster of custom reports reside under it's own icon in the left navigation rail.
 
 ![The Custom Reports list, with three favorites starred](images/v2/custom-reports/list.png)
 
@@ -39,27 +28,9 @@ Favorites are listed first. The list holds at most 500 reports. **Type** is **Re
 | **Shared** | The report is in everyone's list. See [Sharing](#sharing) |
 | **Can't be drawn** | The report names something that no longer exists, such as a dimension from a module that was turned off. Hover over the tag for the reason, and edit the report to fix it |
 
-| When the list is empty | It says |
-|---|---|
-| You can build reports, and there are none | **No custom reports yet. Make one.** |
-| You cannot build reports, and none are shared | **No custom reports have been shared with you yet.** |
-| **Just mine** is selected | **No reports of your own.** |
-| **Favorites** is selected | **No favorites yet. Star a report to add it here.** |
+## Report Editor
 
-## Making a report or a funnel
-
-Select **New**. OWA asks **What do you want to make?**
-
-![The New menu: Report or Funnel](images/v2/custom-reports/new-menu.png)
-
-| Choice | Opens |
-|---|---|
-| **Report** | The [report editor](#the-report-editor): tables, trends and totals laid out on a grid |
-| **Funnel** | The [funnel editor](#funnels) |
-
-## The report editor
-
-A new report opens empty.
+Reports are comprised of one or more [[widgets|v2-Report-Widgets]] which are added to a customizable layout.
 
 ![The report editor for a new report, with nothing in it yet](images/v2/custom-reports/editor-empty.png)
 
@@ -78,26 +49,10 @@ A new report opens empty.
 | **Give the report a name before saving.** | **Report name** is empty |
 | **Sources has no metrics.** | The widget named has no metric chosen |
 
-### Adding a widget
-
-**Add a widget** shows the widget types. Choose one and its settings open.
-
-![Choosing a widget type](images/v2/custom-reports/editor-add-widget.png)
-
-| Type | What it draws |
-|---|---|
-| **Table** | A full-width table of several metrics and dimensions. The reader can regroup and filter it |
-| **Table card** | A narrow table of one metric by one dimension. Its rows can link to the report that details them |
-| **Share chart** | Each value of one dimension as its share of one metric, ranked, with the rest as Other |
-| **Trend chart** | One metric over time as a chart, with a box per metric under it. A dimension added to it draws a line per value |
-| **Trend card** | A half-width trend chart with its totals above it |
-| **Info boxes** | Totals for the period, one box per metric |
-
-What each type draws, and how many metrics and dimensions it takes, is on [[Report Widgets|v2-Report-Widgets]].
 
 ### Widget settings
 
-The settings open in a panel beside the layout. The card being edited is marked in the layout.
+The settings for each widget open in a panel beside the layout. 
 
 ![The settings of a table card, with a filter on Page path](images/v2/custom-reports/editor-widget-settings.png)
 
@@ -116,7 +71,7 @@ The settings open in a panel beside the layout. The card being edited is marked 
 | **Cancel** | Closes the panel without changing the widget. A widget just added is removed |
 | **Apply** | Puts the settings on the widget. Turned off while the widget is missing something, with the reason above the buttons: **Choose a metric.**, **Choose at least one metric.** or **Choose a dimension.** |
 
-### The layout
+### Report Layout
 
 ![The layout with two widgets](images/v2/custom-reports/editor-layout.png)
 
@@ -130,25 +85,28 @@ Each card shows the widget's type, its name, what it shows (for example **Page V
 
 Widgets fill the report's rows in the order of the layout, left to right.
 
-### Saving
+## Funnel Editor
 
-**Save report** saves the report and opens it, with **Custom report created.** for a new report or **Custom report saved.** for an edit.
+The funnel editor builds a funnel from its steps, and counts them as you go.
 
-## A saved report
+![The funnel editor with four steps and the Preview](images/v2/custom-reports/funnel-editor.png)
 
-![A saved custom report](images/v2/custom-reports/report.png)
-
-![The star, the pencil and the Shared tag beside a report's title](images/v2/custom-reports/report-title.png)
-
-| Beside the title | What it does |
+| Control | What it does |
 |---|---|
-| Star | Adds the report to your favorites, or removes it. Filled when it is one of yours |
-| Pencil (**Edit report**, or **Edit visualization** on a funnel) | Opens the editor. Shown to the report's author and to administrators |
-| **Shared** | The report is in everyone's list |
+| **Funnel name** | The funnel's title. Required |
+| **Shared in everyone's list** | As for a report; see [Sharing](#sharing) |
+| **Steps** | The path, first to last, up to ten steps. Each step is an event, picked in the field chooser, and optionally conditions on what the event carries: **all** or **any** of them must match. A new step is a page view, with a **Page path** condition. A step with no conditions matches every event of that name |
+| **Add another condition**, **Remove this condition** | Add or remove a condition of a step |
+| Handle, and **×** on a step | Moves the step (drag it, or use the arrow keys), or removes it |
+| **Add a step** | Adds a step at the end |
+| **Filters** | As in a widget's settings. A filter applies to every step |
+| **Preview** | The sessions that reached each step, in order, in the last 30 days, and the share that continued from the step before |
+| **Cancel**, **Save funnel** | Leave without saving, or save and open the funnel |
+| **Delete this funnel** | On a saved funnel. Asks first: **Delete this funnel?** The funnel disappears from the list; nothing it counted is removed |
 
-The period picker in the header sets the date range for every widget. A **Table** widget has the controls of a report's table; see [[Reports|v2-Reports#reading-a-report]].
+**Save funnel** is turned off while a step is incomplete, with the reason under it, such as **Give the funnel a name.**, **Step 2 needs an event.** or **Add at least one step.**
 
-A report that no longer draws opens as **This saved report cannot be drawn:** with the reason, then **Edit the report to fix it.**
+How a page step's path is matched, and what the funnel report shows, are on [[Reports|v2-Reports#funnels]].
 
 ## Sharing
 
@@ -175,89 +133,18 @@ A favorite is yours alone: starring a report changes nothing for anyone else. Yo
 
 Favorites are listed first in **All** and **Just mine**. Deleting a report removes it from everyone's favorites.
 
-## Editing and deleting
+## Roles and Permissions
 
-The pencil beside a report's title opens it in the editor, as it was saved.
-
-![The editor on a saved report](images/v2/custom-reports/editor-saved.png)
-
-**Delete this report**, at the foot of the editor, asks first.
-
-![Delete this report? This is final.](images/v2/custom-reports/delete-confirm.png)
-
-| | Message |
+| To | Who |
 |---|---|
-| **Delete report** | **Custom report deleted.** The list opens |
-| The report was not deleted: it is someone else's, or it is already gone | **The custom report could not be deleted.** |
+| See the list and open reports | Anyone who can view reports on the Property. They see their own reports and the shared ones. Administrators see every report |
+| Star a report as a favorite | Anyone who can open it |
+| Build a report or a funnel | Administrators |
+| Edit or delete a report | Its author, and administrators |
+| Make your own version of a shipped report | Administrators |
 
-A deleted report cannot be brought back. The data it showed is not touched.
+An installation can let other roles build reports; see [[User Permissions|v2-User-Permissions]]. A user of such a role edits and deletes only the reports they built. An administrator who edits someone else's report does not become its author.
 
-| The editor says | Means |
-|---|---|
-| **That report no longer exists.** | It was deleted |
-| **That report belongs to somebody else. You can view it, but not change it.** | Only its author and administrators can edit it |
-| **That report cannot be edited.** | A shipped report that has no editable version; see [below](#your-version-of-a-shipped-report) |
-
-## Funnels
-
-The funnel editor builds a funnel from its steps, and counts them as you go.
-
-![The funnel editor with four steps and the Preview](images/v2/custom-reports/funnel-editor.png)
-
-| Control | What it does |
-|---|---|
-| **Funnel name** | The funnel's title. Required |
-| **Shared in everyone's list** | As for a report; see [Sharing](#sharing) |
-| **Steps** | The path, first to last, up to ten steps. Each step is an event, picked in the field chooser, and optionally conditions on what the event carries: **all** or **any** of them must match. A new step is a page view, with a **Page path** condition. A step with no conditions matches every event of that name |
-| **Add another condition**, **Remove this condition** | Add or remove a condition of a step |
-| Handle, and **×** on a step | Moves the step (drag it, or use the arrow keys), or removes it |
-| **Add a step** | Adds a step at the end |
-| **Filters** | As in a widget's settings. A filter applies to every step |
-| **Preview** | The sessions that reached each step, in order, in the last 30 days, and the share that continued from the step before |
-| **Cancel**, **Save funnel** | Leave without saving, or save and open the funnel |
-| **Delete this funnel** | On a saved funnel. Asks first: **Delete this funnel?** The funnel disappears from the list; nothing it counted is removed |
-
-**Save funnel** is turned off while a step is incomplete, with the reason under it, such as **Give the funnel a name.**, **Step 2 needs an event.** or **Add at least one step.**
-
-How a page step's path is matched, and what the funnel report shows, are on [[Reports|v2-Reports#funnels]].
-
-## Your version of a shipped report
-
-You can change one of the reports OWA ships, such as the Dashboard, for yourself. Your version is drawn in its place, from the same entry in the navigation, for you, on that Property. Everyone else, and your other Properties, still see the report as it ships.
-
-The pencil beside the report's title, **Edit your version of this report**, opens the editor on it. It is shown on the reports the editor can make. It is not shown on the reports that switch between the Property's metric sets in tabs, such as Browsers, Channels, Sources and Campaigns, nor on a report about one item, such as the clicks on one page.
-
-![The editor on your version of the Dashboard](images/v2/custom-reports/shipped-editor.png)
-
-The editor works as it does for a custom report, except:
-
-- the title is the report's own and cannot be changed;
-- there is no sharing switch; in its place the editor says **Your version of this report, on this Property. Others still see the default.**;
-- your version keeps the report's description, and any filter the shipped report applies to all its widgets (Clicks, for example, counts only clicks).
-
-**Save report** saves your version and opens the report: **Your version of this report is saved.**
-
-![The Dashboard, drawn from your version, tagged Edited](images/v2/custom-reports/shipped-edited.png)
-
-| Tag beside the title | Means |
-|---|---|
-| **Edited** | You are seeing your version |
-| **Edited; the default has changed since** | You are seeing your version, and a release has changed the shipped report since you made it |
-| **Your edited version is not drawn here:** and the reason | Your version names something this Property does not have, and the shipped report is drawn instead |
-
-Your version is not on the **Custom Reports** list.
-
-### Resetting it
-
-**Reset to default**, at the foot of the editor on your version, deletes your version.
-
-![Reset to default, at the foot of the editor](images/v2/custom-reports/shipped-reset.png)
-
-![Reset this report to its default?](images/v2/custom-reports/reset-confirm.png)
-
-Confirm with **Reset to default**. The report opens as it ships: **This report is back to its default.**
-
-See also [[Reports|v2-Reports]] · [[Report Widgets|v2-Report-Widgets]] · [[User Permissions|v2-User-Permissions]] · [[Report Definitions|v2-Report-Definitions]]
 
 ## Changes from 1.x
 
