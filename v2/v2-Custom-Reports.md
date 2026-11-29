@@ -80,6 +80,7 @@ Each card shows the widget's type, its name, what it shows (for example **Page V
 | On a card | What it does |
 |---|---|
 | Handle, at the top left | Drag the card onto another to move it there, or focus the handle and use the arrow keys |
+| ← and → | Moves the card one place earlier or later. Turned off on the first and last card |
 | Pencil | Opens the widget's settings |
 | **×** | Removes the widget |
 
