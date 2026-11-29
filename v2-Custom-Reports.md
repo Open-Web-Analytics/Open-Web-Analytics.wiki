@@ -25,33 +25,18 @@ Favorites are listed first. The list holds at most 500 reports. **Type** is **Re
 | **Shared** | The report is in everyone's list. See [Sharing](#sharing) |
 | **Can't be drawn** | The report names something that no longer exists, such as a dimension from a module that was turned off. Hover over the tag for the reason, and edit the report to fix it |
 
-| When the list is empty | It says |
-|---|---|
-| You can build reports, and there are none | **No custom reports yet. Make one.** |
-| You cannot build reports, and none are shared | **No custom reports have been shared with you yet.** |
-| **Just mine** is selected | **No reports of your own.** |
-| **Favorites** is selected | **No favorites yet. Star a report to add it here.** |
-
-### Editing and deleting
-
-To edit a custom report, click on the the pencil icon beside a report's title.
-
-![The editor on a saved report](images/v2/custom-reports/editor-saved.png)
-
 ## Custom Report Types
 
 There are two types of custom reports.
 
-![The New menu: Report or Funnel](images/v2/custom-reports/new-menu.png)
-
-| Choice | Opens |
+| Type | Description |
 |---|---|
 | **Report** | The [report editor](#the-report-editor): tables, trends and totals laid out on a grid |
 | **Funnel** | The [funnel editor](#funnels) |
 
 ## The report editor
 
-A new report opens empty.
+Reports are comprised of one or more widgets which are added to a customizable layout..
 
 ![The report editor for a new report, with nothing in it yet](images/v2/custom-reports/editor-empty.png)
 
@@ -70,7 +55,7 @@ A new report opens empty.
 | **Give the report a name before saving.** | **Report name** is empty |
 | **Sources has no metrics.** | The widget named has no metric chosen |
 
-### Adding a widget
+### Adding Widgets
 
 **Add a widget** shows the widget types. Choose one and its settings open.
 
@@ -85,7 +70,7 @@ A new report opens empty.
 | **Trend card** | A half-width trend chart with its totals above it |
 | **Info boxes** | Totals for the period, one box per metric |
 
-What each type draws, and how many metrics and dimensions it takes, is on [[Report Widgets|v2-Report-Widgets]].
+See [[Report Widgets|v2-Report-Widgets]] for more details on each.
 
 ### Widget settings
 
