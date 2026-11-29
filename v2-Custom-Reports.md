@@ -1,14 +1,13 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Custom Reports|Custom-Reports]].
 
-A custom report is a report you build yourself: the tables, charts and totals you want to see together, on one page. A funnel counts how many people reached each step of a path, in order, and where they left. Both are kept in one list, and you can share them, star them as favorites, and change them later. You can also make your own version of one of the reports OWA ships.
+The analytics interface allows users to any number of create custom reports for Properties that hey have access to. A Custom report is property specific and can be shared with other users. 
 
-## Finding them
+## Creating a Custom Report
 
 Select **Custom Reports** in the rail. The column beside it lists **All reports**, then, under **Favorites**, up to ten of the reports you have starred, by name.
 
-A custom report belongs to the Property it was built on. The list shows the reports of the Property chosen in the header, and a report opens only on its own Property. A report shows its Property's data for the date range chosen in the header. See [[Reports|v2-Reports#choosing-the-property]].
 
-## Who can do what
+## Roles and Permissions
 
 | To | Who |
 |---|---|
@@ -46,9 +45,9 @@ Favorites are listed first. The list holds at most 500 reports. **Type** is **Re
 | **Just mine** is selected | **No reports of your own.** |
 | **Favorites** is selected | **No favorites yet. Star a report to add it here.** |
 
-## Making a report or a funnel
+## Custom Report Types
 
-Select **New**. OWA asks **What do you want to make?**
+There are two types of custom reports.
 
 ![The New menu: Report or Funnel](images/v2/custom-reports/new-menu.png)
 
