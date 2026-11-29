@@ -1,12 +1,15 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Custom Reports|Custom-Reports]].
 
-The analytics interface allows users to any number of create custom reports for Properties that hey have access to. A Custom report is property specific and can be shared with other users. 
+The analytics interface allows users to any number of create custom reports for Properties that hey have access to. A Custom report is property specific and can be shared with other users. There are two types of custom reports:
+
+| Type | Description |
+|---|---|
+| **Report** | The [report editor](#the-report-editor): tables, trends and totals laid out on a grid |
+| **Funnel** | The [funnel editor](#funnels) |
 
 ## Creating a Custom Report
 
-Select **Custom Reports** in the rail. The column beside it lists **All reports**, then, under **Favorites**, up to ten of the reports you have starred, by name.
-
-### The Custom Reports list
+The roster of custom reports reside under it's own icon in the left navigation rail.
 
 ![The Custom Reports list, with three favorites starred](images/v2/custom-reports/list.png)
 
@@ -25,18 +28,9 @@ Favorites are listed first. The list holds at most 500 reports. **Type** is **Re
 | **Shared** | The report is in everyone's list. See [Sharing](#sharing) |
 | **Can't be drawn** | The report names something that no longer exists, such as a dimension from a module that was turned off. Hover over the tag for the reason, and edit the report to fix it |
 
-## Custom Report Types
+## Report Editor
 
-There are two types of custom reports.
-
-| Type | Description |
-|---|---|
-| **Report** | The [report editor](#the-report-editor): tables, trends and totals laid out on a grid |
-| **Funnel** | The [funnel editor](#funnels) |
-
-## The report editor
-
-Reports are comprised of one or more widgets which are added to a customizable layout..
+Reports are comprised of one or more [[widgets|v2-Report-Widgets]] which are added to a customizable layout.
 
 ![The report editor for a new report, with nothing in it yet](images/v2/custom-reports/editor-empty.png)
 
@@ -55,26 +49,10 @@ Reports are comprised of one or more widgets which are added to a customizable l
 | **Give the report a name before saving.** | **Report name** is empty |
 | **Sources has no metrics.** | The widget named has no metric chosen |
 
-### Adding Widgets
-
-**Add a widget** shows the widget types. Choose one and its settings open.
-
-![Choosing a widget type](images/v2/custom-reports/editor-add-widget.png)
-
-| Type | What it draws |
-|---|---|
-| **Table** | A full-width table of several metrics and dimensions. The reader can regroup and filter it |
-| **Table card** | A narrow table of one metric by one dimension. Its rows can link to the report that details them |
-| **Share chart** | Each value of one dimension as its share of one metric, ranked, with the rest as Other |
-| **Trend chart** | One metric over time as a chart, with a box per metric under it. A dimension added to it draws a line per value |
-| **Trend card** | A half-width trend chart with its totals above it |
-| **Info boxes** | Totals for the period, one box per metric |
-
-See [[Report Widgets|v2-Report-Widgets]] for more details on each.
 
 ### Widget settings
 
-The settings open in a panel beside the layout. The card being edited is marked in the layout.
+The settings for each widget open in a panel beside the layout. 
 
 ![The settings of a table card, with a filter on Page path](images/v2/custom-reports/editor-widget-settings.png)
 
@@ -107,7 +85,7 @@ Each card shows the widget's type, its name, what it shows (for example **Page V
 
 Widgets fill the report's rows in the order of the layout, left to right.
 
-## Funnels
+## Funnel Editor
 
 The funnel editor builds a funnel from its steps, and counts them as you go.
 
@@ -129,8 +107,6 @@ The funnel editor builds a funnel from its steps, and counts them as you go.
 **Save funnel** is turned off while a step is incomplete, with the reason under it, such as **Give the funnel a name.**, **Step 2 needs an event.** or **Add at least one step.**
 
 How a page step's path is matched, and what the funnel report shows, are on [[Reports|v2-Reports#funnels]].
-
-See also [[Reports|v2-Reports]] · [[Report Widgets|v2-Report-Widgets]] · [[User Permissions|v2-User-Permissions]] · [[Report Definitions|v2-Report-Definitions]]
 
 ## Sharing
 
