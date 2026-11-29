@@ -45,16 +45,18 @@ ticks is about 95 seconds of CPU.
 
 | Job | Runs | Schedule | What it does | Retries |
 |---|---|---|---|---|
-| `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. Adding one rebuilds the table, which is too slow for the request that registered it. With nothing pending it is one quick read. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `apply-custom-dimensions` | `custom-dimension-apply` | every 15 minutes, at an offset each install derives for itself | Adds the columns for newly registered custom dimensions to the reporting cubes. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
 | `core-update` | `core-update scheduled=1` | hourly, at a minute each install derives for itself | Automatic updates, every hour: four times a day lists OWA's releases for the notifications bell, and downloads and verifies the release to update to; then installs it, in the update window if one is set. The files are copied when the run's other jobs have finished, and the next run finishes the install. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
-| `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. First forwards any beacons the AWS SQS queue refused and the file queue kept. A minute with nothing waiting costs a few file checks. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `drain-tracker-ingest` | `drain-tracker-ingest scheduled=1` | every minute | Ingests the beacons waiting in the tracker-ingest queue: every beacon when queueing is on, and any whose write failed and is waiting to be retried. First forwards any beacons the AWS SQS queue refused and the file queue kept. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `fetch-exchange-rates` | `fetch-exchange-rates` | daily, at a time each install derives for itself | Fetches the European Central Bank's reference rates for the last 90 days, which revenue in other currencies is converted at. The first run fetches every day since 1999. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
 | `prune-job-queue` | `jobs-prune` | daily, at a time each install derives for itself | Deletes finished one-off jobs from the job queue: done ones after 7 days, failed ones after 30. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
 | `prune-tracker-ingest-archive` | `prune-event-queue-archives scheduled=1` | daily, at a time each install derives for itself | Deletes the tracking intake's archived batch files older than raw_retention_months, the window event data is kept for. Deletes nothing when that is not set. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
-| `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, so reports are at most a few minutes behind. Skips the days that have not changed. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
-| `refresh-geoip-db` | `geoip-update-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. The check does not count against the MaxMind account's download limit. Does nothing until a MaxMind licence key is set. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `rebuild-cube` | `cube-rebuild` | every 5 minutes, at an offset each install derives for itself | Builds each Property's reporting cube from new events, every 5 minutes. Skips the days that have not changed. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `refresh-geoip-db` | `geoip-update-db scheduled=1` | weekly, on a day and at a time each install derives for itself | Checks whether MaxMind have published a newer GeoLite2 database than the local copy, and downloads it if they have, or if there is no local copy. Does nothing until a MaxMind licence key is set. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
 | `replay-tracker-ingest` | `tracker-ingest-replay scheduled=1` | daily, at a time each install derives for itself | Gives each beacon in the tracker-ingest dead-letter queue one more try, once: one that failed during an outage longer than the retries gets ingested after all. One already replayed is kept for cmd=tracker-ingest-replay: in the file queue until it is replayed, in AWS SQS for the queue's fourteen-day retention, after which SQS deletes it. One older than raw_retention_months is deleted instead. | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
-| `rotate-partitions` | `partition-rotate` | daily, at a time each install derives for itself | Keeps the event and reporting tables partitioned ahead of the calendar, and merges old periods so the tables stay within the server's open-file limit. Deletes nothing unless told to keep less history (raw_retention_months, and cube_retention_months per Property). | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
+| `rotate-partitions` | `partition-rotate` | daily, at a time each install derives for itself | Keeps the event and reporting tables partitioned ahead of the calendar, and merges old periods into larger partitions. Deletes nothing unless told to keep less history (raw_retention_months, and cube_retention_months per Property). | until the next run, waiting 1 minute and doubling to 1 hour, then every 1 hour |
 
+`fetch-exchange-rates` runs while the `currency_conversion` module is active.
 `refresh-geoip-db` runs while the `maxmind_geoip` module is active.
 
 <!-- END GENERATED: jobs -->
@@ -308,10 +310,10 @@ drains it after the scheduled jobs, in what is left of the time budget.
 
 <!-- BEGIN GENERATED: cli-jobs -->
 
-| Argument | Description |
-|---|---|
-| `status=<pending\|running\|failed\|done>` | List only jobs in this state. |
-| `limit=<n>` | How many to list. Defaults to 50. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `status=<pending\|running\|failed\|done>` | One of `pending`, `running`, `failed`, `done`. |  | List only jobs in this state. |
+| `limit=<n>` | A whole number of at least 1. | `50` | How many to list. |
 
 <!-- END GENERATED: cli-jobs -->
 
@@ -319,9 +321,9 @@ drains it after the scheduled jobs, in what is left of the time budget.
 
 <!-- BEGIN GENERATED: cli-jobs-retry -->
 
-| Argument | Description |
-|---|---|
-| `id=<id\|all>` | Required. The job to retry, or all for every failed job. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `id=<id\|all>` | Text. | Required | The job to retry, or all for every failed job. |
 
 <!-- END GENERATED: cli-jobs-retry -->
 
@@ -329,9 +331,9 @@ drains it after the scheduled jobs, in what is left of the time budget.
 
 <!-- BEGIN GENERATED: cli-jobs-forget -->
 
-| Argument | Description |
-|---|---|
-| `id=<id>` | Required. The job to delete. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `id=<id>` | Text. | Required | The job to delete. |
 
 <!-- END GENERATED: cli-jobs-forget -->
 
@@ -369,13 +371,13 @@ due, it takes:
 
 <!-- BEGIN GENERATED: cli-schedule-run -->
 
-| Argument | Description |
-|---|---|
-| `--dry-run` | Report what would run, and change nothing. |
-| `job=<name>` | With --force or --force-release: the job to act on. |
-| `--force` | With job=: run the job now, whatever its schedule. |
-| `--force-release` | With job=: drop a lock left by a process that died. |
-| `--prune-orphans` | Forget the state of jobs that are no longer registered. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `--dry-run` | A switch. |  | Report what would run, release or prune, and change nothing. |
+| `job=<name>` | Text. |  | With --force or --force-release: the job to act on. |
+| `--force` | A switch. |  | With job=: run the job now, whatever its schedule. |
+| `--force-release` | A switch. |  | With job=: drop a lock left by a process that died. |
+| `--prune-orphans` | A switch. |  | Forget the state of jobs that are no longer registered. |
 
 <!-- END GENERATED: cli-schedule-run -->
 

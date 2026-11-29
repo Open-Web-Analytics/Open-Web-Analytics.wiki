@@ -200,6 +200,7 @@ The entries each list ships with:
 | `ai` | `conf/aiassistants.php` | `chatgpt.com`, `chat.openai.com`, `gemini.google.com`, `claude.ai`, `copilot.microsoft.com`, `chat.deepseek.com`, `grok.com` |
 | `video` | `conf/videosites.php` | `youtube`, `youtu.be`, `vimeo`, `dailymotion`, `twitch.tv`, `wistia`, `ted.com` |
 | `shopping` | `conf/shoppingsites.php` | `amazon`, `ebay`, `etsy`, `walmart`, `aliexpress`, `shopping.google.com`, `target.com` |
+| `webmail` | `conf/webmailsites.php` | `mail.google.com`, `inbox.google.com`, `outlook.live.com`, `mail.live.com`, `outlook.office.com`, `outlook.office365.com`, `mail.yahoo.com`, `mail.yahoo.co.jp`, `mail.aol.com`, `mail.yandex.ru`, `mail.yandex.com`, `mail.naver.com`, `mail.daum.net`, `email.seznam.cz`, `poczta.onet.pl`, `poczta.wp.pl`, `mail.rambler.ru` |
 
 A search engine's search-term parameter is shown in brackets.
 

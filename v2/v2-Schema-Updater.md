@@ -169,14 +169,14 @@ A rollback runs `down()` and sets the version to one below. It is refused unless
 
 <!-- BEGIN GENERATED: cli-core-update-schema -->
 
-| Argument | Description |
-|---|---|
-| `--listpending` | List the modules with pending updates, and apply nothing. |
-| `apply=<module>.<sequence>` | Apply one update. |
-| `rollback=<module>.<sequence>` | Roll back one update. |
-| `--force` | With apply=: apply out of sequence. |
-| `since=<cutoff>` | For the 1.x history migration: migrate events newer than a date (yyyymmdd) or a period such as 2years. |
-| `--all` | For the 1.x history migration: migrate everything. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `--listpending` | A switch. |  | List the modules with pending updates, and apply nothing. |
+| `apply=<module>.<sequence>` | Text. |  | Apply one update. |
+| `rollback=<module>.<sequence>` | Text. |  | Roll back one update. |
+| `--force` | A switch. |  | With apply=: apply out of sequence. |
+| `since=<cutoff>` | A date, yyyymmdd, or a period back from today, such as `90days`, `18m` or `2years`. |  | For the 1.x history migration: migrate events newer than a date (yyyymmdd) or a period such as 2years. |
+| `--all` | A switch. |  | For the 1.x history migration: migrate everything. |
 
 <!-- END GENERATED: cli-core-update-schema -->
 

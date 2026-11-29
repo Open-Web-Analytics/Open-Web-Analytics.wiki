@@ -46,7 +46,7 @@ The **GeoIP** screen shows whether the database is in place and when it was last
 | Setting | Constant | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|---|
 | `db_edition` | `OWA_MAXMIND_EDITION` | `GeoLite2-City` | select; one of `GeoLite2-City`, `GeoLite2-Country` | install | database | **Database Edition** — City resolves city, region and country. Country resolves only the country and is a fraction of the size. Changing this changes both the file downloaded and the file read. |
-| `db_license_key` | `OWA_MAXMIND_LICENSE_KEY` | (empty) | text | install | database | **Licence Key** — The MaxMind licence key a GeoLite2 database is downloaded with. A MaxMind account, a key and the databases are free. |
+| `db_license_key` | `OWA_MAXMIND_LICENSE_KEY` | (empty) | text | install | database | **Licence Key** — The MaxMind licence key a GeoLite2 database is downloaded with. |
 | `lookup_method` | `OWA_MAXMIND_LOOKUP_METHOD` | `city_lite_db` | — | install | database | How locations are resolved: city_lite_db reads the local GeoLite2 database, geoip_city_isp_org_web_service queries the MaxMind web service. |
 | `ws_license_key` | `OWA_MAXMIND_WS_LICENSE_KEY` | — | — | install | database | The licence key for the MaxMind web service lookup. Also used to download the database when db_license_key is empty. |
 | `ws_user_name` | `OWA_MAXMIND_WS_USER_NAME` | — | — | install | database | The MaxMind account id for the web service lookup. |
@@ -82,13 +82,13 @@ php cli.php cmd=geoip-update-db
 
 <!-- BEGIN GENERATED: cli-geoip-update-db -->
 
-| Argument | Description |
-|---|---|
-| `license-key=<key>` | The licence key. Defaults to the module's db_license_key, then ws_license_key, setting. |
-| `edition=<name>` | The edition to download: GeoLite2-City, GeoLite2-Country. Defaults to the one the module reads. |
-| `--force` | Download even when the local copy is as new as MaxMind's. |
-| `--dry-run` | Report what would be downloaded, and write nothing. |
-| `scheduled=1` | Set by the scheduler. Skips quietly without a licence key, counts an already current copy as success, never downloads when MaxMind's update check fails while a local copy exists, and waits a day after a download that did not install. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `license-key=<key>` | Text. |  | The licence key. Defaults to the module's db_license_key, then ws_license_key, setting. |
+| `edition=<GeoLite2-City\|GeoLite2-Country>` | One of `GeoLite2-City`, `GeoLite2-Country`. |  | The edition to download. Defaults to the one the module reads. |
+| `--force` | A switch. |  | Download even when the local copy is as new as MaxMind's. |
+| `--dry-run` | A switch. |  | Report what would be downloaded, and write nothing. |
+| `--scheduled` | A switch. |  | Set by the scheduler. Skips quietly without a licence key, counts an already current copy as success, never downloads when MaxMind's update check fails while a local copy exists, and waits a day after a download that did not install. |
 
 <!-- END GENERATED: cli-geoip-update-db -->
 

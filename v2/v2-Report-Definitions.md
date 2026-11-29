@@ -88,6 +88,7 @@ The file is read and checked each time the report is opened, not at registration
 | `widgets` | What the report draws, in order. See [Widgets](#widgets) |
 | `settings` | `constraints`, the filter on every widget. See [Constraints](#constraints) |
 | `deprecated` | `{ "message": "…" }`: a notice drawn above the widgets, for a report that is kept but no longer receives data |
+| `capability` | The capability a reader needs to open the report, in place of `view_reports`. A saved custom report cannot declare one |
 
 Any other key is refused, by name. `title`, `titleSuffix`, `description` and each widget's `title` are translated into the reader's locale.
 
@@ -209,7 +210,7 @@ A `grid-card` without `resultsPerPage` shows 10 rows.
 
 | Action | Opens | Needs first dimension | Offered on |
 |---|---|---|---|
-| **Heatmap** (`heatmap`) | The page itself, in a new window, with its clicks drawn over it. | `pagePathPlusQuery` | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Heatmap** (`heatmap`) | The page itself, in a new window, with its clicks drawn over it. | `pagePathPlusQuery` | **Pages** |
 | **Heatmap** (`pathHeatmap`) | The page at the path, in a new window, with the clicks of every query string of it drawn over it. | `pagePath` | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
 | **Element clicks** (`clicks`) | Dom Clicks for the page's path: clicks by element id and tag. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
 | **Previous and next pages** (`paths`) | Page Detail for the page's path: its page views and sessions, and the pages viewed before and after it. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |

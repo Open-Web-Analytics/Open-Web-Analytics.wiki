@@ -59,9 +59,9 @@ All four require `edit_modules` and run on the `full` server. Run `partition-sta
 
 <!-- BEGIN GENERATED: cli-partition-status -->
 
-| Argument | Description |
-|---|---|
-| `table=<name>` | Report only this table. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `table=<name>` | Text. |  | Report only this table. |
 
 <!-- END GENERATED: cli-partition-status -->
 
@@ -76,16 +76,16 @@ For each table: its partition count against the ceiling, what it covers at what 
 
 <!-- BEGIN GENERATED: cli-partition-rotate -->
 
-| Argument | Description |
-|---|---|
-| `months-ahead=<n>` | How many months of future partitions to keep. Defaults to 12. |
-| `granularity=<monthly\|half-month\|quarter-month>` | Granularity for new lead partitions. Defaults to what each table is on. |
-| `table=<name>` | Rotate only this table. |
-| `--force` | Proceed when a table would go over the partition ceiling. |
-| `--dry-run` | Report what a run would do now, and change nothing. |
-| `raw-months=<n>` | With --dry-run: what keeping n months of raw events would do. |
-| `cube-months=<n>` | With --dry-run: what keeping n months in the cubes would do. |
-| `property=<id>` | With --dry-run and cube-months=: try the window on this Property's cube. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `months-ahead=<n>` | A whole number of at least 1. | `12` | How many months of future partitions to keep. |
+| `granularity=<monthly\|half-month\|quarter-month\|daily>` | One of `monthly`, `half-month`, `quarter-month`, `daily`. |  | Granularity for new lead partitions. Defaults to what each table is on. |
+| `table=<name>` | Text. |  | Rotate only this table. |
+| `--force` | A switch. |  | Proceed when a table would go over the partition ceiling, or carve a cube's populated partition into days. |
+| `--dry-run` | A switch. |  | Report what a run would do now, and change nothing. |
+| `raw-months=<n>` | A whole number of at least 0. |  | With --dry-run: what keeping n months of raw events would do. 0 keeps everything. |
+| `cube-months=<n>` | A whole number of at least 0. |  | With --dry-run: what keeping n months in the cubes would do. 0 keeps everything. |
+| `property=<id>` | An existing Property's id. |  | With --dry-run and cube-months=: try the window on this Property's cube. |
 
 <!-- END GENERATED: cli-partition-rotate -->
 
@@ -101,14 +101,14 @@ php cli.php cmd=partition-rotate --dry-run cube-months=6 property=<id>
 
 <!-- BEGIN GENERATED: cli-partition-drop -->
 
-| Argument | Description |
-|---|---|
-| `older-than=<cutoff>` | Required. A date (yyyymmdd) or a period back from today, such as 12months, 18m or 2years. |
-| `only=<raw\|cubes>` | Drop from the raw event tables only, or from every reporting cube only. |
-| `property=<id>` | Drop only from this Property's cube. |
-| `table=<name>` | Drop only from this table. |
-| `--force` | Proceed when every historical partition of a table would be dropped. |
-| `--dry-run` | Report what would be dropped, and change nothing. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `older-than=<cutoff>` | A date, yyyymmdd, or a period back from today, such as `90days`, `18m` or `2years`. | Required | A date (yyyymmdd) or a period back from today, such as 12months, 18m or 2years. |
+| `only=<raw\|cubes>` | One of `raw`, `cubes`. |  | Drop from the raw event tables only, or from every reporting cube only. |
+| `property=<id>` | An existing Property's id. |  | Drop only from this Property's cube. |
+| `table=<name>` | Text. |  | Drop only from this table. |
+| `--force` | A switch. |  | Proceed when every historical partition of a table would be dropped. |
+| `--dry-run` | A switch. |  | Report what would be dropped, and change nothing. |
 
 <!-- END GENERATED: cli-partition-drop -->
 
@@ -126,14 +126,14 @@ Dropped data is gone. A cube's months can be rebuilt from raw while raw still ho
 
 <!-- BEGIN GENERATED: cli-partition-reorganize -->
 
-| Argument | Description |
-|---|---|
-| `granularity=<monthly\|half-month\|quarter-month>` | Required. The new partition size. daily is refused for a cube. |
-| `from=<yyyymmdd>` | Reorganize from this date. |
-| `to=<yyyymmdd>` | Reorganize up to this date. |
-| `table=<name>` | Reorganize only this table. |
-| `--force` | Proceed when the result needs more partitions than the ceiling allows. |
-| `--dry-run` | Report the plan, and change nothing. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `granularity=<monthly\|half-month\|quarter-month\|daily>` | One of `monthly`, `half-month`, `quarter-month`, `daily`. | Required | The new partition size. daily is refused for a cube. |
+| `from=<yyyymmdd>` | A date, yyyymmdd. |  | Reorganize from this date. |
+| `to=<yyyymmdd>` | A date, yyyymmdd. Not before `from=`. |  | Reorganize up to this date. |
+| `table=<name>` | Text. |  | Reorganize only this table. |
+| `--force` | A switch. |  | Proceed when the result needs more partitions than the ceiling allows. |
+| `--dry-run` | A switch. |  | Report the plan, and change nothing. |
 
 <!-- END GENERATED: cli-partition-reorganize -->
 

@@ -201,14 +201,15 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 | `clickY` | Click Y | How far down the page the click landed, in pixels. | `click_y` | `integer` |
 | `domElementId` | Element ID | The id attribute of the element that was clicked. | `element_id` | `string` |
 | `domElementTag` | Element Tag | The tag name of the element that was clicked. | `element_tag` | `string` |
-| `elementAnchor` | Element Anchor | The clicked element, as a hash of its place in the page. The heatmap finds the element by it. | `element_anchor` | `integer` |
+| `elementAnchor` | Element Anchor | The clicked element, as a hash of its place in the page. | `element_anchor` | `integer` |
 | `eventName` | Event Name | The name of the event, such as page_view, click or session_start. | `event_type` | `string` |
 | `fileExtension` | File Extension | The extension of the downloaded file, such as pdf, zip or csv. | `file_extension` | `string` |
 | `fileName` | File Name | The path of the downloaded file. | `file_name` | `string` |
+| `isDeepestScroll` | Deepest Scroll | Whether this scroll event is the deepest of its page view. Counting scroll events where it is Yes counts each page view that scrolled once. | `is_deepest_scroll` | `boolean` |
 | `isGoalEvent` | Goal Event | Whether this event is a goal event. | `is_goal_event` | `boolean` |
 | `isOutbound` | Outbound Click | Whether the click went to a host other than the page it was on. | `is_outbound` | `boolean` |
 | `linkDomain` | Link Domain | The host the click led to. | `target_host` | `string` |
-| `scrollDepth` | Scroll Depth | How far down the page the visitor scrolled: the deepest percentage threshold reached on the page view. | `scroll_depth` | `integer` |
+| `scrollDepth` | Scroll Depth | How far down the page the visitor scrolled: the deepest percentage threshold the scroll event reported. | `scroll_depth` | `integer` |
 | `searchTerm` | Search Term | What the user searched this site for. | `search_term` | `string` |
 | `viewportWidth` | Viewport Width | The width of the browser window when the click happened, in pixels. | `page_width` | `integer` |
 
@@ -269,9 +270,9 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 | `sessionSearchTerms` | Search Terms | The terms the user searched for before this session. | `search_terms` | `string` |
 | `sessionSource` | Source | Where this session came from: the tag if there was one, otherwise the referring host without a leading www. | `source` | `string` |
 | `sessionSourceMedium` | Source / Medium | Where this session came from and how it arrived, as one value. | computed | `string` |
-| `taggedCampaign` | Tagged Campaign | The campaign named by the landing URL, as collected. | `tagged_campaign` | `string` |
-| `taggedMedium` | Tagged Medium | The medium named by the landing URL, as collected. | `tagged_medium` | `string` |
-| `taggedSource` | Tagged Source | The source named by the landing URL, as collected. | `tagged_source` | `string` |
+| `taggedCampaign` | Tagged Campaign | The campaign named by the session's landing URL, as collected. | `session_tagged_campaign` | `string` |
+| `taggedMedium` | Tagged Medium | The medium named by the session's landing URL, as collected. | `session_tagged_medium` | `string` |
+| `taggedSource` | Tagged Source | The source named by the session's landing URL, as collected. | `session_tagged_source` | `string` |
 
 ### Visit
 

@@ -71,27 +71,26 @@ Raw also keeps the inputs a build derives from: the full page URL and referrer, 
 
 | Column | Description | Type | Absent | Filled from | In cube |
 |---|---|---|---|---|---|
-| `id` | The event's id, derived from its site, visitor, session, timestamp, event name and sequence number, so a beacon delivered twice is stored once. | `BIGINT` | key | — | yes |
-| `event_type` | The event's name: one of the event types OWA defines, or the site's own custom event name. | `VARCHAR(64)` | `''` | `event_type` (client) | yes |
+| `id` | The event's id, derived from its site, visitor, session, timestamp, event name and sequence number. A beacon delivered twice is stored once. | `BIGINT` | key | — | yes |
+| `event_type` | The event's name: the name of a built-in event or of a custom event. | `VARCHAR(64)` | `''` | `event_type` (client) | yes |
 | `site_id` | The id of the tracked site the event belongs to. An event for a site the install does not have is refused. | `VARCHAR(64)` | `''` | `site_id` (client) | yes |
 | `visitor_id` | The id of the visitor, created by the tracker and kept in its visitor cookie. | `BIGINT` | `0` | `visitor_id` (client) | yes |
 | `session_id` | The id of the session, created by the tracker. | `BIGINT` | `0` | `session_id` (client) | yes |
-| `user_id` | The site's own id for a logged-in visitor. Not stored when the install's log_visitor_pii setting is off. | `VARCHAR(255)` | `NULL` | `user_id` (client) | yes |
+| `user_id` | The site's own id for a logged-in visitor. | `VARCHAR(255)` | `NULL` | `user_id` (client) | yes |
 | `ts` | When OWA received the event, as a Unix timestamp in microseconds, stamped by the server. | `BIGINT` | `0` | `ts` (request) | yes |
 | `created_at` | When the row reached this table, in microseconds. A build compares it with a partition's build time to tell whether anything has arrived since. Not carried into the cube. | `BIGINT` | `NULL` | — | no |
 | `yyyymmdd` | The date the event was received, as YYYYMMDD in the install's timezone. | `INT` | `0` | `yyyymmdd` (event) | yes |
 | `visitor_fsts` | When the visitor was first seen, as a Unix timestamp in seconds from the visitor's clock. | `BIGINT` | `NULL` | `fsts` (client) | yes |
 | `prior_sessions` | How many sessions the visitor had before this one; 0 on a first visit. | `INT` | `NULL` | `num_prior_sessions` (client) | yes |
 | `session_start_ts` | When the current session started, as a Unix timestamp in seconds from the visitor's clock. | `BIGINT` | `NULL` | `sts` (client) | yes |
-| `prior_session_start_ts` | When the visitor's previous session started, as a Unix timestamp in seconds from the visitor's clock. Absent on a visitor's first session. | `BIGINT` | `NULL` | `psts` (client) | yes |
 | `event_seq` | The event's position within its session, counted by the tracker. Absent from older trackers. | `INT` | `NULL` | `event_seq` (client) | yes |
 | `beacon_version` | The format version of the beacon the tracker sent. Absent from trackers older than versioning. | `INT` | `NULL` | `beacon_version` (client) | yes |
-| `page_location` | The full URL of the page, its path decoded and its query string as the tracker sent it, without the parameters named in the query_string_filters setting. | `VARCHAR(1024)` | `NULL` | `page_location` (client) | yes |
+| `page_location` | The full URL of the page, its path decoded and its query string as the tracker sent it, without the parameters named in the query_string_filters setting, owa_overlay and owa_state, and without its fragment. At most 1024 characters. | `VARCHAR(1024)` | `NULL` | `page_location` (client) | yes |
 | `page_path` | The path of the page's URL, decoded, with a directory index page name, such as index.html, and a trailing slash removed. | `VARCHAR(1024)` | `NULL` | `page_path` (event) | yes |
 | `page_query` | The query string of the page's URL as the tracker sent it, without OWA's own parameters or campaign parameters. | `VARCHAR(1024)` | `NULL` | `page_query` (event) | yes |
 | `page_title` | The page's title. | `VARCHAR(512)` | `NULL` | `page_title` (client) | yes |
 | `content_group` | The content group the site assigned to the page. Absent when the page has none. | `VARCHAR(255)` | `NULL` | `content_group` (client) | yes |
-| `referer_url` | The URL of the page that referred the visitor to this page, its path decoded, on every event of the page, without the parameters named in the query_string_filters setting. Absent when the browser sent none. | `VARCHAR(1024)` | `NULL` | `HTTP_REFERER` (client) | yes |
+| `referer_url` | The URL of the page that referred the visitor to this page, its path decoded, on every event of the page, without the parameters named in the query_string_filters setting, owa_overlay and owa_state. Absent when the browser sent none. | `VARCHAR(1024)` | `NULL` | `HTTP_REFERER` (client) | yes |
 | `referer_host` | The host name of the referring page, empty when it is one of the site's own. | `VARCHAR(255)` | `NULL` | `referer_host` (event) | yes |
 | `referer_query` | The query string of the referring page's URL as the tracker sent it, without the parameters named in the query_string_filters setting. | `VARCHAR(1024)` | `NULL` | `referer_query` (event) | yes |
 | `tagged_source` | The campaign source the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no source tag. | `VARCHAR(255)` | `NULL` | `tagged_source` (event) | yes |
@@ -99,35 +98,35 @@ Raw also keeps the inputs a build derives from: the full page URL and referrer, 
 | `tagged_campaign` | The campaign name the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no campaign tag. | `VARCHAR(255)` | `NULL` | `tagged_campaign` (event) | yes |
 | `tagged_ad` | The ad the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no ad tag. | `VARCHAR(255)` | `NULL` | `tagged_ad` (event) | yes |
 | `tagged_search_terms` | The search terms the landing page's URL was tagged with, read by OWA from the URL. Absent when the URL carried no terms tag. | `VARCHAR(255)` | `NULL` | `tagged_terms` (event) | yes |
-| `browser_type` | The browser's name, from the user agent. | `VARCHAR(64)` | `NULL` | `browser_type` (event) | yes |
+| `browser_type` | The browser's name, from the user agent. Absent for an agent the parser does not recognise. | `VARCHAR(64)` | `NULL` | `browser_type` (event) | yes |
 | `browser_version` | The browser's version, from the user agent. | `VARCHAR(32)` | `NULL` | `browser_version` (event) | yes |
-| `os` | The operating system's name, from the user agent. | `VARCHAR(64)` | `NULL` | `os` (event) | yes |
-| `os_version` | The operating system's version, from the user agent. | `VARCHAR(32)` | `NULL` | `os_version` (event) | yes |
-| `device_type` | The kind of device, from the user agent: desktop, mobile or tablet. Absent when the device cannot be identified. | `VARCHAR(32)` | `NULL` | `device_type` (event) | yes |
-| `device_brand` | The device's manufacturer, from the user agent. | `VARCHAR(64)` | `NULL` | `device_brand` (event) | yes |
-| `device_model` | The device's model, from the user agent. | `VARCHAR(64)` | `NULL` | `device_model` (event) | yes |
-| `language` | The visitor's preferred language from the Accept-Language header, cut to its first five characters (for example en-US). | `VARCHAR(16)` | `NULL` | `language` (request) | yes |
+| `os` | The operating system's name, from the user agent. Absent for an agent the parser does not recognise. | `VARCHAR(64)` | `NULL` | `os` (event) | yes |
+| `os_version` | The operating system's version, from the user agent. Absent where a reduced user agent sends the same version for every release: Windows NT 10.0, macOS 10.15.7, ChromeOS 14541.0.0, and Android 10 with the model K. | `VARCHAR(32)` | `NULL` | `os_version` (event) | yes |
+| `device_type` | The kind of device, from the user agent: desktop, mobile or tablet. An Android device whose user agent has no Mobile token is a tablet; an iPad whose Safari asks for the desktop site is a desktop. Absent when the device cannot be identified. | `VARCHAR(32)` | `NULL` | `device_type` (event) | yes |
+| `device_brand` | The device's manufacturer, from the user agent. Absent when the user agent does not name one, as for a crawler. | `VARCHAR(64)` | `NULL` | `device_brand` (event) | yes |
+| `device_model` | The device's model, from the user agent. Absent when the user agent does not name one, such as the K of a reduced Android user agent. | `VARCHAR(64)` | `NULL` | `device_model` (event) | yes |
+| `language` | The visitor's preferred language: the first language of the Accept-Language header, as language and region (for example en-US, or zh-TW for zh-Hant-TW), or the language alone when the header names no region. | `VARCHAR(16)` | `NULL` | `language` (request) | yes |
 | `screen_resolution` | The device's screen size as WIDTHxHEIGHT in CSS pixels. Dropped if it is not in that shape. | `VARCHAR(16)` | `NULL` | `screen_resolution` (client) | yes |
 | `country` | The visitor's country, looked up from their IP address. | `VARCHAR(64)` | `NULL` | `country` (event) | yes |
 | `country_code` | The visitor's two-letter country code, looked up from their IP address. | `CHAR(2)` | `NULL` | `country_code` (event) | yes |
 | `city` | The visitor's city, looked up from their IP address. | `VARCHAR(128)` | `NULL` | `city` (event) | yes |
 | `region` | The visitor's state or region, looked up from their IP address. | `VARCHAR(128)` | `NULL` | `state` (event) | yes |
 | `host` | The host name of the page, taken from its URL. | `VARCHAR(255)` | `NULL` | `host` (event) | yes |
-| `ip_address` | The visitor's IP address: reading X-Forwarded-For's hops and then the connecting address from the right, the first that is neither private nor a trusted proxy (trusted_proxies); no other header is read. Anonymized when the Profile's anonymize_ips setting is on. | `VARCHAR(45)` | `NULL` | `ip_address` (request) | yes |
+| `ip_address` | The visitor's IP address: reading X-Forwarded-For's hops and then the connecting address from the right, the first that is neither private nor a trusted proxy (trusted_proxies); no other header is read. Anonymized when the Profile's anonymize_ips setting is on; a collector queues it unmasked, and the full server masks it when it ingests the queue. | `VARCHAR(45)` | `NULL` | `ip_address` (request) | yes |
 | `consent_state` | The consent state the page declared when the event was sent: granted or denied. Absent when the page declared nothing. | `VARCHAR(32)` | `NULL` | `consent_state` (client) | yes |
 | `click_x` | The horizontal position of the click, in pixels. | `INT` | `NULL` | `click_x` (client) | yes |
 | `click_y` | The vertical position of the click, in pixels. | `INT` | `NULL` | `click_y` (client) | yes |
 | `page_width` | The width of the browser window when the click happened, in pixels. | `INT` | `NULL` | `page_width` (client) | yes |
 | `page_height` | The height of the browser window when the click happened, in pixels. | `INT` | `NULL` | `page_height` (client) | yes |
-| `element_anchor` | The element the click landed on, as a hash of its path from the nearest ancestor with an id. The heatmap finds the element by it. | `BIGINT` | `NULL` | `element_anchor` (client) | yes |
+| `element_anchor` | The element the click landed on, as a hash of its path from the nearest ancestor with an id. | `BIGINT` | `NULL` | `element_anchor` (client) | yes |
 | `anchor_x` | Where across the clicked element the click landed, in thousandths of its width. | `SMALLINT` | `NULL` | `anchor_x` (client) | yes |
 | `anchor_y` | Where down the clicked element the click landed, in thousandths of its height. | `SMALLINT` | `NULL` | `anchor_y` (client) | yes |
-| `target_url` | The URL of the link that was clicked, its path decoded, without port, user name, password or fragment. | `VARCHAR(1024)` | `NULL` | `target_url` (client) | yes |
+| `target_url` | The URL of the link that was clicked, its path decoded, without port, user name, password or fragment, and without campaign parameters, OWA's own parameters and the parameters named in the query_string_filters setting. A directory index page name, such as index.html, is removed when no query string is left, and a trailing slash is removed. A URL whose scheme is not http or https is not stored. | `VARCHAR(1024)` | `NULL` | `target_url` (client) | yes |
 | `target_host` | The host name of the clicked link's URL. | `VARCHAR(255)` | `NULL` | `target_host` (event) | yes |
 | `is_outbound` | Whether the clicked link leads off the site, decided by the tracker. | `TINYINT(1)` | `0` | `is_outbound` (client) | yes |
 | `element_tag` | The HTML tag of the clicked element, such as a or button. | `VARCHAR(64)` | `NULL` | `dom_element_tag` (client) | yes |
 | `element_id` | The id of the clicked element, or of the link containing it. Absent when it has none. | `VARCHAR(255)` | `NULL` | `dom_element_id` (client) | yes |
-| `file_name` | The name of the downloaded file. | `VARCHAR(255)` | `NULL` | `file_name` (client) | yes |
+| `file_name` | The path of the downloaded file on its host, percent-decoded once (/docs/café.pdf). | `VARCHAR(255)` | `NULL` | `file_name` (client) | yes |
 | `file_extension` | The extension of the downloaded file, one of the tracker's downloadExtensions. | `VARCHAR(32)` | `NULL` | `file_extension` (client) | yes |
 | `search_term` | The site-search term from the results page's URL. | `VARCHAR(255)` | `NULL` | `search_term` (client) | yes |
 | `scroll_depth` | The deepest scroll threshold the visitor reached on the page view, as a percentage of the page. | `TINYINT(4)` | `NULL` | `scroll_depth` (client) | yes |
@@ -137,7 +136,7 @@ Raw also keeps the inputs a build derives from: the full page URL and referrer, 
 | `revenue` | The order's revenue excluding tax and shipping, in the currency's minor units; on a refund, the amount refunded. Calculated by OWA from the order values. | `BIGINT` | `NULL` | `revenue` (event) | yes |
 | `tax` | The tax on the order, sent in major units (12.50) and stored in the currency's minor units (1250). | `BIGINT` | `NULL` | `ct_tax` (client) | yes |
 | `shipping` | The shipping charge on the order, sent in major units and stored in the currency's minor units. | `BIGINT` | `NULL` | `ct_shipping` (client) | yes |
-| `currency` | The ISO 4217 code of the order's currency. When the tracker sends none, the Property's currency setting. On a goal event, the currency of its value. | `CHAR(3)` | `NULL` | `currency` (client) | yes |
+| `currency` | The ISO 4217 code of the order's currency, on a purchase or refund. When the tracker sends none: on a refund, its purchase's currency; otherwise the Property's currency setting. On a goal event, the currency of its value. Absent on every other event. | `CHAR(3)` | `NULL` | `currency` (client) | yes |
 | `value` | What a goal event is worth, in minor units of its currency: its definition's value, else the revenue of the purchase that met it. Empty on every other event. | `BIGINT` | `NULL` | `value` (event) | yes |
 | `raw_ua` | The browser's User-Agent header, as received. Browser, operating system and device are derived from it. | `VARCHAR(1024)` | `NULL` | `HTTP_USER_AGENT` (request) | yes |
 | `params` | The event's values that have no column of their own, as a JSON document keyed by name: custom variables and event properties, form and element details, and purchase line items. | `JSON` | `NULL` | `dom_element_class` (client), `dom_element_name` (client), `dom_element_text` (client), `ct_order_source` (client), `coupon` (client), `ct_gateway` (client), `ct_line_items` (client), `form_id` (client), `form_destination` (client), `form_length` (client), `first_field_id` (client), `first_field_name` (client), `first_field_type` (client), `first_field_position` (client), `form_submit_text` (client), `form_name` (client) | yes |
@@ -149,6 +148,7 @@ Raw also keeps the inputs a build derives from: the full page URL and referrer, 
 | `prior_touch_ts` | When the returning visitor's most recent non-direct visit before this session happened, as a Unix timestamp in microseconds, from the visitor store. Absent when there was none. | `BIGINT` | `NULL` | `prior_touch_ts` (event) | no |
 | `spam_score` | The beacon's spam score: the points of the spam rules it met, added up. 0.0 when it met none; empty on rows stored before spam detection. Not carried into the cube. | `DECIMAL(6,1)` | `NULL` | `spam_score` (event) | no |
 | `spam_rules` | The spam rules the beacon met, each with its points, highest first, as NAME=points. Empty when it met none. Not carried into the cube. | `VARCHAR(255)` | `NULL` | `spam_rules` (event) | no |
+| `goal_trigger_event_name` | On a goal event, the name of the event that met the goal, such as page_view or purchase. Empty on every other event. Not carried into the cube. | `VARCHAR(64)` | `NULL` | `goal_trigger_event_name` (event) | no |
 
 <!-- END GENERATED: raw-columns -->
 
@@ -221,7 +221,7 @@ Two values mean "no value" in a cube, and reports label them differently:
 | `medium` | How the session arrived: its tagged medium, else (none) with no referrer, ai-agent from an AI assistant, organic from a search engine, or referral from any other site. | `medium` | `session.tagged_medium`, `session.referer_host` | `VARCHAR(64)` NOT NULL | — |
 | `campaign` | The session's tagged campaign. Empty, shown as (not set), when the visit was tagged without one. An untagged visit gets a placeholder named for how it arrived: (direct), (organic), (ai-agent) or (referral). | `campaign` | `session.tagged_campaign`, `session.tagged_source`, `session.tagged_medium`, `session.tagged_ad`, `session.referer_host` | `VARCHAR(255)` | — |
 | `ad` | The ad the session was tagged with. | `copy` | `session.tagged_ad` | `VARCHAR(255)` | — |
-| `search_terms` | The session's tagged search terms, else the terms a search engine put in its referring URL. Empty when neither has them. | `compute` | `session.tagged_search_terms`, `referer_host`, `referer_query` | `VARCHAR(255)` | — |
+| `search_terms` | The session's tagged search terms, else the terms the search engine that referred the session put in its URL, on every row of the session. Empty when neither has them. | `compute` | `session.tagged_search_terms`, `referer_host`, `referer_query` | `VARCHAR(255)` | — |
 | `landing_page_location` | The complete URL of the page the session landed on. | `copy` | `session.page_location` | `VARCHAR(1024)` | — |
 | `landing_page_path` | The path of the page the session landed on. | `copy` | `session.page_path` | `VARCHAR(1024)` | — |
 | `landing_page_query` | The query string of the page the session landed on. | `copy` | `session.page_query` | `VARCHAR(1024)` | — |
@@ -231,7 +231,7 @@ Two values mean "no value" in a cube, and reports label them differently:
 | `acq_medium` | The medium of the visitor's first visit, from the visitor store. | `medium` | `visitor.acq_medium`, `visitor.acq_referer_host` | `VARCHAR(64)` NOT NULL | `acquisition.missing` |
 | `acq_campaign` | The campaign of the visitor's first visit, from the visitor store. | `campaign` | `visitor.acq_campaign`, `visitor.acq_source`, `visitor.acq_medium`, `visitor.acq_ad`, `visitor.acq_referer_host` | `VARCHAR(255)` | `acquisition.missing` |
 | `acq_ad` | The ad of the visitor's first visit, from the visitor store. | `copy` | `visitor.acq_ad` | `VARCHAR(255)` | `acquisition.missing` |
-| `acq_search_terms` | The search terms of the visitor's first visit, from the visitor store. | `copy` | `visitor.acq_search_terms` | `VARCHAR(255)` | — |
+| `acq_search_terms` | The search terms of the visitor's first visit, from the visitor store: the tagged terms, else the terms the search engine that referred it put in its URL. | `copy` | `visitor.acq_search_terms` | `VARCHAR(255)` | `acquisition.missing` |
 | `built_at` | When the build that wrote this row ran, in microseconds. One value per partition. | `literal` | `built_at` | `BIGINT` NOT NULL | — |
 | `new_vs_returning` | New when the session was the visitor's first, otherwise Returning. | `new_vs_returning` | — | `VARCHAR(16)` NOT NULL | — |
 | `is_engaged_session` | 1 on every row of an engaged session, otherwise 0. A session is engaged with at least 10 seconds of engagement, at least 2 page views, or a goal event. | `is_engaged_session` | — | `TINYINT(1)` NOT NULL | — |
@@ -247,6 +247,10 @@ Two values mean "no value" in a cube, and reports label them differently:
 | `page_depth` | Which page of its session the event happened on: 1 for the landing page. | `page_depth` | — | `INT` | — |
 | `previous_page_path` | On a page view, the path of the page viewed before it in the session, or (entrance) on the first. | `previous_page` | — | `MEDIUMTEXT` | — |
 | `next_page_path` | On a page view, the path of the page viewed after it in the session, or (exit) on the last once the session has closed. | `next_page` | — | `MEDIUMTEXT` | — |
+| `session_tagged_source` | The source the session's landing URL was tagged with, as collected, on every row of the session. | `copy` | `session.tagged_source` | `VARCHAR(255)` | — |
+| `session_tagged_medium` | The medium the session's landing URL was tagged with, as collected, on every row of the session. | `copy` | `session.tagged_medium` | `VARCHAR(64)` | — |
+| `session_tagged_campaign` | The campaign the session's landing URL was tagged with, as collected, on every row of the session. | `copy` | `session.tagged_campaign` | `VARCHAR(255)` | — |
+| `is_deepest_scroll` | 1 on the deepest scroll event of each page view, otherwise 0. A page view shown again after it was hidden can send a second, deeper scroll; counted under this, each page view that scrolled counts once. | `is_deepest_scroll` | — | `TINYINT(1)` NOT NULL | — |
 
 <!-- END GENERATED: cube-columns -->
 

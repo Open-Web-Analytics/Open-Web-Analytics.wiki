@@ -116,23 +116,21 @@ On arrival, `checkForLinkedState` restores only the stores the tracker shares, a
 | [`config`](#config) | Create the tracker for a site. The same as setSiteId when it is the first command for a tracker. |
 | [`makeEvent`](#makeevent) | A new, empty event object, for building an event by hand and sending it with trackEvent(). Called on the tracker object, not through the queue. |
 | [`pause`](#pause) | Stop this tracker sending events until restart(). |
-| [`pause-owa`](#pause-owa) | Stop applying commands, from this one on, until `unpause-owa`. Commands pushed meanwhile are dropped, not held. |
-| [`restart`](#restart) | Resume sending after pause(). |
-| [`setApiEndpoint`](#setapiendpoint) | The URL of the install's REST API, used by the overlays that draw report data on the page. |
+| [`pause-owa`](#pause-owa) | Stop tracking until `unpause-owa`. Commands pushed meanwhile are dropped, not held; every tracker the queue made stops sending (pause()), so clicks, scrolls and other listeners already bound send nothing; and the default features (clicks, forms, scroll, site search, errors) do not start while paused. |
+| [`restart`](#restart) | Resume sending after pause(). A page opened as an overlay stays paused. |
 | [`setConsentState`](#setconsentstate) | Record what the page's consent state is at this moment. |
 | [`setContentGroup`](#setcontentgroup) | Set the content group of the page's events: an author-assigned grouping such as a section, template or topic. |
 | [`setCookieDomain`](#setcookiedomain) | The domain OWA's cookies are set on. |
 | [`setCurrency`](#setcurrency) | The currency revenue is denominated in, as an ISO 4217 code. |
 | [`setDebug`](#setdebug) | Log what the tracker does to the browser console. |
 | [`setDomstreamSampleRate`](#setdomstreamsamplerate) | Percent of page loads trackDomStream records, 0-100. Provided by the Domstream module. |
-| [`setEndpoint`](#setendpoint) | The base URL of the OWA install, ending in `/`. Beacons go to its log.php unless setLoggerEndpoint() says otherwise. |
+| [`setEndpoint`](#setendpoint) | The base URL of the OWA install. Beacons go to its log.php unless setLoggerEndpoint() says otherwise. A `/` is added when it does not end in one, and a value that is not a string is ignored. |
 | [`setEventProperty`](#seteventproperty) | A custom value describing this event. |
 | [`setLoggerEndpoint`](#setloggerendpoint) | The URL beacons are sent to, when that is not the install's own log.php. |
 | [`setOption`](#setoption) | Set a tracker option. The options are listed under Options. |
 | [`setPageTitle`](#setpagetitle) | The title reported for this page, in place of the document's title. |
 | [`setSearchQueryParams`](#setsearchqueryparams) | Which query parameters carry a site-search term. |
 | [`setSiteId`](#setsiteid) | The site (Profile) id every event is sent for. |
-| [`setTrackUrlFragments`](#settrackurlfragments) | Keep the #fragment as part of the page's URL. Route changes are then compared with the fragment too. |
 | [`setUserId`](#setuserid) | The site's own id for a logged-in person. |
 | [`setUserProperty`](#setuserproperty) | A custom value describing the visitor. |
 | [`shareStateByLink`](#sharestatebylink) | Navigate to a URL on another domain, carrying this visitor's state on it so the OWA tracker there continues the same visitor and session. |
@@ -147,10 +145,10 @@ On arrival, `checkForLinkedState` restores only the stores the tracker shares, a
 | [`trackPurchase`](#trackpurchase) | Record a purchase in one call. |
 | [`trackRefund`](#trackrefund) | Record a refund of a purchase, whole or in part. |
 | [`trackRouteChanges`](#trackroutechanges) | Track route changes in a single-page application as page views. |
-| [`trackScroll`](#trackscroll) | Report how far down each page view the visitor scrolls: one `scroll` event per page view, at the deepest scrollThresholds mark reached, and only after the visitor has scrolled. |
+| [`trackScroll`](#trackscroll) | Report how far down each page view the visitor scrolls: a `scroll` event at the deepest scrollThresholds mark reached, and only after the visitor has scrolled. A page view the visitor comes back to and scrolls further sends again, deeper; the Scroll Depth report counts each page view once, at its deepest. |
 | [`trackSiteSearch`](#tracksitesearch) | Send a view_search_results event, carrying the search term, when the page is a site-search results page. |
 | [`trackTransaction`](#tracktransaction) | Send the purchase addTransaction() opened. |
-| [`unpause-owa`](#unpause-owa) | Apply commands again after `pause-owa`. |
+| [`unpause-owa`](#unpause-owa) | Apply commands again after `pause-owa`: every tracker the queue made sends again (restart()), and default features held by the pause start. Commands dropped during the pause are not replayed. |
 
 ### addTransaction
 
@@ -228,7 +226,7 @@ Stop this tracker sending events until restart().
 pause-owa()
 ```
 
-Stop applying commands, from this one on, until `unpause-owa`. Commands pushed meanwhile are dropped, not held.
+Stop tracking until `unpause-owa`. Commands pushed meanwhile are dropped, not held; every tracker the queue made stops sending (pause()), so clicks, scrolls and other listeners already bound send nothing; and the default features (clicks, forms, scroll, site search, errors) do not start while paused.
 
 ```js
 owa_cmds.push(['pause-owa']);
@@ -240,17 +238,7 @@ owa_cmds.push(['pause-owa']);
 restart()
 ```
 
-Resume sending after pause().
-
-### setApiEndpoint
-
-```js
-setApiEndpoint( url )
-```
-
-The URL of the install's REST API, used by the overlays that draw report data on the page.
-
-- `url` (string)
+Resume sending after pause(). A page opened as an overlay stays paused.
 
 ### setConsentState
 
@@ -318,7 +306,7 @@ Percent of page loads trackDomStream records, 0-100. Provided by the Domstream m
 setEndpoint( endpoint )
 ```
 
-The base URL of the OWA install, ending in `/`. Beacons go to its log.php unless setLoggerEndpoint() says otherwise.
+The base URL of the OWA install. Beacons go to its log.php unless setLoggerEndpoint() says otherwise. A `/` is added when it does not end in one, and a value that is not a string is ignored.
 
 - `endpoint` (string)
 
@@ -388,16 +376,6 @@ The site (Profile) id every event is sent for.
 
 - `site_id` (string)
 
-### setTrackUrlFragments
-
-```js
-setTrackUrlFragments( value )
-```
-
-Keep the #fragment as part of the page's URL. Route changes are then compared with the fragment too.
-
-- `value` (boolean)
-
 ### setUserId
 
 ```js
@@ -457,7 +435,6 @@ Send a custom event from an event type and a plain properties object.
 
 - `event_type` (string) — the event's name
 - `[properties]` (Object)
-- `[block]` (boolean) — internal; leave unset
 
 ```js
 owa_cmds.push(['trackCustomEvent', 'video_play', { eps_title: 'Intro', epn_seconds: 42 }]);
@@ -480,7 +457,6 @@ trackEvent( event, block )
 Send an event object built with makeEvent(). Called on the tracker object; from a tag, use trackCustomEvent().
 
 - `event` (Object)
-- `[block]` (boolean) — internal; leave unset
 
 ### trackExceptions
 
@@ -562,7 +538,7 @@ Track route changes in a single-page application as page views.
 trackScroll()
 ```
 
-Report how far down each page view the visitor scrolls: one `scroll` event per page view, at the deepest scrollThresholds mark reached, and only after the visitor has scrolled.
+Report how far down each page view the visitor scrolls: a `scroll` event at the deepest scrollThresholds mark reached, and only after the visitor has scrolled. A page view the visitor comes back to and scrolls further sends again, deeper; the Scroll Depth report counts each page view once, at its deepest.
 
 ### trackSiteSearch
 
@@ -588,7 +564,7 @@ Send the purchase addTransaction() opened.
 unpause-owa()
 ```
 
-Apply commands again after `pause-owa`.
+Apply commands again after `pause-owa`: every tracker the queue made sends again (restart()), and default features held by the pause start. Commands dropped during the pause are not replayed.
 
 ```js
 owa_cmds.push(['unpause-owa']);
@@ -605,22 +581,21 @@ Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | Option | Default | Description |
 |---|---|---|
 | `disabledFeatures` | `[]` | Feature commands to skip, such as `trackScroll` or `trackForms`, set on the page by its developer. It applies to whatever pushes the command: a Profile's tracking bundle, or a tag the developer does not control, such as a CMS plugin's. Set it before the feature runs; a feature already started is not stopped. |
-| `domstreamFlushInterval` | `3000` | Milliseconds between the chunks of a recording. Provided by the Domstream module. |
-| `domstreamMaxChars` | `24000` | Maximum serialised size of a chunk, in characters, kept under a beacon's limit. A chunk is sent early when it reaches this. Provided by the Domstream module. |
-| `domstreamMaxDurationMsec` | `1800000` | Milliseconds after which a recording stops. Provided by the Domstream module. |
-| `domstreamMaxSamples` | `200` | Samples per chunk. A chunk is sent early when it reaches this. Provided by the Domstream module. |
+| `domstreamFlushInterval` | `3000` | Milliseconds between the chunks of a recording, at most 3600000. Provided by the Domstream module. |
+| `domstreamMaxChars` | `24000` | Maximum serialised size of a chunk, in characters, at most 28000. A chunk is sent early when it reaches this. Provided by the Domstream module. |
+| `domstreamMaxDurationMsec` | `1800000` | Milliseconds after which a recording stops, at most 3600000. Provided by the Domstream module. |
+| `domstreamMaxSamples` | `200` | Samples per chunk, at most 1000. A chunk is sent early when it reaches this. Provided by the Domstream module. |
 | `domstreamMoveInterval` | `100` | Minimum milliseconds between two pointer samples. Provided by the Domstream module. |
-| `domstreamSampleRate` | `100` | Percent of page loads recorded, 0-100. setDomstreamSampleRate() sets it. Provided by the Domstream module. |
+| `domstreamSampleRate` | `100` | Percent of page loads recorded, 0-100. setDomstreamSampleRate() sets it. A value that is not a number records nothing; one outside 0-100 is held to it. Provided by the Domstream module. |
 | `downloadExtensions` | `["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "rtf", "zip", "gz", "tar", "rar", "7z", "dmg", "pkg", "exe", "mp3", "wav", "mp4", "mov", "avi", "wmv", "epub", "mobi", "key", "pps", "mpeg", "mpg", "mid", "midi", "wma"]` | File extensions, in lower case, that make a clicked link a download: the click also sends a file_download event. |
 | `features` | `["trackClicks", "trackForms", "trackScroll", "trackSiteSearch", "trackExceptions"]` | The features the tracker starts once the page's queued commands have run. A Profile's tracking bundle sets it from the Profile's settings; a page turns one off with disabledFeatures, or replaces the list. |
 | `getRequestCharacterLimit` | `2000` | The longest beacon URL, in characters, sent as a GET. A longer event is sent as a POST body. |
-| `honorPrivacySignals` | `true` | Whether a browser reporting Do Not Track or Global Privacy Control is left untracked, with OWA's own cookies erased; false tracks it. Read from the queue before any command runs, so it has to be queued in the tag; setting it on a tracker that is already running changes nothing. Browsers under automation are refused either way. |
+| `honorPrivacySignals` | `true` | Whether a browser reporting Do Not Track or Global Privacy Control is left untracked, with OWA's own cookies erased; false tracks it. Queue it in the tag, before or after the other commands. Setting it on a tracker that is already running changes nothing. Browsers under automation are not tracked either way. |
 | `logger_endpoint` | `''` | The URL beacons are sent to. setLoggerEndpoint() sets it; empty means the install's own log.php. |
 | `scrollThresholds` | `[25, 50, 75, 90]` | The depths, as percentages, a page view's scroll is reported at: the deepest one reached, rounded down to a threshold. |
 | `sessionLength` | `1800` | Seconds without an event after which the next event starts a new session. A Profile's tracking bundle sets it from the install's session length. |
 | `siteSearchParams` | `["q", "s", "search", "query", "keyword"]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(). |
 | `stateStoreExpirations` | `{}` | How long each state store's cookie lives, in days, by store: `v` (the visitor) and `s` (the session). 0 ends the cookie when the browser closes. A store not named keeps its shipped lifetime. |
-| `trackUrlFragments` | `false` | Whether the #fragment is kept as part of the page's URL, both in the URL sent and in the URL route changes are compared on. Set it with setTrackUrlFragments(). |
 
 <!-- END GENERATED: tracker-options -->
 

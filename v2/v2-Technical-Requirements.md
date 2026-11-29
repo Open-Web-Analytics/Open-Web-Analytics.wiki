@@ -135,7 +135,7 @@ After its welcome screen, the install wizard checks each of these. When one fail
 | **PHP extension: zlib** | `zlib` is loaded. |
 | **Data directory** | The data directory exists: `owa-data/` in the OWA directory, or `OWA_DATA_DIR`. |
 | **Log directory** | `logs/` in the data directory is writable. |
-| **Configuration file** | `owa-config.php` exists and is readable, or its directory is writable so the installer can create it. |
+| **Configuration file** | `owa-config.php` exists and is readable, or its directory is writable. |
 | **Dependencies** | `vendor/` exists. |
 | **Built assets** | The JavaScript and CSS have been built. |
 

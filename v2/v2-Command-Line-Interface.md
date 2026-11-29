@@ -64,7 +64,7 @@ A switch can also be written `switch=1`.
 - [`app-password-create`](#app-password-create) — Makes an application password for a user and prints it.
 - [`app-password-list`](#app-password-list) — Lists a user's application passwords, with the id app-password-revoke takes.
 - [`app-password-revoke`](#app-password-revoke) — Revokes a user's application password, or all of them.
-- [`backup`](#backup) — Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for restoring outside OWA.
+- [`backup`](#backup) — Writes OWA's tables to a gzipped SQL file, mode 0600, for restoring outside OWA.
 - [`change-password`](#change-password) — Sets a user's password.
 - [`core-install`](#core-install) — Installs OWA.
 - [`core-update`](#core-update) — Automatic updates: stores new OWA releases as notifications, then finds the release this installation updates to, downloads and verifies it, checks that it can be installed here, and installs it if the settings allow.
@@ -77,6 +77,7 @@ A switch can also be written `switch=1`.
 - [`custom-dimension-register`](#custom-dimension-register) — Registers a collected key as a custom dimension, adding a column to the Property's reporting cube.
 - [`deactivate`](#deactivate) — Deactivates a module.
 - [`drain-tracker-ingest`](#drain-tracker-ingest) — Ingests the beacons waiting in the tracker-ingest queue, until it is empty or the time budget runs out.
+- [`fetch-exchange-rates`](#fetch-exchange-rates) — Fetches the European Central Bank's daily reference rates that revenue in other currencies is converted at.
 - [`geoip-update-db`](#geoip-update-db) — Downloads the MaxMind GeoLite2 database that IP lookups resolve against.
 - [`instance-info`](#instance-info) — Prints one read-only report on the whole installation: versions, scheduler, retention, partitions and the other things that fail without an error.
 - [`jobs`](#jobs) — Lists the one-off job queue.
@@ -87,14 +88,15 @@ A switch can also be written `switch=1`.
 - [`partition-reorganize`](#partition-reorganize) — Changes the partition granularity of the event tables, one month at a time.
 - [`partition-rotate`](#partition-rotate) — Adds the partitions ahead, merges old periods, and drops what the retention settings say not to keep.
 - [`partition-status`](#partition-status) — Reports how each partitioned table is laid out: what it covers, at what granularity, how much of the partition ceiling it uses, what is in the catch-all and how long the lead lasts.
+- [`property`](#property) — Shows a Property's state, or archives or restores it.
 - [`prune-event-queue-archives`](#prune-event-queue-archives) — Deletes archived files of the file-based event queues.
 - [`publish-trackers`](#publish-trackers) — Publishes the Profiles' tracking bundles that are not current.
 - [`reset-secrets`](#reset-secrets) — Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values; changes nothing unless each is defined exactly once.
 - [`schedule-run`](#schedule-run) — Runs every scheduled job that is due.
 - [`schedule-status`](#schedule-status) — Reports what the scheduler is doing and, for a job that is behind, the first cause that explains it.
-- [`server-check`](#server-check) — Prints this server's role, what it serves, the tracking queue backend and anything owa-config.php is missing for the role.
+- [`server-check`](#server-check) — Prints this server's role, what it serves and anything owa-config.php is missing for the role, then runs the checks the role uses: the database, the scheduler, the tracking queue, the tracking URL and the REST API.
 - [`strings-extract`](#strings-extract) — Writes the English string catalogue, conf/strings/en.php, from the CoreAPI::t() and CoreAPI::tn() calls in the code and the OWA.l() and OWA.ln() calls in the reporting JavaScript.
-- [`tables-cleanup`](#tables-cleanup) — Reports the tables under OWA's prefix that this version does not use, such as a retired 1.x table or a removed module's; with --drop, drops them.
+- [`tables-cleanup`](#tables-cleanup) — Reports the tables under OWA's prefix that this version does not use, such as a retired 1.x table, a removed module's, or the cube of a Property that no longer exists; with --drop, drops them.
 - [`tracker-ingest-provision`](#tracker-ingest-provision) — Creates the tracker-ingest queue and its dead-letter queue, or confirms they exist.
 - [`tracker-ingest-replay`](#tracker-ingest-replay) — Sends the tracker-ingest dead letters that decode back to the intake, and deletes those older than raw_retention_months.
 - [`v1-drop`](#v1-drop) — Reports the 1.x tracking tables and what they hold; with --drop, drops them.
@@ -172,7 +174,7 @@ Runs on server roles: `full`.
 
 ### backup
 
-Writes the tables this version of OWA uses to a gzipped SQL file, mode 0600, for restoring outside OWA. The cubes are never included (cmd=cube-rebuild rebuilds them), nor are old tables nothing uses (cmd=tables-cleanup). Refused before the 1.x migration has run.
+Writes OWA's tables to a gzipped SQL file, mode 0600, for restoring outside OWA. The cubes are never included (cmd=cube-rebuild rebuilds them), nor are the 1.x tracking tables (cmd=v1-drop removes them); the summary lists both, and the tables no entity owns. Refused before the 1.x migration has run.
 
 Requires the `edit_modules` capability.
 
@@ -180,8 +182,8 @@ Runs on server roles: `full`.
 
 | Argument | Value | Default | Description |
 |---|---|---|---|
-| `scope=<application\|data\|all>` | One of `application`, `data`, `all`. | Required | The tables this version uses, as each module's entities declare them. application: configuration, users, Properties, goals, settings, notices, jobs. data: the tables tracking writes. all: both. |
-| `dir=<path>` | Text. |  | The directory to write to, outside the web root. Defaults to OWA_BACKUP_DIR. |
+| `scope=<application\|data\|all>` | One of `application`, `data`, `all`. | Required | application: configuration, users, Properties, goals, settings, notices, jobs. data: the tables tracking writes. Each module's entities declare which a table is in. all: both, and every other table under OWA's prefix, such as one a pending update is about to rename. |
+| `dir=<path>` | Text. |  | The directory to write to, outside OWA's directory. Defaults to OWA_BACKUP_DIR. |
 
 ### change-password
 
@@ -198,7 +200,7 @@ Runs on server roles: `full`.
 
 ### core-install
 
-Installs OWA. With no installation yet (owa-config.php must exist), sets up the database: the schema, the first admin and the first tracked website, then the data directory's permissions. The admin's password is generated and printed once, unless --password-stdin is given. On an installed system with no release named, checks and repairs: missing tables are created, the schema version is kept, the permissions are checked, and nothing else changes. With --version or --file, installs that release's code, whatever the automatic update settings say: fetched by its version through OWA's update host (auto_update_download_url), or read from a tarball, and checked against its signature either way. Any release in this major version can be named. Copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. A copy that fails puts the installed release back. Clears a failed install of it, which automatic updates skip.
+Installs OWA. With no installation yet (owa-config.php must exist), gives owa-config.php a generated OWA_SECRET where it has none or the example one, then sets up the database: the schema, the first admin and the first tracked website, then the data directory's permissions. The admin's password is generated and printed once, unless --password-stdin is given. On an installed system with no release named, in this order: the permissions are checked, missing tables are created, pending schema updates are applied as cmd=core-update-schema applies them, and stale tracking bundles are republished as cmd=publish-trackers does. The admin and the sites are not changed. A module with tables but no recorded schema version stops it, unless --force is given. With --version or --file, installs that release's code, whatever the automatic update settings say: fetched by its version through OWA's update host (auto_update_download_url), or read from a tarball, and checked against its signature either way. Any release can be named whose requirements this server meets and which installs over the installed release (its upgrades_from); a newer major version too. Copies its files when the command has finished, and the next run of cli.php runs its schema updates and republishes the tracking bundles. In each directory the release ships, files it does not ship are deleted. A copy that fails puts the installed release back. Clears a failed install of it, which automatic updates skip.
 
 Requires the `edit_modules` capability.
 
@@ -213,10 +215,10 @@ Runs on server roles: `full`.
 | `site_family=<text>` | Text. |  | A new installation: a family name to group the first website under. |
 | `--password-stdin` | A switch. |  | A new installation: read the admin account's password from standard input, one line, at least 6 characters and at most 72 bytes, in place of a generated one. |
 | `web-group=<group>` | Text. |  | The group the web server runs as, which owa-data/logs/ is given. Default: the OWA directory's group. |
-| `--version=<x.y.z>` | Text. |  | An installed system: the release to install, in this major version, fetched through the update host. |
+| `--version=<x.y.z>` | Text. |  | An installed system: the release to install, fetched through the update host. |
 | `--file=<path>` | Text. |  | An installed system: the release in this tarball, installed with no network request. Its version is read from it. |
 | `--sig=<path>` | Text. |  | With --file: the tarball's signature. Default: the tarball's path with .sig added. |
-| `--force` | A switch. |  | With --version or --file: install a release older than the installed one. The installed release again needs no --force: it is reinstalled, copying the files that differ. Never one older than the database schema: the rollbacks to run first are listed instead. |
+| `--force` | A switch. |  | With --version or --file: install a release older than the installed one. The installed release again needs no --force: it is reinstalled, copying the files that differ. Never one older than the database schema: the rollbacks to run first are listed instead. With no release named: each module with tables but no recorded schema version has its tables renamed <table>_before_<yyyymmddHHMMSS>, not dropped, and is installed fresh. When that module is Base, it is a new installation, and the setup arguments are required. |
 
 ### core-update
 
@@ -358,6 +360,20 @@ Runs on server roles: `full`, `collector`.
 | `seconds=<seconds>` | A number of seconds of at least 1. | `45` | Time budget in seconds. |
 | `--forward_only` | A switch. |  | Only forward the beacons the file queue kept to the tracker-ingest queue, without ingesting. For a collector, from cron. |
 | `--scheduled` | A switch. |  | Set by the scheduler. A scheduled run reports only when it did something. |
+
+### fetch-exchange-rates
+
+Fetches the European Central Bank's daily reference rates that revenue in other currencies is converted at.
+
+Requires the `edit_modules` capability.
+
+Runs on server roles: `full`.
+
+Available while the `currency_conversion` module is active.
+
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `--history` | A switch. |  | Fetch every day since 1999 rather than the last 90. Done without it when no rate is stored. |
 
 ### geoip-update-db
 
@@ -506,6 +522,20 @@ Runs on server roles: `full`.
 |---|---|---|---|
 | `table=<name>` | Text. |  | Report only this table. |
 
+### property
+
+Shows a Property's state, or archives or restores it. Archiving archives its Profiles and queues the removal of their tracking bundles, as the Property screen's delete does; restoring brings back the Profiles archived with it and queues their bundles. The scheduler writes the bundles. Name the Property by id= or by domain=, and give one of --status, --archive or --restore.
+
+Runs on server roles: `full`.
+
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `id=<property id>` | An existing Property's id. |  | The Property. Required for an app Property, which has no domain. |
+| `domain=<domain>` | Text. |  | The Property with this domain, compared as OWA compares hosts: case, a scheme, a port and a leading www. are ignored. When more than one Property has it, each is shown and nothing is done. |
+| `--status` | A switch. |  | Print the Property: its name, whether it is live or archived, its Profiles and its cube. Changes nothing. |
+| `--archive` | A switch. |  | Archive the Property and its live Profiles, and queue the removal of the Profiles' tracking bundles. |
+| `--restore` | A switch. |  | Restore an archived Property and the Profiles archived with it, and queue their tracking bundles. Refused while another live Property has its domain. |
+
 ### prune-event-queue-archives
 
 Deletes archived files of the file-based event queues.
@@ -533,7 +563,7 @@ Runs on server roles: `full`.
 
 ### reset-secrets
 
-Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values; changes nothing unless each is defined exactly once. This ends signed-in sessions, application passwords and the revoke links in their e-mails (OWA_AUTH_*), and outstanding nonces and overlay links (OWA_NONCE_*): a form on a page already open must be reloaded. Password reset and invitation links keep working.
+Replaces OWA_NONCE_KEY, OWA_NONCE_SALT, OWA_AUTH_KEY and OWA_AUTH_SALT in owa-config.php with new random values; changes nothing unless each is defined exactly once. This ends signed-in sessions, application passwords and the revoke links in their e-mails (OWA_AUTH_*), and outstanding nonces and overlay links (OWA_NONCE_*): a form on a page already open must be reloaded. Password reset and invitation links keep working. OWA_SECRET is never changed: it names this server's private files.
 
 Requires the `edit_settings` capability.
 
@@ -555,7 +585,7 @@ Runs on server roles: `full`.
 
 | Argument | Value | Default | Description |
 |---|---|---|---|
-| `--dry-run` | A switch. |  | Report what would run, and change nothing. |
+| `--dry-run` | A switch. |  | Report what would run, release or prune, and change nothing. |
 | `job=<name>` | Text. |  | With --force or --force-release: the job to act on. |
 | `--force` | A switch. |  | With job=: run the job now, whatever its schedule. |
 | `--force-release` | A switch. |  | With job=: drop a lock left by a process that died. |
@@ -575,7 +605,7 @@ Runs on server roles: `full`.
 
 ### server-check
 
-Prints this server's role, what it serves, the tracking queue backend and anything owa-config.php is missing for the role. On a collector, sends a test message to the queue and receives and deletes it, and with OWA_TRACKING_URL set requests its own log.php through it. Exits 1 when something is missing or a test fails.
+Prints this server's role, what it serves and anything owa-config.php is missing for the role, then runs the checks the role uses: the database, the scheduler, the tracking queue, the tracking URL and the REST API. On a collector it sends one test message to the queue, which the drain deletes. Exits 1 when something is missing or a check fails.
 
 Requires the `edit_modules` capability.
 
@@ -599,7 +629,7 @@ Runs on server roles: `full`.
 
 ### tables-cleanup
 
-Reports the tables under OWA's prefix that this version does not use, such as a retired 1.x table or a removed module's; with --drop, drops them. Leaves the cubes, and the 1.x tracking tables to cmd=v1-drop. Refused while updates are pending.
+Reports the tables under OWA's prefix that this version does not use, such as a retired 1.x table, a removed module's, or the cube of a Property that no longer exists; with --drop, drops them. Leaves the cubes of Properties that exist, archived or not, and the 1.x tracking tables to cmd=v1-drop. Refused while updates are pending.
 
 Requires the `edit_modules` capability.
 
@@ -651,7 +681,7 @@ Runs on server roles: `full`.
 
 Prints what this code is as JSON: its version, what it needs of a server, each module's schema and every schema update, with whether its rollback restores what it changed. Runs without OWA booted.
 
-Runs on server roles: `full`.
+Runs on server roles: `full`, `collector`, `api`.
 
 | Argument | Value | Default | Description |
 |---|---|---|---|

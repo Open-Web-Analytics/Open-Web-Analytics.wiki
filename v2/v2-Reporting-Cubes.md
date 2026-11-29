@@ -55,14 +55,14 @@ php cli.php cmd=cube-rebuild steps=1                        # per-step timings a
 
 <!-- BEGIN GENERATED: cli-cube-rebuild -->
 
-| Argument | Description |
-|---|---|
-| `from=<yyyymmdd>` | First date to rebuild. With no to=, the range runs through today. With no dates at all, the range is yesterday and today, and a cube that is behind is caught up from its oldest unsettled partition. |
-| `to=<yyyymmdd>` | Last date to rebuild, inclusive. With no from=, the range starts today. |
-| `days=<n>` | The last n days, today included. n must be 1 or more. Ignored when from= or to= is given. |
-| `property=<id>` | Rebuild only this Property's cube, whether or not it has collected anything in the range. |
-| `--dry-run` | Print each partition's build statement, and change nothing. Says whether a missing cube would be created. |
-| `steps=1` | After each partition, print the time and row count of every build step. |
+| Argument | Value | Default | Description |
+|---|---|---|---|
+| `from=<yyyymmdd>` | A date, yyyymmdd. |  | First date to rebuild. With no to=, the range runs through today. With no dates at all, the range is yesterday and today, and a cube that is behind is caught up from its oldest unsettled partition. |
+| `to=<yyyymmdd>` | A date, yyyymmdd. Not before `from=`. |  | Last date to rebuild, inclusive. With no from=, the range starts today. |
+| `days=<n>` | A whole number of at least 1. |  | The last n days, today included. Ignored when from= or to= is given. |
+| `property=<id>` | An existing Property's id. |  | Rebuild only this Property's cube, whether or not it has collected anything in the range. |
+| `--dry-run` | A switch. |  | Print each partition's build statement, and change nothing. Says whether a missing cube would be created. |
+| `--steps` | A switch. |  | After each partition, print the time and row count of every build step. |
 
 <!-- END GENERATED: cli-cube-rebuild -->
 

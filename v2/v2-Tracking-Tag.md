@@ -98,7 +98,6 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 |---|---|---|---|---|---|
 | `tracker_page_views` | `true` | boolean | install, property, profile | database | **Track Page Views** — Sends a page view when the page loads. |
 | `tracker_route_changes` | `false` | boolean | install, property, profile | database | **Track Route Changes** — For single-page applications: sends a page view when the URL changes without a page load. |
-| `tracker_url_fragments` | `false` | boolean | install, property, profile | database | **Keep URL Fragments** — Keeps the part of a URL after # in page locations, for sites whose pages are told apart by it. |
 
 **Clicks and downloads** — Clicks on links and other elements, and which links count as downloads.
 
@@ -117,7 +116,7 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
-| `tracker_scroll` | `true` | boolean | install, property, profile | database | **Track Scroll Depth** — Sends one event per page view the visitor scrolls, at the deepest scroll threshold reached. |
+| `tracker_scroll` | `true` | boolean | install, property, profile | database | **Track Scroll Depth** — Sends an event when the visitor scrolls a page, at the deepest scroll threshold reached, and another if they return to the page and scroll further. |
 | `tracker_scroll_thresholds` | `25, 50, 75, 90` | text; a comma-separated list of percentages from 1 to 100. | install, property, profile | database | **Scroll Thresholds** — The scroll depths, in percent of the page, that a page view's deepest point is reported at. Separate them with commas. |
 
 **Site search** — Searches made with your site’s own search box, read from the results page’s URL.
@@ -138,14 +137,14 @@ The settings under **Tracker Settings** decide what the Profile's tracker record
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
 | `tracker_session_cookie_days` | `364` | integer; 0–400 | install, property, profile | database | **Session Cookie Lifetime (days)** — How long the session cookie, which carries a visitor’s session history, lasts after their last visit. 0 ends it when the browser closes. At most 400. |
-| `tracker_visitor_cookie_days` | `364` | integer; 0–400 | install, property | database | **Visitor Cookie Lifetime (days)** — How long the visitor cookie lasts after a visitor’s last visit. **0 ends it when the browser closes**: every browser session is then a new visitor, so returning visitors and attribution across visits are mostly lost. At most 400, the longest a browser keeps a cookie. |
+| `tracker_visitor_cookie_days` | `364` | integer; 0–400 | install, property | database | **Visitor Cookie Lifetime (days)** — How long the visitor cookie lasts after a visitor’s last visit. **0 ends it when the browser closes**, and each browser session then counts as a new visitor. At most 400. |
 | `tracker_cookie_domain` | (empty) | text; a domain name, such as example.com. | install, property | database | **Tracker Cookie Domain** — The domain the tracker’s cookies are set on, such as example.com to share them across its subdomains. Empty uses the page’s own domain. |
 
 **Privacy signals** — Browsers that ask not to be tracked, with Do Not Track or Global Privacy Control.
 
 | Setting | Default | Type | Scopes | Stored in | Description |
 |---|---|---|---|---|---|
-| `tracker_honor_privacy_signals` | `true` | boolean | install, property, profile | database | **Honor Privacy Signals** — Leaves a browser that sends Do Not Track or Global Privacy Control untracked, and erases OWA’s cookies in it. Off, those browsers are tracked like any other. In some jurisdictions honoring Global Privacy Control is a legal requirement. |
+| `tracker_honor_privacy_signals` | `true` | boolean | install, property, profile | database | **Honor Privacy Signals** — Leaves a browser that sends Do Not Track or Global Privacy Control untracked, and erases OWA’s cookies in it. Off, those browsers are tracked like any other. |
 
 **Page interaction recording** — Pointer movement, clicks and key presses, recorded so a visit can be played back.
 
