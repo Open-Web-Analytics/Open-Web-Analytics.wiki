@@ -221,6 +221,34 @@ The reports under **Traffic**:
 
 The **Dashboard**'s Channels card and the **Ecommerce** report's Revenue by Channel and Revenue by Source also use the attributed values. Every dimension above can be used in a [[custom report|v2-Custom-Reports]].
 
+## Things to Keep in Mind
+
+### Why Channel Totals Differ
+
+The same sessions give different totals by each of the [three ways to credit a visit](#three-ways-to-credit-a-visit). A user who arrives from a Google search, then comes back twice within the [lookback](#attribution-lookback) by typing the address, has three sessions:
+
+| Grouped by | Organic Search | Direct |
+|---|---|---|
+| **Channel**, the session's own | 1 | 2 |
+| **Attributed Channel**, as on **Channels** | 3 | 0 |
+| **First Channel**, as on **User Acquisition** | 3 | 0 |
+
+### Model Comparison
+
+The two tables of **Model Comparison** count the same goal events, transactions and revenue, credited to different channels. **First Visit** counts those of a user whose first visit was never recorded under [(unknown)](#unknown).
+
+### Another Device or Cleared Cookies
+
+The first-visit and attributed values belong to the browser's [[visitor cookie|v2-Privacy#cookies]]. A person who comes back on another device, after clearing cookies, or after the cookie's [[lifetime|v2-Tracking-Tag#cookie-lifetimes]] has run out is a new user: their first channel is that session's channel, and a direct arrival counts as Direct.
+
+### Unassigned
+
+A session is **Unassigned** when no rule matches its source, medium and campaign, such as a tagged medium the rules do not know: `utm_source=mailchimp&utm_medium=newsletter` is Unassigned. Tag email links with `utm_medium=email` to count them as Email, or [add a rule](#changing-the-rules-and-lists) for your own mediums.
+
+### A Date Range Across a Change
+
+Days keep the channels they were built with. In a date range that spans a change to the rules, the site lists or **Attribution lookback (days)**, the days built before the change are classified the old way until they are [rebuilt](#changing-the-rules-and-lists).
+
 ## Roles and Permissions
 
 | To | Who |

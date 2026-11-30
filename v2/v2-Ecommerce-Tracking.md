@@ -52,6 +52,36 @@ Revenue is credited to the session's [[attributed channel and source|v2-Channels
 
 A goal event definition triggered by purchases takes each purchase's revenue as [[its value|v2-Goals#value]] when it has none of its own.
 
+## Things to Keep in Mind
+
+### The Day a Purchase Counts
+
+A purchase counts on the day OWA receives it from the confirmation page, in the installation's [[Reporting Timezone|v2-Reports#days-and-time-zones]]. With the Currency Conversion module active, it is converted at the [[rates of the last working day before that day|v2-Currency-Conversion#what-is-converted]].
+
+### Refunds
+
+A refund is an event of its own, counted on the day OWA receives it. **Revenue** does not go down: **Refunds** and **Refund Amount** count the refunds, and **Net Revenue** is revenue less refunds. A refund sent in a later period than its purchase lowers that later period's **Net Revenue**. A refund that names no currency is in its purchase's.
+
+| A refund sends | Amount refunded |
+|---|---|
+| A value | That value |
+| Items, without a value | Their price times their quantity |
+| The transaction id alone | The purchase's revenue. Nothing when OWA has no purchase with that transaction id |
+
+### Transactions, Sessions and Rates
+
+**Ecommerce Conversion Rate** counts the sessions with at least one purchase: a session with two orders adds two **Transactions** and one converting session. **Revenue Per Session** divides revenue by every session, with a purchase or without.
+
+### Why OWA and Your Store Differ
+
+| Your store | OWA |
+|---|---|
+| Every order | The orders whose confirmation page sent the purchase. Orders taken by phone or by hand, and orders from visitors OWA [[does not record\|v2-Reports#what-is-left-out]], are missing |
+| Order totals | **Revenue** without tax and shipping |
+| Refunds taken off sales | **Revenue** as sold; refunds are taken off in **Net Revenue** |
+| The store's time zone and order time | The day OWA received the purchase, in the installation's timezone |
+| Each currency on its own | Every currency added up in the Property's **Currency**, [as reported or converted](#currency) |
+
 ## Roles and Permissions
 
 | To | Who |

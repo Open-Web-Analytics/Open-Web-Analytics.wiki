@@ -121,6 +121,24 @@ A recording does not carry a consent state. To record only after a visitor conse
 | The player opens and does not play | The page was opened more than five minutes ago, or from a saved address: choose **Play** again. Or nothing of the recording was stored |
 | The recording cannot be played at all | Its page is no longer on its Profile's domain, for example after the Profile's domain changed or the Profile was deleted |
 
+## Things to Keep in Mind
+
+### Where a Click Is Drawn
+
+Each click is recorded with the element it landed on and where in that element's box. The heatmap draws it at the same spot of the same element, whatever the width of your window: a click in the middle of a button on a phone is drawn in the middle of that button on a desktop. The heatmap is drawn again when you resize the window.
+
+### After a Page Changes
+
+The heatmap finds an element by its place in the page, counted from the nearest element around it that has an `id`. When the layout changes, clicks made before the change on elements that have moved are not found, and **Stats** counts them under **Not drawn: element not on this page**. A change inside an element that has an `id` affects only the clicks inside that element. An `id` that a script makes up on each page load is not used.
+
+### Clicks Without an Element
+
+A click recorded without its element is drawn at its position on the page, and only when your window is within 24 pixels of the width it was made in. **Stats** counts the others under **Not drawn: recorded at another window width**.
+
+### Recordings Are a Sample
+
+Below 100, **Recording Sample Rate (%)** picks the page loads to record at random: at 25, about one page load in four. The **Recordings** report then lists a share of the page loads, not every visit. Heatmaps are not sampled: they draw every click recorded in the date range.
+
 ## Roles and Permissions
 
 | To | Who |

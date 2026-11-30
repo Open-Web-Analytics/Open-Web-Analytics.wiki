@@ -27,7 +27,7 @@ The date range button shows the current period. Select it to open the panel.
 |---|---|
 | A period under **Relative** | A period counted from today, such as **Last 7 days**. Its dates show under **Date range** and cannot be typed over |
 | **Custom date range** | Under **Fixed**. Type the **Start date** and **End date**, or select a start day and then an end day on the calendar |
-| **Compare** | Adds a second range, chosen in the list under it: **Previous period**, **Previous period (same weekdays)**, **Previous year**, **Previous year (same weekdays)** or **Custom date range**. Its dates show under **Compared to**. The report then shows each figure's change from that range |
+| **Compare** | Adds a second range, chosen in the list under it: **Previous period**, **Previous period (same weekdays)**, **Previous year**, **Previous year (same weekdays)** or **Custom date range**. Its dates show under **Compared to**. The report then shows each figure's [change from that range](#comparing-two-periods) |
 | **Cancel**, **Apply** | Close the panel, or show the report for the dates in it |
 
 On a phone the panel opens as a sheet from the bottom of the screen, with the periods as buttons.
@@ -53,6 +53,24 @@ On a phone the panel opens as a sheet from the bottom of the screen, with the pe
 <!-- END GENERATED: report-periods-user -->
 
 Days are calendar days in the installation's timezone. A report opened without a period shows **Last 7 days**, unless an administrator [[sets another default|v2-Settings]]. When the range is a single day, trend charts are drawn by hour.
+
+### Comparing Two Periods
+
+With **Compare** on, the date range button also shows **Compare:** and the second range's dates.
+
+| Compared to | Covers |
+|---|---|
+| **Previous period** | The same number of days, just before the range. A range of whole calendar months, such as **Last month** or **This quarter**, is compared with as many whole months before it |
+| **Previous period (same weekdays)** | The range moved back by its length rounded up to whole weeks, so each day falls on the same weekday |
+| **Previous year** | The same dates a year earlier. 29 February is compared with 28 February |
+| **Previous year (same weekdays)** | The range 364 days earlier, so each day falls on the same weekday |
+| **Custom date range** | The dates you choose |
+
+| Where | The comparison shows as |
+|---|---|
+| Metric boxes and table cells | A line under the number: ▲ or ▼ and the change in percent, or **—** when the compared range has no value or a value of 0. Hover over it for the compared range's dates and value. A table row is compared with the row of the same value, such as the same page |
+| Trend charts | A dashed line in the same colour, day against day: the first day of the range against the first day of the comparison. The tooltip shows both dates, both values and the change |
+| Share charts, **Most Recent Visits** on the **Dashboard**, the **Latest Visits** report, **Top Orders** and **Orders** | Not shown: they cover the range only |
 
 ### "Data as of"
 
@@ -175,6 +193,60 @@ A funnel report counts how many people reached each step of a path, in order, in
 A **Page path** condition takes a path such as `/basket`, without the domain or the query string; the trailing slash and an index page such as `index.html` are ignored. To test the query string, add a **Page query** condition.
 
 When the database cannot count a funnel within 60 seconds, the report shows no counts. Try a shorter period or fewer conditions.
+
+## Things to Keep in Mind
+
+### Users, Sessions and Page Views
+
+| Metric | Counts |
+|---|---|
+| **Total Users** | Browsers. The tracker keeps a random visitor id in a [[cookie\|v2-Privacy#cookies]], so one person on a phone and a laptop, or before and after clearing cookies, is two users |
+| **New Users** | Users whose first session is in the date range |
+| **Sessions** | Visits: a user's events until they [stop for 30 minutes](#when-a-session-starts-and-ends) |
+| **Page Views** | Pages viewed. A page viewed twice in a session counts twice |
+
+### When a Session Starts and Ends
+
+A session ends when the visitor sends no event for 30 minutes, the installation's [[session length|v2-Settings]]. Their next event starts a new session, even on a page left open. A session does not end at midnight, or when the visitor arrives again from another link or campaign within the 30 minutes: it keeps the source it started with. A session that runs past midnight counts in both days.
+
+### Engaged Sessions
+
+A session is engaged when it has 10 seconds or more of engagement time, two or more page views, or a [[goal event|v2-Goals]]. Engagement time runs only while the page is visible and its window has the focus: a tab in the background, or a window behind another, adds none. **Engagement Rate** is the share of sessions that were engaged, and **Bounce Rate** the share that were not.
+
+### Totals and Rows
+
+The **Total** row counts each user and each session once, and a table counts them once in every row they belong to: a session that viewed three pages is in three rows of **Pages**. Rows of **Total Users** or **Sessions** can therefore add up to more than the total, and so can the days of a trend chart when users come back on several days. Rates and averages, such as **Engagement Rate**, are worked out for each row on its own and do not add up. The [field chooser](#the-field-chooser) panel says which kind each metric is.
+
+### (not set) and (unknown)
+
+**(not set)** is a row of events that carried no value for the dimension, such as **User ID** for visitors your site never named. Filter for it with **Is not set**, or leave it out with **Has a value**. [[(unknown)|v2-Channels-and-Attribution#unknown]] is a value OWA could not work out, such as the first-visit values of a user whose first visit was never recorded.
+
+### Not Sampled
+
+Every figure is counted from all the events in the date range. No report is estimated from a sample.
+
+### Today's Figures
+
+Today's figures change at each [build](#data-as-of), and so do yesterday's while sessions that began before midnight go on. A session still in progress can count as bounced at one build and as engaged at the next.
+
+### Days and Time Zones
+
+Days run from midnight to midnight in the installation's **Reporting Timezone**, under **Reporting** on **Settings → Server configuration → General**. A change to it applies to events recorded after the change: earlier days keep the boundaries they were recorded with, and a date range across the change mixes the two.
+
+### What Is Left Out
+
+Reports count the events OWA recorded. These are not recorded:
+
+| Visitors | Set by |
+|---|---|
+| Browsers that send [[Do Not Track or Global Privacy Control\|v2-Privacy#do-not-track-and-global-privacy-control]] | **Honor Privacy Signals**, on by default |
+| [[Automated browsers\|v2-Privacy#automated-browsers]], such as test tools | The tracker, unless the page allows them |
+| Requests [[blocked as spam\|v2-Spam-Detection]], robots and crawlers included | **Spam Detection** and **Spam Threshold** |
+| [[Excluded addresses\|v2-Privacy#excluding-addresses]] | **Excluded IP Addresses** |
+
+### Older Data
+
+Reports show no data for months older than **Keep reporting data (months)** on [[Data Retention|v2-Data-Retention]].
 
 ## Roles and Permissions
 

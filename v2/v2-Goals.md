@@ -104,6 +104,35 @@ Goal events are made as each event arrives, from the definitions active at that 
 
 The goal metrics (**Goal Events**, **Goal Value**, **Goal Events Per Session**, **Goal Events Per User**) are on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#goals]]. The steps that lead to a goal are a [[funnel|v2-Custom-Reports#funnel-editor]].
 
+## Things to Keep in Mind
+
+### Once per Event or Once per Session
+
+A visitor who opens the thank-you page three times in one session adds:
+
+| How often | Goal events |
+|---|---|
+| **Once per event** | 3 |
+| **Once per session** | 1, and 1 more in each later session that opens it |
+
+**Once per session** counts each definition on its own: a session can have one goal event of each name. A purchase OWA drops as a [[repeat of an order it already has|v2-Ecommerce-Tracking#what-your-site-must-send]] adds no goal event.
+
+### Goal Events Are Events
+
+A goal event is an event of its own, beside the event that met the definition. It adds to **Events** and **Events Per Session**, and has a row of its own in a table grouped by **Event Name**.
+
+### No Goal Conversion Rate
+
+**Goal Events Per Session** divides the goal events by every session, so with **Once per event** it can be more than 1. To count the sessions that reached a goal, [[filter a table|v2-Reports#the-table]] on **Goal Event** **Is** **Yes**: its **Sessions** are then the sessions with a goal event. Add a filter on **Event Name** to count one goal.
+
+### Goal Value in Other Currencies
+
+A value taken from a purchase is in the purchase's currency. **Goal Value** adds it as **Revenue** adds amounts in other currencies: [[as reported, or converted|v2-Ecommerce-Tracking#currency]] by the Currency Conversion module.
+
+### The Goals Tab
+
+The **Goals** tab of a detail report is shown while the Property has an active definition. Once every definition is inactive or deleted, the tab goes; the earlier goal events stay in the **Goals** report and in custom reports.
+
 ## Roles and Permissions
 
 | To | Who |
