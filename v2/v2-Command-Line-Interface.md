@@ -144,7 +144,6 @@ Runs on server roles: `full`.
 |---|---|---|---|
 | `user=<user id>` | An existing user's user id. | Required | The user the password authenticates as. |
 | `name=<name>` | Text. | Required | A name for what will use it, shown in the user's list of application passwords. |
-| `scope=<read\|full>` | One of `read`, `full`. | `read` | read allows GET and HEAD requests only; full allows everything the user's role can do. |
 
 ### app-password-list
 

@@ -22,7 +22,7 @@ curl -X POST -H "Authorization: Bearer <password>" \
   "https://owa.example.com/api/base/v2/reports"
 ```
 
-The request needs the `view_reports` capability on a Profile of the Property. A read-only application password may send it. Authentication, the response envelope and the status codes are on [[REST API|v2-REST-API]].
+The request needs the `view_reports` capability on a Profile of the Property. Authentication, the response envelope and the status codes are on [[REST API|v2-REST-API]].
 
 ## From PHP
 

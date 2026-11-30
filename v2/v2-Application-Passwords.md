@@ -11,7 +11,7 @@ Select **Settings → My preferences → Application passwords**. Every signed-i
 | Control | What it does |
 |---|---|
 | **Add Application Password** | Opens the [dialog that makes one](#making-one) |
-| **Name**, **Access** | What the password is called, and what it may do |
+| **Name** | What the password is called |
 | **Created**, **Last used**, **From** | When it was made, when it was last used, and the IP address that used it. **Last used** is updated at most once a minute |
 | **Revoke** | Asks **Revoke this application password?**, then deletes it. Anything using it is refused from its next request |
 
@@ -26,24 +26,14 @@ The screen also shows [[how a script sends the password|v2-REST-API#authenticati
 | Control | What it does |
 |---|---|
 | **Name** | What will use it, so you know which one to revoke later. Required |
-| **Access** | **Read only** or **Read and write**. **Read only** is the default |
 | **Your password** | The password you sign in with |
 | **Create** | Makes the password and shows it in the dialog, with **Copy**. Copy it, then select **Done** |
 
-<!-- BEGIN GENERATED: app-password-access -->
-
-| Access | Allows |
-|---|---|
-| **Read only** | `GET` and `HEAD` requests |
-| **Read and write** | Every request the user's role allows |
-
-<!-- END GENERATED: app-password-access -->
-
 **The password is shown once.** Neither you nor an administrator can see it again: if you lose it, revoke it and make another.
 
-A password does not expire. It acts with your current role, so a change of role applies to it from its next request. It works on REST API requests only: OWA's screens need you to sign in.
+A password does not expire. It acts with your current role and your access to Properties, so a change of role applies to it from its next request. It works on REST API requests only: OWA's screens need you to sign in.
 
-OWA emails your account's address, **An application password was made for your account**, with the password's name, its access, when it was made and from where, and a link that revokes it. The email does not contain the password. When the email cannot be sent, your [[bell|v2-Notifications]] shows **An application password,** *name***, was made for your account.** instead.
+OWA emails your account's address, **An application password was made for your account**, with the password's name, when it was made and from where, and a link that revokes it. The email does not contain the password. When the email cannot be sent, your [[bell|v2-Notifications]] shows **An application password,** *name***, was made for your account.** instead.
 
 ## Revoking One from the Email
 
@@ -63,7 +53,7 @@ An administrator sees and revokes your passwords on your **[[Edit user profile|v
 
 | Command | What it does |
 |---|---|
-| [`app-password-create`](v2-Command-Line-Interface#app-password-create) | Makes a password for any user and prints it once, without asking for a password. `scope=full` for **Read and write**. The account is emailed as above |
+| [`app-password-create`](v2-Command-Line-Interface#app-password-create) | Makes a password for any user and prints it once, without asking for a password. The account is emailed as above |
 | [`app-password-list`](v2-Command-Line-Interface#app-password-list) | Lists a user's passwords, with their ids |
 | [`app-password-revoke`](v2-Command-Line-Interface#app-password-revoke) | Revokes one by id, or every one of the user's with `--all` |
 

@@ -29,7 +29,7 @@ curl -H "Authorization: Bearer <password>" \
 
 An application password is the only credential the API takes. A signed-in session cookie is not read.
 
-A **Read only** password allows `GET` and `HEAD` requests, and `POST base/v2/reports`, which only reads. A **Read and write** one allows every route. Either acts with the user's capabilities, which each route checks.
+A password acts with its user's role and access to Properties, which each route checks.
 
 API keys and request signatures (`apiKey`, `signature`, `X-API-KEY`, `X-SIGNATURE`) are refused with a **401** that says so, even beside a valid credential.
 
@@ -55,7 +55,6 @@ A request is refused with a **401** when:
 - the request did not arrive over HTTPS and `app_passwords_require_https` is on
 - the password is wrong or has been revoked
 - Basic auth names a user other than the password's owner
-- the password is read only and the route writes
 - its user has been deleted
 
 A Basic auth header whose password is not shaped like an application password, such as one sent for site-wide HTTP Basic auth, is ignored.
@@ -216,7 +215,7 @@ Deletes the user, their access to Properties, their application passwords, notif
 
 ### `POST base/v2/reports`
 
-A report query: metrics by dimensions over a date range, read from a Property's reporting cube. The parameters, the filters and the answer are on [[Reporting API|v2-Reporting-API]]. A read-only application password may call it.
+A report query: metrics by dimensions over a date range, read from a Property's reporting cube. The parameters, the filters and the answer are on [[Reporting API|v2-Reporting-API]].
 
 <!-- BEGIN GENERATED: rest-post-base-v2-reports -->
 
@@ -266,7 +265,7 @@ Every response is JSON, sent with `Content-Type: application/json; charset=utf-8
 |---|---|
 | 200, 201 | Success, as listed under [Routes](#routes). A `GET` answers 200 |
 | 400 | A parameter the route does not take, or a value the parameter does not take; a body that is not a JSON object |
-| 401 | No application password, a wrong one, a route that does not exist, a write with a read-only password, or an API key or signature |
+| 401 | No application password, a wrong one, a route that does not exist, or an API key or signature |
 | 403 | A caller whose role lacks the route's capability, or who has no access to the Property |
 | 404 | `DELETE users/<userId>` of no user |
 | 405 | A method the route does not take. `Allow` lists the ones it does |
@@ -317,8 +316,6 @@ An unknown route answers exactly as a failed sign-in does. To clear the 503 for 
 <!-- END GENERATED: rest-post-base-v1-sites -->
 
 `data` is the new Profile's row; `false` with a 422 when none was made.
-
-`base/v1/reports` and `domstream/v1/domstreams` serve the heatmap overlay and the recording player. They accept only those overlays' link tokens.
 
 ## CORS
 
