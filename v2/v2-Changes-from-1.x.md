@@ -75,6 +75,7 @@ Some 1.x reports have no 2.0 equivalent, and **Action Tracking** and **Action Gr
 | `owa-config.php` | Constants, and `$this->set()` / `$this->addCapabilityToRole()` for everything else | **Constants only**, `OWA_ROLE_CAPABILITIES` for roles. [A file using `$this`](v2-Configuration#a-file-that-uses-this) stops OWA until it is changed. |
 | E-commerce reports | `view_reports_ecommerce` | `view_reports`, as any report |
 | Credentials for the REST API | One API key per user, signed with `OWA_AUTH_KEY` | **[[Application passwords\|v2-Application-Passwords]]**: any number per user, each named and revocable, sent in the `Authorization` header. The 1.x key is refused |
+| [[REST API\|v2-REST-API]] routes | `v1`: form-encoded parameters, `owa_` prefixed | `v2`: a JSON body, names without a prefix, `{ data, error }` answers. Of `v1`, only `base/v1/sites` remains |
 | Upgrading | Schema updates from the browser or `cmd=update` | From 1.14 only, with a one-time migration of 1.x history run from the command line |
 | New releases | Downloaded and installed by hand | Patch and minor releases [[install themselves\|v2-Automatic-Updates]] from the scheduler, in a window you set. |
 | Overrides of `conf/` files, such as `searchengines.php`, and refreshed user-agent patterns | In the data directory, `owa-data/` | In `owa-data/conf/`, and run only when [[nobody but the owner of OWA's files can write them\|v2-File-System-Permissions#the-data-directory]]. Files left in `owa-data/` are not read, and **System Health** names them. |

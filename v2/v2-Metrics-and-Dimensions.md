@@ -30,8 +30,8 @@ A filter, or **constraint**, is written `name` + operator + value. Separate seve
 | `!~` | does not match the regular expression |
 | `=@` | contains |
 | `!@` | does not contain |
-| `==(not set)` | is empty. A report definition's array form writes it as the operator `empty`. |
-| `!=(not set)` | is not empty. A report definition's array form writes it as the operator `notEmpty`. |
+| `==(not set)` | is empty. A report definition's filter part writes it as the operator `empty`. |
+| `!=(not set)` | is not empty. A report definition's filter part writes it as the operator `notEmpty`. |
 
 <!-- END GENERATED: constraint-operators -->
 

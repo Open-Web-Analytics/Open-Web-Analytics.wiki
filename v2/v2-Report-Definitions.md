@@ -370,7 +370,7 @@ A definition is not checked for metric and dimension names when it is opened; an
 
 ## Custom reports
 
-A [[custom report|v2-Custom-Reports]] built in the report editor is stored in this format, as JSON, in the `definition` column of `owa_custom_report`. Its `title` is the report's name. A funnel is a row of the same table whose definition is its steps. There is no REST route for custom reports; each widget's data is an ordinary [[result set|v2-Reporting-API]] from `GET base/v1/reports`.
+A [[custom report|v2-Custom-Reports]] built in the report editor is stored in this format, as JSON, in the `definition` column of `owa_custom_report`. Its `title` is the report's name. A funnel is a row of the same table whose definition is its steps. There is no REST route for custom reports; each widget's data is an ordinary [[result set|v2-Reporting-API]], which `POST base/v2/reports` also answers.
 
 | Column | Holds |
 |---|---|

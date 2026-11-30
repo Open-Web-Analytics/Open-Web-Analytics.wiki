@@ -11,7 +11,7 @@ The [OWA WordPress integration plugin](https://wordpress.org/plugins/open-web-an
 | The tag | The Profile's tracking bundle, the file `public/tracker/<Profile ID>.js`. OWA's own tag loads it from OWA's address, or from `OWA_ASSETS_URL` when that is set. Only a Profile ID of up to 64 letters, digits, `_` and `-` has a bundle. The tag is on the Profile's **[[Tracking tag\|v2-Tracking-Tag]]** screen |
 | Commands queued before the bundle | Every command on [[Javascript Tracker\|v2-Javascript-Tracker#commands]] |
 | Tracker settings | Made in OWA, on the Profile's **Tracking tag** screen (`index.php?owa_do=base.sitesInvocation&owa_siteId=<Profile ID>`), and carried by the bundle. A plugin does not need to set them in the tag |
-| A list of Profiles to choose from | `GET /base/v1/sites` on the REST API. It needs the `view_site_list` capability |
+| A list of Profiles to choose from | [`GET base/v2/profiles`](v2-REST-API#get-basev2profiles) on the REST API. It needs the `view_site_list` capability. `GET base/v1/sites` answers as it did in 1.x |
 | Credentials for the REST API | An [[application password\|v2-Application-Passwords]], sent in the `Authorization` header. A read-only one is enough for `GET` |
 | The generic tracker | `public/base/dist/owa.tracker.js`, for the [[classic tag\|v2-Tracking-Tag#the-classic-tag]]. Such a tag does not read the Profile's tag settings |
 
