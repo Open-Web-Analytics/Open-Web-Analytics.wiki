@@ -1,63 +1,36 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Reports|Reports]].
 
-This page covers how to find and read a report, how to change what it shows, how to build your own reports and funnels, the capabilities each role has, and every report OWA ships.
+A report shows one Property's data for the date range in its header, across every Observation Profile of the Property. To see one Profile on its own, filter or group by the **Profile Name** dimension (see [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]). How to build your own reports and funnels is on [[Custom Reports|v2-Custom-Reports]].
 
-A report is always of one **Property**, and covers every Observation Profile in it. To see one Profile on its own, group or filter by the **Profile ID** or **Profile Name** dimension (see [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]).
+## The Report Screen
 
-Reports read the Property's reporting cube, which the scheduler builds. Until the first build, a report shows a notice in place of its data, with links to the Property's **Observation Profiles** and, if you have `edit_modules`, its **Reporting Cube status**. See [[Reporting Cubes|v2-Reporting-Cubes]].
+![The Dashboard: the navigation, the Property chooser, the date range and the cards](images/v2/reports/dashboard.png)
 
-## Opening a report
-
-Choose a report from the navigation, or open its URL:
-
-```
-index.php?owa_do=base.report&owa_reportId=pages&owa_propertyId=<property id>
-```
-
-| Parameter | What it does |
+| Control | What it does |
 |---|---|
-| `owa_reportId` | The report's id, from the [tables below](#reports-owa-ships). A custom report's id is `custom-` followed by its number. |
-| `owa_propertyId` | The Property. Without one, OWA opens the Property you last reported on, if you can still see it, or else the first one you can see. |
-| `owa_siteId` | A Profile's tracking id. Opens the Property that Profile belongs to. |
-| `owa_period` | A predefined period, such as `last_thirty_days`. See [Choosing the date range](#choosing-the-date-range). |
-| `owa_startDate`, `owa_endDate` | A date range, each as `YYYYMMDD`. Give both or neither. |
+| The rail | Down the left edge: a section for each group of reports, then **Custom Reports**, and **Settings** at the foot. Hover over a section to see its reports without leaving the page |
+| The column | Beside the rail: the reports of the current section. **Overview** opens the section's own report. **Dashboard**, **Realtime** and **Goals** are single reports and have no column. The chevron at its top hides it, and your browser remembers the choice |
+| The Property chooser | In the header, beside the logo: the Organization, the current Property and its domain. Open it to list every Property you can see. Administrators also see **edit** beside each name, which opens its settings, and **add new**, which creates a Property. Choosing a Property opens its **Dashboard** |
+| The date range | At the right of the report's title. See [Choosing the date range](#choosing-the-date-range) |
+| **Data as of** | Under the title. See ["Data as of"](#data-as-of) |
+| The menu button | On a narrow screen, in the header: opens the navigation and the Property chooser |
 
-An `owa_period` that is not on the list is refused with an error.
+Until the Property's reporting cube is first built, a report shows a notice in place of its data. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
-To open a report, the **Ecommerce** reports included, you need the `view_reports` capability on a Profile of the Property.
+## Choosing the Date Range
 
-## The navigation
+The date range button shows the current period. Select it to open the panel.
 
-The navigation has two parts:
+![The date range panel: the periods on the left, the dates and the calendar on the right](images/v2/reports/period-picker.png)
 
-- **The rail** down the left edge lists the sections: one per group of reports, then **Custom Reports**, then **Settings** at the foot.
-- **The column** beside the rail lists the reports in the current section. **Overview** opens the section's own report. **Dashboard**, **Realtime** and **Goals** are single reports and have no column.
-
-Hover over another section in the rail to see its reports without leaving the page. The chevron at the top of the column hides it, and your browser remembers the choice.
-
-On a narrow screen the navigation and the Property chooser move into a menu that opens from the menu button in the header.
-
-## Choosing the Property
-
-The Property chooser is in the header, beside the logo. It shows the Organization, the current Property and its domain. Open it to see two columns:
-
-| Column | What it lists |
+| Control | What it does |
 |---|---|
-| **Organization** | The Organization, with an **edit** link if you have `edit_settings`. |
-| **Properties** | Every Property you can see, each with an **edit** link if you have `edit_sites`. **add new** creates a Property, shown if you have `create_properties`. |
+| A period under **Relative** | A period counted from today, such as **Last 7 days**. Its dates show under **Date range** and cannot be typed over |
+| **Custom date range** | Under **Fixed**. Type the **Start date** and **End date**, or select a start day and then an end day on the calendar |
+| **Compare** | Adds a second range, chosen in the list under it: **Previous period**, **Previous period (same weekdays)**, **Previous year**, **Previous year (same weekdays)** or **Custom date range**. Its dates show under **Compared to**. The report then shows each figure's change from that range |
+| **Cancel**, **Apply** | Close the panel, or show the report for the dates in it |
 
-Choosing a Property opens its **Dashboard**.
-
-## Choosing the date range
-
-The date range button is at the right of the report's title and shows the current period. Select it to open the panel:
-
-- On the left, the predefined periods: the **Relative** ones, counted from today, then **Custom date range** under **Fixed**.
-- On the right, the **Start date** and **End date** above a calendar. A predefined period's dates are shown and cannot be changed. With **Custom date range**, type the dates or select a start day and then an end day on the calendar.
-
-Select **Apply** to show the report for that period, or **Cancel** to leave it as it was. On a phone the panel opens as a sheet from the bottom of the screen.
-
-![The date range panel: the predefined periods, and the start and end dates above the calendar](images/v2/reports-period-picker.png)
+On a phone the panel opens as a sheet from the bottom of the screen, with the periods as buttons.
 
 <!-- BEGIN GENERATED: report-periods -->
 
@@ -79,35 +52,37 @@ Select **Apply** to show the report for that period, or **Cancel** to leave it a
 
 <!-- END GENERATED: report-periods -->
 
-Days are calendar days in the installation's configured timezone (the `timezone` setting). A report opened with no period shows the `default_reporting_period` setting, which is `last_seven_days` unless you change it. See [[Settings|v2-Settings]].
-
-When the range is a single day, trend charts are drawn by hour.
+Days are calendar days in the installation's timezone. A report opened without a period shows **Last 7 days**, unless an administrator sets another default; see [[Settings|v2-Settings]]. When the range is a single day, trend charts are drawn by hour.
 
 ### "Data as of"
 
-When the range includes today or yesterday, the header shows **Data as of** and the time the cube was last built. It also warns when the scheduled build is not running or the last build stopped on this Property's cube. If you have `edit_modules`, the warning links to the details. See [[Reporting Cubes|v2-Reporting-Cubes]].
+When the range includes today or yesterday, the header shows **Data as of** and the time the Property's cube was last built. New events appear in reports after the next build. A warning follows when the scheduled build is not running or the last build stopped on this Property's cube; administrators see a **details** link to the cube's status. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
-## Reading a report
+## Overview Reports
 
-### Overview reports
+**Dashboard** and the **Overview** of each section are made of cards:
 
-**Dashboard** and the **Overview** of **Traffic**, **Visitors**, **Content** and **Ecommerce** are made of cards:
+| Card | Shows |
+|---|---|
+| Trend | The period's totals for a few metrics, above a chart of one of them |
+| Table card | One metric by one dimension, ten rows, each with a bar against the largest; the bar with a chevron under the rows shows more of them. Above the rows: what it counts and any filter of its own, such as **Sessions by Source, where Medium is referral**, and the total over every row. **Full report** at its foot opens the report it summarizes |
+| Share chart | Each value of one dimension as its share of one metric: the five largest, and the rest summed as **Other** |
+| Table | A full table, such as **Most Recent Visits** on the Dashboard. See [The table](#the-table) |
 
-- A **trend** across the top: the period's totals for a few metrics, with a chart of one of them.
-- **Table cards**: one metric by one dimension, ten rows, each with a bar against the largest row. Above the rows, the card says what it counts and any filter of its own (for example "Sessions by Source, where Medium is referral"), then the metric's total over every row, not only the ten shown. When the report is compared, the change sits beside the total.
-- **Share charts**: each value of one dimension as its share of one metric. The five largest get a row each, and the rest are summed into **Other**.
+**View Full Report**, beside a card's title, opens the report it summarizes. The card types are on [[Report Widgets|v2-Report-Widgets]].
 
-A table card that summarizes another report has a **Full report** link at its foot. Other widgets have a **View Full Report** link beside their title.
+## Detail Reports
 
-The Dashboard ends with **Most Recent Visits**, a table of the ten latest visits, newest first: when each started (**Visit Start**), the visitor's address, landing page, source / medium, location and prior sessions. Its full report is **Latest Visits**.
+Most other reports show a trend chart, a box per metric under it, and a full-width table.
 
-![The Dashboard: the rail, the Property chooser, the date range, the trend card and the cards below it](images/v2/reports-dashboard.png)
+![The Channels report: the metric set tabs, the trend chart and its boxes, and the table](images/v2/reports/detail-report.png)
 
-### Detail reports
-
-Most other reports show a trend chart with a box per metric under it, then a full-width table.
-
-A report without fixed metrics ("The Property's metric sets" in the tables below) has a tab for each way the Property can be measured:
+| Control | What it does |
+|---|---|
+| Tabs above the chart | On a report measured by the Property's metric sets (below): one tab per set |
+| A metric box | Charts that metric, and sorts the table by it, largest first |
+| **Hour**, **Day**, **Month** | Beside the chart's title: how the chart is drawn over time. **Hour** is offered for ranges of up to eight days |
+| The chart's lines | One for each of the table's top five rows, in the order the table is sorted, and the total as the filled area. Hover over the chart to read each line's value on a day |
 
 <!-- BEGIN GENERATED: report-metric-sets -->
 
@@ -119,18 +94,21 @@ A report without fixed metrics ("The Property's metric sets" in the tables below
 
 <!-- END GENERATED: report-metric-sets -->
 
-### The table
+## The Table
 
-You can regroup, filter and sort a full-width table. Your changes are not saved: reloading the page or changing the date range returns it to the report's own grouping.
+A full-width table can be regrouped, filtered, sorted and paged. Your changes last until you reload the page or change the date range.
 
-| To | Do this |
+![The Pages table, filtered to Page Path contains /tents](images/v2/reports/table.png)
+
+| Control | What it does |
 |---|---|
-| Sort | Select a column heading. A metric sorts largest first and a dimension A to Z. Select it again to reverse. |
-| Group by another dimension | Select the first dimension's heading. Its panel has **Sort A to Z**, **Sort Z to A** and the **Dimension**, which opens the field chooser. |
-| Add a second dimension | Select **+** beside the last dimension heading: it opens the field chooser. Select **×** on the second heading to remove it. |
-| Filter the rows | Select **Filter**, choose a **Field** in the field chooser, a **Condition** and a **Value**, then select **Add filter**. |
-| Remove a filter | Select **×** on its chip. |
-| Page through | Use **Rows per page**, **Go to**, and the arrows beside the row count. |
+| A dimension heading | Opens **Sort A to Z**, **Sort Z to A** and **Dimension**, which opens the [field chooser](#the-field-chooser) to group the table by another dimension |
+| **+** after the last dimension heading | Adds a second dimension, picked in the field chooser. The **×** on the second heading removes it |
+| A metric heading | The name opens the metric's description. The arrow beside it sorts by the metric, largest first; select it again to reverse |
+| **Filter** | Opens **Add a filter**: a **Field**, picked in the field chooser, a **Condition** and a **Value**, then **Add filter**. The field starts as the table's first dimension. A row must match every filter. A value cannot contain a comma |
+| A filter chip | Shows one filter. Its **×** removes it |
+| **Rows per page**, **Go to**, and the arrows | Page through the rows |
+| **Actions** beside a row's first value | See [Row actions](#row-actions) |
 
 <!-- BEGIN GENERATED: report-table-limits -->
 
@@ -141,21 +119,11 @@ You can regroup, filter and sort a full-width table. Your changes are not saved:
 
 <!-- END GENERATED: report-table-limits -->
 
-A table that groups by more dimensions than the headings offer, such as **Latest Visits**, has plain headings.
+A table grouped by more dimensions than the headings offer, such as **Latest Visits**, has plain headings.
 
-### The field chooser
+The first row is the **Total** for the period. For a metric that adds up, such as **Sessions** or **Page Views**, each row also shows its share of the total. In some tables a row's value opens a report about it: on **Entry Pages** and **Exit Pages**, a page opens **Page Detail** for that page.
 
-Every place that picks a metric or dimension, in a table, a filter, the report editor and the goal and funnel builders, uses the same chooser:
-
-- It opens on the **groups** (a dimension's family, a metric's group), each with how many fields it has and a check if one of them is chosen. Select a group to see its fields; the row at the top goes back.
-- **Search**, on the groups, covers every group: a field's label, its description and its API name.
-- Select a field's **name** to choose it. The chooser closes. Esc, or a click outside it, closes it without a choice.
-- Inside a group, a panel beside the list describes the field under the pointer: what it holds, its group and type, how it filters, whether a metric's rows add up to its total, and its API name. On a phone the chooser is a sheet from the bottom with the panel under the list: the **ⓘ** at the end of a row shows that field there, and the panel's chevron shows or hides its type and API name.
-- Keys: the arrows move, Enter or → opens a group, ← or Backspace goes back, Enter chooses.
-
-The table's **Filter** offers dimensions and metrics in one list, under a **Dimensions** and a **Metrics** heading; so do the funnel and recordings segment filters. Every other chooser offers one kind.
-
-The filter conditions depend on the field:
+The conditions a filter offers depend on the field:
 
 <!-- BEGIN GENERATED: report-table-conditions -->
 
@@ -169,229 +137,70 @@ The filter conditions depend on the field:
 
 <!-- END GENERATED: report-table-conditions -->
 
-A row must match every filter. A value cannot contain a comma.
+A filter on a channel or on **New vs Returning** takes the words the table shows. A filter on **Visit Start** compares whole days: **Before** 1 November is every session that started before that day.
 
-A filter on a channel or on **New vs Returning** takes the words the table shows. A filter on **Visit Start** compares whole days in the installation's timezone: **Before** 1 November is every session that started before that day.
+## The Field Chooser
 
-The first row is the **Total** for the period. For a metric that adds up, such as Sessions or Page Views, each row also shows its share of the total.
+Every place that picks a metric or a dimension uses the same chooser: the table, its filters, the report and funnel editors, and goal event definitions.
 
-In some tables a row's value links to a report about it. On **Entry Pages** and **Exit Pages**, a page opens **Page Detail** for that page. A row whose value is **(not set)** has no link.
-
-![The Pages report table with the Change dimension panel open](images/v2/reports-table-explorer.png)
-
-### Row actions
-
-Some tables give each row an **Actions** menu beside its first value. An action with a first dimension is offered only while the table is grouped first by that dimension.
-
-<!-- BEGIN GENERATED: report-row-actions -->
-
-| Action | Opens | Needs first dimension | Offered on |
-|---|---|---|---|
-| **Heatmap** (`heatmap`) | The page itself, in a new window, with its clicks drawn over it. | `pagePathPlusQuery` | **Pages** |
-| **Heatmap** (`pathHeatmap`) | The page at the path, in a new window, with the clicks of every query string of it drawn over it. | `pagePath` | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
-| **Element clicks** (`clicks`) | Dom Clicks for the page's path: clicks by element id and tag. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
-| **Previous and next pages** (`paths`) | Page Detail for the page's path: its page views and sessions, and the pages viewed before and after it. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
-| **Recordings** (`recordings`) | Recordings, filtered to the page's path. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages**. Needs the Domstream module |
-
-<!-- END GENERATED: report-row-actions -->
-
-### The heatmap
-
-**Heatmap** opens the page at its Profile's domain and draws the clicks recorded on it in the report's date range:
-
-- On a table grouped by **Page Path**, as **Pages** and **Top Content** are, it opens the path with no query string and draws the clicks of every query string of it.
-- On a table grouped by **Page Path + Query String**, it opens that exact page and draws only its clicks.
-
-Each click is drawn on the element it landed on, at the point inside it. A click with no recorded element is drawn at its page position, and only when the window it was made in was as wide as yours.
-
-The page must carry the OWA tracking tag and be served from the domain of one of the Property's Profiles; `www.example.com` and `example.com` count as the same domain. The link's token lets the page fetch its click data for a few minutes. Open the heatmap from the report each time, not from a saved address.
-
-## Custom reports
-
-**Custom Reports** in the rail lists the reports and funnels people have built. Its column has **All reports**, then up to ten of your favorites.
-
-A custom report or funnel belongs to the Property it was built on, and the list shows only the chosen Property's. It shows that Property's data for the date range in the header. A link to it that names another Property answers **not found**.
-
-### The Custom Reports list
+![The field chooser open on the Content group, describing Page Path](images/v2/reports/field-chooser.png)
 
 | Control | What it does |
 |---|---|
-| **All**, **Just mine**, **Favorites** | Which reports to list. An administrator sees every report. Everyone else sees their own and the shared ones. |
-| Star | Adds the report to your favorites, or removes it. Favorites sort to the top and appear in the column. |
-| Column headings | Sort by **Report**, **Type**, **Created by** or **Last updated**. The default is newest first. |
-| **New** | Asks **What do you want to make?**: a **Report** or a **Funnel**. Shown if you have `edit_reports`. |
+| A group | Lists the group's fields. Each group shows how many fields it has, and a check when one of them is chosen. The row at the top goes back to the groups |
+| **Search every group** | Finds fields in every group by name, description or API name |
+| A field's name | Chooses it, and closes the chooser |
+| The panel beside the list | Describes the field under the pointer: what it holds, its group and type, how it filters, whether a metric's rows add up to its total, and its API name |
+| Esc, or a click outside | Closes the chooser without a choice |
 
-A **Shared** tag marks a report that is in everyone's list. **Can't be drawn** marks one whose definition no longer resolves; hover over the tag for the reason.
+The keyboard works too: the arrow keys move, Enter or → opens a group, ← or Backspace goes back, and Enter chooses. A filter's chooser lists dimensions and metrics in one list, under a **Dimensions** and a **Metrics** heading.
 
-A custom report or funnel opens for its author and for administrators (`edit_users`). Anyone else who can view reports on its Property can open it only while it is shared; otherwise it is not found to them. Turning sharing off closes it to them again, links already sent included.
+On a phone the chooser is a sheet from the bottom, with the panel under the list: the **ⓘ** at the end of a row shows that field in it.
 
-On an open custom report, the star beside the title adds it to your favorites, and the pencil (**Edit report**, or **Edit visualization** on a funnel) opens the editor. Only the report's creator, or a user with `edit_users`, sees the pencil.
+## Row Actions
 
-### Building a report
+Some tables give each row an **Actions** menu beside its first value.
 
-You need the `edit_reports` capability, which only the `admin` role has by default. See [Capabilities](#capabilities).
+![The Actions menu of a row of the Pages table](images/v2/reports/row-actions.png)
 
-1. Select **New**, then **Report**.
-2. Enter a **Report name**. Turn on **Shared in everyone's list** if everyone who can view reports on the Property should see it in their list and open it.
-3. Select **Add a widget** and choose a type.
-4. In **Widget settings**, choose the widget's **Metrics** and **Dimensions** with **+ Add metric** and **+ Add dimension**, one field each time; each shows as a chip with an **×**, in the order chosen. At the widget's limit **+ Add** is turned off. Optionally set its **Name**, **Width**, **Height**, **Sort** and **Filters**, the report each row opens (**Rows link to**), and a **Full report link** with its **Link text**.
-5. Select **Apply**. To move a widget in the **Layout**, drag it or use the arrow keys.
-6. Select **Save report**. It is available once the report has a widget.
-
-<!-- BEGIN GENERATED: report-widgets -->
-
-| Widget type | What it draws | Metrics | Dimensions | Width when added |
-|---|---|---|---|---|
-| **Table** (`grid`) | A full-width table. Several metrics and dimensions, and the reader can regroup and filter it. | Up to 6 | Up to 8 | Full, always |
-| **Table card** (`grid-card`) | A narrow table of one metric by one dimension. No controls; its rows can link to the report that details them. | 1 | 1 | Half |
-| **Share chart** (`pie`) | Each value of one dimension as its share of one metric, ranked, with the rest as Other. | 1 | 1 | Half |
-| **Trend chart** (`trend`) | One metric over time as a chart, with a box per metric under it. Always by date; a dimension added to it draws a line per value. | Up to 6 | Date, plus up to 1 more | Full |
-| **Trend card** (`trend-card`) | A half-width trend chart: its totals sit above the chart, it cannot be broken out by a dimension, and it names its own metrics. | Up to 6 | Date only | Half |
-| **Info boxes** (`metric-boxes`) | Totals for the period, one box per metric. | Up to 6 | None | Full |
-
-A report holds up to 10 widgets. Widths are **Third**, **Half**, **Two thirds** and **Full**; heights are **Short** and **Tall**.
-
-<!-- END GENERATED: report-widgets -->
-
-**Delete this report**, at the foot of the editor, deletes the report permanently.
-
-![The report editor with the Widget settings panel open on a trend chart](images/v2/reports-custom-report-editor.png)
-
-### Funnels
-
-A funnel counts how many people reached each step of a path, in order, and where they left. You need the `edit_reports` capability to build one.
-
-1. Select **New**, then **Funnel**.
-2. Enter a **Funnel name**.
-3. Under **Steps**, select **Add a step** for each step. Each step is an event, and optionally conditions it must meet, all or any. A new step starts as a `page_view` with a **Page path** condition. Drag a step, or use the arrow keys, to reorder it.
-4. Optionally add **Filters**. A filter applies to every step.
-5. Check the **Preview**, which counts the sessions that reached each step in the last 30 days. A count the database refuses, or that runs past 60 seconds, draws no counts: the funnel shows **The database could not count this funnel in time. Try a shorter period or fewer conditions.** The funnel report does the same.
-6. Select **Save funnel**.
-
-| Rule | Detail |
+| Action | Opens |
 |---|---|
-| Steps | One to ten |
-| The event | Picked in the field chooser, as a goal's is: one of the **Built-in events**, or under **Custom events** one the Property's sites sent in the last 90 days, or **Another custom event…** and a name you type. See [[Goals\|v2-Goals#the-event-that-counts]] |
-| Conditions | At most 10 per step. Only properties the chosen event carries, plus the Property's [[custom dimensions\|v2-Custom-Dimensions]]. A step with no conditions matches every event of that name. |
-| A **Page path** condition | A path such as `/basket`. A full URL is refused under exact, not and begins-with comparisons, and a `?` under exact and not: test the query string with **Page query**. The path is folded as stored paths are: the trailing slash and a directory index file such as `index.html` are dropped. |
+| **Heatmap** | The page, in a new window, with the clicks made on it in the date range drawn over it. See [[Heatmaps and Recordings\|v2-Heatmaps-and-Recordings#heatmaps]] |
+| **Element clicks** | **Dom Clicks** for the page: its clicks by the id and tag of the element clicked |
+| **Recordings** | **Recordings**, filtered to the page. Offered while the Domstream module is active. See [[Heatmaps and Recordings\|v2-Heatmaps-and-Recordings#recordings]] |
+| **Previous and next pages** | **Page Detail** for the page: its page views and sessions, and the pages viewed before and after it |
 
-The funnel report draws a bar per step, scaled against the first step, with each step's count, the share that continued from the step before, and drop-off. Its **Completion Rate** is the share of those who reached the first step that reached the last. **Counting** switches between **Visitors**, which counts each visitor's whole history, and **Visits**, which counts within one visit.
+The actions are on the **Pages** report, the **Pages** card of the **Content** overview and the **Top Content** card of the **Dashboard**.
 
-![The funnel builder with three page_view steps and the Preview](images/v2/reports-funnel-builder.png)
+## Funnels
 
+A funnel report counts how many people reached each step of a path, in order, in the date range, and where they left. Someone who skips the first step is not counted; other events may come between two steps. Funnels are built in the [[funnel editor|v2-Custom-Reports#funnel-editor]] and listed with the custom reports.
 
-## Capabilities
+![A checkout funnel of four steps](images/v2/reports/funnel.png)
 
-A user's role sets what they may do. These are the defaults; an install adds to them with `OWA_ROLE_CAPABILITIES` in its config file. A report of a Property also needs the Property on the user's access list; see [[User Permissions|v2-User-Permissions#property-access]]. An `admin` has access to every Property.
-
-<!-- BEGIN GENERATED: capabilities -->
-
-| Capability | Roles that have it by default |
+| Control or figure | What it shows |
 |---|---|
-| `install_schema` | `admin`, `analyst`, `viewer`, `everyone` |
-| `view_site_list` | `admin`, `analyst`, `viewer` |
-| `view_reports` | `admin`, `analyst`, `viewer` |
-| `edit_settings` | `admin` |
-| `edit_sites` | `admin` |
-| `create_properties` | `admin` |
-| `edit_users` | `admin` |
-| `edit_modules` | `admin` |
-| `edit_reports` | `admin` |
-| `edit_own_email` | `admin` |
+| **Counting:** **Visitors** or **Visits** | **Visitors** follows each visitor through the date range, across visits. **Visits** counts the steps reached within one visit |
+| Filters | Count only the visits that match. A funnel saved with filters of its own says so above the chart: **Counts only where** … |
+| **Completion Rate** | The share of those who reached the first step that reached the last |
+| A bar | One step, scaled against the first, with its count, the share that continued from the step before, and how many dropped |
+| **Funnel Steps** | The same as a table: each step's name, what it matches, the count, **Continued**, **Dropped** and **Of entry** |
 
-<!-- END GENERATED: capabilities -->
+A **Page path** condition takes a path such as `/basket`, without the domain or the query string; the trailing slash and an index page such as `index.html` are ignored. To test the query string, add a **Page query** condition.
 
-## Reports OWA ships
+When the database cannot count a funnel within 60 seconds, the report shows **The database could not count this funnel in time. Try a shorter period or fewer conditions.**
 
-The reports below are listed in the order the navigation shows them. Most are defined as JSON files, in the format described on [[Report Definitions|v2-Report-Definitions]]; **Realtime** and **Recordings** are not.
+## Roles and Permissions
 
-"The Property's metric sets" means the report has the tabs described under [Detail reports](#detail-reports).
+| To | Who |
+|---|---|
+| Open a report, including the Ecommerce reports | Anyone who can view reports on the Property |
+| See the details of a cube build from **Data as of** | Administrators |
+| Edit or add a Property from the Property chooser | Administrators |
 
-> The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
+The roles are on [[User Permissions|v2-User-Permissions]].
 
-<!-- BEGIN GENERATED: reports -->
+## Changes from 1.x
 
-### Dashboard
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
-|---|---|---|---|---|---|
-| Dashboard | `dashboard` | The Property's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `newVsReturning`, `attributedChannel`, `pagePath`, `sessionSource`, `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
-
-### Realtime
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
-|---|---|---|---|---|---|
-| Realtime | `realtime` | Activity on the Property in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | — | — | — |
-
-### Traffic
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
-|---|---|---|---|---|---|
-| Traffic | `traffic` | Where sessions came from: channels, campaigns, sources, referring sites and landing pages. | `landingPage`, `attributedChannel`, `attributedCampaign`, `attributedSourceMedium`, `sessionSource` | `sessions`, `totalUsers` | — |
-| Channels | `channels` | Sessions by the channel of their attributed source: Direct, Organic Search, Referral, Paid Search and the rest. | `attributedChannel` | The Property's metric sets | — |
-| Search Terms | `keywords` | Sessions from organic search by the search terms that brought them and the search engine. | `sessionSearchTerms`, `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
-| User Acquisition | `user-acquisition` | New and total users by the channel and source / medium that first acquired them. | `firstChannel`, `firstSourceMedium` | `newUsers`, `totalUsers`, `sessions` | — |
-| Search Engines | `search-engines` | Sessions from organic search, by search engine. | `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
-| Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The Property's metric sets | `sessionMedium==referral` |
-| Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign`, `attributedSourceMedium` | The Property's metric sets | `attributedCampaign!=(not set)`; `attributedCampaign!~^[(](direct\|organic\|ai-agent\|referral)[)]$` |
-| Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The Property's metric sets | `attributedAd!=(not set)` |
-| Model Comparison | `model-comparison` | Goal events, their value, transactions and revenue credited to the channel that first acquired the user, beside the channel credited by the last touch in the attribution window. | `firstChannel`, `attributedChannel` | `goalEvents`, `goalValue`, `transactions`, `transactionRevenue` | — |
-| Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to, for sessions credited to an ad. | `attributedAd`, `landingPage` | The Property's metric sets | `attributedAd!=(not set)` |
-
-### Visitors
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
-|---|---|---|---|---|---|
-| Visitors | `visitors` | Users, new users and sessions, by new or returning, device, country, browser, operating system and number of prior sessions. | `newVsReturning`, `deviceType`, `priorSessionCount`, `country`, `browserType`, `osType` | `totalUsers`, `newUsers`, `sessions` | — |
-| Geo-location | `geolocation` | Sessions by the visitor's country. | `country` | The Property's metric sets | — |
-| Languages | `languages` | Sessions by the browser's language. | `language` | The Property's metric sets | — |
-| Visitor Loyalty | `visitors-loyalty` | Sessions by how many sessions the visitor had before. | `priorSessionCount` | The Property's metric sets | — |
-| Device Types | `devices` | Sessions by device type: desktop, mobile or tablet. | `deviceType` | The Property's metric sets | — |
-| Screen Resolutions | `screen-resolutions` | Sessions by screen resolution. | `screenResolution` | The Property's metric sets | — |
-| Browser Types | `browsers` | Sessions by browser, without its version. | `browserType` | The Property's metric sets | — |
-| Operating Systems | `os` | Sessions by operating system, without its version. | `osType` | The Property's metric sets | — |
-| Latest Visits | `latest-visits` | Visits, the most recent first: when each started, the visitor's address, landing page, source / medium, location and number of prior sessions. | `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `pageViewsPerSession` | — |
-| Events | `events` | Every event recorded on the Property by name, with its count and the sessions and users that raised it. | `eventName` | `eventCount`, `sessions`, `totalUsers` | — |
-
-### Content
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
-|---|---|---|---|---|---|
-| Content | `content` | What was viewed: top pages, the elements clicked on them, and the pages sessions started and ended on. | `pagePath`, `domElementId`, `landingPage` | `sessions`, `pageViews`, `pageViewsPerSession`, `eventCount`, `exits` | — |
-| Pages | `pages` | Page views and sessions by page path, every query string of a path counted as that path. Each page leads to its heatmap, its element clicks, its recordings and the pages before and after it. | `pagePath` | `pageViews`, `sessions` | — |
-| Page Types | `page-types` | Sessions and page views by content group. | `contentGroup` | `sessions`, `pageViews` | — |
-| Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage` | `sessions`, `bounceRate`, `engagementRate` | — |
-| Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath` | `pageViews`, `exits`, `exitRate` | — |
-| Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName==click` |
-| Scroll Depth | `scroll-depth` | How far down page views were scrolled, across the Property and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll`; `isDeepestScroll==1` |
-| Site Search | `site-search` | What visitors searched the Property's sites for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
-| Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | — | — | — |
-| Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
-
-### Ecommerce
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
-|---|---|---|---|---|---|
-| Ecommerce | `ecommerce` | Transactions, revenue and e-commerce conversion rate, with revenue by channel, the top orders and revenue by attributed source. | `attributedChannel`, `transactionId`, `attributedSource` | `sessions`, `transactions`, `transactionRevenue`, `ecommerceConversionRate`, `revenuePerSession`, `revenuePerTransaction` | — |
-| Revenue | `revenue` | Transaction revenue by day, and by attributed channel. | `attributedChannel` | `transactionRevenue` | — |
-| Transactions | `transactions` | Each transaction by order id, with its revenue, tax, shipping and refunds. | `transactionId` | `transactions`, `transactionRevenue`, `netRevenue`, `revenuePerTransaction`, `taxRevenue`, `shippingRevenue`, `refunds`, `refundAmount`, `sessions`, `revenuePerSession`, `ecommerceConversionRate` | — |
-| Average Order Value | `avg-order-value` | Average revenue per transaction, by day, and by attributed channel. | `attributedChannel` | `revenuePerTransaction` | — |
-| Conversion Rate | `ecommerce-conversion-rate` | The share of sessions with a transaction, by day, and by attributed channel. | `attributedChannel` | `sessions`, `ecommerceConversionRate` | — |
-
-### Goals
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
-|---|---|---|---|---|---|
-| Goals | `goals` | Goal events, their value and goal events per session, by day, and each goal event's count and value by channel. | `eventName`, `attributedChannel` | `sessions`, `goalEvents`, `goalValue`, `goalEventsPerSession`, `totalUsers` | — |
-
-### Reached from other reports
-
-These reports have no navigation entry. They open from a row or link in another report.
-
-| Report | Id | What it shows | Groups by | Metrics | Constrained to | Linked from |
-|---|---|---|---|---|---|---|
-| Page Detail | `document` | Page views and sessions for one page over the period, and the pages viewed before and after it. | `previousPagePath`, `nextPagePath` | `sessions`, `pageViews` | the `pagePath` URL parameter | `content`, `dashboard`, `entry-pages`, `exit-pages`, `pages` |
-| Dom Clicks | `dom-clicks` | Clicks on one page, by the id and tag of the element clicked. | `domElementId`, `domElementTag` | `eventCount` | `pagePath==` the `pagePath` URL parameter; `eventName==click` | `content`, `dashboard`, `pages` |
-| Sources | `sources` | Sessions by attributed source and medium. | `attributedSourceMedium` | The Property's metric sets | — | `traffic` |
-
-<!-- END GENERATED: reports -->
+- A report is of a Property, across all of its Observation Profiles. A 1.x report was of one site.
+- Several 1.x periods are gone. See [[Changes from 1.x|v2-Changes-from-1.x]].

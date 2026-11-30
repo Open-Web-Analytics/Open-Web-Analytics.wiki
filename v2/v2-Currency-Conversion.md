@@ -1,54 +1,34 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]].
 
-The Currency Conversion module (`currency_conversion`) converts revenue recorded in other currencies into each Property's **Currency**, at the European Central Bank's daily euro reference rates. It ships with OWA and is off until activated. Without it, revenue in another currency is added as reported (see [[Ecommerce Tracking|v2-Ecommerce-Tracking#currency]]).
+The Currency Conversion module converts revenue recorded in other currencies into each Property's **Currency**, at the European Central Bank's daily euro reference rates. It ships with OWA and is off until activated. Without it, revenue in another currency is added as reported (see [[Ecommerce Tracking|v2-Ecommerce-Tracking#currency]]).
 
-## Activating it
+## Turning it on
 
-**Settings → Server configuration → Modules**, or
+Select **Activate** beside **Currency Conversion** on **Settings → Server configuration → Modules**, or run:
 
 ```bash
 php cli.php cmd=activate module=currency_conversion
 ```
 
-Activating creates the `owa_exchange_rate` table. The first run of the `fetch-exchange-rates` job loads every rate since January 1999. To load them straight away:
+The first run of the daily `fetch-exchange-rates` job loads every rate since January 1999. To load them straight away, run `php cli.php cmd=fetch-exchange-rates`.
 
-```bash
-php cli.php cmd=fetch-exchange-rates
-```
+Deactivating the module stops the job and the conversion. The rates are kept, and activating it again uses them.
 
-Deactivating the module stops the job and the conversion. The table and its rates are kept, and activating the module again uses them.
+## The Property's currency
 
-## The rates
+The **Currency** setting on **Settings → Property → Details** is the currency the Property's revenue is reported in. The line under it says whether revenue in other currencies is converted, or added as reported because the module is off or the ECB does not publish that currency.
 
-The rates are the ECB's euro foreign exchange reference rates, fetched from `www.ecb.europa.eu` by the server that runs the scheduler (`full`, see [[Server Roles|v2-Server-Roles]]):
+![The Property's Currency setting, with conversion on](images/v2/currency-conversion/property-currency.png)
 
-| File | Fetched |
-|---|---|
-| `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml`, every day since 4 January 1999 | When `owa_exchange_rate` is empty, or with `--history` |
-| `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml`, the last 90 days | Daily, by the `fetch-exchange-rates` job, at a time each installation derives |
+## On System health
 
-Reading them needs PHP's `xmlreader` extension, which PHP enables by default. Every day and currency in the file is stored. A rate the ECB has corrected is rewritten; an unchanged one is not. The ECB publishes about 30 currencies, on working days, at around 16:00 CET.
+**Settings → Server configuration → System health** shows the latest day with rates under **Exchange rates**, and the job's last run under **Recurring jobs**. A failed fetch is retried as the job's retry policy says; see [[Scheduled Jobs|v2-Scheduled-Jobs#retries]].
 
-```bash
-php cli.php cmd=fetch-exchange-rates             # the last 90 days, or every day when the table is empty
-php cli.php cmd=fetch-exchange-rates --history   # every day since 1999
-```
-
-A failed fetch is logged at notice and retried as the job's retry policy says (see [[Scheduled Jobs|v2-Scheduled-Jobs]]). **System health** shows the job's last run under **Recurring jobs**, and the latest day with rates under **Exchange rates**.
-
-`owa_exchange_rate` holds one row per day and currency:
-
-| Column | |
-|---|---|
-| `currency` | ISO 4217 code |
-| `day` | `yyyymmdd`, the day the ECB published the rate for |
-| `rate` | The currency's units to one euro: `1.0817` for USD means €1 = $1.0817 |
-| `source` | `ecb` |
-| `fetched_at` | When the row's rate was written, in Unix seconds |
+![The Exchange rates section of System health](images/v2/currency-conversion/system-health.png)
 
 ## What is converted
 
-Every metric whose data type is currency: **Revenue**, **Tax**, **Shipping**, **Refund Amount** and **Goal Value**, and the metrics calculated from them, such as **Net Revenue** and **Average Order Value**.
+Every currency metric: **Revenue**, **Tax**, **Shipping**, **Refund Amount** and **Goal Value**, and the metrics calculated from them, such as **Net Revenue** and **Average Order Value**.
 
 Each event's amount is converted from its own currency to the Property's at the rates of the day before the event's day. Over a weekend or holiday, that is the last earlier day the ECB published:
 
@@ -56,18 +36,28 @@ Each event's amount is converted from its own currency to the Property's at the 
 amount in the Property's currency = amount × rate(Property's currency) ÷ rate(event's currency)
 ```
 
-The euro's rate is 1. ¥1000 on a USD Property, with EUR/USD at 1.0817 and EUR/JPY at 160.12, adds 1000 × 1.0817 ÷ 160.12 = $6.76. Each event's amount is rounded once, to a whole cent (or the Property currency's minor unit).
+The rates are euro rates, and the euro's rate is 1. ¥1000 on a USD Property, with EUR/USD at 1.0817 and EUR/JPY at 160.12, adds 1000 × 1.0817 ÷ 160.12 = $6.76. Each amount is rounded once, to a whole cent (or the Property currency's minor unit).
 
-Reports convert when they are run, so a rate fetched later applies to the events before it as well.
+Reports convert when they are run, so a rate fetched later applies to earlier events too.
 
-## What is added as reported
+An amount is added as reported, with its decimals corrected to the Property's currency, when the Property's currency or the event's is not one the ECB publishes, or there is no rate for it on any day before the event's day. ¥1000 added as reported on a USD Property is $1000.00. An amount with no currency, or in the Property's currency, is added as it is.
 
-An amount is added as reported, with its decimals corrected to the Property's currency, when:
+## The rates
 
-- the Property's **Currency** is not one the ECB publishes;
-- the event's currency is not one the ECB publishes;
-- there is no rate for the currency on any day before the event's day.
+The ECB publishes about 30 currencies, on working days, at around 16:00 CET. The server that runs the scheduler fetches them from `www.ecb.europa.eu` (see [[Server Roles|v2-Server-Roles]]):
 
-¥1000 added as reported on a USD Property is $1000.00. An amount with no currency, or in the Property's currency, is added as it is.
+| File | Fetched |
+|---|---|
+| `eurofxref-hist.xml`, every day since 4 January 1999 | When no rates are stored yet, or with `--history` |
+| `eurofxref-hist-90d.xml`, the last 90 days | Daily, by the `fetch-exchange-rates` job |
 
-The Property's Details screen says under **Currency** which applies: "Conversion is on: revenue in other currencies is converted at the European Central Bank's daily reference rate.", or that the currency is not one the ECB publishes. A currency counts as published when it is the euro or has a rate in `owa_exchange_rate`.
+```bash
+php cli.php cmd=fetch-exchange-rates             # the last 90 days, or every day when none are stored
+php cli.php cmd=fetch-exchange-rates --history   # every day since 1999
+```
+
+Reading them needs PHP's `xmlreader` extension, which PHP enables by default. A rate the ECB has corrected is rewritten.
+
+## Roles and Permissions
+
+Activating a module, and the Property's **Details** screen, are for administrators. See [[User Permissions|v2-User-Permissions]].

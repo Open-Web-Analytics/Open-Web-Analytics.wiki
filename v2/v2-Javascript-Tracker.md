@@ -61,7 +61,33 @@ owa_cmds.push(['trackPageView', '/settings']);
 
 ## Sessions on a page left open
 
-A page left open longer than the session length (`sessionLength`, 1800 seconds by default) with no event starts a new session on its next event, whatever the event is. The engagement time accrued before the gap is discarded: the new session starts with none. A recording chunk (`domstream`) never starts a session; see [[Heatmaps and Recordings|v2-Heatmaps-and-Recordings#how-a-recording-is-sent]].
+A page left open longer than the session length (`sessionLength`, 1800 seconds by default) with no event starts a new session on its next event, whatever the event is. The engagement time accrued before the gap is discarded: the new session starts with none. A recording chunk (`domstream`) never starts a session; see [How a recording is sent](#how-a-recording-is-sent).
+
+## How a recording is sent
+
+The tracker sends a recording in chunks, each one `domstream` event. A chunk is sent:
+
+- every `domstreamFlushInterval` milliseconds (3000 by default);
+- as soon as it holds `domstreamMaxSamples` samples (200 by default) or `domstreamMaxChars` characters (24000 by default);
+- when the page is hidden or left.
+
+A recording stops after `domstreamMaxDurationMsec` milliseconds (1800000, 30 minutes, by default), or after its 3600th chunk.
+
+The tracker holds these options to what the server accepts:
+
+| Option | At most |
+|---|---|
+| `domstreamMaxSamples` | `1000` |
+| `domstreamMaxChars` | `28000` |
+| `domstreamMaxDurationMsec` | `3600000` (one hour) |
+
+A chunk is sent as a form body, about twice its characters once encoded, and browsers refuse a body over 64 KiB. A chunk over that size is not sent, and the tracker writes a line to its debug log.
+
+The server refuses a whole chunk with more than 1000 samples, more than 65000 characters of samples, or any sample it cannot read, and a chunk past the 3600th of its recording or ending more than an hour after the recording started. It writes the reason to the error log as `domstream: chunk refused -- <reason>`. A chunk delivered twice is stored once.
+
+A chunk passes the same checks as every tracking event: excluded IP addresses, unknown Profiles, excluded users and [[spam detection|v2-Spam-Detection]]. Chunks are not stored in `owa_event_raw`, and appear in no report but **Recordings**.
+
+A chunk carries no engagement time and never starts a session. A new session or new visitor waiting to be marked is marked on the next ordinary event, which also carries the engagement time. A chunk sent after the session's inactivity window does not start a new session, and every chunk of a recording keeps the session of the page view it belongs to.
 
 ## Browsers that are not tracked
 

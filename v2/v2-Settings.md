@@ -1,65 +1,92 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Configuration|Configuration]].
 
-Every setting has a default in code. A setting stored in the database can be changed on a settings screen, except `directory_index_pages`, which is on no screen and has no constant. A setting marked **config only** in the tables below is read from `owa-config.php` or from code, and no screen changes it.
-
-When a setting's **Constant** is defined in `owa-config.php`, the setting takes the constant's value whatever is stored. Its field on a settings screen is read-only and names the constant.
+Select **Settings**, the gear at the foot of the navigation rail. The column beside the rail lists the settings screens in groups, from the whole installation down to one Profile. You see only the screens your role can open.
 
 ## Where settings are set
 
-Select **Settings**, the gear at the foot of the navigation rail. The column beside the rail lists the settings screens in groups, widest scope first. You see only the screens your role's capabilities allow.
+![The General screen, with the settings column beside the rail](images/v2/settings/general.png)
 
-| Group | Screen | Action (`do=`) | Capability | Settings on it |
-|---|---|---|---|---|
-| **My preferences** | **User profile** | `base.myProfile` | `view_site_list` | Your own account |
-| | **Application passwords** | `base.myAppPasswords` | `view_site_list` | See [[Application Passwords\|v2-Application-Passwords]] |
-| **Server configuration** | **General** | `base.optionsGeneral` | `edit_settings` | **Tracking Request Processing** (including spam detection: see [[Spam Detection\|v2-Spam-Detection]]), **Reporting**, **REST API**, and the tracking tag groups |
-| | **Modules** | `base.optionsModules` | `edit_modules` | None: activates and deactivates modules |
-| | **Reporting cubes** | `base.cubeStatus` | `edit_modules` | None: see [[Reporting Cubes\|v2-Reporting-Cubes]] |
-| | **System health** | `base.systemHealth` | `edit_modules` | None: the scheduler, its jobs, the job queue, tracker ingest and spam blocks |
-| | **Data retention** | `base.optionsRetention` | `edit_settings` | `raw_retention_months`, `cube_retention_months` |
-| | **Updates** | `base.optionsUpdates` | `edit_settings` | `auto_update`, `auto_update_level`, `auto_update_days`, `auto_update_window`, `auto_update_email_success`, `admin_notice_email`. See [[Automatic Updates\|v2-Automatic-Updates]] |
-| | **GeoIP** | `maxmind_geoip.optionsGeoip` | the admin role | `db_license_key`, `db_edition`. While the MaxMind GeoIP module is active |
-| | **AWS SQS** | `sqs.optionsSqs` | the admin role | `region`. While the AWS SQS module is active |
-| **Organization** | **Details** | `base.organizationProfile` | `edit_settings` | The Organization's name |
-| | **Users** | `base.users` | `edit_users` | User accounts |
-| **Property** | **Details** | `base.propertyProfile` | `edit_sites` | `attribution_lookback_days`, `campaignUtmParams`, `campaignKeys`, `enableEcommerceReporting`, `currencyISO3`, and the tracking tag groups |
-| | **Goal event definitions** | `base.goalEventDefinitions` | `edit_settings` | The Property's goal event definitions. See [[Event Properties\|v2-Event-Properties#goal-events]]. |
-| | **Custom dimensions** | `base.customDimensions` | `edit_settings` | See [[Custom Dimensions\|v2-Custom-Dimensions]] |
-| | **Data retention** | `base.propertyRetention` | `edit_settings` | `cube_retention_months` |
-| | **Access** | `base.propertyAccess` | `edit_sites` | Which users can see the Property. What they can do there is set by their role |
-| **Profiles** | one entry per Profile | `base.sitesInvocation` | `edit_sites` | Opens the Profile's page (below) |
-| | **Add profile** | `base.sitesProfile` | `edit_sites` | A new Profile of the Property |
-
-The **Property** and **Profiles** groups apply to the Property chosen in the Property chooser. The gear keeps the Property and date range you were reporting on: saving a setting returns you to its screen with both, and the reports in the rail open on the same Property and date range.
-
-![The settings column beside the rail](images/v2/settings-column.png)
-
-A Profile's page has three tabs:
-
-| Tab | Action (`do=`) | Settings on it |
+| Group | Screen | What is on it |
 |---|---|---|
-| **Tracking tag** | `base.sitesInvocation` | The tracking tag groups, under **Tracker Settings**. **Save and republish** republishes the Profile's tracking bundle. |
-| **Observation settings** | `base.profileSettings` | `query_string_filters` under **Page URLs**; `campaignKeys` under **Campaign parameters**; `anonymize_ips`, `excluded_ips` under **Privacy and exclusions** |
-| **Details** | `base.sitesProfile` | The Profile's name, domain and other details |
+| **My preferences** | **User profile** | Your own account: [[User Accounts\|v2-User-Accounts]] |
+| | **Application passwords** | See [[Application Passwords\|v2-Application-Passwords]] |
+| **Server configuration** | **General** | Install-wide settings: see [General](#general) |
+| | **Modules** | See [Modules](#modules) |
+| | **Reporting cubes** | See [[Reporting Cubes\|v2-Reporting-Cubes#the-reporting-cubes-screen]] |
+| | **System health** | See [[Scheduled Jobs\|v2-Scheduled-Jobs#the-system-health-screen]] |
+| | **Data retention** | See [[Data Retention\|v2-Data-Retention]] |
+| | **Updates** | See [[Automatic Updates\|v2-Automatic-Updates]] |
+| | **GeoIP** | While the MaxMind GeoIP module is active. See [[MaxMind GeoIP\|v2-MaxMind-GeoIP]] |
+| | **AWS SQS** | While the AWS SQS module is active. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
+| **Organization** | **Details** | The Organization's name |
+| | **Users** | See [[User Accounts\|v2-User-Accounts]] |
+| **Property** | **Details** | Name, domain, attribution and e-commerce settings, and tracking tag settings |
+| | **Goal event definitions** | See [[Goals\|v2-Goals]] |
+| | **Custom dimensions** | See [[Custom Dimensions\|v2-Custom-Dimensions]] |
+| | **Data retention** | See [[Data Retention\|v2-Data-Retention#a-propertys-reporting-data]] |
+| | **Access** | Who can see the Property: [[Organizations, Properties and Profiles\|v2-Organizations-Properties-and-Profiles#access]] |
+| **Profiles** | One entry per Profile | [A Profile's page](#a-profiles-page) |
+| | **Add profile** | A new Profile of the Property |
 
-The tracking tag groups are **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors** and **Visits and cookies**, plus **Page interaction recording** while the Domstream module is active. See [[Tracking Tag|v2-Tracking-Tag#tag-settings]].
+The **Property** and **Profiles** groups are of the Property chosen in the Property chooser. Settings keeps the Property and date range you were reporting on, and the reports in the rail open on them again.
+
+## General
+
+The install-wide settings, in groups: **Tracking Request Processing**, **Reporting**, **REST API**, then the tracking tag groups **Page views**, **Clicks and downloads**, **Forms**, **Scroll depth**, **Site search**, **JavaScript errors**, **Visits and cookies** and **Privacy signals** (and **Page interaction recording** while the Domstream module is active). Each setting is described in the [Settings reference](#settings-reference).
+
+| Control | What it does |
+|---|---|
+| **Update Configuration** | Saves the screen |
+| **Reset Configuration to Default Values** | Puts every install-wide setting stored in the database back to its default, including those on **Data retention** and **Updates**, without asking first. The **GeoIP** and **AWS SQS** settings, and Property and Profile values, are kept |
+| A field that is read-only | Its value comes from a constant in `owa-config.php`, named under the field. Change it there, or remove the constant to edit the field here |
+
+The tracking tag settings are explained on [[Tracking Tag|v2-Tracking-Tag#tag-settings]], spam detection on [[Spam Detection|v2-Spam-Detection]], and the IP address and URL settings on [[Privacy|v2-Privacy]].
+
+## Modules
+
+![The Modules screen](images/v2/settings/modules.png)
+
+| Column or control | What it shows or does |
+|---|---|
+| **Module** | Its name and what it does |
+| **Current Schema**, **Required Schema**, **Schema Up to Date?** | The module's database schema version, the version its code needs, and whether they match. A module behind blocks the installation until its update runs: see [[Updating\|v2-Updating]] |
+| **Activate**, **Deactivate** | Turns the module on or off |
+| **Active while** *constant* **is set** | The module is turned on by a constant in `owa-config.php`, such as `OWA_SQS_QUEUE_URL` for AWS SQS. Remove the constant to turn it off |
+
+From the command line: `php cli.php cmd=activate module=<name>` and `cmd=deactivate`. See [[Command Line Interface|v2-Command-Line-Interface]].
+
+## A Profile's page
+
+A Profile's entry in the column opens its page, which has three tabs:
+
+| Tab | What is on it |
+|---|---|
+| **Tracking tag** | The tag to paste into your pages, and the Profile's tracking tag settings. **Save and republish** saves them and rebuilds the Profile's tracking bundle. See [[Tracking Tag\|v2-Tracking-Tag]] |
+| **Observation settings** | **Page URLs** (**URL Parameters**), **Campaign parameters** and **Privacy and exclusions** (**Anonymize IP Addresses**, **Excluded IP Addresses**). **Save Settings** saves them |
+| **Details** | The Profile's name, domain or app ID, and description. **Delete Profile** is here |
+
+![A Profile's Observation settings tab](images/v2/settings/observation-settings.png)
 
 ## How a value is inherited
 
-A value applies at the level it is saved at and every level below it: the install, then the Property, then each Profile of the Property. The **Scopes** column in the tables below lists the levels a setting may be stored at. You can set a value below the install only for the settings that a Property or Profile screen shows.
+A value applies at the level it is saved at and every level below it: the installation, then the Property, then each Profile of the Property. The **Scopes** column of the [Settings reference](#settings-reference) lists the levels each setting can be saved at. A Property or Profile screen shows only the settings that can be saved there.
 
-**URL Parameters** (`query_string_filters`) adds instead: a Profile's list is used together with the install's, and the parameters of both are removed. A Profile cannot take a parameter off the install's list.
+**URL Parameters** adds instead: the parameters on a Profile's list and on the installation's are all removed. A Profile cannot take a parameter off the installation's list.
 
-On a Property or Profile screen, each such field has an **Override** switch:
+On a Property or Profile screen, each setting has an **Override** switch:
 
-| Switch | The field | The note beneath it |
+![A Property's attribution settings: Attribution lookback overridden, Read utm_ Campaign Parameters inherited, Campaign Parameter Names with nothing to inherit](images/v2/settings/property-override.png)
+
+| Switch | The setting | The note under it |
 |---|---|---|
-| Off | Disabled, showing the value in force | **Currently set at the** *level* **level.** |
-| On | Editable. Saving stores the value at this level, even when it equals the inherited one. | **Overrides the** *level* **level value of** *value*. |
+| Off | Shows the value in force, which you cannot edit | **Set at the** *level* **level.** |
+| On | Editable. Saving stores the value at this level, even when it equals the inherited one | **Overrides the** *level* **level value of** *value*. |
 
-Saving with the switch off removes any value stored at this level. A field has no switch when it has nothing to inherit (no stored value above it and no default), or when a constant sets it.
+Saving with the switch off removes the value stored at this level. A setting has no switch when there is nothing to inherit (no value above it and no default), or when a constant in `owa-config.php` sets it.
 
-![A Property's Details screen with two settings overridden and one inherited](images/v2/settings-override-switch.png)
+## Roles and Permissions
+
+Every signed-in user has **My preferences**. The other groups are for administrators. See [[User Permissions|v2-User-Permissions]].
 
 ## Settings reference
 
@@ -190,25 +217,7 @@ Every module also stores `is_active` and `schema_version`, which the framework m
 
 <!-- END GENERATED: settings -->
 
-## Constants that are not settings
-
-Constants paired with a setting are in the **Constant** column above. These others are read from `owa-config.php` directly; `owa-config-dist.php` shows most of them.
-
-| Constant | What it does |
-|---|---|
-| `OWA_DB_SQL_MODE` | The session `sql_mode`. Default `STRICT_ALL_TABLES`. `''` sets the permissive mode; `null` keeps the server's. |
-| `OWA_MYSQL_CLIENT_FLAGS` | The client flags the mysqli driver connects with, such as `MYSQLI_CLIENT_SSL`. Read only by the mysqli driver (`OWA_DB_TYPE` `mysqli`, or `mysql` where pdo_mysql is not present); pdo_mysql ignores it. |
-| `OWA_NONCE_KEY`, `OWA_NONCE_SALT`, `OWA_AUTH_KEY`, `OWA_AUTH_SALT` | Secrets for form nonces, login cookies and application passwords. [`reset-secrets`](v2-Command-Line-Interface#reset-secrets) replaces them. |
-| `OWA_SECRET` | The key the names of the default error log file and the file queue's inbox files in `owa-data/logs/incoming-tracking-events/` are made from. Required on every server. Generated at install and by the upgrade from 1.x; [`reset-secrets`](v2-Command-Line-Interface#reset-secrets) never changes it. When it changes, the queue still takes in the inbox files named under the old value, and **System health** names the error log written under it. See [[Configuration\|v2-Configuration#owa_secret]]. |
-| `OWA_DEBUG` | `true` writes debug lines to OWA's error log, routes PHP's own errors there, and has the tracker log to the browser console. |
-| `OWA_LOCALE` | The locale of OWA's user-facing strings. Default English. |
-| `OWA_MAXMIND_DATA_DIR` | Where the MaxMind GeoIP databases are kept. Default `maxmind/` in the data directory (`owa-data/maxmind/` unless `OWA_DATA_DIR` is set). |
-| `OWA_SQS_QUEUE_URL` | The AWS SQS tracking queue. Setting it activates the AWS SQS module and makes SQS the tracking queue. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]]. |
-| `OWA_SQS_REGION`, `OWA_SQS_KEY`, `OWA_SQS_SECRET`, `OWA_SQS_TOKEN` | The queue's AWS region and credentials. The region is read from `OWA_SQS_QUEUE_URL`; `OWA_SQS_REGION` takes precedence over it and over the stored `region`. Without a key and secret, the AWS SDK's default credential chain is used. `OWA_SQS_TOKEN` is the session token of temporary credentials. |
-
-`OWA_SERVER_ROLE`, `OWA_QUEUE_TRACKING_EVENTS`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` and `OWA_DATA_DIR` are paired with settings and listed in the table above.
-
-The format of `OWA_SCHEDULED_JOBS` (the `scheduled_jobs` setting) is on [[Scheduled Jobs|v2-Scheduled-Jobs]].
+Constants that are not settings, such as the database connection, the keys and salts and `OWA_SECRET`, are on [[Configuration|v2-Configuration#owa-configphp]]; the AWS SQS credentials on [[Server Roles|v2-Server-Roles#collectors-on-aws-sqs]]; `OWA_MAXMIND_DATA_DIR` on [[MaxMind GeoIP|v2-MaxMind-GeoIP]]. `OWA_MYSQL_CLIENT_FLAGS` sets the client flags the mysqli driver connects with, such as `MYSQLI_CLIENT_SSL`; the pdo_mysql driver ignores it.
 
 ## Changes from 1.x
 

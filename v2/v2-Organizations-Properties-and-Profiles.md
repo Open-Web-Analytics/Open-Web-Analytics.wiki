@@ -2,98 +2,129 @@
 
 OWA organizes what it tracks in three tiers.
 
-| Tier | What it is | What belongs to it |
-|---|---|---|
-| **Organization** | The top of the hierarchy. An install has one. | Every Property and every user account |
-| **Property** | A website. Reports are of a Property. | Its Profiles, its reporting cube, goal event definitions, custom dimensions, a reporting retention window, and who has access |
-| **Observation Profile** | One way the Property is tracked, with its own tracking id (`siteId`) and tracking bundle | Its tag settings, observation settings and the events collected under its id |
+| Tier | What it is |
+|---|---|
+| **Organization** | The top of the hierarchy. An installation has one, and every Property and user account belongs to it |
+| **Property** | A website. Reports are of a Property |
+| **Observation Profile** | One way a Property is tracked, with its own tracking id and [[tracking tag\|v2-Tracking-Tag]]. A Property can have several, such as a live site and a staging copy |
 
-A Property can have several Profiles, such as a live site and a staging copy. Each collects under its own `siteId`. A fresh install starts with one Property and one Profile.
+A report covers every Profile of its Property. To see the Profiles separately, add the **Profile Name** dimension to a report, or filter on it.
 
-## Reports are of a Property
+## The Property Chooser
 
-A report covers every Profile of the chosen Property: the scheduler builds one reporting cube per Property from the events of all its Profiles. See [[Reporting Cubes|v2-Reporting-Cubes]] and [[Data Model|v2-Data-Model#which-cube-a-profiles-data-goes-into]].
+The chooser above the navigation rail shows the Organization and the current Property. Select it to switch Property.
 
-To break a report out by Profile, use the **Profile ID** (`siteId`) or **Profile Name** (`profileName`) dimension, or filter on `siteId`. In the REST API, `siteId` on a reports request filters to that Profile, and names its Property when `propertyId` is absent. See [[Metrics and Dimensions|v2-Metrics-and-Dimensions]].
+![The Property chooser open, with the Organization and its Properties](images/v2/organizations-properties-and-profiles/chooser.png)
 
-## Where each tier is managed
+| Control | What it does |
+|---|---|
+| A Property | Opens its dashboard. Only the Properties you have access to are listed |
+| **edit** beside the Organization | Opens **Organization Details**: the Organization's **Name**, and **Save Organization** |
+| **edit** beside a Property | Opens its [Property Details](#property-details) |
+| **add new** | Opens **New Property**, the same form for a new Property |
 
-The Property chooser above the navigation rail lists the Organization, the Properties you can see and their Profiles. Its **edit** and **add new** links open the screens below. **Settings** lists the same screens for the chosen Property; see [[Settings|v2-Settings#where-settings-are-set]].
+## Property Details
 
-| Screen | Capability | What it does |
-|---|---|---|
-| **Organization → Details** | `edit_settings` | The Organization's name |
-| **Organization → Users** | `edit_users` | User accounts and their roles |
-| The chooser's **add new** | `create_properties` | A new Property |
-| **Property → Details** | `edit_sites` | Name, domain, description, attribution and e-commerce settings, and the Property's tracking tag settings. **Delete Property** is here, for `create_properties` |
-| **Property → Access** | `edit_sites` | Which users can see the Property. See [Access](#access) |
-| **Property → Goal event definitions**, **Custom dimensions**, **Data retention** | `edit_settings` | See [[Event Properties\|v2-Event-Properties#goal-events]], [[Custom Dimensions\|v2-Custom-Dimensions]], [[Data Retention\|v2-Data-Retention]] |
-| **Profiles → Add profile** | `edit_sites` | A new Profile of the Property |
-| A Profile's **Tracking tag**, **Observation settings** and **Details** tabs | `edit_sites` | Its tag and bundle; its **Page URLs**, **Campaign parameters** and **Privacy and exclusions** settings; its name and domain. **Delete Profile** is on **Details** |
+Select **Settings**, then **Details** under **Property**.
 
-A Profile's domain is checked against the page each beacon names; see [[Spam Detection|v2-Spam-Detection]].
+![Property Details for a store's website](images/v2/organizations-properties-and-profiles/property-details.png)
 
-From the command line, `cmd=add-site` adds a Profile under an existing Property (`propertyId=`) or under the live Property with its domain, creating a Property when there is none. See [[Command Line Interface|v2-Command-Line-Interface#add-site]].
+| Control | What it does |
+|---|---|
+| **Name** | What the Property is called |
+| **This Property is** | **A website**. Chosen when the Property is made, and cannot be changed |
+| **Domain** | The website's domain, which tracking requests are accepted from. Required. See [One live Property per domain](#one-live-property-per-domain) |
+| **Description** | Optional |
+| **Attribution lookback (days)**, **Read utm_ Campaign Parameters**, **Campaign Parameter Names** | How sessions are attributed. See [[Channels and Attribution\|v2-Channels-and-Attribution]] and [[Campaign Tracking\|v2-Campaign-Tracking]] |
+| **e-commerce Reporting**, **Currency** | See [[E-commerce Tracking\|v2-Ecommerce-Tracking]] |
+| The tracking tag settings | The defaults for every Profile of the Property. See [[Tracking Tag\|v2-Tracking-Tag]] |
+| **Save Property** | Saves the form |
+| **Delete Property** | Asks **Delete this Property?**, then deletes it. See [Deleting a Profile or a Property](#deleting-a-profile-or-a-property) |
 
-## One live Property per domain
+A setting saved on a Property applies to all of its Profiles, unless a Profile saves its own. See [[Settings|v2-Settings#how-a-value-is-inherited]].
 
-Only one live Property may have a domain. Domains are compared by host: case, a scheme, a port, a path and a leading `www.` are ignored, so `https://www.example.com/` and `example.com` are the same domain. Archived Properties and app Properties are not counted, and any number of archived Properties may share a domain.
+### One Live Property per Domain
 
-- **Property → Details** and the chooser's **add new** refuse a domain a live Property has, naming that Property.
-- A new Profile, from **Add profile**, `cmd=add-site` or `POST /v1/sites`, goes into the live Property with its domain's host.
-- The schema update that adds the rule stops when two live Properties share a domain, and names them. Archive the ones to drop with `cmd=property id=<property id> --archive`, then run `cmd=core-update-schema` again.
+`https://www.example.com/` and `example.com` are the same domain: letter case, the scheme, a port, a path and a leading `www.` are ignored. **Save Property** refuses a domain another live Property has, and names that Property.
 
 ## Access
 
-Access is granted on **Property → Access**, and covers every Profile of the Property. Grants are stored per Profile: saving the Access screen writes the change to every Profile of the Property, archived ones included.
+Select **Settings**, then **Access** under **Property**. It sets which users can see the Property.
 
-A user granted any one Profile of a Property can see the whole Property. An upgrade can leave the Profiles of one Property granted to different users; each of them sees the Property.
+![Property Access Management, with one analyst granted and the administrators always granted](images/v2/organizations-properties-and-profiles/property-access.png)
 
-A grant matters only for the capabilities that need access to the Profile: `view_reports` and `edit_sites`. A user who is not an administrator is granted each Profile they add. A user with the `admin` role has access to every Property, and the Access screen shows them as always having it. See [[User Permissions|v2-User-Permissions]].
-
-## Settings follow the hierarchy
-
-A setting may be stored at the install, a Property or a Profile, as the setting allows. A value applies at the level it is saved at and below. A Profile with nothing stored inherits from its Property, then the install, then the code default. A stored `false` or empty value is used; it does not inherit.
-
-| Settings | Levels |
+| Control | What it does |
 |---|---|
-| Tracking tag settings (`tracker_*`), **Campaign Parameter Names** (`campaignKeys`) | install, Property, Profile (`tracker_visitor_cookie_days` and `tracker_cookie_domain`: install and Property) |
-| `attribution_lookback_days`, `campaignUtmParams`, `enableEcommerceReporting`, `currencyISO3`, `cube_retention_months` | install, Property |
-| `excluded_ips`, `anonymize_ips`, `query_string_filters` | install, Profile |
+| **Filter by name, login or role** | Narrows the list as you type |
+| Checkbox | Grants the user the Property, or takes it away. An administrator's box is always ticked and cannot be changed |
+| **Save Users** | Saves the grants |
 
-`excluded_ips` and `anonymize_ips` cannot be set on a Property: set them on the install, or on each Profile. `query_string_filters` adds rather than inherits: a Profile's list is used together with the install's, including when the Profile's is empty. The **Scopes** column on [[Settings|v2-Settings#settings-reference]] lists every setting's levels, and [[Settings|v2-Settings#how-a-value-is-inherited]] describes the **Override** switch.
+A grant covers every Profile of the Property. What a granted user can do there is set by their role; see [[User Permissions|v2-User-Permissions]].
 
-A collector reads no stored settings: every setting there has its value from `owa-config.php` or its default, at every level. See [[Server Roles|v2-Server-Roles#what-a-collector-reads]].
+## Observation Profiles
 
-## Removing a Profile or a Property
+Settings lists the current Property's Profiles under **Profiles**, with **Add profile** below them. A Profile opens on its tabs: **Tracking tag** (see [[Tracking Tag|v2-Tracking-Tag]]), **Observation settings** (see [[Settings|v2-Settings#a-profiles-page]]) and **Details**.
 
-Deleting either one archives it: the row gets an `archived_date`. Nothing else is deleted.
+### Adding a Profile
+
+**Add profile** opens **New Observation Profile**.
+
+![The New Observation Profile form, adding a Profile to an existing Property](images/v2/organizations-properties-and-profiles/profile-add.png)
+
+| Control | What it does |
+|---|---|
+| **Property:** | The Property the Profile belongs to, or **— a new Property —** |
+| **New Property Name:** | The name of the new Property. Shown when **— a new Property —** is chosen |
+| **This Profile observes:** | **A website** or **An app** |
+| **Domain:** | For a website: its domain. Required |
+| **App ID:** | For an app: its bundle id or package name, such as `com.example.myapp`. Required |
+| **Description:** | Optional |
+| **Save Profile** | Adds the Profile and opens its tracking tag |
+
+A Profile for a domain that a live Property has goes into that Property. From the command line, [`add-site`](v2-Command-Line-Interface#add-site) adds a Profile.
+
+### A Profile's Details
+
+![Profile Details, with the tracking id, its Property and the Delete Profile button](images/v2/organizations-properties-and-profiles/profile-details.png)
+
+| Control | What it does |
+|---|---|
+| **Tracking ID:**, **Property:** | The Profile's tracking id, and the Property it belongs to. Not editable |
+| **Profile Name:** | What the Profile is called in Settings and in the **Profile Name** dimension |
+| **Description:** | Optional |
+| **Save Profile** | Saves the form |
+| **Delete Profile** | Asks **Delete this Observation Profile?**, then deletes it. See [Deleting a Profile or a Property](#deleting-a-profile-or-a-property) |
+
+## Deleting a Profile or a Property
 
 | | Deleting a Profile | Deleting a Property |
 |---|---|---|
-| What is archived | The Profile | The Property and every Profile under it |
-| Tracking | Stops. A beacon for an archived Profile is refused like one for an unknown `siteId`. The Profile's tracking bundle is deleted at once | Stops for each of its Profiles. Their tracking bundles are deleted at once |
-| Lists, chooser and settings | The Profile is no longer listed. A user granted it no longer has access through it | The Property is no longer listed |
-| Kept | Access grants, stored settings, and every event it collected. Cube builds of its Property still include those events | The same, and the Property's reporting cube |
-| Its Property | Unchanged. A Property whose last Profile is deleted stays, with no Profiles, and new ones can be added to it | — |
-| Its domain | — | Free for another Property. A new Profile for the domain goes into the live Property with that domain, or a new Property |
+| Tracking | Stops for the Profile | Stops for every Profile of the Property |
+| What it collected | Kept, in its Property's reports | Kept. The Property is no longer listed |
+| What is left | The Property, which can have new Profiles added | Nothing. Its domain is free for another Property |
 
-`cmd=property` archives and restores a Property from the command line:
+No screen restores either. An operator restores a Property, with the Profiles deleted with it, with [`cmd=property`](v2-Command-Line-Interface#property):
 
-```
-php cli.php cmd=property id=<property id> --status
-php cli.php cmd=property domain=example.com --archive
+```bash
+php cli.php cmd=property domain=example.com --status
 php cli.php cmd=property id=<property id> --restore
 ```
 
-`--archive` does what **Delete Property** does. `--restore` makes the Property live again with the Profiles archived with it, and publishes their tracking bundles. A Profile deleted on its own before the Property stays archived. Grants and settings come back with them. A restore is refused while another live Property has the domain. Each says what it changed, and running one again changes nothing.
+`--restore` is refused while another live Property has the domain. A Profile deleted on its own stays deleted.
 
-`--status` prints the Property, whether it is live or archived, its Profiles and its cube, and changes nothing. When `domain=` matches more than one Property, live or archived, each is printed and nothing is done: name one with `id=`. An app Property has no domain, and is named with `id=`. See [[Command Line Interface|v2-Command-Line-Interface#property]].
+## Roles and Permissions
 
-There is no restore screen. A Profile deleted on its own is restored by clearing `archived_date` on its row in `owa_site`; its tracking bundle is published again by `cmd=publish-trackers`.
+| To | Who |
+|---|---|
+| Use a Property's reports | Users granted the Property, and administrators |
+| Edit a Property's details, its access and its Profiles | Administrators |
+| Add or delete a Property | Administrators |
+| Edit the Organization's details | Administrators |
 
-## Related
+An installation can let other roles do these; see [[User Permissions|v2-User-Permissions]]. A user who is not an administrator and adds a Profile is granted it, and so its Property.
 
-- [[User Permissions|v2-User-Permissions]]: roles, capabilities and Property access
-- [[Settings|v2-Settings]]: every setting and the levels it may be stored at
-- [[Tracking Tag|v2-Tracking-Tag]]: a Profile's tracking bundle
+## Changes from 1.x
+
+- A 1.x site is an Observation Profile in 2.0, and reports are of the Property it belongs to.
+- Access is granted per Property, and covers all of its Profiles. A user granted any one Profile of a Property in 1.x sees the whole Property.
+- The upgrade stops when two live sites share a domain, and names them. Delete the ones you do not want with `cmd=property id=<property id> --archive`, then run `cmd=core-update-schema` again.

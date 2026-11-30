@@ -37,10 +37,61 @@ A **Read only** password allows `GET` and `HEAD` requests; a **Read and write** 
 
 | Credential | Accepted by | Notes |
 |---|---|---|
-| Application password, in `Authorization` | Every route | See [[Application Passwords\|v2-Application-Passwords]] for HTTPS, proxies and getting the header to PHP |
+| Application password, in `Authorization` | Every route | See [Application passwords](#application-passwords) below. Users make them on the [[Application Passwords\|v2-Application-Passwords]] screen |
 | Signed-in session cookie | Every route | Also needs a `nonce` minted for that route and method. OWA's own screens use this; a script should use an application password |
 | `overlayToken` | `reports` and `domstreams` only | A short-lived token in the URL of a heatmap or recording overlay, bound to one user and one resource |
 | API key or signature (`apiKey`, `signature`, `X-API-KEY`, `X-SIGNATURE`) | None | Refused with a **401** that says so, even beside a valid credential |
+
+### Application passwords
+
+Besides a Bearer token, as above, an application password can be sent as HTTP Basic auth with the user's user name, as `curl -u` sends it:
+
+```bash
+curl -u "<user name>:<password>" \
+  "https://owa.example.com/api/base/v1/sites"
+```
+
+With Basic auth, the user name must be the password's owner.
+
+Only the `Authorization` header is read. A password sent in any other parameter or header is not recognised, and one sent as `apiKey` or `X-API-KEY` is refused as an API key. The next and previous page links in a paged result carry no credential: send the header on each request.
+
+#### When a request is refused
+
+A request whose `Authorization` header carries an application password either authenticates with it or gets a **401**. It does not fall back to a signed-in session. It is refused when:
+
+- application passwords are turned off (`app_passwords_enabled`)
+- the request did not arrive over HTTPS and `app_passwords_require_https` is on
+- the password is wrong or has been revoked
+- Basic auth names a user other than the password's owner
+- the password is read only and the request is not a `GET` or `HEAD`
+- its user has been deleted
+
+A Basic auth header whose password is not shaped like an application password, such as one sent for site-wide HTTP Basic auth, is ignored.
+
+#### HTTPS behind a proxy
+
+OWA counts a request as HTTPS when PHP sees `HTTPS=on` or `SERVER_PORT` 443, or the proxy in front sends `X-Forwarded-Proto: https` or `X-Forwarded-Port: 443`. Behind a proxy that terminates TLS and sends none of these, every application password is refused until the proxy sends one.
+
+On a development install without TLS, turn off `app_passwords_require_https`.
+
+#### The Authorization header has to reach PHP
+
+Apache running PHP through PHP-FPM (`mod_proxy_fcgi`), FastCGI or CGI does not pass the `Authorization` header to PHP by default, and every request then gets a 401 as if the password were wrong. OWA's own `.htaccess` passes it on:
+
+```apache
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase ^Authorization$ "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+```
+
+That needs Apache to read `.htaccess`, with `AllowOverride AuthConfig FileInfo` or `All`; see [[Technical Requirements|v2-Technical-Requirements#web-server]]. An install that does not use `.htaccess` (`AllowOverride None`) needs that line, or this one, in the server or virtual host configuration:
+
+```apache
+# Apache 2.4.13 or later
+CGIPassAuth On
+```
+
+OWA reads the header from `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, or, for Basic auth a server has already parsed, `PHP_AUTH_USER` and `PHP_AUTH_PW`. nginx passes it to PHP-FPM without any setting.
 
 ## Routes
 

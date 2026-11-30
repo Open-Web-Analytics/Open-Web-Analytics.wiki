@@ -15,13 +15,13 @@ What you can do with OWA 2.0.
 
 ## Understand the data
 
-- **45+ standard reports and dashboards**, with date range presets and a custom range. See [[Reports|v2-Reports]].
+- **Standard reports and a dashboard**, with date range presets and a custom range. See [[Reports|v2-Reports]].
 - **Build your own dashboards and reports**, and share them. See [[Custom Reports|v2-Custom-Reports]].
-- **Explore data** using 40+ metrics and 90+ dimensions, plus your own custom dimensions. See [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] and [[Custom Dimensions|v2-Custom-Dimensions]].
+- **Explore data** with any of OWA's metrics and dimensions, plus your own custom dimensions. See [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] and [[Custom Dimensions|v2-Custom-Dimensions]].
 - **Watch activity as it happens** in the realtime view.
 - **See where people click and replay their visits** with click heatmaps and session recordings. See [[Heatmaps and Recordings|v2-Heatmaps-and-Recordings]].
 - **Measure conversions** with goals and funnels. See [[Goals|v2-Goals]].
-- **Report on sales**: revenue, orders and products.
+- **Report on sales**: revenue, transactions, average order value and ecommerce conversion rate.
 - **See which traffic sources, channels and campaigns bring visitors and conversions.** See [[Channels and Attribution|v2-Channels-and-Attribution]].
 
 ## Respect visitors' privacy

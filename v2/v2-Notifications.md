@@ -1,82 +1,73 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Notifications]].
 
-Notifications are shown under the bell in the header of every admin and report screen. They are OWA's release announcements and the notices automatic updates raise, and every signed-in user sees them, whatever their role. A notice about an account's [[application passwords|v2-Application-Passwords]] (one was made, or should be reviewed after a password change) is shown to that account only.
+The bell in the header of every admin and report screen holds your notifications: new OWA releases, notices from automatic updates, and notices about your account's application passwords.
 
-## The bell
+## The Bell
 
-The badge counts the notifications you have not read. Opening the bell lists them, newest first, each with its title, a short excerpt, a link to the release and its age. Selecting one marks it read: it stays in the list, no longer counted. Its **Dismiss notification** button removes it from your list.
+Select the bell to open the list, newest first.
 
-Read and dismissed are per user: marking or dismissing one changes nothing for anyone else.
+![The bell open, with a release announcement, an update notice and a read application password notice](images/v2/notifications/bell.png)
 
-## Release announcements
+| Control | What it does |
+|---|---|
+| Badge on the bell | The number of notifications you have not read. Hidden when there are none |
+| A notification | Its title, a short excerpt and how long ago it arrived. Selecting it marks it read: it stays in the list and is no longer counted. A title that is a link opens in a new tab |
+| **×** | Dismisses the notification: it leaves your list |
 
-The `core-update` job reads OWA's releases from the update host four times a day, at times each install derives for itself, and stores each release it does not already have. [[Automatic updates|v2-Automatic-Updates]] choose from the same listing. Opening the bell shows what is stored, and does not contact the update host.
+A warning or a critical notice has a coloured icon. Reading and dismissing change your own list only.
 
-To run it now:
+## What You Are Notified About
+
+| Notification | Who sees it |
+|---|---|
+| A new OWA release. See [Release announcements](#release-announcements) | Every signed-in user |
+| A notice from automatic updates. See [Automatic update notices](#automatic-update-notices) | Every signed-in user |
+| **An application password,** *name***, was made for your account.** Raised when the email about it could not be sent | The account |
+| **Your password was changed. Review your** *n* **application passwords.** Links to your [[application passwords\|v2-Application-Passwords]] | The account, after a password change, when it has any |
+
+## Release Announcements
+
+The `core-update` job reads OWA's releases from the update host four times a day and stores each new one as a notification. Opening the bell does not contact the update host. To read the releases now:
 
 ```bash
 php cli.php cmd=core-update
 ```
 
-It runs on the `full` server (see [[Server Roles|v2-Server-Roles]]). Running it twice does not store a release twice.
-
 | | |
 |---|---|
-| The source | `auto_update_releases_url`, config only. Default `https://updates.openwebanalytics.com/releases`, which redirects to GitHub's releases API |
-| The first fetch | Stores the newest three releases, not the whole page |
-| Later fetches | Store each new release, none older than the newest already stored. Draft releases are skipped |
-| A release automatic updates will install | Not announced; the notice that it is installed takes its place. Only releases automatic updates will not install are announced: a major release, a minor one while updates are patches only, or every release while automatic updates are off, on a checkout, or on a server that is not `full` |
-| A fetch that fails | Stores nothing, and the next run tries again |
-| Links | Kept only when they are `https:` URLs |
+| Runs on | A `full` server; see [[Server Roles\|v2-Server-Roles]] |
+| Source | `OWA_AUTO_UPDATE_RELEASES_URL`. The default is `https://updates.openwebanalytics.com/releases` |
+| First run | Stores the newest three releases |
+| Later runs | Store each release newer than the newest one stored. Drafts are skipped |
+| A release automatic updates will install | Not announced. Its **OWA** *version* **is installed** notice takes its place. See [[Automatic Updates\|v2-Automatic-Updates]] |
 
-Stored notifications are not deleted.
+## Automatic Update Notices
 
-## Automatic update notices
+Automatic updates raise each of these once. The e-mailed ones are also sent to **Admin Notice E-mail Address**, or to every admin account's address while it is empty.
 
-Automatic updates raise a notice when a release cannot be installed, installs, or fails. Each is raised once. Those marked as e-mailed below are sent at once to `admin_notice_email`, or to every admin user's address while that is empty.
-
-| Notice | Severity | E-mailed |
+| Notice | Icon | E-mailed |
 |---|---|---|
-| A release cannot be installed yet, and why: the listing, its download, a requirement, the files or temporary directory automatic updates need, once it has lasted 12 hours | warning | yes |
-| A release needs to be installed by hand, and the backup to take | warning | yes |
-| A release is installed | info | while **E-mail When An Update Installs** is on |
-| An install failed, was reverted, and will not be tried again. Raised after its last attempt, or at once for a release that did not start | warning | yes |
-| An install is broken: a step after the new release started failed (its schema updates, its tracking bundles, its own release check) | critical | yes |
+| A release cannot be installed yet, and why, once the problem has lasted 12 hours | warning | Yes |
+| A release must be installed by hand, and the backup to take | warning | Yes |
+| **OWA** *version* **is installed** | — | When **E-mail When An Update Installs** is on |
+| An install failed, was reverted, and will not be tried again | warning | Yes |
+| An install is broken: a step after the new release started failed | critical | Yes |
 
-A failed install's notice says what failed and why, whether the install was reverted or is broken, and what to do. It ends with each step the install took, up to where it stopped. See [[Automatic Updates|v2-Automatic-Updates#failures-and-recovery]].
+A failed or broken install's notice says what failed, what to do, and each step the install took. See [[Automatic Updates|v2-Automatic-Updates#failures-and-recovery]].
 
-The e-mail goes from the CLI run that raises the notice, never from a page request, and is not retried.
+## Turning Them Off
 
-## Turning it off
-
-`core-update` is an ordinary scheduled job. Turning it off stops both the release announcements and automatic updates:
+Turning off the `core-update` job in `owa-config.php` stops release announcements and automatic updates:
 
 ```php
-define( 'OWA_SCHEDULED_JOBS', array(
-    'core-update' => array( 'schedule' => 'off' ),
-) );
+define( 'OWA_SCHEDULED_JOBS', [
+    'core-update' => [ 'schedule' => 'off' ],
+] );
 ```
 
-Notifications already stored stay in the bell until each user dismisses them. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
-
-## REST routes
-
-The bell uses three routes of the `base` module's `v1` API. Each answers for the signed-in user and requires `view_site_list`, which every signed-in role holds:
-
-| Method | Route | Does | Answers |
-|---|---|---|---|
-| `GET` | `notifications` | Every notification the user has not dismissed, newest first: `id`, `read`, `type`, `title`, `excerpt`, `url`, `published_at` | 200 |
-| `POST` | `notifications`, with `notificationId` | Marks it read | 202 |
-| `DELETE` | `notifications`, with `notificationId` | Dismisses it | 202 |
-
-The list is not paged, and is capped at 1,000 rows. The badge is counted from it. `POST` and `DELETE` need a nonce, which the page supplies, and answer 404 for a notification that does not exist or is addressed to another user. No parameter names a user. See [[REST API|v2-REST-API]].
-
-## Related
-
-- [[Scheduled Jobs|v2-Scheduled-Jobs]]: the scheduler `core-update` runs on
-- [[Automatic Updates|v2-Automatic-Updates]]: what the update notices are about
-- [[Data Retention|v2-Data-Retention]]: what 2.0 keeps and prunes
+Notifications already stored stay in each user's bell until they dismiss them. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
 
 ## Changes from 1.x
 
-**Announce New Visitors Via E-mail** (`announce_visitors`) is removed. No e-mail is sent when a session starts.
+- The bell replaces the OWA News panel on the dashboard.
+- **Announce New Visitors Via E-mail** is removed. No e-mail is sent when a session starts.

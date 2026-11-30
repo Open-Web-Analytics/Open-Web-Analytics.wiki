@@ -4,8 +4,8 @@ The analytics interface allows users to any number of create custom reports for 
 
 | Type | Description |
 |---|---|
-| **Report** | The [report editor](#the-report-editor): tables, trends and totals laid out on a grid |
-| **Funnel** | The [funnel editor](#funnels) |
+| **Report** | The [report editor](#report-editor): tables, trends and totals laid out on a grid |
+| **Funnel** | The [funnel editor](#funnel-editor) |
 
 ## Creating a Custom Report
 

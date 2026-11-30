@@ -80,7 +80,7 @@ The file is read and checked each time the report is opened, not at registration
 | Key | |
 |---|---|
 | `title` | **Required.** The report's heading |
-| `description` | One sentence saying what the report shows. The report list on [[Reports\|v2-Reports#reports-owa-ships]] is generated from it |
+| `description` | One sentence saying what the report shows. The list under [Reports OWA ships](#reports-owa-ships) is generated from it |
 | `titleSuffix` | Added after the title, usually naming what a detail report is of |
 | `params` | The request parameters the report reads. See [Parameters](#parameters) |
 | `metrics` | Comma-separated metrics every widget measures unless its own query names others. A report with `metrics` is drawn once |
@@ -220,6 +220,123 @@ A `grid-card` without `resultsPerPage` shows 10 rows.
 
 A module adds actions through the `report_row_actions` filter; the Domstream module adds `recordings` this way. A name nothing registers, such as a module's while it is off, is left out of the menu. The `report_links` filter does the same for a `report-links` widget's links, given the links, the report id and the widget id.
 
+## What a widget must satisfy
+
+A custom report is checked when it is saved and each time it is opened. A widget is refused, with the message shown in the editor, when it breaks one of these:
+
+| Rule | Message |
+|---|---|
+| A known type | `Widget <n> has an unknown widget type "…". Types: …` |
+| Metrics and dimensions that exist, including the Property's [[custom dimensions\|v2-Custom-Dimensions]] | `Widget <n> names "…", which is not a known metric.` (or `dimension`) |
+| At least one metric | `Widget <n> names no metrics.` |
+| At most six metrics; at most four dimensions, eight on a **Table** | `Widget <n> names 7 metrics; the most is 6.` |
+| A table card or share chart has exactly one metric and one dimension | `Widget <n> is a Share chart, which draws one metric. This one names 2 metrics.` |
+| A trend is over **Date** first | `Widget <n> is a Trend chart, which is always over date; this one starts with "…".` |
+| A trend adds at most one dimension, a trend card none | `Widget <n> is a Trend chart: one metric over date and at most one more dimension. This one names 2 more.`, or `Widget <n> is a Trend card: one metric over date and no other dimension. This one names 1 more.` |
+| A trend is not broken out by time | `Widget <n> cannot be broken out by "…": time is already its axis.` |
+| A chart's metric is one of the widget's metrics | `Widget <n> charts …, which it does not measure. Its metrics: ….` |
+| Rows link to a registered report about the row's dimension | `Widget <n> links to report "…", which is not registered.` |
+| The full report link goes to a registered report that shows something this widget shows | `Widget <n> has a full-report link to "…", which shows nothing this widget shows.` |
+| Sorts on a metric or dimension | `Widget <n> sorts on "…", which is not a metric or a dimension.` |
+| Filters that name a metric or dimension, with an operator and a value | The constraint's own message |
+
+A report saved before an upgrade can break a rule it met when it was made, for example by naming a dimension that was since renamed. It is listed with **Can't be drawn**, and opening it shows `This saved report cannot be drawn: … Edit the report to fix it.`
+
+## Reports OWA ships
+
+The reports below are listed in the order the navigation shows them. Most are defined as JSON files, in the format above; **Realtime** and **Recordings** are not.
+
+"The Property's metric sets" means the report has the tabs described under [Metric sets](#metric-sets).
+
+> The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
+
+<!-- BEGIN GENERATED: reports -->
+
+### Dashboard
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+|---|---|---|---|---|---|
+| Dashboard | `dashboard` | The Property's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `newVsReturning`, `attributedChannel`, `pagePath`, `sessionSource`, `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
+
+### Realtime
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+|---|---|---|---|---|---|
+| Realtime | `realtime` | Activity on the Property in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | — | — | — |
+
+### Traffic
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+|---|---|---|---|---|---|
+| Traffic | `traffic` | Where sessions came from: channels, campaigns, sources, referring sites and landing pages. | `landingPage`, `attributedChannel`, `attributedCampaign`, `attributedSourceMedium`, `sessionSource` | `sessions`, `totalUsers` | — |
+| Channels | `channels` | Sessions by the channel of their attributed source: Direct, Organic Search, Referral, Paid Search and the rest. | `attributedChannel` | The Property's metric sets | — |
+| Search Terms | `keywords` | Sessions from organic search by the search terms that brought them and the search engine. | `sessionSearchTerms`, `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
+| User Acquisition | `user-acquisition` | New and total users by the channel and source / medium that first acquired them. | `firstChannel`, `firstSourceMedium` | `newUsers`, `totalUsers`, `sessions` | — |
+| Search Engines | `search-engines` | Sessions from organic search, by search engine. | `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
+| Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The Property's metric sets | `sessionMedium==referral` |
+| Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign`, `attributedSourceMedium` | The Property's metric sets | `attributedCampaign!=(not set)`; `attributedCampaign!~^[(](direct\|organic\|ai-agent\|referral)[)]$` |
+| Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The Property's metric sets | `attributedAd!=(not set)` |
+| Model Comparison | `model-comparison` | Goal events, their value, transactions and revenue credited to the channel that first acquired the user, beside the channel credited by the last touch in the attribution window. | `firstChannel`, `attributedChannel` | `goalEvents`, `goalValue`, `transactions`, `transactionRevenue` | — |
+| Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to, for sessions credited to an ad. | `attributedAd`, `landingPage` | The Property's metric sets | `attributedAd!=(not set)` |
+
+### Visitors
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+|---|---|---|---|---|---|
+| Visitors | `visitors` | Users, new users and sessions, by new or returning, device, country, browser, operating system and number of prior sessions. | `newVsReturning`, `deviceType`, `priorSessionCount`, `country`, `browserType`, `osType` | `totalUsers`, `newUsers`, `sessions` | — |
+| Geo-location | `geolocation` | Sessions by the visitor's country. | `country` | The Property's metric sets | — |
+| Languages | `languages` | Sessions by the browser's language. | `language` | The Property's metric sets | — |
+| Visitor Loyalty | `visitors-loyalty` | Sessions by how many sessions the visitor had before. | `priorSessionCount` | The Property's metric sets | — |
+| Device Types | `devices` | Sessions by device type: desktop, mobile or tablet. | `deviceType` | The Property's metric sets | — |
+| Screen Resolutions | `screen-resolutions` | Sessions by screen resolution. | `screenResolution` | The Property's metric sets | — |
+| Browser Types | `browsers` | Sessions by browser, without its version. | `browserType` | The Property's metric sets | — |
+| Operating Systems | `os` | Sessions by operating system, without its version. | `osType` | The Property's metric sets | — |
+| Latest Visits | `latest-visits` | Visits, the most recent first: when each started, the visitor's address, landing page, source / medium, location and number of prior sessions. | `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `pageViewsPerSession` | — |
+| Events | `events` | Every event recorded on the Property by name, with its count and the sessions and users that raised it. | `eventName` | `eventCount`, `sessions`, `totalUsers` | — |
+
+### Content
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+|---|---|---|---|---|---|
+| Content | `content` | What was viewed: top pages, the elements clicked on them, and the pages sessions started and ended on. | `pagePath`, `domElementId`, `landingPage` | `sessions`, `pageViews`, `pageViewsPerSession`, `eventCount`, `exits` | — |
+| Pages | `pages` | Page views and sessions by page path, every query string of a path counted as that path. Each page leads to its heatmap, its element clicks, its recordings and the pages before and after it. | `pagePath` | `pageViews`, `sessions` | — |
+| Page Types | `page-types` | Sessions and page views by content group. | `contentGroup` | `sessions`, `pageViews` | — |
+| Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage` | `sessions`, `bounceRate`, `engagementRate` | — |
+| Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath` | `pageViews`, `exits`, `exitRate` | — |
+| Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName==click` |
+| Scroll Depth | `scroll-depth` | How far down page views were scrolled, across the Property and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll`; `isDeepestScroll==1` |
+| Site Search | `site-search` | What visitors searched the Property's sites for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
+| Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | — | — | — |
+| Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
+
+### Ecommerce
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+|---|---|---|---|---|---|
+| Ecommerce | `ecommerce` | Transactions, revenue and e-commerce conversion rate, with revenue by channel, the top orders and revenue by attributed source. | `attributedChannel`, `transactionId`, `attributedSource` | `sessions`, `transactions`, `transactionRevenue`, `ecommerceConversionRate`, `revenuePerSession`, `revenuePerTransaction` | — |
+| Revenue | `revenue` | Transaction revenue by day, and by attributed channel. | `attributedChannel` | `transactionRevenue` | — |
+| Transactions | `transactions` | Each transaction by order id, with its revenue, tax, shipping and refunds. | `transactionId` | `transactions`, `transactionRevenue`, `netRevenue`, `revenuePerTransaction`, `taxRevenue`, `shippingRevenue`, `refunds`, `refundAmount`, `sessions`, `revenuePerSession`, `ecommerceConversionRate` | — |
+| Average Order Value | `avg-order-value` | Average revenue per transaction, by day, and by attributed channel. | `attributedChannel` | `revenuePerTransaction` | — |
+| Conversion Rate | `ecommerce-conversion-rate` | The share of sessions with a transaction, by day, and by attributed channel. | `attributedChannel` | `sessions`, `ecommerceConversionRate` | — |
+
+### Goals
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+|---|---|---|---|---|---|
+| Goals | `goals` | Goal events, their value and goal events per session, by day, and each goal event's count and value by channel. | `eventName`, `attributedChannel` | `sessions`, `goalEvents`, `goalValue`, `goalEventsPerSession`, `totalUsers` | — |
+
+### Reached from other reports
+
+These reports have no navigation entry. They open from a row or link in another report.
+
+| Report | Id | What it shows | Groups by | Metrics | Constrained to | Linked from |
+|---|---|---|---|---|---|---|
+| Page Detail | `document` | Page views and sessions for one page over the period, and the pages viewed before and after it. | `previousPagePath`, `nextPagePath` | `sessions`, `pageViews` | the `pagePath` URL parameter | `content`, `dashboard`, `entry-pages`, `exit-pages`, `pages` |
+| Dom Clicks | `dom-clicks` | Clicks on one page, by the id and tag of the element clicked. | `domElementId`, `domElementTag` | `eventCount` | `pagePath==` the `pagePath` URL parameter; `eventName==click` | `content`, `dashboard`, `pages` |
+| Sources | `sources` | Sessions by attributed source and medium. | `attributedSourceMedium` | The Property's metric sets | — | `traffic` |
+
+<!-- END GENERATED: reports -->
+
 ## What the loader refuses
 
 A definition is checked each time the report is opened. These messages are written to the error log:
@@ -273,7 +390,7 @@ A custom report's definition is checked when it is saved, each time it is opened
 |---|---|
 | A name, and a definition | `A custom report needs a name and at least one widget.` |
 | One to ten widgets | `A report needs at least one widget.`, `A report has at most 10 widgets; this one has 11.` |
-| Each widget's rules | See [[Report Widgets\|v2-Report-Widgets#what-a-widget-must-satisfy]] |
+| Each widget's rules | See [What a widget must satisfy](#what-a-widget-must-satisfy) |
 | Every metric and dimension resolves for the report's Property, its [[custom dimensions\|v2-Custom-Dimensions]] included | `Widget 2 names "…", which is not a known dimension.` |
 | Its `settings` hold only `constraints`, the filter every widget applies, by dimensions that resolve and reading no URL value | `A saved report's settings take only constraints; this one has …` |
 

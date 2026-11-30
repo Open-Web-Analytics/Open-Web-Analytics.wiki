@@ -347,7 +347,7 @@ A view's own script, added with `$this->setJs( $name, $path )` from a file under
 }
 ```
 
-This definition draws two widgets: a trend card of sessions, users and page views by date, and a table card of page views by page, highest first (`-` after a sort column sorts descending). Each widget's `query` names its metrics and dimensions; [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] lists them. The widget types are in the table under [Building a report](v2-Reports#building-a-report).
+This definition draws two widgets: a trend card of sessions, users and page views by date, and a table card of page views by page, highest first (`-` after a sort column sorts descending). Each widget's `query` names its metrics and dimensions; [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] lists them. The widget types are on [[Report Widgets|v2-Report-Widgets]].
 
 A report also takes a `description`: one sentence saying what it shows.
 
@@ -431,6 +431,19 @@ public function systemHealthSection( $sections ) {
 ```
 
 The MaxMind GeoIP module's **GeoIP** section is one: its `Module::systemHealthSection()`.
+
+## Adding a spam rule
+
+A module changes which [[spam rules|v2-Spam-Detection]] run with the `spam_rule_sets` filter (see [[Filters|v2-Filters]]). It receives set name => list of rule class names for the level being scored (`normal` or `strict`), and the sets it returns are the ones that run.
+
+A rule is a class extending `OWA\Module\Base\Classes\Spam\Rule`:
+
+| Constant or method | |
+|---|---|
+| `NAME` | Upper case, as System health and `spam_rules` show it |
+| `SET` | The set it belongs to |
+| `POINTS` | One decimal place; may be negative |
+| `test( $event, array $headers )` | `true` when the request meets the rule. `$event` has the derived properties (geolocation, the parsed agent, the page's host); `$headers` has the request's headers by lower-case name, `''` for one the request did not carry |
 
 ## Changes from 1.x
 

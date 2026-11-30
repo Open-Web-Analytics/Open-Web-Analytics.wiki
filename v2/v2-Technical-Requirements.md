@@ -88,7 +88,7 @@ Each Profile's tracking bundle (`public/tracker/<site id>.js`) and the generic t
 
 The admin and report screens load their scripts and stylesheets from `public/` with the build's version in the URL (`?version=`). For those, the `.htaccess` sends `Cache-Control: public, max-age=31536000, immutable`.
 
-The **Tracking Tag** screen and the **System Health** screen both say when the header is missing. See [[Tracking Tag|v2-Tracking-Tag#browser-caching-no-cache-is-required]].
+The **Tracking Tag** screen and the **System Health** screen both say when the header is missing. See [[Tracking Tag|v2-Tracking-Tag#status]].
 
 ## PHP
 

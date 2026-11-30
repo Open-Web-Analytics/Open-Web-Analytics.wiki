@@ -74,7 +74,7 @@ PHP calls are not checked against any user's capabilities, and the period is not
 | `page` | 1 | The page of rows |
 | `rowValues` | — | A JSON object of a dimension name to a list of up to 25 of its values: only those rows are returned. The dimension must be one of `dimensions`, and not `date`, `dateHour`, `yearMonth` or `year` |
 
-Any other parameter is refused with a 400 naming it, except `format`, which is not read. The REST route's own table, with each parameter's form, is on [[REST API|v2-REST-API#get-basev1reports]]. Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to the limits on [[Report Widgets|v2-Report-Widgets#what-a-widget-must-satisfy]].
+Any other parameter is refused with a 400 naming it, except `format`, which is not read. The REST route's own table, with each parameter's form, is on [[REST API|v2-REST-API#get-basev1reports]]. Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to the limits on [[Report Definitions|v2-Report-Definitions#what-a-widget-must-satisfy]].
 
 ## Which Property
 

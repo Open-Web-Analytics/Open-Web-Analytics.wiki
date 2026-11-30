@@ -1,74 +1,54 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Home]].
 
-A custom dimension is a value your site sets on its events or visitors, such as a subscription plan or an account tier, given a column of its own in one Property's reporting cube.
+A custom dimension is a value your site sets on its events or visitors, such as a subscription plan or an account tier, registered on a Property so its reports can group and filter by it. OWA stores every custom value the tracker sends; registering one makes it reportable.
 
-The tracker can send any custom key, and OWA stores all of them. A key gets a column only after it is **registered**. Registering adds a column for that key to the Property's [[reporting cube|v2-Reporting-Cubes]], and each cube build fills the column from the stored values.
+Registrations belong to a Property. Two Properties can use the same name to mean different things.
 
-Registrations belong to a **Property**. Two Properties can use the same key to mean different things.
+## Sending a value
 
-## Sending a custom value from the tracker
-
-There are two scopes:
-
-| Scope | Tracker method | What it describes | Where ingest stores it |
-|---|---|---|---|
-| `event` | `setEventProperty(name, value)` | One thing that happened | `params` on the event's row in `owa_event_raw` |
-| `user` | `setUserProperty(name, value)` | The visitor | The visitor's record in the visitor store (`owa_visitor_acquisition`), as the latest value plus the time it was set |
+| Scope | Set with | Describes |
+|---|---|---|
+| `event` | `setEventProperty( name, value )` | One thing that happened |
+| `user` | `setUserProperty( name, value )` | The visitor. OWA keeps the latest value on the visitor's record |
 
 ```javascript
 owa_cmds.push( ['setEventProperty', 'plan', 'pro'] );
 owa_cmds.push( ['setUserProperty', 'account_tier', 3] );
 ```
 
-Both methods hold the value in memory for the rest of the page and attach it to every event the tracker sends from that page. The value is not kept in a cookie: set it again on each page. The server keeps a user property's last value on the visitor's record.
+Both attach the value to every event the tracker sends from that page. Set it again on each page. A name starts with a letter and has up to 40 letters, digits and underscores; the tracker ignores any other name. See [[Javascript Tracker|v2-Javascript-Tracker#seteventproperty]] and [[Event Properties|v2-Event-Properties#custom-properties]].
 
-- **Names** must start with a letter and contain only letters, digits and underscores, up to 40 characters. The tracker ignores any other name and writes a debug message.
-- **Numbers.** A finite JavaScript number is sent as a number. Everything else is sent as a string, including `NaN` and `Infinity`.
-- **There is no session scope.**
-- **Limit per event.** Ingest keeps a fixed number of custom properties of each scope on one event (see [Rules](#rules)). Ingest drops any beyond that, logs a notice, and still records the event.
+## The Custom Dimensions screen
 
-The prefixes these values travel under on the wire are on [[Event Properties|v2-Event-Properties]].
+**Settings → Property → Custom dimensions** lists the Property's registered dimensions.
+
+![The Custom Dimensions screen with one dimension reportable and one being added](images/v2/custom-dimensions/list.png)
+
+| Column or control | What it shows or does |
+|---|---|
+| **Register New Custom Dimension** | Opens the form below. Shown while the Property has room for another |
+| **Name**, **Label**, **Scope**, **Type** | As registered |
+| **Status** | **Reportable**: in reports. **Being added — reportable within a few minutes**: the next cube build adds it. **Could not be added.**, with the database's reason: usually the Property has no room left; remove a dimension to make room |
+| **Remove** | Asks first, then removes the dimension. See [Removing a dimension](#removing-a-dimension) |
+| *n* **of** *capacity* **used.** | How many the Property has, of the most it can have. On some database servers the most is fewer than the usual 20; the line then gives both numbers |
+
+A Property that has not collected anything yet shows **This Property has not collected anything yet.** and offers no form.
 
 ## Registering a dimension
 
-### From the admin screens
+![The New Custom Dimension form](images/v2/custom-dimensions/register.png)
 
-1. Open **Settings → Property → Custom dimensions**. You need the `edit_settings` capability.
-2. Choose **Register New Custom Dimension**. The link appears while the Property has room for another.
-3. Fill in the **New Custom Dimension** form and choose **Register Custom Dimension**.
-
-![The Custom Dimensions screen of a Property](images/v2/custom-dimensions-list.png)
-
-| Field | Meaning |
+| Control | What it does |
 |---|---|
-| **Name** | The key exactly as the tracker sets it. For `setEventProperty('plan', …)`, the name is `plan`. |
-| **Label** | A display name for the dimension. Defaults to the name. |
-| **Scope** | `event` or `user`. It must match the method the site uses. |
-| **Type** | `string`, `integer` or `decimal`. It cannot be changed later. To change it, remove the dimension and register it again. |
-
-![The New Custom Dimension form](images/v2/custom-dimensions-register.png)
-
-The form refuses a registration that would break a rule below, shows the reason next to **Name**, and keeps what you typed.
+| **Name** | The name exactly as the tracker sets it: for `setEventProperty('plan', …)`, `plan`. `Plan` and `plan` are the same name |
+| **Label** | What reports call it. Defaults to the name |
+| **Scope** | `event` or `user`. It must match the method your site uses |
+| **Type** | `string`, `integer` or `decimal`. A value that will not convert is stored as empty. The type cannot be changed later: remove the dimension and register it again |
+| **Register Custom Dimension** | Registers it. A name the form refuses is named beside **Name**, with the reason, and what you typed is kept |
 
 A registered dimension cannot be edited.
 
-For a Property that has not collected anything yet, both screens say **This Property has not collected anything yet.** and offer no form.
-
-### From the command line
-
-```bash
-php cli.php cmd=custom-dimension-register property=<id> key=plan scope=user
-php cli.php cmd=custom-dimension-register property=<id> key=tier scope=event type=integer
-php cli.php cmd=custom-dimension-register property=<id> key=plan,tier,region scope=event
-php cli.php cmd=custom-dimension-register property=<id> key=plan scope=user --dry-run
-php cli.php cmd=custom-dimension-list property=<id>
-```
-
-The [[Command Line Interface|v2-Command-Line-Interface]] page has the full argument reference for the `custom-dimension-*` commands. These commands need the `edit_modules` capability.
-
-To register several keys, list them in one `key=a,b,c` argument. One command adds all its columns in a single table rebuild. `label=` applies only when you register a single key.
-
-### Rules
+### Limits
 
 <!-- BEGIN GENERATED: custom-dimension-limits -->
 
@@ -83,94 +63,48 @@ To register several keys, list them in one `key=a,b,c` argument. One command add
 
 <!-- END GENERATED: custom-dimension-limits -->
 
-- A key follows the same rule as the tracker's names above.
-- `Plan` and `plan` count as the same dimension. The second registration is refused.
-- A value that will not convert to the declared type is stored as `NULL`.
-- A dimension can be registered once the Property has collected data and its cube has been built (see [[Reporting Cubes|v2-Reporting-Cubes]]).
+## In reports
 
-## How many dimensions a Property can have
+Once a dimension is **Reportable**, it is a dimension of its Property's reports:
 
-**Each Property has a cap**, listed under [Rules](#rules). The database server's row size limit can allow fewer.
+- In a report's table, choose it in the [[field chooser|v2-Reports#the-field-chooser]], under **Custom**.
+- In the [[custom report and funnel editors|v2-Custom-Reports]], choose it as a dimension or a filter, or as a condition of a funnel step.
+- In the [[REST API|v2-Reporting-API]], name it `cd_<name>`, such as `cd_plan`.
 
-| Server | Limit that applies | Room for custom dimensions on the current cube |
-|---|---|---|
-| MySQL 8.4 | 65,535 bytes, MySQL's limit on a row's declared size | the full cap |
-| MySQL 8.0 | about 8,126 bytes, InnoDB's limit on the part of a row stored on the page | 19 |
+### Earlier events
 
-OWA measures the limit on your server. The Custom Dimensions screen shows the measured figure as "*n* of *capacity* used.", and `cmd=custom-dimension-list` as "*n* of *capacity* used, *m* left.". When the measurement cannot run, OWA allows the full cap, and a column the server cannot fit fails when it is added.
-
-## Registered is not yet in the cube
-
-Registering records the request immediately. The column is added later. Adding it rebuilds the cube table: about 4 seconds on an empty cube, 11 seconds at 1.5 million rows, and longer on a larger cube.
-
-Each registration has one of three states:
-
-| State | Screen shows | Meaning |
-|---|---|---|
-| `pending` | **Being added — reportable within a few minutes** | Recorded. The column has not been added yet. |
-| `applied` | **Reportable** | The column exists, and builds fill it. |
-| `failed` | **Could not be added.** with the server's reason | The database refused the column. This usually means the row is full, for example after two registrations that each fit alone but not together. Remove a dimension to make room. |
-
-The column is added by whichever of these runs first:
-
-- **The next cube build.** Every build adds pending columns before it starts, and the scheduled `rebuild-cube` job runs every 5 minutes. A refused column does not stop the build. The rest of the cube is built, and that dimension stays unfilled.
-- **The `apply-custom-dimensions` job**, which runs every 15 minutes. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
-- **The command line.** `cmd=custom-dimension-register` adds the column immediately. Add `--defer` to leave the work to the build or the job instead. `cmd=custom-dimension-apply` applies whatever is pending, and `cmd=custom-dimension-apply property=<id>` brings that Property's cube fully into line, drops included. A cube whose build is running is counted as busy, `1 cube busy: its build will apply the columns. 0 changed.`, and the build adds the columns.
-
-The **Reporting cubes** screen shows a registration that is waiting or failed against its cube, under the **Custom dimensions** check.
-
-## Reading a dimension
-
-Once a dimension is **Reportable**, it is a dimension of its Property's reports. Its name is its cube column, `cd_<key>`, and its label is the one you registered it with, or the key when it has none.
-
-- **Report grid:** choose it in the field chooser, under **Custom**.
-- **Custom reports and funnels:** choose it in the editor's dimension pickers and filters, and as a condition of a funnel step. The editor offers the dimensions of the custom report's Property.
-- **REST API:** name it in `dimensions` or `constraints`, for example `dimensions=cd_plan&constraints=cd_plan==pro`, with the Property's `propertyId` or one of its Profiles' `siteId`.
-
-A query of a dimension the Property has not registered is refused: `not a registered dimension`. A user-scoped dimension also has a `cd_<key>_set_ts` column, which is not a dimension. You can also read the cube with SQL, for example:
-
-```sql
-SELECT cd_plan, COUNT(*) AS page_views
-FROM owa_event_<property id>
-WHERE event_type = 'page_view' AND yyyymmdd BETWEEN 20261001 AND 20261031
-GROUP BY cd_plan;
-```
-
-## History is not filled automatically
-
-A new column is empty for every row already in the cube. Builds fill it from then on.
-
-To fill it for earlier dates, rebuild that range:
+A new dimension is filled in for events from the time it is added. To fill it for earlier dates, rebuild the cube for that range:
 
 ```bash
 php cli.php cmd=cube-rebuild property=<id> from=20260101
 ```
 
-The raw values are kept: event properties in `owa_event_raw.params`, and user properties in the visitor store. You can backfill as far back as your raw data goes. The rebuild's cost depends on how much of the cube it rewrites. See [[Reporting Cubes|v2-Reporting-Cubes]].
+The values are kept from the moment they are sent, so you can rebuild as far back as your event data goes. See [[Reporting Cubes|v2-Reporting-Cubes]].
 
-## User-scoped values apply to a visitor's earlier events too
-
-A build writes each visitor's **current** value of a user property onto **every** cube row for that visitor, including events from before the value was set. A rebuild over old dates writes the value as it is at rebuild time.
-
-The second column, `cd_<key>_set_ts`, records when the value was set, in microseconds like `ts`. To count only events that happened after the value took effect, filter on `cd_<key>_set_ts <= ts`.
+A `user` dimension carries the visitor's **current** value onto every one of their events, including events from before the value was set.
 
 ## Removing a dimension
 
-Choose **Remove** beside the dimension on the Custom Dimensions screen and confirm with **Remove dimension**, or run:
+Select **Remove** beside the dimension and confirm with **Remove dimension**. The dimension leaves the reports at once, and its values leave the cube at the next build. The values your site sent are kept: register the name again and rebuild to bring them back.
+
+## From the command line
 
 ```bash
+php cli.php cmd=custom-dimension-register property=<id> key=plan scope=user
+php cli.php cmd=custom-dimension-register property=<id> key=tier scope=event type=integer
+php cli.php cmd=custom-dimension-register property=<id> key=plan,tier,region scope=event
+php cli.php cmd=custom-dimension-list property=<id>
 php cli.php cmd=custom-dimension-deregister property=<id> key=plan
 ```
 
-The registration is deleted immediately. From then on, builds stop filling the column. The column itself, and the values in it, are dropped later:
+The command line adds or drops the cube column at once; `--defer` leaves it to the next cube build. `cmd=custom-dimension-apply` applies whatever is waiting. Several keys in one `key=a,b,c` are added together, in one rebuild of the cube table. See [[Command Line Interface|v2-Command-Line-Interface]].
 
-- The command line drops it immediately unless you pass `--defer`.
-- After a removal on the screen, or with `--defer`, the next cube build drops it. The `apply-custom-dimensions` job does not.
+## Roles and Permissions
 
-The original values stay in the raw data. To restore a dropped column, register the key again and rebuild the range.
+The screen is for administrators, and so are the commands. See [[User Permissions|v2-User-Permissions]].
 
 ## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
-| `setCustomVar(slot, name, value, scope)` | `setUserProperty(name, value)` for the `visitor` scope, `setEventProperty(name, value)` for every other. There are no slots |
+| `setCustomVar( slot, name, value, scope )` | `setUserProperty( name, value )` for the `visitor` scope, `setEventProperty( name, value )` for every other. There are no slots |

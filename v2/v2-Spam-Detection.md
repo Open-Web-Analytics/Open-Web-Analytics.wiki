@@ -1,84 +1,61 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Configuration|Configuration]].
 
-OWA gives every tracking request a **spam score**. Each rule the request meets adds its points, and the score is the sum. A request whose score reaches the **spam threshold** is **blocked**: none of its events are recorded.
+OWA gives every tracking request a **spam score**: each rule the request meets adds its points. A request whose score reaches the **spam threshold** is blocked, and none of its events are recorded.
 
 ## Settings
 
-Both settings are install-wide, under **Settings → Server configuration → General → Tracking Request Processing**.
+Both settings are install-wide, under **Tracking Request Processing** on **Settings → Server configuration → General**.
 
-| Setting | Values | Default |
+![The Spam Detection and Spam Threshold settings](images/v2/spam-detection/settings.png)
+
+| Setting | What it does | Default |
 |---|---|---|
-| **Spam Detection** (`spam_detection`) | **Normal**: blocks requests whose user agent names a robot or crawler. **Strict**: also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL. | Normal |
-| **Spam Threshold** (`spam_threshold`) | A number of at least 0.1, with at most one decimal place. A request whose score reaches it is blocked. **Blank** blocks nothing; every request is still scored. | 5.0 |
+| **Spam Detection** | **Normal** blocks requests whose user agent names a robot or crawler. **Strict** also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL | **Normal** |
+| **Spam Threshold** | The score at which a request is blocked: a number of at least 0.1, with at most one decimal place. Blank blocks nothing, and every request is still scored | 5.0 |
 
-**A blank threshold also stops Normal's robot blocking.** The robots Normal blocks are then recorded, and stay in your reports until you delete them. When you switch to Strict, leave the threshold at 5.0. Set it blank only if you must see what Strict would block before it blocks anything.
+**A blank threshold also turns off Normal's robot blocking.** The robots are then recorded, and stay in your reports until you delete them.
 
-## What is stored
+## Blocked requests on System health
 
-Every recorded event carries its request's score in two columns of `owa_event_raw`. Reports do not read them, and the cube does not copy them.
+When anything was blocked today or yesterday, **Settings → Server configuration → System health** shows **Blocked as spam** under **Tracker ingest**: the number of blocked beacons, and how many met each rule.
 
-| Column | Holds |
-|---|---|
-| `spam_score` | The score, such as `7.5`. `0.0` when no rule fired. NULL on rows stored before 2.0 scored requests. |
-| `spam_rules` | The rules that fired and their points, highest first, as `NAME=points` separated by spaces. Empty when none fired. |
+![Tracker ingest on System health, with the beacons blocked as spam by rule](images/v2/spam-detection/system-health.png)
 
-A blocked request writes no rows. It is counted in `owa_spam_block`, one row per day, Profile and rule, plus a row named `*` for the total. That table is never pruned.
+## The rules
 
-When anything was blocked today or yesterday, **Settings → Server configuration → System health** shows a **Blocked as spam** finding under **Tracker ingest**, with the total and the count for each rule. The finding is green.
+| Rule | Level | Points | The request |
+|---|---|---|---|
+| `UA_ROBOT_TOKEN` | Normal | 5.0 | Has a user agent that names a robot, a crawler or an HTTP library, such as `curl` |
+| `UA_PARSER_SPIDER` | Normal | 5.0 | Has a user agent the user-agent patterns identify as a crawler |
+| `NO_FETCH_METADATA` | Strict | 5.0 | Claims a browser that sends `Sec-Fetch-Mode`, and has none |
+| `NO_CLIENT_HINTS` | Strict | 2.5 | Claims Chrome, Edge, Opera, Samsung Internet or Android WebView, and has no `Sec-CH-UA` |
+| `CH_PLATFORM_MISMATCH` | Strict | 3.0 | Has a `Sec-CH-UA-Platform` that names a different operating system from the user agent |
+| `CH_INVALID_VALUE` | Strict | 3.0 | Has a client hint with a value no browser sends |
+| `CH_MOBILE_MISMATCH` | Strict | 2.0 | Has a `Sec-CH-UA-Mobile` that disagrees with the user agent |
+| `UA_MALFORMED` | Strict | 3.0 | Has a user agent that is a bare word, is quoted, or claims a browser without starting `Mozilla/5.0 (` |
+| `ACCEPT_ENCODING_NOT_BROWSER` | Strict | 2.0 | Claims a browser, and has an `Accept-Encoding` no browser sends |
+| `NO_ACCEPT_LANGUAGE` | Strict | 1.0 | Claims a browser, and has no `Accept-Language` |
+| `GHOST_PAGE_HOST` | Strict | 5.0 | Names a page that is not on the Profile's domain or a subdomain of it. Not checked for a Profile with no domain |
+| `REFERER_MISMATCH` | Strict | 3.0 | Has a `Referer` whose host is not the page's |
+| `NO_PAGE_LOCATION` | Strict | 5.0 | Is a built-in event with no page URL |
+| `NO_REFERER` | Strict | 1.0 | Has no `Referer` |
+| `QUERY_ATTACK_PAYLOAD` | Strict | 5.0 | Has a page URL or referrer carrying an SQL, script, path traversal or template injection payload |
+| `QUERY_ENCODING_LOOP` | Strict | 3.0 | Has a page URL or referrer value percent-encoded three or more times over |
+| `QUERY_LONG` | Strict | 1.0 | Has a page URL query string of 201 to 500 characters |
+| `QUERY_VERY_LONG` | Strict | 2.0 | Has a page URL query string over 500 characters |
 
-To see what a threshold would block before you set it, query `owa_event_raw`:
+Requests from an excluded IP address, and requests for a site ID the installation does not have, are refused before they are scored and are not counted as spam.
 
-```sql
-SELECT spam_rules, COUNT(*) FROM owa_event_raw
- WHERE yyyymmdd >= 20261101 AND spam_score >= 5.0
- GROUP BY spam_rules ORDER BY 2 DESC;
-```
+### Behind a proxy or CDN
 
-## What is not scored
+Strict reads the headers of the request to `log.php`. A proxy, CDN or cache in front of OWA that drops or rewrites request headers can make real visitors score points; Varnish, for example, rewrites `Accept-Encoding`. Configure it to pass `log.php` requests through unchanged before you choose Strict, then check the scores of your own visits.
 
-These requests are refused before scoring, and are not counted in `owa_spam_block`:
-
-- requests from a user excluded from tracking;
-- requests from an excluded IP address;
-- requests for a site ID the install does not have.
-
-## Requests must reach OWA as the browser sent them
-
-Strict reads the headers of the request to `log.php`. A proxy, CDN or cache in front of OWA that drops or rewrites request headers can make real visitors score points. Varnish, for example, rewrites some request headers when it fetches a request for its cache.
-
-Before you choose Strict behind such a layer, configure it to pass `log.php` requests through unchanged, then check `spam_score` and `spam_rules` on your own visits.
-
-## Queued beacons
-
-With `OWA_QUEUE_TRACKING_EVENTS` set, or on a collector, the headers travel with each beacon in the queue, and the request is scored when the queue is drained. Each drain run writes its counts to `owa_spam_block` once.
-
-## For developers
-
-A level's sets go through the `spam_rule_sets` filter before they run:
-
-```php
-CoreAPI::filter( 'spam_rule_sets', $sets, $level )
-```
-
-`$sets` is set name => list of rule class names, for the level being scored (`normal` or `strict`). The sets the filter returns are the sets that run. Drop a set to stop its rules, or add one of your module's own.
-
-A rule is a class extending `OWA\Module\Base\Classes\Spam\Rule`, with:
-
-| Constant or method | |
-|---|---|
-| `NAME` | Upper case, as it appears in `spam_rules` and `owa_spam_block` |
-| `SET` | The set it belongs to |
-| `POINTS` | One decimal place; may be negative |
-| `test( $event, array $headers )` | `true` when the request meets the rule. `$event` has the derived properties on it (geolocation, the parsed agent, the page's host); `$headers` has the request's headers, lower-case names, `''` for one the request did not carry. |
-
-The shipped sets and the sets each level runs are defined in `Spam\RuleSets`.
+With queued beacons (`OWA_QUEUE_TRACKING_EVENTS`, or a collector), the headers travel with each beacon and the request is scored when the queue is drained.
 
 ## Changes from 1.x
 
-Spam detection replaces **Log Requests From Known Robots** (`log_robots`).
-
 | 1.x | 2.0 |
 |---|---|
-| **Log Requests From Known Robots** (`log_robots`) off | Spam Detection **Normal**, threshold **5.0**: the same robots are blocked |
-| `log_robots` on | Spam Threshold **blank**: nothing is blocked. The update sets it and removes `log_robots`. |
-| The `is_robot` property | Removed. A request is scored instead; see [What is stored](#what-is-stored). |
+| **Log Requests From Known Robots** (`log_robots`) off | **Normal**, threshold **5.0**: the same robots are blocked |
+| `log_robots` on | Threshold blank: nothing is blocked. The update sets it and removes `log_robots` |
+| The `is_robot` property | Removed. Each request is scored instead |
