@@ -25,7 +25,7 @@ Favorites are listed first. The list holds at most 500 reports. **Type** is **Re
 
 | Tag beside a name | Means |
 |---|---|
-| **Shared** | The report is in everyone's list. See [Sharing](#sharing) |
+| **Shared** | The report is [in everyone's list](#sharing) |
 | **Can't be drawn** | The report names something that no longer exists, such as a dimension from a module that was turned off. Hover over the tag for the reason, and edit the report to fix it |
 
 ## Report Editor
@@ -37,7 +37,7 @@ Reports are comprised of one or more [[widgets|v2-Report-Widgets]] which are add
 | Control | What it does |
 |---|---|
 | **Report name** | The report's title. Required |
-| **Shared in everyone's list** | Off for a new report. See [Sharing](#sharing) |
+| **[Shared in everyone's list](#sharing)** | Off for a new report |
 | **Cancel** | Leaves without saving: back to the report, or to the list for a new one |
 | **Save report** | Saves the report and opens it. Turned off until the report can be saved, with the reason under it |
 | **Layout** | The report's widgets, as cards, in the order and at the width they are drawn. Above it, how many widgets the report has of the 10 it can hold |
@@ -65,7 +65,7 @@ The settings for each widget open in a panel beside the layout.
 | **Metrics**, or **Metric** | **+ Add metric** opens the [[field chooser\|v2-Reports#the-field-chooser]]; each metric picked shows as a chip with an **×** to remove it. At the type's limit, **+ Add metric** is turned off. On a trend, the first metric is the one charted |
 | **Dimensions**, or **Dimension** | **+ Add dimension**, as for metrics. Each dimension is another column of a table. A **Trend chart** is always over time, and this field is **Break out by**: optional, and each value of the dimension becomes its own line. A **Trend card** and **Info boxes** have no dimensions to choose |
 | **Sort** | Which column orders the rows, and **Highest first** or **Lowest first** (**A to Z** or **Z to A** for a dimension). A new widget is sorted by its first metric, highest first. Not shown for trends and info boxes |
-| **Filters** | **Filter** opens a form: pick a field, a condition and a value, then **Add filter**. Each filter shows as a pill with an **×**. A row must match every filter. The conditions are those of a report's table; see [[Reports\|v2-Reports#the-table]] |
+| **Filters** | **Filter** opens a form: pick a field, a condition and a value, then **Add filter**. Each filter shows as a pill with an **×**. A row must match every filter. The conditions are those of a [[report's table\|v2-Reports#the-table]] |
 | **Rows link to** | On a **Table card** whose dimension has a report about each value, such as a page: the report each row opens. **Nothing — rows are not links** is the default |
 | **Full report link** and **Link text** | Where a dimension has a full report, such as Pages: a link to it, shown beside the widget's name or at the foot of a card. The text is **View Full Report »** unless you change it |
 | **Cancel** | Closes the panel without changing the widget. A widget just added is removed |
@@ -95,7 +95,7 @@ The funnel editor builds a funnel from its steps, and counts them as you go.
 | Control | What it does |
 |---|---|
 | **Funnel name** | The funnel's title. Required |
-| **Shared in everyone's list** | As for a report; see [Sharing](#sharing) |
+| **[Shared in everyone's list](#sharing)** | As for a report |
 | **Steps** | The path, first to last, up to ten steps. Each step is an event, picked in the field chooser, and optionally conditions on what the event carries: **all** or **any** of them must match. A new step is a page view, with a **Page path** condition. A step with no conditions matches every event of that name |
 | **Add another condition**, **Remove this condition** | Add or remove a condition of a step |
 | Handle, and **×** on a step | Moves the step (drag it, or use the arrow keys), or removes it |
@@ -144,7 +144,7 @@ Favorites are listed first in **All** and **Just mine**. Deleting a report remov
 | Edit or delete a report | Its author, and administrators |
 | Make your own version of a shipped report | Administrators |
 
-An installation can let other roles build reports; see [[User Permissions|v2-User-Permissions]]. A user of such a role edits and deletes only the reports they built. An administrator who edits someone else's report does not become its author.
+An installation can let other [[roles|v2-User-Permissions]] build reports. A user of such a role edits and deletes only the reports they built. An administrator who edits someone else's report does not become its author.
 
 
 ## Changes from 1.x
@@ -152,4 +152,4 @@ An installation can let other roles build reports; see [[User Permissions|v2-Use
 - A custom report belongs to one Property, and is listed only on it. In 1.x every report was seen from every site.
 - Reports and funnels are one list. Funnels are no longer part of a goal; their steps are events with conditions.
 - Sharing, favorites and your own version of a shipped report are new.
-- A 1.x custom report is converted to 2.0's metric and dimension names during the upgrade. See [[Upgrading from 1.x|Upgrading-from-1.x]].
+- A 1.x custom report is converted to 2.0's metric and dimension names during the [[upgrade|Upgrading-from-1.x]].

@@ -12,13 +12,13 @@ The settings are on **Settings → Property → Details**.
 |---|---|
 | **e-commerce Reporting** | Shows the **Ecommerce** section in the report navigation, and an **Ecommerce** tab of revenue metrics on reports such as **Channels**. Off by default |
 | **Currency** | The ISO 4217 code revenue is reported in, such as USD or EUR. A purchase that names no currency is recorded in this one. `USD` by default. The line under it says how revenue in other currencies is added |
-| **Override** | Sets the value for this Property. Off, the Property follows the installation's value. See [[Settings\|v2-Settings#how-a-value-is-inherited]] |
+| **Override** | Sets the value for this Property. Off, the Property [[follows the installation's value\|v2-Settings#how-a-value-is-inherited]] |
 
 Purchases are recorded whether the reports are on or not.
 
 ## What Your Site Must Send
 
-The order confirmation page sends each purchase with the tracker's `trackPurchase` command, and a refund is sent with `trackRefund`. See [[Javascript Tracker|v2-Javascript-Tracker#trackpurchase]] for the calls.
+The order confirmation page sends each purchase with the tracker's `trackPurchase` [[command|v2-Javascript-Tracker#trackpurchase]], and a refund is sent with `trackRefund`.
 
 | A purchase carries | |
 |---|---|
@@ -48,9 +48,9 @@ Reports show revenue in the Property's **Currency**. Revenue recorded in another
 | **Average Order Value** | Revenue per transaction, by day and by attributed channel |
 | **Conversion Rate** | The share of sessions with a transaction, by day and by attributed channel |
 
-Revenue is credited to the session's attributed channel and source. See [[Channels and Attribution|v2-Channels-and-Attribution#three-ways-to-credit-a-visit]]. **Traffic → Model Comparison** shows the same revenue by the channel that first acquired each user. The metrics are listed on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#ecommerce]].
+Revenue is credited to the session's [[attributed channel and source|v2-Channels-and-Attribution#three-ways-to-credit-a-visit]]. **Traffic → Model Comparison** shows the same revenue by the channel that first acquired each user. The metrics are listed on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#ecommerce]].
 
-A goal event definition triggered by purchases takes each purchase's revenue as its value when it has none of its own. See [[Goals|v2-Goals#value]].
+A goal event definition triggered by purchases takes each purchase's revenue as [[its value|v2-Goals#value]] when it has none of its own.
 
 ## Roles and Permissions
 

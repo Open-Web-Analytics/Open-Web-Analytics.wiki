@@ -2,7 +2,7 @@
 
 How code reads, writes and declares settings. Every setting OWA ships, with its default, scopes and constant, is on [[Settings|v2-Settings]].
 
-A setting belongs to a module and has a name: `base.excluded_ips` is Base's `excluded_ips`. It has a value for the install, and some settings can also hold a value for a Property or a Profile, which overrides the install's. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
+A setting belongs to a module and has a name: `base.excluded_ips` is Base's `excluded_ips`. It has a value for the install, and some settings can also hold a value for a [[Property or a Profile|v2-Organizations-Properties-and-Profiles]], which overrides the install's.
 
 ## Reading
 
@@ -127,7 +127,7 @@ A module declares every setting it stores in `modules/<Dir>/settings.php`, which
 | `keys` | A `map`'s names. Typed as `name=value` pairs, each name must be one of these |
 | `secret` | The field is drawn empty, not with the stored value |
 | `internal` | State OWA keeps for itself. Left out of the [[Settings\|v2-Settings]] reference |
-| `config_constant` | The constant in `owa-config.php` that sets it, such as `OWA_MAXMIND_LICENSE_KEY`. It must start with `OWA_`. See [Constants win](#constants-win) |
+| `config_constant` | The [constant](#constants-win) in `owa-config.php` that sets it, such as `OWA_MAXMIND_LICENSE_KEY`. It must start with `OWA_` |
 
 `is_active` and `schema_version` are added to every module and need no declaration.
 

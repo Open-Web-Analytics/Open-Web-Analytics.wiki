@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Tracking Event Pipeline|Tracking-Event-Pipeline]].
 
-This page lists what the tracker sends, what OWA adds at ingest, and where each value is stored. See [[Data Model|v2-Data-Model]] for the tables and [[Javascript Tracker|v2-Javascript-Tracker]] for the commands.
+This page lists what the [[tracker|v2-Javascript-Tracker]] sends, what OWA adds at ingest, and [[where each value is stored|v2-Data-Model]].
 
 ## Event types
 
@@ -227,4 +227,4 @@ To report on a custom property, register it as a [[custom dimension|v2-Custom-Di
 ## Changes from 1.x
 
 - Goal event definitions migrated from 1.x count **Once per session**.
-- A 1.x tracker still cached in a browser, or a client written for 1.x, sends 1.x's event names. `base.page_request`, `dom.click` and `ecommerce.transaction` are renamed `page_view`, `click` and `purchase`, and `track.action` becomes a custom event (see [[Custom Events|v2-Custom-Events#changes-from-1x]]). `base.feed_request` and `dom.stream` are refused. The 1.x property names `log.php` still reads are on [[Sending Events|v2-Sending-Events#changes-from-1x]].
+- A 1.x tracker still cached in a browser, or a client written for 1.x, sends 1.x's event names. `base.page_request`, `dom.click` and `ecommerce.transaction` are renamed `page_view`, `click` and `purchase`, and `track.action` becomes a [[custom event|v2-Custom-Events#changes-from-1x]]. `base.feed_request` and `dom.stream` are refused. The 1.x property names `log.php` still reads are on [[Sending Events|v2-Sending-Events#changes-from-1x]].

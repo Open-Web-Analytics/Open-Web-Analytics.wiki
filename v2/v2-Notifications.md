@@ -20,8 +20,8 @@ A warning or a critical notice has a coloured icon. Reading and dismissing chang
 
 | Notification | Who sees it |
 |---|---|
-| A new OWA release. See [Release announcements](#release-announcements) | Every signed-in user |
-| A notice from automatic updates. See [Automatic update notices](#automatic-update-notices) | Every signed-in user |
+| [A new OWA release](#release-announcements) | Every signed-in user |
+| A notice from [automatic updates](#automatic-update-notices) | Every signed-in user |
 | **An application password,** *name***, was made for your account.** Raised when the email about it could not be sent | The account |
 | **Your password was changed. Review your** *n* **application passwords.** Links to your [[application passwords\|v2-Application-Passwords]] | The account, after a password change, when it has any |
 
@@ -41,11 +41,11 @@ Automatic updates raise each of these once. The e-mailed ones are also sent to *
 | An install failed, was reverted, and will not be tried again | warning | Yes |
 | An install is broken: a step after the new release started failed | critical | Yes |
 
-A failed or broken install's notice says what failed, what to do, and each step the install took. See [[Automatic Updates|v2-Automatic-Updates#failures-and-recovery]].
+A failed or broken install's notice says what failed, [[what to do|v2-Automatic-Updates#failures-and-recovery]], and each step the install took.
 
 ## Turning Them Off
 
-An operator who turns off the `core-update` job also turns off release announcements and automatic update notices; see [[Automatic Updates|v2-Automatic-Updates#1-the-listing]]. Notifications already in your bell stay until you dismiss them.
+An operator who [[turns off|v2-Automatic-Updates#1-the-listing]] the `core-update` job also turns off release announcements and automatic update notices. Notifications already in your bell stay until you dismiss them.
 
 ## Roles and Permissions
 

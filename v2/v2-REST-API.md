@@ -37,7 +37,7 @@ A **Read only** password allows `GET` and `HEAD` requests; a **Read and write** 
 
 | Credential | Accepted by | Notes |
 |---|---|---|
-| Application password, in `Authorization` | Every route | See [Application passwords](#application-passwords) below. Users make them on the [[Application Passwords\|v2-Application-Passwords]] screen |
+| [Application password](#application-passwords), in `Authorization` | Every route | Users make them on the [[Application Passwords\|v2-Application-Passwords]] screen |
 | Signed-in session cookie | Every route | Also needs a `nonce` minted for that route and method. OWA's own screens use this; a script should use an application password |
 | `overlayToken` | `reports` and `domstreams` only | A short-lived token in the URL of a heatmap or recording overlay, bound to one user and one resource |
 | API key or signature (`apiKey`, `signature`, `X-API-KEY`, `X-SIGNATURE`) | None | Refused with a **401** that says so, even beside a valid credential |
@@ -84,7 +84,7 @@ Apache running PHP through PHP-FPM (`mod_proxy_fcgi`), FastCGI or CGI does not p
 </IfModule>
 ```
 
-That needs Apache to read `.htaccess`, with `AllowOverride AuthConfig FileInfo` or `All`; see [[Technical Requirements|v2-Technical-Requirements#web-server]]. An install that does not use `.htaccess` (`AllowOverride None`) needs that line, or this one, in the server or virtual host configuration:
+That needs [[Apache|v2-Technical-Requirements#web-server]] to read `.htaccess`, with `AllowOverride AuthConfig FileInfo` or `All`. An install that does not use `.htaccess` (`AllowOverride None`) needs that line, or this one, in the server or virtual host configuration:
 
 ```apache
 # Apache 2.4.13 or later
@@ -105,7 +105,7 @@ Modules register routes with `registerRestApiRoute()` in their `registerApiMetho
 | `POST` | `base/v1/users` | `edit_users` | 201 | Adds a user and emails them an invitation |
 | `DELETE` | `base/v1/users/<user_id>` | `edit_users` | 202 | Deletes a user |
 | `POST` | `base/v1/siteUsers` | `edit_sites` | 201, or 200 when the user had access | Gives a user access to a Profile |
-| `GET` | `base/v1/reports` | `view_reports` | 200 | A result set. See [[Reporting API\|v2-Reporting-API]] |
+| `GET` | `base/v1/reports` | `view_reports` | 200 | A [[result set\|v2-Reporting-API]] |
 | `GET` | `base/v1/realtime` | `view_reports` | 200 | A Property's last thirty minutes |
 | `GET` | `base/v1/notifications` | `view_site_list` | 200 | The user's notifications |
 | `POST` | `base/v1/notifications/<notificationId>` | `view_site_list` | 202 | Marks a notification read |
@@ -117,7 +117,7 @@ An `OPTIONS` request to any route is a CORS preflight, answered without authenti
 
 ### `GET base/v1/sites`
 
-The Observation Profiles the user may see: every live one for an administrator, else those of the Properties the user has been given. Archived Profiles are not listed. "Site" here means an Observation Profile; see [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
+The Observation Profiles the user may see: every live one for an administrator, else those of the Properties the user has been given. Archived Profiles are not listed. "Site" here means an [[Observation Profile|v2-Organizations-Properties-and-Profiles]].
 
 `data` is an object keyed by each Profile's `site_id`. Each entry holds the Profile's columns (`site_id`, `name`, `domain`, `description`, `property_id`, `site_family` and the rest) and `property_name`, the name of its Property. `property_name` is always present, and empty when the Profile has no Property.
 
@@ -286,7 +286,7 @@ The confirmation the **Data retention** screens show before a save. The paramete
 
 <!-- END GENERATED: rest-get-base-v1-retentionpreview -->
 
-`data` is `{ "preview": { "needed": …, "tone": …, "title": …, "paragraphs": [ … ], "proceed": … } }`. With `needed` false, the change needs no confirmation and the other keys are absent. See [[Data Retention|v2-Data-Retention]].
+`data` is `{ "preview": { "needed": …, "tone": …, "title": …, "paragraphs": [ … ], "proceed": … } }`. With `needed` false, the change needs no [[confirmation|v2-Data-Retention]] and the other keys are absent.
 
 ### `GET domstream/v1/domstreams`
 
@@ -325,7 +325,7 @@ Every response is JSON, sent with `Content-Type: application/json` and `Cache-Co
 | `error` | The errors, empty on success. A refusal adds `{ "headline": …, "msg": … }`; failed validation adds an object of parameter name => message |
 | `data` | The route's answer; `null` when it has none |
 
-A `GET base/v1/reports` request that is well formed but cannot be run carries its reasons in `data.request_errors` rather than in `error`. See [[Reporting API|v2-Reporting-API#errors]].
+A `GET base/v1/reports` request that is well formed but cannot be run carries its [[reasons|v2-Reporting-API#errors]] in `data.request_errors` rather than in `error`.
 
 ## Status codes
 
@@ -344,7 +344,7 @@ A `GET base/v1/reports` request that is well formed but cannot be run carries it
 | 503 | A schema update is pending | "Cannot perform action. OWA Updates required." |
 | 503 | `reports`: the database refused a statement, or stopped one at the time limit | Nothing; `data.unavailable` says why |
 
-An unknown route answers exactly as a failed sign-in does. To clear the 503 for a pending schema update, run the update; see [[Updating|v2-Updating]].
+An unknown route answers exactly as a failed sign-in does. To clear the 503 for a pending schema update, [[run the update|v2-Updating]].
 
 ## CORS
 
@@ -369,4 +369,4 @@ See also [[Reporting API|v2-Reporting-API]] · [[Application Passwords|v2-Applic
 | `requestID` in the response | `requestId` |
 | Named reports under `reports/<report_name>` (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) | Refused. Request a result set with the dimensions you need |
 | JSONP | Not offered. Responses are JSON |
-| `segment=id::<n>` | Refused. A segment is written out as constraints; see [[Reporting API\|v2-Reporting-API#segments]] |
+| `segment=id::<n>` | Refused. A segment is [[written out as constraints\|v2-Reporting-API#segments]] |

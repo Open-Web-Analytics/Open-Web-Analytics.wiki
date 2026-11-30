@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Command Line Interface (CLI)|Command-Line-Interface-(CLI)]].
 
-`cli.php` runs OWA's administration commands from a shell. Run it as the user that owns the installation's files, the account the scheduler's cron entry runs as. A file a command writes as another user may not be writable by the scheduler. See [[File System Permissions|v2-File-System-Permissions]].
+`cli.php` runs OWA's administration commands from a shell. Run it as the [[user that owns the installation's files|v2-File-System-Permissions]], the account the scheduler's cron entry runs as. A file a command writes as another user may not be writable by the scheduler.
 
 ## How a command runs
 
@@ -9,7 +9,7 @@
 - **As an administrator.** A command runs with the `admin` role. A command that lists a capability below refuses when the `admin` role lacks it, which can happen only if the `capabilities` setting has been changed.
 - **Not while schema updates are pending.** On a server with a database, every command except `core-update-schema`, `core-update`, `core-install`, `core-update-status`, `backup`, `property`, `schedule-run` and `schedule-status` answers `Cannot perform action. OWA Updates required.` until `php cli.php cmd=core-update-schema` has run. `schedule-run` runs only the jobs registered to run meanwhile, `core-update`, and refuses any other. `schedule-status` reports the pending updates. An update refused because two live Properties share a domain names them: archive one with `property id=<property id> --archive`, then run `core-update-schema` again.
 - **Only on its server roles.** Each command below lists the [[server roles|v2-Server-Roles]] it runs on. On any other it is refused and exits 1. `server-check` and `instance-info` run on every role.
-- **Not when the endpoint is off.** `cli.php` does nothing when `disableAllEndpoints` is true or `disabledEndpoints` lists `cli.php`. See [[Settings|v2-Settings]].
+- **Not when the endpoint is off.** `cli.php` does nothing when the `disableAllEndpoints` [[setting|v2-Settings]] is true or `disabledEndpoints` lists `cli.php`.
 - **`version-info` is the exception.** It runs without OWA booted: on every server role, with no `owa-config.php` or database, while schema updates are pending and when the endpoint is off. The shell, root and argument rules still apply.
 
 An argument is written `name=value` or `--name=value`. A switch is written `--name`.

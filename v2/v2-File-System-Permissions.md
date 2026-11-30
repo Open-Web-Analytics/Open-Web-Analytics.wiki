@@ -20,7 +20,7 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | `public/tracker/`, or `tracker/` in `OWA_PUBLIC_PATH` | read | **write, and no other account** | The Profiles' tracking bundles. Only `cmd=publish-trackers` writes them: a save on the admin screens queues it, and the scheduler runs it |
 | The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
 
-On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa-data/logs/`. `log.php` keeps beacons in the inbox there while AWS SQS does not answer. The CLI user's `drain-tracker-ingest forward_only=1` copies them into the file queue and sends them on.
+On a [`collector`](v2-Server-Roles), both accounts need `owa-data/logs/`. `log.php` keeps beacons in the inbox there while AWS SQS does not answer. The CLI user's `drain-tracker-ingest forward_only=1` copies them into the file queue and sends them on.
 
 ## The data directory
 
@@ -31,7 +31,7 @@ On a `collector` (see [[Server Roles|v2-Server-Roles]]), both accounts need `owa
 | `logs/errors_<hash>.txt` | Both | Any notice or error. The name embeds a hash of `OWA_SECRET`, so a change to it starts a new file. **System health** names the earlier files (**Earlier error logs**). `error_log_file` names another path |
 | `logs/incoming-tracking-events/` | Both | The file queue's inbox. `log.php` writes beacons to `events_<hash>.txt`, and a beacon to retry later to `delayed_<due>_<hash>.txt`, under the install's hash. `drain-tracker-ingest` copies each such file into `queue/` and removes it, including files written under an earlier hash, and ignores files with other names. A beacon whose database write fails is queued here too, also when queueing is off. With `async_log_dir` set, the inbox is `incoming-tracking-events/` in that directory |
 | `queue/`: `unprocessed/`, `processing/`, `delayed/`, `archive/` and `dead-letter/` | CLI | The file queue, which only `drain-tracker-ingest` writes. A link at any of its directories is refused. `async_log_dir` names another directory |
-| `conf/` | An administrator, as the CLI user | Overrides of the shipped `conf/` files: `channels.php`, which replaces the shipped rules, and `searchengines.php`, `socialnetworks.php`, `aiassistants.php`, `videosites.php`, `shoppingsites.php`, `beacon_compat.php` and `cube_columns.php`, each merged into the shipped list. See [[Channels and Attribution\|v2-Channels-and-Attribution]] and [[Filters\|v2-Filters#configuration-lists]] |
+| `conf/` | An administrator, as the CLI user | Overrides of the shipped `conf/` files: [`channels.php`](v2-Channels-and-Attribution), which replaces the shipped rules, and `searchengines.php`, `socialnetworks.php`, `aiassistants.php`, `videosites.php`, `shoppingsites.php`, `beacon_compat.php` and `cube_columns.php`, each [[merged into the shipped list\|v2-Filters#configuration-lists]] |
 | `conf/ua-parser/regexes.php` | CLI | `cmd=ua-update-definitions` |
 | `maxmind/<edition>.mmdb` | CLI | `cmd=geoip-update-db`, while the MaxMind GeoIP module is active |
 
@@ -90,7 +90,7 @@ Running the cron entry as the web server user avoids these steps, but gives that
 chmod 0700 cli.php
 ```
 
-Requested over HTTP, `cli.php` answers **404** and runs nothing. Run as root, it refuses unless given `--allow-root`: run it as the CLI user. See [[Command Line Interface|v2-Command-Line-Interface#how-a-command-runs]].
+Requested over HTTP, `cli.php` answers **404** and runs nothing. Run as root, it refuses unless given `--allow-root`: run it as the [[CLI user|v2-Command-Line-Interface#how-a-command-runs]].
 
 ## Keeping files off the web
 

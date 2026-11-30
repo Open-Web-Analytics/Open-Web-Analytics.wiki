@@ -36,9 +36,9 @@ Setting up a checkout of OWA 2.0 to work on, building it, and the style and stat
    npm run build
    ```
 
-4. Install OWA into a database, with the web installer or `php cli.php cmd=core-install`. See [[Installation|v2-Installation]].
+4. [[Install OWA|v2-Installation]] into a database, with the web installer or `php cli.php cmd=core-install`.
 
-5. Add the scheduler's cron entry. Reports stay empty until it has built a cube. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+5. Add the [[scheduler's cron entry|v2-Scheduled-Jobs]]. Reports stay empty until it has built a cube.
 
 A checkout with no `vendor/` still boots far enough for the installer's first page, which reports **Dependencies** `missing` with "Run 'composer install' in the top level OWA directory." One with no build reports **Built assets** `missing` with "Run 'npm run build' in the top level OWA directory."
 
@@ -58,7 +58,7 @@ The development tools are in the root `require-dev`: PHPUnit 10.5, PHPStan 2.1 a
 
 - Dependencies resolve for PHP 8.2 whichever PHP runs Composer (`config.platform.php` is `8.2.0`).
 - Composer's `pre-autoload-dump` script removes every AWS SDK service but SQS.
-- The autoloader maps `OWA\Core\` to `Core/` and `OWA\Module\` to `modules/`. See [[Framework Overview|v2-Framework-Overview#namespaces-and-layout]].
+- The [[autoloader|v2-Framework-Overview#namespaces-and-layout]] maps `OWA\Core\` to `Core/` and `OWA\Module\` to `modules/`.
 
 After editing a module's `composer.json`, run `composer update`.
 
@@ -135,7 +135,7 @@ A contribution to a package no manifest declares fails the build.
 
 All of it is git-ignored. The release tarball ships `public/` as the packager built it, and leaves out `modules/Base/src`, `modules/Domstream/src`, `package.json` and the webpack configuration.
 
-`public/tracker/` is not build output. OWA writes each Profile's tracking bundle there when the Profile is created, its tag settings are saved, or its bundle is republished. See [[Tracking Tag|v2-Tracking-Tag]].
+`public/tracker/` is not build output. OWA writes each Profile's [[tracking bundle|v2-Tracking-Tag]] there when the Profile is created, its tag settings are saved, or its bundle is republished.
 
 ### A new tracker build is an update
 
@@ -191,11 +191,11 @@ PHPStan runs at **level 6** with **no baseline**, over `Core`, `modules` (templa
 - `tests/phpstan/EntityFactoryReturnType.php` gives `CoreAPI::entityFactory()` the class of the entity it is asked for. Composer's `autoload-dev` loads it.
 - Paths in `phpstan.neon` are relative to that file. A copy elsewhere analyses nothing and reports no errors.
 
-CI runs `lint`, `phpstan`, `cs` and the PHPUnit suite on every pull request. See [[Testing|v2-Testing#github-actions]].
+[[CI|v2-Testing#github-actions]] runs `lint`, `phpstan`, `cs` and the PHPUnit suite on every pull request.
 
 ## Debugging
 
-`define('OWA_DEBUG', true);` in `owa-config.php` writes debug lines to OWA's error log as well as notices and errors, routes PHP's own errors there, and has the tracker log to the browser console. The log is `logs/errors_<hash>.txt` in the data directory, `owa-data/` unless `OWA_DATA_DIR` names another. Under the CLI each line is also printed. See [[Troubleshooting|v2-Troubleshooting]].
+`define('OWA_DEBUG', true);` in `owa-config.php` writes debug lines to [[OWA's error log|v2-Troubleshooting]] as well as notices and errors, routes PHP's own errors there, and has the tracker log to the browser console. The log is `logs/errors_<hash>.txt` in the data directory, `owa-data/` unless `OWA_DATA_DIR` names another. Under the CLI each line is also printed.
 
 ## Reference tables in the wiki
 

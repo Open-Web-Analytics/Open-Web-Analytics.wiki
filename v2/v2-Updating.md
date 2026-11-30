@@ -4,7 +4,7 @@ This page covers moving a 2.x installation to a newer 2.x release.
 
 An update has two parts: replacing the code, then applying the updates the new code asks for.
 
-An installation from a release package installs its own releases: patch and minor releases by default, major releases too when **Releases To Install** says so. See [[Automatic Updates|v2-Automatic-Updates]]. This page is for the rest: a release automatic updates do not install, a Git checkout, an installation with automatic updates off, and the schema updates themselves.
+An installation from a release package [[installs its own releases|v2-Automatic-Updates]]: patch and minor releases by default, major releases too when **Releases To Install** says so. This page is for the rest: a release automatic updates do not install, a Git checkout, an installation with automatic updates off, and the schema updates themselves.
 
 ## Before you start
 
@@ -13,13 +13,13 @@ An installation from a release package installs its own releases: patch and mino
 
 ## Updating from a release package
 
-On an installation from a release package, one command downloads, checks and installs a release, the same way automatic updates do, with automatic updates on or off:
+On an installation from a release package, one command [[downloads, checks and installs a release|v2-Automatic-Updates#installing-by-hand]], the same way automatic updates do, with automatic updates on or off:
 
 ```bash
 php cli.php cmd=core-install --version=<version>
 ```
 
-It replaces OWA's files, deletes the files the release does not ship from the directories it ships, keeps your own, and puts the installed release back if the copy fails. The next `cli.php` run starts the new release and runs the schema updates and `cmd=publish-trackers`. It installs a release of any major version whose `upgrades_from` is the installed release or older; an older release needs `--force`. A release that needs a newer one installed first is refused, and names it. To do it yourself, replace the files as below. See [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]].
+It replaces OWA's files, deletes the files the release does not ship from the directories it ships, keeps your own, and puts the installed release back if the copy fails. The next `cli.php` run starts the new release and runs the schema updates and `cmd=publish-trackers`. It installs a release of any major version whose `upgrades_from` is the installed release or older; an older release needs `--force`. A release that needs a newer one installed first is refused, and names it. To do it yourself, replace the files as below.
 
 ### By hand
 
@@ -59,7 +59,7 @@ cd /path/to/owa
 php cli.php cmd=core-install
 ```
 
-Step 5 runs the four steps of [[`core-install` on an installed system|v2-Installation#running-core-install-on-an-installed-system]]: the permissions, the missing tables, the pending schema updates and the stale tracking bundles.
+Step 5 runs the four steps of [`core-install` on an installed system](v2-Installation#running-core-install-on-an-installed-system): the permissions, the missing tables, the pending schema updates and the stale tracking bundles.
 
 Before step 4, this lists what the old install has that the new release does not:
 
@@ -67,7 +67,7 @@ Before step 4, this lists what the old install has that the new release does not
 diff -rq /path/to/owa /tmp/owa-new | grep '^Only in /path/to/owa'
 ```
 
-Check that ownership and permissions are what the web server and the cron user need; see [[File System Permissions|v2-File-System-Permissions]]. If PHP runs with `opcache.validate_timestamps=0`, reload PHP-FPM after the swap.
+Check that [[ownership and permissions|v2-File-System-Permissions]] are what the web server and the cron user need. If PHP runs with `opcache.validate_timestamps=0`, reload PHP-FPM after the swap.
 
 **If you do not carry `public/tracker/` across, every tracking tag answers 404** until the bundles are published again. Step 5 republishes them.
 
@@ -123,17 +123,15 @@ After unpacking a newer release or pulling new code, run:
 php cli.php cmd=core-install
 ```
 
-It creates the missing tables, then applies the pending updates, then republishes the stale bundles. See [[Installation|v2-Installation#running-core-install-on-an-installed-system]].
+It [[creates the missing tables|v2-Installation#running-core-install-on-an-installed-system]], then applies the pending updates, then republishes the stale bundles.
 
-`cmd=core-update-schema` applies or rolls back one update with `apply=` or `rollback=`. With no argument it applies every pending update in order, then republishes every tracking bundle that is not current. It prints "Updates applied." or "There are no modules with pending updates to apply." When an update needs a decision first, it stops with "Updates paused: one needs …"; do what it says and run it again.
+[`cmd=core-update-schema`](v2-Command-Line-Interface) applies or rolls back one update with `apply=` or `rollback=`. With no argument it applies every pending update in order, then republishes every tracking bundle that is not current. It prints "Updates applied." or "There are no modules with pending updates to apply." When an update needs a decision first, it stops with "Updates paused: one needs …"; do what it says and run it again.
 
 | Command | Does |
 |---|---|
 | `cmd=core-update-schema --listpending` | Lists the modules with pending updates, and applies nothing |
 | `cmd=core-update-schema apply=<module>.<sequence>` | Applies one update, such as `apply=base.86` |
 | `cmd=core-update-schema rollback=<module>.<sequence>` | Rolls one update back |
-
-See [[Command Line Interface|v2-Command-Line-Interface]].
 
 ### From the browser
 
@@ -163,7 +161,7 @@ While an automatic update is being installed, `cmd=core-update-schema` is refuse
 php cli.php cmd=publish-trackers
 ```
 
-Writes every bundle that is not current: missing, or made from other settings or another tracker build. `force=1` rewrites every bundle; `site=<id>` publishes one Profile's. Run it after a change that `cmd=core-update-schema` and the settings screens do not see, such as a new `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG`. See [[Tracking Tag|v2-Tracking-Tag#publishing-the-tracker]].
+Writes every [[bundle|v2-Tracking-Tag#publishing-the-tracker]] that is not current: missing, or made from other settings or another tracker build. `force=1` rewrites every bundle; `site=<id>` publishes one Profile's. Run it after a change that `cmd=core-update-schema` and the settings screens do not see, such as a new `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG`.
 
 ## After updating
 

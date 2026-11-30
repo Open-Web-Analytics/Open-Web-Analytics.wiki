@@ -7,7 +7,7 @@ OWA's event tables are partitioned by day of event (`yyyymmdd`), with MySQL `RAN
 | Table | Created | Layout |
 |---|---|---|
 | `owa_event_raw` | By the installer, or by the first 2.0 update on an upgrade | Monthly by default |
-| `owa_event_<property id>`, each Property's reporting cube | By the first cube build of the Property | About two months of daily partitions around today, monthly beyond. See [[Reporting Cubes\|v2-Reporting-Cubes#partitions]] |
+| `owa_event_<property id>`, each Property's reporting cube | By the first cube build of the Property | About two months of [[daily partitions\|v2-Reporting-Cubes#partitions]] around today, monthly beyond |
 | `owa_domstream_chunk` and `owa_domstream_payload` | When the Domstream module is activated | Monthly by default |
 
 The commands find these tables themselves: every active module's partitioned tables, and every cube in the database, including the cube of a deleted Property.
@@ -45,7 +45,7 @@ With the scheduler running, the catch-all stays empty. If `rotate-partitions` st
 4. Drops the partitions wholly older than the retention window: `raw_retention_months` for raw and Domstream's tables, the Property's `cube_retention_months` for a cube. Nothing is dropped while the window is blank.
 5. On a cube, carves the next period into days.
 
-Then it deletes expired rows from the visitor store, and queues a rebuild for any cube whose window now reaches further back than it holds. See [[Data Retention|v2-Data-Retention]] for the windows.
+Then it deletes expired rows from the visitor store, and queues a rebuild for any cube whose [[window|v2-Data-Retention]] now reaches further back than it holds.
 
 A partition change waits at most 5 seconds for its table. When the table is in use, that change is skipped and the next run tries again.
 
@@ -176,6 +176,6 @@ Raise the ceiling only after checking the database server's `innodb_open_files`.
 |---|---|
 | The seven fact tables, partitioned by `cmd=partition-init` | `owa_event_raw`, the cubes and Domstream's tables, created partitioned. `partition-init` is gone |
 | `rotate-partitions` monthly | Daily |
-| `keep=` on `rotate-partitions` | The **Data retention** settings. See [[Data Retention\|v2-Data-Retention]] |
+| `keep=` on `rotate-partitions` | The **[[Data retention\|v2-Data-Retention]]** settings |
 
-The upgrade from 1.x adds partitions back to the earliest migrated day before it writes the history. The partition commands never touch 1.x's fact tables; see [[Upgrading from 1.x|Upgrading-from-1.x#dropping-the-1x-tables]].
+The upgrade from 1.x adds partitions back to the earliest migrated day before it writes the history. The partition commands never touch [[1.x's fact tables|Upgrading-from-1.x#dropping-the-1x-tables]].

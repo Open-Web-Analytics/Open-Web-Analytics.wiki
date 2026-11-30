@@ -10,7 +10,7 @@ Open an issue at [github.com/Open-Web-Analytics/Open-Web-Analytics/issues](https
 
 - the output of `php cli.php cmd=instance-info`, which names the OWA and PHP versions and checks the environment;
 - the database server and its version, such as MySQL 8.0.39 or MariaDB 10.11.9;
-- the lines of OWA's error log around the problem, with `OWA_DEBUG` on if you can reproduce it (see [[Troubleshooting|v2-Troubleshooting#debug-logging]]);
+- the lines of [[OWA's error log|v2-Troubleshooting#debug-logging]] around the problem, with `OWA_DEBUG` on if you can reproduce it;
 - the web server, and whether the server's role is anything but `full`;
 - the steps that reproduce the problem.
 

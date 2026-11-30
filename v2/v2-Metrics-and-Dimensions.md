@@ -2,14 +2,14 @@
 
 A **metric** is a number a report measures, such as Sessions or Bounce Rate. A **dimension** is a value a report groups or filters by, such as Page Path or Channel.
 
-Every 2.0 metric and dimension reads the Property's reporting cube (see [[Data Model|v2-Data-Model]]). Any metric can be broken down by any dimension. Custom dimensions are registered per Property and are not listed here. See [[Custom Dimensions|v2-Custom-Dimensions]].
+Every 2.0 metric and dimension reads the Property's [[reporting cube|v2-Data-Model]]. Any metric can be broken down by any dimension. [[Custom dimensions|v2-Custom-Dimensions]] are registered per Property and are not listed here.
 
 ## Where you use them
 
 | Where | What you give |
 |---|---|
-| A report's table | Choose a dimension's **Label** from the heading's picker, or filter on a metric or dimension. See [[Reports\|v2-Reports]]. |
-| A custom report widget | Choose by **Label** in **Widget settings**. See [[Reports\|v2-Reports]]. |
+| [[A report's table\|v2-Reports]] | Choose a dimension's **Label** from the heading's picker, or filter on a metric or dimension. |
+| [[A custom report widget\|v2-Reports]] | Choose by **Label** in **Widget settings**. |
 | A report definition or a REST API request | Give the **Name**: `metrics=sessions,bounceRate`, `dimensions=pagePath`, `sort=sessions-` (a trailing `-` sorts descending). |
 
 ## Filtering by a dimension or a metric

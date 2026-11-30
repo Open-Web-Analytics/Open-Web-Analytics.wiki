@@ -20,13 +20,13 @@ The confirmation says what the next run will do: delete the older event data (ch
 
 ## A Property's Reporting Data
 
-**Settings → Property → Data retention** sets **Keep reporting data (months)** for the chosen Property alone. Once the installation sets a window, an **Override** switch beside it works as on every Property screen; see [[Settings|v2-Settings#how-a-value-is-inherited]]. Saving asks first, as above.
+**Settings → Property → Data retention** sets **Keep reporting data (months)** for the chosen Property alone. Once the installation sets a window, an **Override** switch beside it [[works as on every Property screen|v2-Settings#how-a-value-is-inherited]]. Saving asks first, as above.
 
 ![A Property's Data Retention screen, with Keep reporting data (months) blank](images/v2/data-retention/property.png)
 
 ## When Data Is Deleted
 
-The daily `rotate-partitions` job applies the windows. It drops a partition only when every day in it is older than the window, so data can outlive its window by up to one partition. See [[Partitioning|v2-Partitioning]].
+The daily `rotate-partitions` job applies the windows. It drops a [[partition|v2-Partitioning]] only when every day in it is older than the window, so data can outlive its window by up to one partition.
 
 To see what a window would do before you save it:
 
@@ -36,7 +36,7 @@ php cli.php cmd=partition-rotate --dry-run raw-months=24                  # a 24
 php cli.php cmd=partition-rotate --dry-run cube-months=6 property=<id>    # a 6-month window on one Property
 ```
 
-For a one-off prune outside the windows, use `cmd=partition-drop`; see [[Partitioning|v2-Partitioning#partition-drop]].
+For a one-off prune outside the windows, use [`cmd=partition-drop`](v2-Partitioning#partition-drop).
 
 ## Everything 2.0 Keeps, and What Removes It
 
@@ -44,7 +44,7 @@ For a one-off prune outside the windows, use `cmd=partition-drop`; see [[Partiti
 |---|---|---|
 | Tracked events and page interaction recordings | `rotate-partitions` | Outside **Keep event data**. Never when it is blank |
 | Reporting data | `rotate-partitions` | Outside the Property's **Keep reporting data** |
-| The visitor store | `rotate-partitions` | A visitor not seen for **14 months** who has no event left. Not governed by the windows. See [[Data Model\|v2-Data-Model#when-rows-are-removed]] |
+| The [[visitor store\|v2-Data-Model#when-rows-are-removed]] | `rotate-partitions` | A visitor not seen for **14 months** who has no event left. Not governed by the windows |
 | The file queue's processed batches, `owa-data/queue/archive/` | The daily `prune-tracker-ingest-archive` job | Older than **Keep event data**. **Never when it is blank** |
 | Dead letters (beacons that failed every retry), `owa-data/queue/dead-letter/` or the AWS SQS `-dlq` queue | The daily `replay-tracker-ingest` job | Older than **Keep event data**. AWS SQS also deletes a message after the queue's retention period, fourteen days at most |
 | One-off jobs | The daily `prune-job-queue` job | Done ones after 7 days, failed ones after 30 |
@@ -62,21 +62,21 @@ The jobs are on [[Scheduled Jobs|v2-Scheduled-Jobs]]; each runs only while the `
 
 ## Checking an Install
 
-`php cli.php cmd=instance-info` reports the retention windows, the age of the user-agent patterns and the GeoIP database, and the rest of the installation's state; see [[Command Line Interface|v2-Command-Line-Interface#instance-info]]. The **Data** section of **System health** shows the size of the event table, the oldest partition holding data, the retention window, and whether `rotate-partitions` is running.
+[`php cli.php cmd=instance-info`](v2-Command-Line-Interface#instance-info) reports the retention windows, the age of the user-agent patterns and the GeoIP database, and the rest of the installation's state. The **Data** section of **System health** shows the size of the event table, the oldest partition holding data, the retention window, and whether `rotate-partitions` is running.
 
 ## Reference Data That Goes Stale
 
 | Data | Refreshed by | Scheduled | `instance-info` warns |
 |---|---|---|---|
-| User-agent patterns, which identify browsers, devices and crawlers | `cmd=ua-update-definitions`. `--dry-run` downloads and reports, writing nothing | **No**; see [[Scheduled Jobs\|v2-Scheduled-Jobs#what-the-default-jobs-do-not-do]] to add a job | When the file is over 180 days old, or was never downloaded |
-| The GeoLite2 database, while the MaxMind GeoIP module is active | `cmd=geoip-update-db` | **Yes**: `refresh-geoip-db`, weekly, once a licence key is set. See [[MaxMind GeoIP\|v2-MaxMind-GeoIP#updating-the-database]] | When the edition's file is missing or over 60 days old |
+| User-agent patterns, which identify browsers, devices and crawlers | `cmd=ua-update-definitions`. `--dry-run` downloads and reports, writing nothing | **No**; [[a job can be added\|v2-Scheduled-Jobs#what-the-default-jobs-do-not-do]] | When the file is over 180 days old, or was never downloaded |
+| The GeoLite2 database, while the MaxMind GeoIP module is active | `cmd=geoip-update-db` | **Yes**: [`refresh-geoip-db`](v2-MaxMind-GeoIP#updating-the-database), weekly, once a licence key is set | When the edition's file is missing or over 60 days old |
 
 The patterns that ship with OWA are only as recent as the parser library's last release. An upgrade keeps downloaded ones.
 
 ## Roles and Permissions
 
-Both screens are for administrators. See [[User Permissions|v2-User-Permissions]].
+Both screens are for [[administrators|v2-User-Permissions]].
 
 ## Changes from 1.x
 
-Choose a retention window before migrating 1.x history: see [[Upgrading from 1.x|Upgrading-from-1.x#retention]].
+Choose a retention window before [[migrating 1.x history|Upgrading-from-1.x#retention]].

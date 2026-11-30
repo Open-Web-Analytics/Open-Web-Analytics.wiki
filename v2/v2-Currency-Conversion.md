@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]].
 
-The Currency Conversion module converts revenue recorded in other currencies into each Property's **Currency**, at the European Central Bank's daily euro reference rates. It ships with OWA and is off until activated. Without it, revenue in another currency is added as reported (see [[Ecommerce Tracking|v2-Ecommerce-Tracking#currency]]).
+The Currency Conversion module converts revenue recorded in other currencies into each Property's **Currency**, at the European Central Bank's daily euro reference rates. It ships with OWA and is off until activated. Without it, revenue in another currency is [[added as reported|v2-Ecommerce-Tracking#currency]].
 
 ## Turning It On
 
@@ -22,7 +22,7 @@ The **Currency** setting on **Settings → Property → Details** is the currenc
 
 ## On System Health
 
-**Settings → Server configuration → System health** shows the latest day with rates under **Exchange rates**, and the job's last run under **Recurring jobs**. A failed fetch is retried as the job's retry policy says; see [[Scheduled Jobs|v2-Scheduled-Jobs#retries]].
+**Settings → Server configuration → System health** shows the latest day with rates under **Exchange rates**, and the job's last run under **Recurring jobs**. A failed fetch is retried as the job's [[retry policy|v2-Scheduled-Jobs#retries]] says.
 
 ![The Exchange rates section of System health](images/v2/currency-conversion/system-health.png)
 
@@ -38,7 +38,7 @@ An amount is added as reported, with its decimals corrected to the Property's cu
 
 ## The Rates
 
-The ECB publishes about 30 currencies, on working days, at around 16:00 CET. The server that runs the scheduler fetches them from `www.ecb.europa.eu` (see [[Server Roles|v2-Server-Roles]]):
+The ECB publishes about 30 currencies, on working days, at around 16:00 CET. The [[server that runs the scheduler|v2-Server-Roles]] fetches them from `www.ecb.europa.eu`:
 
 | File | Fetched |
 |---|---|
@@ -54,4 +54,4 @@ Reading them needs PHP's `xmlreader` extension. A rate the ECB has corrected is 
 
 ## Roles and Permissions
 
-Activating a module, and the Property's **Details** screen, are for administrators. See [[User Permissions|v2-User-Permissions]].
+Activating a module, and the Property's **Details** screen, are for [[administrators|v2-User-Permissions]].

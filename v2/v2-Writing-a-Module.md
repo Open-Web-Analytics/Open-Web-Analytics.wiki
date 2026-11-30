@@ -23,14 +23,14 @@ The directory is the runtime name in PascalCase: underscores are dropped and eac
 
 OWA's modules register first. Prefix every name your module registers with its own name: its settings, entities and their tables, CLI commands, scheduled jobs, REST routes and event types, as `hello-greet` for a command and `hello_greeting` for a table. A module whose directory or `NAME` is one of OWA's, or that registers a table, CLI command, scheduled job or event type a module loaded before it registers, is refused: it is not loaded, not activated, and nothing of it is registered. The error log and **System health** name the module and the clashing name. Rename it in your module.
 
-A module loads when its `is_active` setting is true. Activate one from **Settings → Server configuration → Modules**, or from the command line:
+A module loads when its `is_active` setting is true. Activate one from **Settings → Server configuration → Modules**, or from the [[command line|v2-Command-Line-Interface]]:
 
 ```bash
 php cli.php cmd=activate module=hello
 php cli.php cmd=deactivate module=hello
 ```
 
-`activate` creates the module's tables, records its schema version and sets `is_active`. See [[Command Line Interface|v2-Command-Line-Interface]].
+`activate` creates the module's tables, records its schema version and sets `is_active`.
 
 ## The files
 
@@ -351,7 +351,7 @@ This definition draws two widgets: a trend card of sessions, users and page view
 
 A report also takes a `description`: one sentence saying what it shows.
 
-The report reads the Property and date range chosen in the report header. See [[Reports|v2-Reports]].
+The report reads the Property and date range chosen in the [[report header|v2-Reports]].
 
 ## Rewriting a metric's input
 
@@ -377,7 +377,7 @@ Both are given the same context array after the value:
 
 Return an SQL expression with one value per row. It is placed inside the aggregate, so it must not aggregate itself. Only an active module's filters are registered.
 
-The Currency Conversion module (`modules/CurrencyConversion`, see [[Currency Conversion|v2-Currency-Conversion]]) answers `currency_amount_sql`. It multiplies the amount as reported by the ratio of two rates, each a scalar subquery on its rates table's key, and leaves the amount as reported where a rate is missing. Its callbacks are static, so registering them twice registers them once:
+The [[Currency Conversion|v2-Currency-Conversion]] module (`modules/CurrencyConversion`) answers `currency_amount_sql`. It multiplies the amount as reported by the ratio of two rates, each a scalar subquery on its rates table's key, and leaves the amount as reported where a rate is missing. Its callbacks are static, so registering them twice registers them once:
 
 ```php
 public function registerFilters() {
@@ -434,7 +434,7 @@ The MaxMind GeoIP module's **GeoIP** section is one: its `Module::systemHealthSe
 
 ## Adding a spam rule
 
-A module changes which [[spam rules|v2-Spam-Detection]] run with the `spam_rule_sets` filter (see [[Filters|v2-Filters]]). It receives set name => list of rule class names for the level being scored (`normal` or `strict`), and the sets it returns are the ones that run.
+A module changes which [[spam rules|v2-Spam-Detection]] run with the `spam_rule_sets` [[filter|v2-Filters]]. It receives set name => list of rule class names for the level being scored (`normal` or `strict`), and the sets it returns are the ones that run.
 
 A rule is a class extending `OWA\Module\Base\Classes\Spam\Rule`:
 

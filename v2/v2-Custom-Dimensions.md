@@ -29,7 +29,7 @@ Select **Settings → Property → Custom dimensions** to list the Property's re
 | **Register New Custom Dimension** | Opens the form below. Shown while the Property has room for another |
 | **Name**, **Label**, **Scope**, **Type** | As registered |
 | **Status** | **Reportable**: in reports. **Being added — reportable within a few minutes**: the next cube build adds it. **Could not be added.**, with the database's reason: usually the Property has no room left; remove a dimension to make room |
-| **Remove** | Asks first, then removes the dimension. See [Removing a dimension](#removing-a-dimension) |
+| **Remove** | Asks first, then [removes the dimension](#removing-a-dimension) |
 | *n* **of** *capacity* **used.** | How many the Property has, of the most it can have |
 
 A Property that has not collected anything yet offers no form.
@@ -77,7 +77,7 @@ A new dimension is filled in for events from the time it is added. To fill it fo
 php cli.php cmd=cube-rebuild property=<id> from=20260101
 ```
 
-The values are kept from the moment they are sent, so you can rebuild as far back as your event data goes. See [[Reporting Cubes|v2-Reporting-Cubes]].
+The values are kept from the moment they are sent, so you can [[rebuild|v2-Reporting-Cubes]] as far back as your event data goes.
 
 A `user` dimension carries the visitor's **current** value onto every one of their events, including events from before the value was set.
 
@@ -95,11 +95,11 @@ php cli.php cmd=custom-dimension-list property=<id>
 php cli.php cmd=custom-dimension-deregister property=<id> key=plan
 ```
 
-A command takes effect at once; with `--defer` it waits for the next cube build, and `cmd=custom-dimension-apply` applies what is waiting. See [[Command Line Interface|v2-Command-Line-Interface]].
+A [[command|v2-Command-Line-Interface]] takes effect at once; with `--defer` it waits for the next cube build, and `cmd=custom-dimension-apply` applies what is waiting.
 
 ## Roles and Permissions
 
-The screen is for administrators, and so are the commands. See [[User Permissions|v2-User-Permissions]].
+The screen is for [[administrators|v2-User-Permissions]], and so are the commands.
 
 ## Changes from 1.x
 

@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Campaign Tracking|Campaign-Tracking]].
 
-Every session has a **source**, a **medium**, a **campaign**, an **ad** and a **channel**. They come from the campaign parameters on the page the session landed on (see [[Campaign Tracking|v2-Campaign-Tracking]]), or, without them, from the site that referred it.
+Every session has a **source**, a **medium**, a **campaign**, an **ad** and a **channel**. They come from the [[campaign parameters|v2-Campaign-Tracking]] on the page the session landed on, or, without them, from the site that referred it.
 
 ## Source, Medium and Campaign
 
@@ -135,7 +135,7 @@ A host is on **one list at most**: the list of its longest matching entry. `mail
 
 ## Changing the Rules and Lists
 
-The channel rules and site lists are files in OWA's `conf/` directory, changed by whoever runs the server. To change one, put a file of the same name in the data directory's `conf/` (`owa-data/conf/` by default; see `OWA_DATA_DIR` on [[Configuration|v2-Configuration]]).
+The channel rules and site lists are files in OWA's `conf/` directory, changed by whoever runs the server. To change one, put a file of the same name in the [[data directory's|v2-Configuration]] `conf/` (`owa-data/conf/` unless `OWA_DATA_DIR` names another).
 
 | File | Your copy |
 |---|---|
@@ -163,9 +163,9 @@ return [
 ];
 ```
 
-OWA runs a copy only when nobody but the owner of OWA's files can write it. Otherwise it uses the shipped file, and **System health** names the copy and the reason. See [[File System Permissions|v2-File-System-Permissions#the-data-directory]].
+OWA runs a copy only when [[nobody but the owner of OWA's files can write it|v2-File-System-Permissions#the-data-directory]]. Otherwise it uses the shipped file, and **System health** names the copy and the reason.
 
-A change to these files, or to [Attribution lookback (days)](#attribution-lookback), applies to days built after it. To apply it to past days, rebuild them with `php cli.php cmd=cube-rebuild` (see [[Command Line Interface|v2-Command-Line-Interface#cube-rebuild]]).
+A change to these files, or to [Attribution lookback (days)](#attribution-lookback), applies to days built after it. To apply it to past days, [[rebuild them|v2-Command-Line-Interface#cube-rebuild]] with `php cli.php cmd=cube-rebuild`.
 
 ## Three Ways to Credit a Visit
 
@@ -232,5 +232,5 @@ The **Dashboard**'s Channels card and the **Ecommerce** report's Revenue by Chan
 ## Changes from 1.x
 
 - Channels are new.
-- The first-visit and attributed values, with **Attribution lookback (days)**, replace 1.x's `trafficAttributionMode` and its campaign cookie. See [[Campaign Tracking|v2-Campaign-Tracking#changes-from-1x]].
-- Sessions migrated from 1.x are classified by these rules from their referrer and campaign parameters. See [[Upgrading from 1.x|Upgrading-from-1.x]].
+- The first-visit and attributed values, with **Attribution lookback (days)**, replace 1.x's `trafficAttributionMode` and its [[campaign cookie|v2-Campaign-Tracking#changes-from-1x]].
+- [[Sessions migrated from 1.x|Upgrading-from-1.x]] are classified by these rules from their referrer and campaign parameters.

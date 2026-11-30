@@ -64,10 +64,10 @@ PHP calls are not checked against any user's capabilities, and the period is not
 | `siteId` | — | A Profile's tracking id: only that Profile's events are counted |
 | `period` | `today` | A predefined period, or `date_range` |
 | `startDate`, `endDate` | — | `YYYYMMDD`, both or neither |
-| `startTime`, `endTime` | — | Unix seconds, both or neither. See [Dates and periods](#dates-and-periods) |
-| `compare` | — | A comparison period. See [Comparing two periods](#comparing-two-periods) |
+| `startTime`, `endTime` | — | [Unix seconds](#dates-and-periods), both or neither |
+| `compare` | — | A [comparison period](#comparing-two-periods) |
 | `compareStartDate`, `compareEndDate` | — | The comparison's dates, `YYYYMMDD` |
-| `constraints` | — | Filters, comma-separated. See [Constraints](#constraints) |
+| `constraints` | — | [Filters](#constraints), comma-separated |
 | `segment` | — | See [Segments](#segments) |
 | `sort` | Unsorted | Comma-separated names; a trailing `-` sorts descending |
 | `resultsPerPage` | 25, or every interval of the period when grouped by date | Rows per page, 1 to 1,000 |
@@ -184,7 +184,7 @@ A constraint is a name, an operator and a value, such as `deviceType==mobile`. S
 
 A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `constraints` value is URL-encoded as well: a comma inside a value is sent as `%252C`.
 
-`=~` and `!~` run in the database, and a pattern that could run for too long is refused: see [[Metrics and Dimensions|v2-Metrics-and-Dimensions#regular-expressions]]. A query that runs for more than 60 seconds is stopped.
+`=~` and `!~` run in the database, and a [[pattern that could run for too long|v2-Metrics-and-Dimensions#regular-expressions]] is refused. A query that runs for more than 60 seconds is stopped.
 
 ## Segments
 
@@ -212,7 +212,7 @@ A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `con
 | `aggregates` | The totals over every row, metric name => cell |
 | `resultsRows` | The rows of this page, each name => cell. Empty without dimensions |
 | `resultsReturned` | Rows in `resultsRows` |
-| `resultsPerPage`, `page`, `total_pages`, `more` | Paging. See [Pages](#pages) |
+| `resultsPerPage`, `page`, `total_pages`, `more` | [Paging](#pages) |
 | `totalRows`, `totalCapped` | The rows of the result, counted up to ten pages past this one, and whether the count stopped there. `null` and `false` when the result set is not paged |
 | `resultsTotal` | Rows read for this page: at most one more than `resultsPerPage` |
 | `sortColumn`, `sortOrder` | The last sort applied, `asc` or `desc` |
@@ -223,7 +223,7 @@ A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole `con
 | `relatedDimensions`, `relatedMetrics` | What could be added to this query, by group |
 | `compare` | The comparison, when `compare` was asked for |
 | `notReady` | Why the Property has no cube yet, or `null` |
-| `unavailable` | Why the database could not answer, or `null`. See [Errors](#errors) |
+| `unavailable` | Why the database [could not answer](#errors), or `null` |
 | `guid` | A hash of the result set, which changes when its content does |
 | `errors`, `request_errors` | See [Errors](#errors) |
 
@@ -262,7 +262,7 @@ A cell:
 | `offset` | Refused. Use `page` |
 | `format` | Accepted and not read. The response is JSON |
 | `segment=id::<n>` | Refused |
-| `apiKey`, `signature` | Refused. See [[Application Passwords\|v2-Application-Passwords]] |
+| `apiKey`, `signature` | Refused. Use [[application passwords\|v2-Application-Passwords]] |
 | 1.x metric and dimension names | 2.0's names, on [[Metrics and Dimensions\|v2-Metrics-and-Dimensions]] |
 
 See also [[REST API|v2-REST-API]] · [[Metrics and Dimensions|v2-Metrics-and-Dimensions]] · [[Reports|v2-Reports]]

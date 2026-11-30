@@ -11,7 +11,7 @@ Both send their events to `log.php`. Requests built by hand are not supported. T
 
 ## The tracking tag
 
-Paste the Profile's tag into your pages. It loads the Profile's tracking bundle, which holds the tracker and the Profile's tag settings. See [[Tracking Tag|v2-Tracking-Tag]] for the tag, and [[Javascript Tracker|v2-Javascript-Tracker]] for the commands a page can queue.
+Paste the Profile's [[tag|v2-Tracking-Tag]] into your pages. It loads the Profile's tracking bundle, which holds the [[tracker|v2-Javascript-Tracker]] and the Profile's tag settings.
 
 ## The OWA PHP SDK
 
@@ -35,11 +35,11 @@ The table below is based on the SDK's source as of October 2026. It has not been
 | The same with `addTransactionLineItem()` | Line items as bracketed keys (`owa_ct_line_items[0][li_sku]=…`) | Recorded as `purchase`. Each line item keeps the SDK's own keys (`li_sku`, `li_product_name`, …); the tracker's are `item_id`, `item_name`, `price` and `quantity` |
 | `addTransaction()` with a session id, for a delayed transaction | A stateless event with `original_session_id` | **Dropped.** It carries no visitor id or session id, and OWA does not read `original_session_id` |
 | `trackStatelessEvent()` | The event's own properties and the site id | Dropped unless the event sets `visitor_id` and `session_id` itself |
-| The `trafficAttributionMode` and `campaignAttributionWindow` options | An `attribs` property | Dropped. Attribution is worked out by the server: see [[Channels and Attribution\|v2-Channels-and-Attribution]] |
-| `createSites()` with `app_password` | `Authorization: Bearer` | Works: `listSites()` and `addSite()` call `GET` and `POST /base/v1/sites`. See [[Application Passwords\|v2-Application-Passwords]] |
+| The `trafficAttributionMode` and `campaignAttributionWindow` options | An `attribs` property | Dropped. [[Attribution\|v2-Channels-and-Attribution]] is worked out by the server |
+| `createSites()` with `app_password` | `Authorization: Bearer` | Works: `listSites()` and `addSite()` call `GET` and `POST /base/v1/sites` with an [[application password\|v2-Application-Passwords]] |
 | `createSites()` with `api_key` and `auth_key` | `X-API-KEY` and `X-SIGNATURE` | **Refused** with a 401 |
 
-The SDK forwards the visitor's user agent, language and address as request headers, as `log.php` expects. Under spam detection **Strict**, a request that claims a current browser and lacks the `Sec-Fetch-Mode` header a browser sends scores 5.0 (`NO_FETCH_METADATA`), and the default threshold blocks it. Use **Normal** with the SDK. See [[Spam Detection|v2-Spam-Detection]].
+The SDK forwards the visitor's user agent, language and address as request headers, as `log.php` expects. Under [[spam detection|v2-Spam-Detection]] **Strict**, a request that claims a current browser and lacks the `Sec-Fetch-Mode` header a browser sends scores 5.0 (`NO_FETCH_METADATA`), and the default threshold blocks it. Use **Normal** with the SDK.
 
 ## Changes from 1.x
 
@@ -47,7 +47,7 @@ The SDK forwards the visitor's user agent, language and address as request heade
 |---|---|
 | The tag loaded the generic `owa.tracker.js` | The tag loads the Profile's tracking bundle. A 1.x tag still works |
 | `owa_`-prefixed long names on the wire | Short wire keys. The old names are still read, and `page_url`, `nps` and `email_address` are read as `page_location`, `num_prior_sessions` and `user_email` |
-| 1.x event names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`; `track.action` becomes a custom event (see [[Custom Events\|v2-Custom-Events#changes-from-1x]]); `base.feed_request`, `dom.stream` and any other dotted name are refused |
+| 1.x event names | `base.page_request`, `dom.click` and `ecommerce.transaction` become `page_view`, `click` and `purchase`; `track.action` becomes a [[custom event\|v2-Custom-Events#changes-from-1x]]; `base.feed_request`, `dom.stream` and any other dotted name are refused |
 | — | A beacon with no `_v`, from a cached 1.x tag or the SDK, is URL-decoded a second time, as 1.x did |
 | The PHP SDK sent page views, actions, feed requests and transactions | Page views, purchases and actions are recorded. See the table above |
 | Events could be posted to `log.php` by hand | Not supported: send them with the tracker or the SDK |

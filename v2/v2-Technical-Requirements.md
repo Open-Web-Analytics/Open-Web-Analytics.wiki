@@ -8,7 +8,7 @@
 | Database server | **MySQL 8.0.21 or later, or MariaDB 10.11 or later** |
 | Web server | Apache HTTP Server 2.4, or another server configured to match OWA's `.htaccess` |
 | Cron | **Required**: one entry, every minute |
-| Disk space | Each event is stored twice. See [Disk space](#disk-space) |
+| [Disk space](#disk-space) | Each event is stored twice |
 
 ## Server operating system
 
@@ -28,7 +28,7 @@ OWA runs on Linux and other UNIX systems, and is tested on Linux.
 
 Apache reads `.htaccess` only when `AllowOverride` permits it. The access rules need `AuthConfig`, and the rewrite, environment and header rules need `FileInfo`. Set `AllowOverride AuthConfig FileInfo`, or `AllowOverride All`, for OWA's directory.
 
-On nginx or any other server, write the same rules into its configuration:
+On any other server, write the same rules into its configuration:
 
 - serve only the entry points, `api/` and `public/`, and deny every other path
 - serve `index.php` for the installation's root URL
@@ -37,58 +37,20 @@ On nginx or any other server, write the same rules into its configuration:
 - send `Cache-Control: no-cache` for the `.js` files in `public/tracker/` and `public/base/dist/` requested without a `version=` parameter
 - optionally, send `Cache-Control: public, max-age=31536000, immutable` for the `.js` and `.css` files under `public/` requested with a `version=` parameter, and compress JavaScript, CSS and SVG, but not JSON
 
-### nginx
+### Caching
 
-The same rules for an installation at the root of its host. For one under a path such as `/owa/`, put that path in front of each location and target, and set `root` to the directory that holds the installation's directory. The `fastcgi_pass` address is your PHP-FPM pool's.
+OWA's `.htaccess` sends the cache headers below on Apache. On another server, or behind a proxy or CDN that sets its own headers, send them yourself.
 
-```nginx
-root /path/to/owa;
+| Files | Header | Without it |
+|---|---|---|
+| The tracker: each Profile's bundle, `public/tracker/<site id>.js`, and `public/base/dist/owa.tracker.js`, requested without `version=` | **Required**: `Cache-Control: no-cache` (or `max-age=0`) | Browsers keep their copy, and a change to a Profile's tracking settings reaches a returning visitor only when that copy expires, which can take days |
+| The screens' scripts and stylesheets: `.js` and `.css` under `public/` requested with `version=` | Optional: `Cache-Control: public, max-age=31536000, immutable` | Browsers ask for them again more often |
 
-# The entry points, and api/index.php.
-location ~ ^/(?:api/)?(?:index|log|install|blank)\.php$ {
-    include fastcgi_params;
-    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-    fastcgi_pass unix:/run/php-fpm/www.sock;
-}
+`no-cache` does not stop browsers caching the tracker. They keep the file and check it on each page view, and an unchanged file answers **304 Not Modified**.
 
-# The tracker paths that older tags load.
-location ~ ^/modules/base/(?:js/owa\.tracker-combined-min|dist/owa\.tracker)\.js$ {
-    absolute_redirect off;
-    return 301 /public/base/dist/owa.tracker.js;
-}
+On Apache, the tracker's header needs `mod_headers`, or failing that `mod_expires`, which also needs `Indexes` in `AllowOverride`. The screens' header needs `mod_headers`.
 
-# The root URL.
-location = / {
-    rewrite ^ /index.php last;
-}
-
-# The REST API.
-location /api/ {
-    rewrite ^/api/(.*)$ /api/index.php?owa_rest_params=$1 last;
-}
-
-# The built assets. The tracker and the Profiles' bundles are revalidated on every page view.
-location /public/ {
-    location ~ ^/public/(?:tracker|base/dist)/[^/]+\.js$ {
-        add_header Cache-Control "no-cache";
-    }
-}
-
-# Everything else, owa-config.php included.
-location / {
-    deny all;
-}
-```
-
-`absolute_redirect off` sends the redirect as a path, so the browser keeps its own scheme when a proxy in front of nginx terminates TLS. nginx passes the `Authorization` header to PHP-FPM by default.
-
-### Cache headers for the tracking tag
-
-Each Profile's tracking bundle (`public/tracker/<site id>.js`) and the generic tracker (`public/base/dist/owa.tracker.js`) keep one URL for life. Browsers must revalidate them on every page view. Without `no-cache`, a settings change can take days to reach returning visitors. OWA's `.htaccess` sends `Cache-Control: no-cache` for them with `mod_headers`. Without `mod_headers` it falls back to `mod_expires`, whose directives also need `Indexes` in `AllowOverride`.
-
-The admin and report screens load their scripts and stylesheets from `public/` with the build's version in the URL (`?version=`). For those, the `.htaccess` sends `Cache-Control: public, max-age=31536000, immutable`.
-
-The **Tracking Tag** screen and the **System Health** screen both say when the header is missing. See [[Tracking Tag|v2-Tracking-Tag#status]].
+Publishing a Profile's tracker fetches its bundle from the installation's public URL and reads the header back. When the header is missing, the [[Tracking Tag|v2-Tracking-Tag#status]] screen says so, and **System Health** shows **Cached by browsers**. It shows **Cache header unknown** when the fetch fails.
 
 ## PHP
 
@@ -190,7 +152,7 @@ OWA creates its tables with `ROW_FORMAT=DYNAMIC`, whatever the server's `innodb_
 
 ### Partitioning
 
-The event tables and reporting cubes are partitioned by date. The `rotate-partitions` job keeps partitions ahead of the calendar; see [[Scheduled Jobs|v2-Scheduled-Jobs]].
+The event tables and reporting cubes are partitioned by date. The `rotate-partitions` [[job|v2-Scheduled-Jobs]] keeps partitions ahead of the calendar.
 
 ### Disk space
 
@@ -204,9 +166,9 @@ OWA needs **one cron entry** and the ability to run PHP from a shell:
 * * * * * cd /path/to/owa && php cli.php cmd=schedule-run
 ```
 
-**The cron entry is required.** Without it, an installation collects data but builds no reporting cube, and shows no reports. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+**The [[cron entry|v2-Scheduled-Jobs]] is required.** Without it, an installation collects data but builds no reporting cube, and shows no reports.
 
-Several maintenance commands run only from the command line. See [[Command Line Interface|v2-Command-Line-Interface]].
+Several maintenance commands run only from the [[command line|v2-Command-Line-Interface]].
 
 ## File system
 
@@ -234,6 +196,6 @@ A release package ships `vendor/` and the built JavaScript and CSS. A Git checko
 
 ## Changes from 1.x
 
-- **Upgrading** is from 1.14 only, and runs from the command line. See [[Upgrading from 1.x|Upgrading-from-1.x]].
-- **Disk space**: about twice as much per event as 1.x. The upgrade keeps 1.x's tables until you drop them. Have about three times the size of 1.x's tracking tables free before starting. See [[Upgrading from 1.x|Upgrading-from-1.x#storage]] for measured figures and how to estimate yours.
+- **[[Upgrading|Upgrading-from-1.x]]** is from 1.14 only, and runs from the command line.
+- **Disk space**: about twice as much per event as 1.x. The upgrade keeps 1.x's tables until you drop them. Have about three times the size of 1.x's tracking tables free before starting, and [[estimate yours from the measured figures|Upgrading-from-1.x#storage]].
 - **1.x tags** load the tracker from `modules/base/js/owa.tracker-combined-min.js` or `modules/base/dist/owa.tracker.js`. The 301 redirect under [Web server](#web-server) sends them to `public/base/dist/owa.tracker.js`.

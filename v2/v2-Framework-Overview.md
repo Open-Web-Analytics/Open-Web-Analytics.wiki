@@ -27,11 +27,11 @@ Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoload
 |---|---|---|
 | `log.php` | `tracking` | Beacons. It answers the browser first, then boots OWA and logs the event |
 | `index.php` | `ui` | The admin and report screens |
-| `api/index.php` | `rest` | The REST API. See [[REST API\|v2-REST-API]] |
-| `cli.php` | `cli` | The command line. Refuses to run from a web server. See [[Command Line Interface\|v2-Command-Line-Interface]] |
+| `api/index.php` | `rest` | The [[REST API\|v2-REST-API]] |
+| `cli.php` | `cli` | The [[command line\|v2-Command-Line-Interface]]. Refuses to run from a web server |
 | `install.php` | `install` | The installer |
 
-`\OWA\Core\RequestType` holds these names. A server's role decides which request types it serves: see [[Server Roles|v2-Server-Roles]].
+`\OWA\Core\RequestType` holds these names. A [[server's role|v2-Server-Roles]] decides which request types it serves.
 
 ## Boot
 
@@ -61,7 +61,7 @@ Using OWA from another PHP application is on [[Sending Events|v2-Sending-Events]
 | Modules | `$service->modules`, `$service->getModule( 'base' )` | Every active module, by runtime name |
 | Maps | `$service->getMapValue( $map, $name )` | What modules registered: actions, CLI commands, scheduled jobs, reports, event processors, implementations. REST routes are in `$service->getRestApiRoute()` |
 
-`CoreAPI::getRequestParam( $name )` reads one request parameter. `CoreAPI::isCurrentUserCapable( $capability, $siteId )` asks the current user. See [[User Permissions|v2-User-Permissions]].
+`CoreAPI::getRequestParam( $name )` reads one request parameter. `CoreAPI::isCurrentUserCapable( $capability, $siteId )` asks the [[current user|v2-User-Permissions]].
 
 ## CoreAPI
 
@@ -69,13 +69,13 @@ Using OWA from another PHP application is on [[Sending Events|v2-Sending-Events]
 
 | For | Methods |
 |---|---|
-| Settings | `getSetting()`, `setSetting()`, `persistSetting()`, `setScopedSetting()`, `clearScopedSetting()`, `getSiteSetting()`. See [[Settings API\|v2-Settings-API]] |
+| [[Settings\|v2-Settings-API]] | `getSetting()`, `setSetting()`, `persistSetting()`, `setScopedSetting()`, `clearScopedSetting()`, `getSiteSetting()` |
 | The singletons | `serviceSingleton()`, `configSingleton()`, `dbSingleton()`, `errorSingleton()`, `requestContainerSingleton()`, `cacheSingleton()` |
 | Building objects | `entityFactory( 'base.site' )`, `metricFactory()`, `viewFactory()`, `moduleFactory()`, `supportClassFactory()`, `validationFactory()` |
 | Requests | `handleRequest()`, `performAction()`, `handleRestRequest()`, `getRequestParam()`, `setRequestParam()` |
 | Users | `getCurrentUser()`, `isCurrentUserCapable()`, `isCurrentUserAuthenticated()`, `getCapabilities()` |
-| Events and filters | `logEvent()`, `getEventDispatch()`, `registerFilter()`, `filter()`. See [[Event Handlers\|v2-Event-Handlers]] and [[Filters\|v2-Filters]] |
-| Jobs | `enqueueJob()`. See [[Scheduled Jobs\|v2-Scheduled-Jobs]] |
+| [[Events\|v2-Event-Handlers]] and [[filters\|v2-Filters]] | `logEvent()`, `getEventDispatch()`, `registerFilter()`, `filter()` |
+| [[Jobs\|v2-Scheduled-Jobs]] | `enqueueJob()` |
 | Logging | `debug()`, `notice()`, `error()` |
 | Text | `t()`, `tn()` |
 | Tracking tags | `getJsTrackerBundleTag( $siteId )`, `getJsTrackerTag()` |
@@ -88,13 +88,13 @@ A screen or command is an **action**, named `<module>.<action>`, which a module 
 
 ## Settings
 
-`CoreAPI::configSingleton()` answers the `\OWA\Module\Base\Classes\Settings` of the process: every module's settings, from declared defaults, stored values and `owa-config.php` constants. Read and write them through CoreAPI. See [[Settings API|v2-Settings-API]], and [[Settings|v2-Settings]] for every setting.
+`CoreAPI::configSingleton()` answers the `\OWA\Module\Base\Classes\Settings` of the process: [[every module's settings|v2-Settings]], from declared defaults, stored values and `owa-config.php` constants. Read and write them [[through CoreAPI|v2-Settings-API]].
 
-`owa-config.php` is written by the installer and is not part of the release. An upgrade does not overwrite it. See [[Configuration|v2-Configuration]].
+[`owa-config.php`](v2-Configuration) is written by the installer and is not part of the release. An upgrade does not overwrite it.
 
 ## Database access
 
-`CoreAPI::dbSingleton()` answers the connection of the process: a `\OWA\Core\Db` driver, chosen by the `db_type` setting. It builds queries (`selectFrom()`, `selectColumn()`, `where()`, `getAllRows()`) with bound values, and runs schema changes for updates. Code that reads or writes one row of a table uses an entity (`CoreAPI::entityFactory()`). See [[Database Access|v2-Database-Access]] and [[Entities|v2-Entities]].
+`CoreAPI::dbSingleton()` answers the connection of the process: a `\OWA\Core\Db` driver, chosen by the `db_type` setting. It [[builds queries|v2-Database-Access]] (`selectFrom()`, `selectColumn()`, `where()`, `getAllRows()`) with bound values, and runs schema changes for updates. Code that reads or writes one row of a table uses an [[entity|v2-Entities]] (`CoreAPI::entityFactory()`).
 
 ## Error log
 
@@ -106,7 +106,7 @@ A screen or command is an **action**, named `<module>.<action>`, which a module 
 \OWA\Core\CoreAPI::error( 'The queue could not be read.' );
 ```
 
-Notices and above are written. Debug lines are written only when `OWA_DEBUG` is true in `owa-config.php`, which also sends PHP's own errors to the log. See [[Troubleshooting|v2-Troubleshooting]].
+Notices and above are written. [[Debug lines|v2-Troubleshooting]] are written only when `OWA_DEBUG` is true in `owa-config.php`, which also sends PHP's own errors to the log.
 
 A class that extends `\OWA\Core\Base` has the error log as `$this->e`, the settings as `$this->c`, and Base's settings as an array in `$this->config`.
 
@@ -120,13 +120,13 @@ OWA reads no `plugins/` directory. A database driver or validator is a class an 
 | A form validator | `\OWA\Core\Validation\<Name>` is OWA's own. Another is a class `owa_<name>Validation` |
 | A geolocation service | A `geolocation` filter. The MaxMind GeoIP module registers one |
 | A tracking queue backend | `registerImplementation( 'event_queue_types', '<type>', $class )`, as the AWS SQS module does |
-| Screens, commands, REST routes, jobs, reports, entities, event handlers | A module: see [[Writing a Module\|v2-Writing-a-Module]] |
+| Screens, commands, REST routes, jobs, reports, entities, event handlers | A [[module\|v2-Writing-a-Module]] |
 
 Authentication is not pluggable: `\OWA\Core\Auth::get_instance()` always answers a `\OWA\Core\Auth`.
 
 ## Changes from 1.x
 
-2.0 has no `owa_*` class names and no alias bridge. Code that uses one gets "class not found". The path and version constants (`OWA_PATH`, `OWA_VERSION` and the rest) are gone too: see [[Changes from 1.x|v2-Changes-from-1.x#removed-in-20]]. `tests/fixtures/legacy_class_names.json` in the repository lists every retired name.
+2.0 has no `owa_*` class names and no alias bridge. Code that uses one gets "class not found". The [[path and version constants|v2-Changes-from-1.x#removed-in-20]] (`OWA_PATH`, `OWA_VERSION` and the rest) are gone too. `tests/fixtures/legacy_class_names.json` in the repository lists every retired name.
 
 | 1.x | 2.0 |
 |---|---|
@@ -155,7 +155,7 @@ CoreAPI methods removed in 2.0:
 | `implementationFactory()` | `serviceSingleton()->getMapValue( $group, $name )` |
 | `moduleRequireOnce()`, `moduleSpecificFactory()` | None: classes are autoloaded. The factories build PSR-4 names only |
 | `executeApiCommand()` | A REST route. The `do=` API is removed |
-| `getCurrentUserApiKey()`, `signRequestUrl()` | None. The API key and request signature are refused; see [[Application Passwords\|v2-Application-Passwords]] |
+| `getCurrentUserApiKey()`, `signRequestUrl()` | None. The API key and request signature are refused in favour of [[application passwords\|v2-Application-Passwords]] |
 | `getGoalManager()` | None. Goals are goal event definitions, the entity `base.goal_event_definition` |
 | `getRegisteredDomain()`, `appNs()`, `displayImage()`, `getNavSort()`, `profile()`, `profileDisplay()`, `summarize()` | None |
 

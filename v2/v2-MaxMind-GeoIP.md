@@ -6,7 +6,7 @@ The MaxMind GeoIP module (`maxmind_geoip`) resolves each visitor's IP address to
 
 Each event gets `country`, `country_code`, `city` and `region` in `owa_event_raw`, reported as the **Country**, **Country Code**, **City** and **Region** dimensions (`country`, `countryCode`, `city`, `stateRegion`). The tracker cannot send these. They come only from the address OWA received.
 
-The lookup is made when the event is ingested: by `log.php`, or by `drain-tracker-ingest` for a queued beacon. The server that ingests (`full`, see [[Server Roles|v2-Server-Roles]]) needs the module active and its own copy of the database. A location is looked up for events ingested while the module is active; earlier events are not looked up again.
+The lookup is made when the event is ingested: by `log.php`, or by `drain-tracker-ingest` for a queued beacon. The [[server that ingests|v2-Server-Roles]] (`full`) needs the module active and its own copy of the database. A location is looked up for events ingested while the module is active; earlier events are not looked up again.
 
 An address with no match, or a missing database, leaves the fields empty, which reports show as **(not set)**.
 
@@ -68,7 +68,7 @@ MaxMind's other free database, GeoLite2-ASN, is not offered.
 define( 'OWA_MAXMIND_DATA_DIR', '/var/lib/owa/maxmind/' );
 ```
 
-The account running `geoip-update-db` must be able to write the directory, and the web server user must be able to read the file. See [[File System Permissions|v2-File-System-Permissions]].
+The account running `geoip-update-db` must be able to [[write the directory|v2-File-System-Permissions]], and the web server user must be able to read the file.
 
 To install the database by hand, on a server that cannot reach MaxMind: download the GeoLite2 City or Country database in MaxMind DB format from your MaxMind account, unpack it, and put the `.mmdb` file in that directory under the edition's name, such as `GeoLite2-City.mmdb`.
 
@@ -104,7 +104,7 @@ Before downloading, the command asks MaxMind when their copy last changed. The c
 - fails when MaxMind rejects the licence key, and is not retried before its next weekly run. Run `geoip-update-db` by hand once the key is fixed;
 - after a download that did not install, waits a day before downloading again.
 
-The GeoLite2 licence requires the data to be kept up to date. MaxMind publish updates twice a week. To turn the job off, give it the schedule `off` in `OWA_SCHEDULED_JOBS`; see [[Scheduled Jobs|v2-Scheduled-Jobs]].
+The GeoLite2 licence requires the data to be kept up to date. MaxMind publish updates twice a week. To turn the [[job|v2-Scheduled-Jobs]] off, give it the schedule `off` in `OWA_SCHEDULED_JOBS`.
 
 ## The MaxMind web service
 
@@ -145,4 +145,4 @@ The first failure in an hour is logged at notice in the error log, as **Maxmind 
 | `refresh-geoip-db` added by hand to `OWA_SCHEDULED_JOBS` | Registered by the module. Remove the 1.x entry; an entry with the same name retunes the module's job |
 | `cmd=repair-geo-encoding` for double-encoded place names | Removed. The 1.x migration repairs them as it copies each row |
 | `base.geolocation_service`, set to `maxmind` | Removed. The module looks locations up whenever it is active. The upgrade's update 108 deletes the stored setting |
-| `$this->set( 'maxmind_geoip', … )` in `owa-config.php` | The `OWA_MAXMIND_` constants above. A file still using `$this` stops OWA; see [[Configuration\|v2-Configuration#a-file-that-uses-this]] |
+| `$this->set( 'maxmind_geoip', … )` in `owa-config.php` | The `OWA_MAXMIND_` constants above. A [file still using `$this`](v2-Configuration#a-file-that-uses-this) stops OWA |

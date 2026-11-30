@@ -14,7 +14,7 @@ An install has exactly one `full` server. It is the only server that runs the sc
 
 A comma list combines roles, such as `collector,api`. `full` in a list is all of them.
 
-The Profiles' tracking bundles, `public/tracker/`, are written on the `full` server only, by its scheduler. A Profile created or saved on any server, through the admin screens or `POST /v1/sites` on an `api` server, queues its bundle in the shared database, and the `full` server's scheduler writes it within a minute. Serve `public/tracker/` from the `full` server, or copy it from there to where your tags load it. See [[Tracking Tag|v2-Tracking-Tag#publishing-the-tracker]].
+The Profiles' [[tracking bundles|v2-Tracking-Tag#publishing-the-tracker]], `public/tracker/`, are written on the `full` server only, by its scheduler. A Profile created or saved on any server, through the admin screens or `POST /v1/sites` on an `api` server, queues its bundle in the shared database, and the `full` server's scheduler writes it within a minute. Serve `public/tracker/` from the `full` server, or copy it from there to where your tags load it.
 
 `cmd=server-check` and `cmd=instance-info` run under every role. Each command's roles are on [[Command Line Interface|v2-Command-Line-Interface]].
 
@@ -38,7 +38,7 @@ Each refusal writes one line to the error log saying what is wrong. The configur
 
 ## Updating the servers
 
-Automatic updates update the `full` server only (see [[Automatic Updates|v2-Automatic-Updates]]). Your deploy updates the `collector` and `api` servers, to the release the `full` server runs.
+[[Automatic updates|v2-Automatic-Updates]] update the `full` server only. Your deploy updates the `collector` and `api` servers, to the release the `full` server runs.
 
 ## Checking a server
 
@@ -68,7 +68,7 @@ The queue is the file queue, the data directory's `queue/`, unless a queue modul
 
 On a `full` server with `OWA_SQS_QUEUE_URL` but not `OWA_QUEUE_TRACKING_EVENTS`, beacons are still written as they arrive, and only one whose write fails is queued.
 
-`log.php` writes beacons to the file queue's inbox, `logs/incoming-tracking-events/` in the data directory. The drain moves each inbox file into the queue's directory (`async_log_dir`, by default the data directory's `queue/`), then through `unprocessed/` and `processing/` there. A beacon that fails every retry goes to `dead-letter/`. The web server user writes the inbox, and only the CLI user writes the queue's directory: see [[File System Permissions|v2-File-System-Permissions]]. To drain by hand:
+`log.php` writes beacons to the file queue's inbox, `logs/incoming-tracking-events/` in the data directory. The drain moves each inbox file into the queue's directory (`async_log_dir`, by default the data directory's `queue/`), then through `unprocessed/` and `processing/` there. A beacon that fails every retry goes to `dead-letter/`. The web server user writes the inbox, and [[only the CLI user writes the queue's directory|v2-File-System-Permissions]]. To drain by hand:
 
 ```
 php cli.php cmd=drain-tracker-ingest
@@ -90,7 +90,7 @@ define('OWA_SQS_QUEUE_URL', 'https://sqs.us-east-1.amazonaws.com/123456789012/ow
 define('OWA_SECRET', 'RANDOM');
 ```
 
-with a random string of at least 32 characters in place of `RANDOM`, such as the output of `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. It names the collector's own error log and file-queue files, so it need not match the `full` server's. See [[Configuration|v2-Configuration#owa_secret]].
+with a [[random string of at least 32 characters|v2-Configuration#owa_secret]] in place of `RANDOM`, such as the output of `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. It names the collector's own error log and file-queue files, so it need not match the `full` server's.
 
 with this in its crontab:
 
@@ -117,7 +117,7 @@ A collector reads only `owa-config.php` and the defaults. Settings stored in the
 
 A collector queues each beacon with the address it chose, unmasked. The `full` server applies the Profile's **Excluded IP Addresses** (`excluded_ips`) and **Anonymize IP Addresses** (`anonymize_ips`) as it ingests the queue: it drops an event whose address is excluded, then masks the address when the Profile anonymizes. Other stored and per-Profile settings, such as **URL Parameters** (`query_string_filters`), are applied by the `full` server as it ingests the queue too.
 
-Until it is ingested, a beacon's full address is in the queue: SQS, or the collector's file queue while SQS does not answer. A beacon that is not ingested in six attempts moves to the dead-letter queue (`-dlq`) with it, and stays there until it is replayed or deleted. See [[Privacy|v2-Privacy#on-a-collector-server]].
+Until it is ingested, [[a beacon's full address|v2-Privacy#on-a-collector-server]] is in the queue: SQS, or the collector's file queue while SQS does not answer. A beacon that is not ingested in six attempts moves to the dead-letter queue (`-dlq`) with it, and stays there until it is replayed or deleted.
 
 ## Changes from 1.x
 

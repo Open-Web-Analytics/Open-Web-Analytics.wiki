@@ -25,9 +25,9 @@ In the unknown state nothing says which updates the tables have had. Activating 
 Module <name> has tables but no recorded schema version, so the state of its tables is unknown. Run php cli.php cmd=core-install --force to move them aside and install the module fresh.
 ```
 
-`cmd=core-install --force` renames the module's tables to `<table>_before_<yyyymmddHHMMSS>` and installs the module fresh. See [[Installation|v2-Installation#tables-with-no-recorded-schema-version]].
+`cmd=core-install --force` renames the module's tables to `<table>_before_<yyyymmddHHMMSS>` and [[installs the module fresh|v2-Installation#tables-with-no-recorded-schema-version]].
 
-Base's version also covers the tracker: Base is up to date only when its `tracker_build` setting matches the hash of the tracker this release built. A release that changes the tracker therefore asks for an update even when the schema has not changed, and that update publishes the Profiles' tracking bundles. See [[Tracking Tag|v2-Tracking-Tag]].
+Base's version also covers the tracker: Base is up to date only when its `tracker_build` setting matches the hash of the tracker this release built. A release that changes the tracker therefore asks for an update even when the schema has not changed, and that update [[publishes the Profiles' tracking bundles|v2-Tracking-Tag]].
 
 ## The update class
 

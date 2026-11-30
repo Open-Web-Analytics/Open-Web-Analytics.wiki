@@ -88,7 +88,7 @@ printf '%s\n' "$OWA_ADMIN_PASSWORD" | php cli.php cmd=core-install --password-st
 
 `password=` is refused, and nothing is done: a password on the command line is seen by other users and kept in shell history.
 
-Run it as the user that will run cron. It leaves the data directory and its `conf/` writable by that user only, and `logs/` writable by the web server's group, changing only directories the user owns; see [[File System Permissions|v2-File-System-Permissions#when-the-two-accounts-differ]]. On success it prints the cron line to add. When the last step fails it prints "The install did not complete, and nothing was saved. Check the error log, then run this command again." Run it again to finish the install. See [[Command Line Interface|v2-Command-Line-Interface#core-install]].
+Run it as the user that will run cron. It leaves the data directory and its `conf/` writable by that user only, and `logs/` [[writable by the web server's group|v2-File-System-Permissions#when-the-two-accounts-differ]], changing only directories the user owns. On success it prints the cron line to add. When the last step fails it prints "The install did not complete, and nothing was saved. Check the error log, then run this command again." Run it again to finish the install. See [[Command Line Interface|v2-Command-Line-Interface#core-install]].
 
 ### Running `core-install` on an installed system
 
@@ -110,7 +110,7 @@ Admin "admin": already exists, not changed
 Site: already exists, not changed
 ```
 
-It runs while updates are pending. Setup arguments given to an installed system are ignored, and it says so. With `--version` or `--file` it installs a release's code instead; see [[Automatic Updates|v2-Automatic-Updates#installing-by-hand]]. Before OWA is installed, `--version` and `--file` are refused: "OWA is not installed yet. Run core-install with the admin and site arguments first."
+It runs while updates are pending. Setup arguments given to an installed system are ignored, and it says so. With `--version` or `--file` it [[installs a release's code|v2-Automatic-Updates#installing-by-hand]] instead. Before OWA is installed, `--version` and `--file` are refused: "OWA is not installed yet. Run core-install with the admin and site arguments first."
 
 ### Tables with no recorded schema version
 
@@ -150,7 +150,7 @@ Or name the version, and the tarball is downloaded through the update host:
 php cli.php cmd=core-install --version=<version>
 ```
 
-Each file that is missing or differs from the release is copied. In each directory the release ships, files it does not ship are deleted, as at an update; see [[Automatic Updates|v2-Automatic-Updates#what-is-kept]] for what is kept. `owa-data/` and `owa-config.php` are not changed. The installed version is the `version` field that `php cli.php cmd=version-info` prints.
+Each file that is missing or differs from the release is copied. In each directory the release ships, files it does not ship are deleted, as at an [[update|v2-Automatic-Updates#what-is-kept]]. `owa-data/` and `owa-config.php` are not changed. The installed version is the `version` field that `php cli.php cmd=version-info` prints.
 
 ## 3. Release package, web wizard
 
@@ -177,7 +177,7 @@ Open `https://example.com/path/to/owa/install.php`.
 | **Database Port** | 3306 when left empty. |
 | **Database** | **Use an existing database for this install**, and type its name. Or **Let OWA create a new database for this install (CREATE permissions required)**: OWA creates `owa_org_<id>`, named for the install's Organization. The wizard refuses to create a database that already exists. |
 
-**Continue** connects with these details and checks the server's version before writing anything. An older server is refused with a message naming the version found, such as "This database server is MySQL 5.7.44. OWA needs MySQL 8.0.21 or later …". On success the wizard writes `owa-config.php` from `owa-config-dist.php`, with the database details, the public URL and four new random keys and salts. See [[Configuration|v2-Configuration]].
+**Continue** connects with these details and checks the server's version before writing anything. An older server is refused with a message naming the version found, such as "This database server is MySQL 5.7.44. OWA needs MySQL 8.0.21 or later …". On success the wizard writes `owa-config.php` from `owa-config-dist.php`, with the [[database details, the public URL and four new random keys and salts|v2-Configuration]].
 
 If PHP cannot write to OWA's directory, copy `owa-config-dist.php` to `owa-config.php`, fill it in yourself, and reload the wizard. It skips this screen when the file connects.
 
@@ -223,19 +223,19 @@ After a minute, check the scheduler:
 php cli.php cmd=schedule-status
 ```
 
-Until the scheduler has run, every admin screen shows **OWA's Job Scheduler is not running.** See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+Until the [[scheduler|v2-Scheduled-Jobs]] has run, every admin screen shows **OWA's Job Scheduler is not running.**
 
 ### Check the first Profile's tracking bundle
 
-The tag OWA gives you loads the Profile's **tracking bundle**, `public/tracker/<site id>.js`. The install queues it, and the scheduler writes it on its first run after the cron entry is added. Only the cron user writes `public/tracker/`. See [[File System Permissions|v2-File-System-Permissions]].
+The tag OWA gives you loads the Profile's **tracking bundle**, `public/tracker/<site id>.js`. The install queues it, and the scheduler writes it on its first run after the cron entry is added. Only the [[cron user|v2-File-System-Permissions]] writes `public/tracker/`.
 
 Sign in and open the Profile's **Tracking tag** tab. The **Tracker** row reads **Waiting to publish.** until the scheduler has run, then **Published** with a time. If it stays **Waiting to publish.**, check the scheduler (`php cli.php cmd=schedule-status`) and the queued job (`php cli.php cmd=jobs`). A bundle needs the tracker build manifest (`npm run build`). `php cli.php cmd=publish-trackers`, run as the cron user, writes the bundles at once.
 
 ### Add the tag to your site
 
-**Log in and get the tracking tag** opens the Profile's **Tracking tag** tab. Copy the tag into the `<head>` of every page. See [[Tracking Tag|v2-Tracking-Tag#adding-the-tag-to-your-site]]. For WordPress and other platforms, see [[Integration Plugins|v2-Integration-Plugins]].
+**Log in and get the tracking tag** opens the Profile's **Tracking tag** tab. Copy the [[tag|v2-Tracking-Tag#adding-the-tag-to-your-site]] into the `<head>` of every page. For WordPress and other platforms, see [[Integration Plugins|v2-Integration-Plugins]].
 
-The first report appears after the next cube build, within about five minutes of the first event. See [[Reporting Cubes|v2-Reporting-Cubes]].
+The first report appears after the next [[cube build|v2-Reporting-Cubes]], within about five minutes of the first event.
 
 ## Re-installing
 
@@ -252,4 +252,4 @@ The first report appears after the next cube build, within about five minutes of
 
 ## Changes from 1.x
 
-**Do not run the installer on a 1.x installation.** 2.0 upgrades from 1.14 only, with a one-time migration of 1.x history run from the command line. See [[Upgrading from 1.x|Upgrading-from-1.x]].
+**Do not run the installer on a 1.x installation.** 2.0 [[upgrades from 1.14|Upgrading-from-1.x]] only, with a one-time migration of 1.x history run from the command line.

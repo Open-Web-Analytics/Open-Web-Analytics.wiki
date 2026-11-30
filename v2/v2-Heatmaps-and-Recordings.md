@@ -10,7 +10,7 @@ A **heatmap** draws the clicks made on a page over the page itself. A **recordin
 
 ## Heatmaps
 
-Choose **Heatmap** in a page's **Actions** menu; see [[Reports|v2-Reports#row-actions]]. The heatmap draws the clicks made in the report's date range.
+Choose **Heatmap** in a page's **Actions** [[menu|v2-Reports#row-actions]]. The heatmap draws the clicks made in the report's date range.
 
 | Table grouped by | Opens | Draws |
 |---|---|---|
@@ -36,14 +36,14 @@ The page is covered by a grey layer, with each click drawn as a coloured spot wh
 | **Not drawn: outside the page** | Clicks whose position falls outside the page |
 | **Not drawn: no position recorded** | Clicks with neither an element nor a position |
 
-A **Not drawn** line appears only when it counts something. New clicks appear after the next build of the Property's cube; see [[Reports|v2-Reports#data-as-of]].
+A **Not drawn** line appears only when it counts something. New clicks appear after the [[next build of the Property's cube|v2-Reports#data-as-of]].
 
 ## Recordings
 
 ### Turning Recording On
 
 1. Activate the **Domstream** module on **Settings → Server configuration → Modules**, or with `php cli.php cmd=activate module=domstream`. See [[Command Line Interface|v2-Command-Line-Interface#activate]].
-2. On the Observation Profile's **Tracking tag** tab, turn on **Record Page Interactions**, in the **Page interaction recording** group, and choose **Save and republish**. It can also be turned on for the whole installation or a Property; see [[Settings|v2-Settings#how-a-value-is-inherited]].
+2. On the Observation Profile's **Tracking tag** tab, turn on **Record Page Interactions**, in the **Page interaction recording** group, and choose **Save and republish**. It can also be turned on for the [[whole installation or a Property|v2-Settings#how-a-value-is-inherited]].
 3. Optionally, lower **Recording Sample Rate (%)**, the share of page loads recorded, at random. It is 100 unless you change it; 0 records nothing.
 
 On a tag you write yourself, and to keep one page from being recorded, see [[Tracking Tag|v2-Tracking-Tag#page-interaction-recording]] and [[Javascript Tracker|v2-Javascript-Tracker#trackdomstream]].
@@ -60,7 +60,7 @@ A recording is one page load; a new page load starts a new one. It stops after 3
 
 **Not recorded:** which key was pressed or any text typed; anything in a password field; a modifier key, such as Shift, pressed on its own; form values; the page's content; horizontal scrolling. URL parameters removed by **URL Parameters** are removed from a recording's address too.
 
-Recordings are kept for **Keep event data (months)**; see [[Data Retention|v2-Data-Retention#the-retention-windows]].
+Recordings are [[kept|v2-Data-Retention#the-retention-windows]] for **Keep event data (months)**.
 
 ### The Recordings Report
 
@@ -70,7 +70,7 @@ Recordings are kept for **Keep event data (months)**; see [[Data Retention|v2-Da
 
 | Column or control | What it shows or does |
 |---|---|
-| **Filter** | Selects visits by any dimension or metric; the report lists the recordings made during them. See [[Reports\|v2-Reports#the-table]] |
+| **Filter** | [[Selects visits by any dimension or metric\|v2-Reports#the-table]]; the report lists the recordings made during them |
 | The count | How many recordings match |
 | **Recorded** | When the recording started |
 | **Page** | The page recorded |
@@ -105,18 +105,18 @@ Samples play at the pace they were recorded, except that a pause longer than two
 
 ## Privacy
 
-A browser that sends Do Not Track or Global Privacy Control is not tracked or recorded while **Honor Privacy Signals** is on. See [[Privacy|v2-Privacy]].
+A browser that sends [[Do Not Track or Global Privacy Control|v2-Privacy]] is not tracked or recorded while **Honor Privacy Signals** is on.
 
-A recording does not carry a consent state. To record only after a visitor consents, leave **Record Page Interactions** off and start the recorder with `trackDomStream` once they do; see [[Javascript Tracker|v2-Javascript-Tracker#trackdomstream]].
+A recording does not carry a consent state. To record only after a visitor consents, leave **Record Page Interactions** off and [[start the recorder|v2-Javascript-Tracker#trackdomstream]] with `trackDomStream` once they do.
 
 ## Troubleshooting
 
 | Problem | Cause, and what to do |
 |---|---|
-| The heatmap draws nothing | The page does not load this installation's tag: add it, see [[Tracking Tag\|v2-Tracking-Tag]]. Or the page was opened more than five minutes ago, or from a saved address: choose **Heatmap** again. Or **Track Clicks** is off, or the page's own tag leaves out `trackClicks` |
+| The heatmap draws nothing | The page does not load this installation's [[tag\|v2-Tracking-Tag]]: add it. Or the page was opened more than five minutes ago, or from a saved address: choose **Heatmap** again. Or **Track Clicks** is off, or the page's own tag leaves out `trackClicks` |
 | **Stats** shows clicks, but **Drawn** is low | Read the **Not drawn** lines: the page has changed since the clicks were made, or they have no element and your window is another width |
 | The newest clicks are missing | They arrived after the last cube build. Wait for the next one |
-| A recording is missing | The Domstream module is not active; **Record Page Interactions** is off for the Profile, or the tag was not republished; the page load fell outside the sample rate; the visitor's browser sends a privacy signal; the page's tag turns `trackDomStream` off; or the date range or a filter leaves it out. Refused recordings are written to the error log as `domstream: chunk refused`; see [[Troubleshooting\|v2-Troubleshooting#the-error-log]] |
+| A recording is missing | The Domstream module is not active; **Record Page Interactions** is off for the Profile, or the tag was not republished; the page load fell outside the sample rate; the visitor's browser sends a privacy signal; the page's tag turns `trackDomStream` off; or the date range or a filter leaves it out. Refused recordings are written to the [[error log\|v2-Troubleshooting#the-error-log]] as `domstream: chunk refused` |
 | No **Play** link | The recorded page is not on the Profile's domain or a subdomain of it |
 | The player opens and does not play | The page was opened more than five minutes ago, or from a saved address: choose **Play** again. Or nothing of the recording was stored |
 | The recording cannot be played at all | Its page is no longer on its Profile's domain, for example after the Profile's domain changed or the Profile was deleted |
@@ -133,5 +133,5 @@ The roles are on [[User Permissions|v2-User-Permissions]].
 
 ## Changes from 1.x
 
-- Recordings made by 1.x are not migrated. They stay in their 1.x table until you drop the 1.x tables. See [[Upgrading from 1.x|Upgrading-from-1.x#dropping-the-1x-tables]].
+- Recordings made by 1.x are not migrated. They stay in their 1.x table until you [[drop the 1.x tables|Upgrading-from-1.x#dropping-the-1x-tables]].
 - Clicks migrated from 1.x have no recorded element. The heatmap draws them at their page position, in a window of about the width they were made in.

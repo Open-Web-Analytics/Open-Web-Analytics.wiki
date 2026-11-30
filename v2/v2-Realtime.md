@@ -16,7 +16,7 @@ The report refreshes itself every 15 seconds while its browser tab is in view, a
 | **First user source** | How the active visitors first came to the site: **Source**, **Medium** and **Campaign**, with the number of **Users** for each. Up to 10 rows |
 | **Pages** | The pages being viewed, by title, with their **Views** and **Users**. Up to 10 pages, most viewed first |
 | **Event count** | The events recorded, by name, with their **Count**. Up to 10 events, most frequent first |
-| **Goal completions** | The goal events recorded, in total and per goal. See [[Goals\|v2-Goals]] |
+| **Goal completions** | The goal events recorded, in total and per [[goal\|v2-Goals]] |
 | **Countries** | A map shaded by the number of active visitors in each country, and a table of the countries |
 | **Devices** | The active visitors by device type |
 | **Recent events** | The 20 latest events: the time, the event, the page and the visitor's city and country |
@@ -43,7 +43,7 @@ Opening a page records more than one event. Every page records a **page_view**. 
 
 **First user source** describes how each active visitor arrived the first time they were seen, which may be days or months ago, not how they arrived today. It is shown as it was collected: the campaign's source when the visit was tagged, otherwise the site the visitor came from. A visitor with no recorded first visit is counted under **(unknown)**.
 
-Realtime does not show channels such as **Organic Search** or **Email**. Channels are worked out when reports are built; see [[Channels and Attribution|v2-Channels-and-Attribution]].
+Realtime does not show [[channels|v2-Channels-and-Attribution]] such as **Organic Search** or **Email**. Channels are worked out when reports are built.
 
 ### Countries
 
@@ -51,7 +51,7 @@ Countries need the [[MaxMind GeoIP|v2-MaxMind-GeoIP]] module. Without it the map
 
 ### What Is Not Here
 
-Realtime shows the events OWA records, so it leaves out what the reports leave out: visitors whose browser sends Do Not Track or Global Privacy Control while **Honor Privacy Signals** is on, excluded IP addresses, and requests blocked as spam. See [[Privacy|v2-Privacy]] and [[Spam Detection|v2-Spam-Detection]].
+Realtime shows the events OWA records, so it leaves out what the reports leave out: visitors whose browser sends [[Do Not Track or Global Privacy Control|v2-Privacy]] while **Honor Privacy Signals** is on, excluded IP addresses, and [[requests blocked as spam|v2-Spam-Detection]].
 
 ### No Data
 
@@ -68,7 +68,7 @@ After a report has been open for several hours, it stops refreshing and says **T
 | | Realtime | Other reports |
 |---|---|---|
 | Period | The last 30 minutes | The date range you choose |
-| New events | Shown within seconds | Shown after the next build, every few minutes; see [Data as of](v2-Reports#data-as-of) |
+| New events | Shown within seconds | Shown after the [next build](v2-Reports#data-as-of), every few minutes |
 | Traffic sources | The first source, as collected | Classified into channels, credited by the Property's attribution settings |
 | Filters, comparison, other dimensions | None | Available on every table |
 

@@ -85,14 +85,4 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 
 ## Changes from 1.x
 
-| | 1.x | 2.0 |
-|---|---|---|
-| Where tracking data goes | A fact table per event type (`owa_request`, `owa_session`, `owa_click`, …) | One table, `owa_event_raw` |
-| What reports read | The fact and dimension tables, at request time | A reporting cube per Property, built by the scheduler |
-| Cron | Optional | **Required**. Reports are empty until the scheduler has built a cube |
-| Tracking tag | One generic `owa.tracker.js` for every site | A tracking bundle per Profile, carrying that Profile's settings |
-| What a report covers | One Observation Profile | A Property and every Profile in it. The Profile ID dimension breaks them out |
-| Upgrading | Schema updates on the next request or `cmd=update` | A one-time migration of 1.x history, run from the command line |
-| Updates | By hand | Patch and minor releases install themselves, from the scheduler |
-
-See [[Changes from 1.x|v2-Changes-from-1.x]] for every area, and [[Upgrading from 1.x|Upgrading-from-1.x]] for the migration.
+[[Changes from 1.x|v2-Changes-from-1.x]] lists the differences from 1.x, area by area, and [[Upgrading from 1.x|Upgrading-from-1.x]] covers the migration.

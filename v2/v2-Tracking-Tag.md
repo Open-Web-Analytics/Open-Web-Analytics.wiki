@@ -23,7 +23,7 @@ The tag looks like this, with your OWA server's address:
 <!-- End Open Web Analytics Code -->
 ```
 
-To send what the tracker cannot see for itself, such as the section of the site a page belongs to, who is signed in, or a purchase, a page adds commands before the tag. See [[Javascript Tracker|v2-Javascript-Tracker]].
+To send what the tracker cannot see for itself, such as the section of the site a page belongs to, who is signed in, or a purchase, a page adds [[commands|v2-Javascript-Tracker]] before the tag.
 
 ### The Classic Tag
 
@@ -39,9 +39,9 @@ To send what the tracker cannot see for itself, such as the section of the site 
 | **Updates** | Whether browsers fetch a changed tracker on their next page view. Shown once the server has checked |
 | **Tracking** | What the tracker records, as saved in **Tracker Settings**: **Page views**, **Clicks**, **Forms** and so on |
 
-When the **Tracker** row does not say **Published**, wait a minute for the scheduler to publish the saved change; if it stays, see [Publishing the Tracker](#publishing-the-tracker) and [[Troubleshooting|v2-Troubleshooting#1-the-tag-and-the-bundle]].
+When the **Tracker** row does not say **Published**, wait a minute for the scheduler to [publish the saved change](#publishing-the-tracker); if it stays, see [[Troubleshooting|v2-Troubleshooting#1-the-tag-and-the-bundle]].
 
-When the **Updates** row does not say **Changes reach visitors on their next page view.**, give the tracker files the `Cache-Control: no-cache` header described on [[Technical Requirements|v2-Technical-Requirements#cache-headers-for-the-tracking-tag]].
+When the **Updates** row does not say **Changes reach visitors on their next page view.**, give the tracker files the [`Cache-Control: no-cache` header](v2-Technical-Requirements#caching).
 
 ## Tag Settings
 
@@ -53,7 +53,7 @@ The groups under **Tracker Settings** decide what the Profile's tracker records.
 |---|---|
 | A group's heading | Opens or closes the group |
 | The value shown beside a setting | The value this Profile follows, and the level it is set at, such as **Set at the install level.** |
-| **Override** | Sets the value for this Profile alone. Off again, the Profile follows the inherited value. See [[Settings\|v2-Settings#how-a-value-is-inherited]] |
+| **Override** | Sets the value for this Profile alone. Off again, the Profile follows the [[inherited value\|v2-Settings#how-a-value-is-inherited]] |
 | **Save and republish** | Saves the settings. The scheduler publishes the Profile's tracker within a minute |
 
 | Group | Control | What it does |
@@ -70,7 +70,7 @@ The groups under **Tracker Settings** decide what the Profile's tracker records.
 | **JavaScript errors** | **Track JavaScript Errors** | Sends an exception event for each uncaught JavaScript error, once per page view for each message, source file and line. On by default |
 | **Visits and cookies** | **Session Cookie Lifetime (days)**, **Visitor Cookie Lifetime (days)** | See [Cookie lifetimes](#cookie-lifetimes) |
 | | **Tracker Cookie Domain** | See [Cookie domain](#cookie-domain) |
-| **Privacy signals** | **Honor Privacy Signals** | Leaves a browser that sends Do Not Track or Global Privacy Control untracked. On by default. See [[Privacy\|v2-Privacy#do-not-track-and-global-privacy-control]] |
+| **Privacy signals** | **Honor Privacy Signals** | Leaves a browser that sends [[Do Not Track or Global Privacy Control\|v2-Privacy#do-not-track-and-global-privacy-control]] untracked. On by default |
 | **Page interaction recording** | **Record Page Interactions**, **Recording Sample Rate (%)** | See [Page interaction recording](#page-interaction-recording) |
 
 Each setting is also in the [[Settings reference|v2-Settings#settings-reference]].
@@ -95,23 +95,21 @@ How a lower level overrides a higher one is on [[Settings|v2-Settings#how-a-valu
 
 ### Page Interaction Recording
 
-With the Domstream module active, **Tracker Settings** has a **Page interaction recording** group. **Record Page Interactions**, off by default, adds the recorder to the tracker, and **Recording Sample Rate (%)**, 100 by default, sets the share of page loads it records. See [[Heatmaps and Recordings|v2-Heatmaps-and-Recordings]].
+With the Domstream module active, **Tracker Settings** has a **Page interaction recording** group. **Record Page Interactions**, off by default, adds the [[recorder|v2-Heatmaps-and-Recordings]] to the tracker, and **Recording Sample Rate (%)**, 100 by default, sets the share of page loads it records.
 
 ## Publishing the Tracker
 
-The scheduler publishes a Profile's tracker within a minute of a saved change, while the scheduler's cron entry runs; see [[Scheduled Jobs|v2-Scheduled-Jobs]]. After changing `OWA_PUBLIC_URL` in `owa-config.php`, run `php cli.php cmd=publish-trackers`; see [[Command Line Interface|v2-Command-Line-Interface#publish-trackers]]. **Settings → Server configuration → System health** lists every Profile's tracker under **Tracker bundles**, as current or not.
+The scheduler publishes a Profile's tracker within a minute of a saved change, while the [[scheduler's cron entry|v2-Scheduled-Jobs]] runs. After changing `OWA_PUBLIC_URL` in `owa-config.php`, run [`php cli.php cmd=publish-trackers`](v2-Command-Line-Interface#publish-trackers). **Settings → Server configuration → System health** lists every Profile's tracker under **Tracker bundles**, as current or not.
 
 ## Roles and Permissions
 
 | To | Who |
 |---|---|
-| Open a Profile's **Tracking tag** screen, change its settings and copy its tag | Administrators |
-
-See [[User Permissions|v2-User-Permissions]].
+| Open a Profile's **Tracking tag** screen, change its settings and copy its tag | [[Administrators\|v2-User-Permissions]] |
 
 ## Changes from 1.x
 
 - **1.x tags keep working.** They load the generic tracker with their own commands and do not follow the Profile's tag settings. To have a page follow them, replace its 1.x tag with the tag on the **Tracking tag** screen.
-- **Old tracker paths.** `modules/base/js/owa.tracker-combined-min.js` and `modules/base/dist/owa.tracker.js` are redirected to `public/base/dist/owa.tracker.js` by OWA's `.htaccess`. On a web server that does not read `.htaccess`, add the same redirects; [[Technical Requirements|v2-Technical-Requirements#nginx]] has them for nginx.
-- **First trackers.** `cmd=core-update-schema` publishes a tracker for every Profile. See [[Upgrading from 1.x|Upgrading-from-1.x]].
+- **Old tracker paths.** `modules/base/js/owa.tracker-combined-min.js` and `modules/base/dist/owa.tracker.js` are redirected to `public/base/dist/owa.tracker.js` by OWA's `.htaccess`. On a web server that does not read `.htaccess`, add the [[same redirects|v2-Technical-Requirements#web-server]].
+- **First trackers.** `cmd=core-update-schema` publishes a tracker for every Profile during the [[upgrade from 1.x|Upgrading-from-1.x]].
 - **`cookiePersistence`.** Replace `setOption` `cookiePersistence` `false` with `stateStoreExpirations` `{v: 0, s: 0}`.

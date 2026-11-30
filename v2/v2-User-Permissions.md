@@ -11,7 +11,7 @@ What a user can do is set by their **role**. Which Properties they can do it on 
 | `viewer` | Reports on the Properties they are granted |
 | `everyone` | Every visitor, signed in or not. No account has this role |
 
-An administrator sets each user's role on the Users screen; see [[User Accounts|v2-User-Accounts#editing-a-user]].
+An administrator sets each user's role on the [[Users screen|v2-User-Accounts#editing-a-user]].
 
 ## What Each Role Can Do
 
@@ -34,7 +34,7 @@ A user who tries something their role does not allow sees **Your account does no
 
 ## Property Access
 
-Access is granted per Property on **Settings → Property → Access**, and covers every Profile of the Property; see [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles#access]]. An `admin` has every Property.
+[[Access|v2-Organizations-Properties-and-Profiles#access]] is granted per Property on **Settings → Property → Access**, and covers every Profile of the Property. An `admin` has every Property.
 
 A user with no Property granted can sign in, and sees no Property.
 
@@ -99,10 +99,10 @@ A capability given to `everyone` is held by every visitor without signing in, on
 define( 'OWA_ROLE_CAPABILITIES', [ 'everyone' => [ 'view_site_list', 'view_reports' ] ] );
 ```
 
-The command line runs every command as an administrator. Who can run `cli.php` is set by file permissions; see [[File System Permissions|v2-File-System-Permissions]].
+The command line runs every command as an administrator. Who can run `cli.php` is set by [[file permissions|v2-File-System-Permissions]].
 
 ## Changes from 1.x
 
-- 1.x's `$this->addCapabilityToRole()` in `owa-config.php` stops OWA; use `OWA_ROLE_CAPABILITIES`. See [[Configuration|v2-Configuration#a-file-that-uses-this]].
+- 1.x's `$this->addCapabilityToRole()` in `owa-config.php` [[stops OWA|v2-Configuration#a-file-that-uses-this]]; use `OWA_ROLE_CAPABILITIES`.
 - 1.x checked access to a site only for reading reports and editing sites. 2.0 checks the user's Property access for everything about a Property.
 - `view_reports_ecommerce` is gone: `view_reports` covers e-commerce reports. Naming it in `OWA_ROLE_CAPABILITIES` logs `OWA_ROLE_CAPABILITIES names view_reports_ecommerce, which OWA no longer has; ignored. Remove it from owa-config.php.`

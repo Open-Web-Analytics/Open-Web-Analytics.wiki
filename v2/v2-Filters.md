@@ -59,7 +59,7 @@ In the order a beacon meets them:
 | `post_processed_tracking_event` | The event | — | Immediately after `ingest.property.post`. Not run for an event with `do_not_log` set |
 | `tracking_events_pre_save` | The list of events the beacon will be saved as | — | When the event is stored. See below |
 | `geolocation` | `ip_address`, `city`, `country`, `state`, `country_code`, `latitude`, `longitude` | — | When an IP address is looked up, while `geolocation_lookup` is on. The Maxmind GeoIP module fills it at priority 0 while it is active |
-| `spam_rule_sets` | Rule set name => list of rule class names | The `spam_detection` level | When a beacon is scored. The sets returned are the ones that run. See [[Spam Detection\|v2-Spam-Detection]] |
+| `spam_rule_sets` | Rule set name => list of rule class names | The `spam_detection` level | When a beacon is [[scored\|v2-Spam-Detection]]. The sets returned are the ones that run |
 
 `ingest.request.*`, `ingest.edge.*` and the filters of the properties read from the request run for every tracking event. The rest run only for events Base processes, not for an event a module routes to its own processor. The properties, and which events carry each, are on [[Event Properties|v2-Event-Properties]].
 
@@ -77,7 +77,7 @@ In the order a beacon meets them:
 
 ### Configuration lists
 
-Each of these files is read from `conf/`, overlaid by a file of the same name in the data directory's `conf/` (`owa-data/conf/`) when OWA may run it, then filtered. See [[File System Permissions|v2-File-System-Permissions#the-data-directory]]:
+Each of these files is read from `conf/`, overlaid by a file of the same name in the data directory's `conf/` (`owa-data/conf/`) when [[OWA may run it|v2-File-System-Permissions#the-data-directory]], then filtered:
 
 | Filter | File | |
 |---|---|---|
@@ -89,22 +89,20 @@ Each of these files is read from `conf/`, overlaid by a file of the same name in
 | `beacon.compat` | `beacon_compat.php` | The event and property names older trackers send, and what they are renamed to |
 | `cube.columns` | `cube_columns.php` | How each derived cube column is filled. A column the cube does not declare is a fatal error |
 
-The channel rules, `channels.php`, are not filtered: a file in `owa-data/conf/` replaces them. See [[Channels and Attribution|v2-Channels-and-Attribution]].
+The [[channel rules|v2-Channels-and-Attribution]], `channels.php`, are not filtered: a file in `owa-data/conf/` replaces them.
 
 ### Tracking bundles and tags
 
 | Filter | Value | Context | Runs |
 |---|---|---|---|
 | `tracker_bundle_config` | `[ 'options' => …, 'features' => …, 'plugins' => … ]` | The Profile's `site_id` | When a Profile's tracking bundle is built. The Domstream module adds its recorder here |
-| `tracker_feature_labels` | Tracker command => label, such as `trackClicks` => `Clicks` | — | When the Tracking Tag screen lists what a Profile's bundle records |
-
-See [[Tracking Tag|v2-Tracking-Tag]].
+| `tracker_feature_labels` | Tracker command => label, such as `trackClicks` => `Clicks` | — | When the [[Tracking Tag\|v2-Tracking-Tag]] screen lists what a Profile's bundle records |
 
 ### Reports
 
 | Filter | Value | Context | Runs |
 |---|---|---|---|
-| `report_row_actions` | Row action name => action | — | When a report's table offers actions on a row. See [[Reports\|v2-Reports]] |
+| `report_row_actions` | Row action name => action | — | When a report's table offers [[actions on a row\|v2-Reports]] |
 | `report_links` | A `report-links` widget's links | The report id, the widget id | When a report with a `report-links` widget is drawn |
 
 ### Navigation
@@ -125,7 +123,7 @@ For the last four, an entry is an array with `href` and `label`, and optionally 
 
 | Filter | Value | Context | Runs |
 |---|---|---|---|
-| `system_health_sections` | The modules' sections so far, by key, each from `SystemHealth::section()` | — | When the **System health** screen is drawn, after Base's sections. A key Base uses is not taken. See [[Writing a Module\|v2-Writing-a-Module#adding-a-system-health-section]] |
+| `system_health_sections` | [[The modules' sections\|v2-Writing-a-Module#adding-a-system-health-section]] so far, by key, each from `SystemHealth::section()` | — | When the **System health** screen is drawn, after Base's sections. A key Base uses is not taken |
 
 ### Users and access
 
@@ -138,14 +136,14 @@ For the last four, an entry is an array with `href` and `label`, and optionally 
 
 | Filter | Runs |
 |---|---|
-| `tracking_properties_regular`, `tracking_properties_derived` | While Base is constructed, on the tracking property registry. They have run before any module's `registerFilters()`: a module adds its own properties with `registerTrackingProperties()` instead (see [[Event Handlers\|v2-Event-Handlers#new-tracking-event-types]]) |
+| `tracking_properties_regular`, `tracking_properties_derived` | While Base is constructed, on the tracking property registry. They have run before any module's `registerFilters()`: a module [[adds its own properties\|v2-Event-Handlers#new-tracking-event-types]] with `registerTrackingProperties()` instead |
 
 ## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
 | `os` called with the operating system and the user agent | Called with the value and the event, as every property filter is |
-| `HTTP_REFERER`, `HTTP_USER_AGENT`, `ip_address`, `os`, `browser_type`, `target_url`, `host` | Still filters, as properties of the registry. What `host` holds changed: see [[Event Properties\|v2-Event-Properties]] |
+| `HTTP_REFERER`, `HTTP_USER_AGENT`, `ip_address`, `os`, `browser_type`, `target_url`, `host` | Still filters, as properties of the registry. [What `host` holds](v2-Event-Properties) changed |
 | `HTTP_HOST`, `full_host`, `browser`, `user_name`, `user_email`, `page_url` | Not properties in 2.0, so not filters. 2.0 does not look up the visitor's host name. The page's URL is `page_location` |
 | `post_processed_tracking_event` | Unchanged. The `ingest.*` filters are new: use one when a change depends on the stage |
 | `tracker_tag_cmds`, to add tracker commands to the tag | Still run when the Tracking Tag screen prints the tag. A Profile's bundle is changed with `tracker_bundle_config` |

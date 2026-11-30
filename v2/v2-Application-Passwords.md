@@ -10,12 +10,12 @@ Select **Settings → My preferences → Application passwords**. Every signed-i
 
 | Control | What it does |
 |---|---|
-| **Add Application Password** | Opens the dialog that makes one. See [Making one](#making-one) |
+| **Add Application Password** | Opens the [dialog that makes one](#making-one) |
 | **Name**, **Access** | What the password is called, and what it may do |
 | **Created**, **Last used**, **From** | When it was made, when it was last used, and the IP address that used it. **Last used** is updated at most once a minute |
 | **Revoke** | Asks **Revoke this application password?**, then deletes it. Anything using it is refused from its next request |
 
-The screen also shows how a script sends the password; see [[REST API|v2-REST-API#authentication]].
+The screen also shows [[how a script sends the password|v2-REST-API#authentication]].
 
 ## Making One
 
@@ -57,7 +57,7 @@ The link in the email works without signing in. It opens **Revoke an application
 | An administrator deletes your account | They are revoked |
 | An operator changes `OWA_AUTH_KEY` or `OWA_AUTH_SALT`, including with [`reset-secrets`](v2-Command-Line-Interface#reset-secrets) | Every application password stops working. Each user has to make new ones |
 
-An administrator sees and revokes your passwords on your **Edit user profile**; see [[User Accounts|v2-User-Accounts#editing-a-user]]. An administrator cannot make one for you on the web screens.
+An administrator sees and revokes your passwords on your **[[Edit user profile|v2-User-Accounts#editing-a-user]]**. An administrator cannot make one for you on the web screens.
 
 ## From the Command Line
 
@@ -91,4 +91,4 @@ They are listed in the [[Settings reference|v2-Settings#base]].
 
 ## Changes from 1.x
 
-2.0 does not accept the 1.x API key or request signature. An integration that called the 1.x API with a key, such as a WordPress plugin making server-side calls, needs an application password instead; see [[REST API|v2-REST-API#authentication]].
+2.0 does not accept the 1.x API key or request signature. An integration that called the 1.x API with a key, such as a WordPress plugin making server-side calls, needs an [[application password|v2-REST-API#authentication]] instead.

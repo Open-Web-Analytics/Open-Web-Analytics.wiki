@@ -24,9 +24,9 @@ The list of a Property's definitions is on **Settings → Property → Goal even
 |---|---|
 | **Name** | The event name its goal events are stored under, such as `Signup_Completed`. Letters, digits and underscores. **It cannot be changed once saved** |
 | **Counts when** | A sentence: **A** *event* **event where** **all** or **any** **of these match:**, then the conditions. The event button opens the [event chooser](#the-event-that-counts) |
-| A condition | A **Property**, a **Comparison** and a **Value**. See [Conditions](#conditions) |
+| [A condition](#conditions) | A **Property**, a **Comparison** and a **Value** |
 | **+**, **X** | Add another condition, or remove this one |
-| **Value** | Optional. What one goal event is worth, in the Property's currency. See [Value](#value) |
+| **Value** | Optional. [What one goal event is worth](#value), in the Property's currency |
 | **How often** | **Once per event** adds a goal event for every event that matches. **Once per session** adds one for the first match in a session, and none for the rest of it. A new definition starts as **Once per event** |
 | **Status** | **Active** or **Inactive**. An inactive definition is kept and stops counting |
 | **Save Goal Event Definition** | Saves the definition. The form refuses one that could never count, and says why next to the field |
@@ -87,7 +87,7 @@ Goal events are made as each event arrives, from the definitions active at that 
 - A new definition does not mark events recorded before it was saved.
 - A change to a definition applies to events that arrive after the save.
 - An event that meets two definitions adds two goal events, one under each name.
-- A new goal event is in reports after the next build of the Property's cube; see [[Reports|v2-Reports#data-as-of]].
+- A new goal event is in reports after the [[next build of the Property's cube|v2-Reports#data-as-of]].
 
 ## Goal Events in Reports
 
@@ -97,12 +97,12 @@ Goal events are made as each event arrives, from the definitions active at that 
 |---|---|
 | **Goals** report | Goal events, goal value and goal events per session by day, and each goal's count and value by attributed channel |
 | **Model Comparison** report | Goal events and goal value by the channel that first acquired the user, beside the channel credited by the last touch |
-| The **Goals** tab | On reports measured by the Property's metric sets, once the Property has an active definition. See [[Reports\|v2-Reports#detail-reports]] |
+| The **Goals** tab | On [[reports measured by the Property's metric sets\|v2-Reports#detail-reports]], once the Property has an active definition |
 | **Goal Event** dimension | Whether a row is a goal event. Filter a custom report by it |
 | **Event Name** dimension | The definition's name, on a goal event |
 | **Engaged Sessions** | A session with a goal event is engaged, unless `session_start` or `first_visit` met the goal |
 
-The goal metrics (**Goal Events**, **Goal Value**, **Goal Events Per Session**, **Goal Events Per User**) are on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#goals]]. The steps that lead to a goal are a funnel; see [[Custom Reports|v2-Custom-Reports#funnel-editor]].
+The goal metrics (**Goal Events**, **Goal Value**, **Goal Events Per Session**, **Goal Events Per User**) are on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#goals]]. The steps that lead to a goal are a [[funnel|v2-Custom-Reports#funnel-editor]].
 
 ## Roles and Permissions
 
@@ -124,4 +124,4 @@ The roles are on [[User Permissions|v2-User-Permissions]].
 | Goal groups and start conditions | Removed |
 | A funnel names the goal it ends at, and a step can be a goal | A funnel is a custom report whose steps are events with conditions |
 
-The upgrade converts 1.x goals and renames those whose names are not event names. See [[Upgrading from 1.x|Upgrading-from-1.x#goals]].
+The [[upgrade converts 1.x goals|Upgrading-from-1.x#goals]] and renames those whose names are not event names.

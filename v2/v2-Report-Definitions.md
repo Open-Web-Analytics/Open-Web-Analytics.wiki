@@ -24,7 +24,7 @@ $this->registerReport( 'domstreams', [
 ] );
 ```
 
-The file is read and checked each time the report is opened, not at registration. A definition that fails the check is not drawn: the reader gets "The page could not be found." with a 500, and the error log gets the reason, as `No controller for action "base.report:<id>" (500): <reason>`. See [What the loader refuses](#what-the-loader-refuses).
+The file is read and checked each time the report is opened, not at registration. A definition that [fails the check](#what-the-loader-refuses) is not drawn: the reader gets "The page could not be found." with a 500, and the error log gets the reason, as `No controller for action "base.report:<id>" (500): <reason>`.
 
 ## An example
 
@@ -82,11 +82,11 @@ The file is read and checked each time the report is opened, not at registration
 | `title` | **Required.** The report's heading |
 | `description` | One sentence saying what the report shows. The list under [Reports OWA ships](#reports-owa-ships) is generated from it |
 | `titleSuffix` | Added after the title, usually naming what a detail report is of |
-| `params` | The request parameters the report reads. See [Parameters](#parameters) |
+| `params` | The request [parameters](#parameters) the report reads |
 | `metrics` | Comma-separated metrics every widget measures unless its own query names others. A report with `metrics` is drawn once |
-| `metricSets` | Which metric sets the report offers, when it declares no `metrics`. See [Metric sets](#metric-sets) |
-| `widgets` | What the report draws, in order. See [Widgets](#widgets) |
-| `settings` | `constraints`, the filter on every widget. See [Constraints](#constraints) |
+| `metricSets` | Which [metric sets](#metric-sets) the report offers, when it declares no `metrics` |
+| `widgets` | [What the report draws](#widgets), in order |
+| `settings` | `constraints`, the [filter on every widget](#constraints) |
 | `deprecated` | `{ "message": "…" }`: a notice drawn above the widgets, for a report that is kept but no longer receives data |
 | `capability` | The capability a reader needs to open the report, in place of `view_reports`. A saved custom report cannot declare one |
 
@@ -165,7 +165,7 @@ Each widget draws one thing. The keys every type takes:
 | `id` | The widget's name in the page; also its `data-ui="widget:<id>"` hook. Letters, digits and `_` are kept, anything else becomes `_` |
 | `container` | The element id the widget draws into. Defaults to `id` |
 | `query` | The widget's result set request: `metrics`, `dimensions`, `sort`, `resultsPerPage` and any other parameter on [[Reporting API\|v2-Reporting-API]]. Merged over the report's metrics and constraints |
-| `constraints` | Added to the report's. See [Constraints](#constraints) |
+| `constraints` | Added to the [report's](#constraints) |
 | `title` | The widget's name, drawn as its heading |
 | `showTitle` | `false` keeps a named widget's heading off. Drawn by default when there is a `title` |
 | `colspan` | Width, out of 12 columns |
@@ -366,11 +366,11 @@ A definition is checked each time the report is opened. These messages are writt
 | `"metricSets" must be a non-empty list …`, `metric set "<key>" needs a "label" and "metrics"; …` | |
 | `"metrics" and "metricSets" cannot both be declared: …` | |
 
-A definition is not checked for metric and dimension names when it is opened; an unknown name fails the widget's query instead, with `"<name>" cannot be queried here.` A custom report is checked for them when it is saved: see [Custom reports](#custom-reports).
+A definition is not checked for metric and dimension names when it is opened; an unknown name fails the widget's query instead, with `"<name>" cannot be queried here.` A [custom report](#custom-reports) is checked for them when it is saved.
 
 ## Custom reports
 
-A [[custom report|v2-Custom-Reports]] built in the report editor is stored in this format, as JSON, in the `definition` column of `owa_custom_report`. Its `title` is the report's name. A funnel is a row of the same table whose definition is its steps. There is no REST route for custom reports; each widget's data is an ordinary result set from `GET base/v1/reports` (see [[Reporting API|v2-Reporting-API]]).
+A [[custom report|v2-Custom-Reports]] built in the report editor is stored in this format, as JSON, in the `definition` column of `owa_custom_report`. Its `title` is the report's name. A funnel is a row of the same table whose definition is its steps. There is no REST route for custom reports; each widget's data is an ordinary [[result set|v2-Reporting-API]] from `GET base/v1/reports`.
 
 | Column | Holds |
 |---|---|

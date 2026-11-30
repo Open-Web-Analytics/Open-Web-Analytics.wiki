@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Report Widgets|Report-Widgets]].
 
-A report is made of widgets. Each widget draws metrics, by dimensions, over the report's date range. You add them to a custom report in the [[report editor|v2-Custom-Reports#report-editor]]. A funnel has no widgets; see [[Reports|v2-Reports#funnels]].
+A report is made of widgets. Each widget draws metrics, by dimensions, over the report's date range. You add them to a custom report in the [[report editor|v2-Custom-Reports#report-editor]]. A [[funnel|v2-Reports#funnels]] has no widgets.
 
 ![A custom report: info boxes, a trend chart of sessions, a share chart of channels and a table card of landing pages](images/v2/report-widgets/report.png)
 
@@ -41,7 +41,7 @@ One metric over time, with a box under the chart for each of the widget's metric
 | **Hour**, **Day**, **Month** | How the chart is drawn over time. **Hour** is offered for ranges of up to eight days. A range of one day is drawn by hour |
 | Hover over the chart | Shows the value of each line on that day |
 
-A trend chart broken out by a dimension (**Break out by** in the editor) draws a line for each of the six largest values, the total of every value as the filled area, and a table of the values under the boxes, 25 to a page. A time dimension, such as **Month** or **Day of Week**, cannot break out a trend; see the **Time** group on [[Metrics and Dimensions|v2-Metrics-and-Dimensions#time]].
+A trend chart broken out by a dimension (**Break out by** in the editor) draws a line for each of the six largest values, the total of every value as the filled area, and a table of the values under the boxes, 25 to a page. A [[time dimension|v2-Metrics-and-Dimensions#time]], such as **Month** or **Day of Week**, cannot break out a trend.
 
 In a report with a trend chart and a [table](#table), the chart draws a line for each of the table's top five rows, in the order the table is sorted, and selecting a box also sorts the table by that metric, largest first.
 
@@ -71,7 +71,7 @@ A narrow table of one metric by one dimension: ten rows, each with a bar against
 
 ## Table
 
-A full-width table of up to six metrics and eight dimensions. The reader can sort, regroup, filter and page through it; see [[Reports|v2-Reports#the-table]].
+A full-width table of up to six metrics and eight dimensions. The reader can [[sort, regroup, filter and page through it|v2-Reports#the-table]].
 
 ![A table of sessions and page views by landing page, for newsletter visits](images/v2/report-widgets/table.png)
 
@@ -80,4 +80,4 @@ A full-width table of up to six metrics and eight dimensions. The reader can sor
 | To | Who |
 |---|---|
 | See the widgets of a report | Anyone who can view reports on the Property |
-| Add, change and remove a custom report's widgets | Those who can build custom reports. See [[Custom Reports\|v2-Custom-Reports#roles-and-permissions]] |
+| Add, change and remove a custom report's widgets | Those who can [[build custom reports\|v2-Custom-Reports#roles-and-permissions]] |

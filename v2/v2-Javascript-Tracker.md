@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Javascript Tracker|Javascript-Tracker]].
 
-The tracker is the JavaScript that runs on your pages and sends events to OWA. A Profile's tracking tag loads it (see [[Tracking Tag|v2-Tracking-Tag]]). Send it commands through the command queue, `owa_cmds`:
+The tracker is the JavaScript that runs on your pages and sends events to OWA. A Profile's [[tracking tag|v2-Tracking-Tag]] loads it. Send it commands through the command queue, `owa_cmds`:
 
 ```javascript
 owa_cmds.push(['trackPageView']);
@@ -61,7 +61,7 @@ owa_cmds.push(['trackPageView', '/settings']);
 
 ## Sessions on a page left open
 
-A page left open longer than the session length (`sessionLength`, 1800 seconds by default) with no event starts a new session on its next event, whatever the event is. The engagement time accrued before the gap is discarded: the new session starts with none. A recording chunk (`domstream`) never starts a session; see [How a recording is sent](#how-a-recording-is-sent).
+A page left open longer than the session length (`sessionLength`, 1800 seconds by default) with no event starts a new session on its next event, whatever the event is. The engagement time accrued before the gap is discarded: the new session starts with none. A [recording chunk](#how-a-recording-is-sent) (`domstream`) never starts a session.
 
 ## How a recording is sent
 
@@ -627,7 +627,7 @@ Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 
 ## Changes from 1.x
 
-- A tag copied from 1.x starts the default feature list, as a hand-written tag does. See [[Tracking Tag|v2-Tracking-Tag#changes-from-1x]].
+- A [[tag copied from 1.x|v2-Tracking-Tag#changes-from-1x]] starts the default feature list, as a hand-written tag does.
 - 1.x honoured only Do Not Track, with no way to turn it off. 2.0 also honours Global Privacy Control.
 - The `owa_state` token is a new format. A 2.0 tracker still reads a token from a 1.x tracker; a 1.x tracker does not read one from 2.0.
 
@@ -636,6 +636,6 @@ Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
 | `setPageType( type )` | `setContentGroup( value )` |
 | `setUserName( value )` | `setUserProperty( 'user_name', value )` |
 | `setCustomVar( slot, name, value, scope )` | `setEventProperty( name, value )`, or `setUserProperty( name, value )` for the `visitor` scope |
-| `trackAction( group, name, label, value )` | `trackCustomEvent( name, { eps_…: … } )`. See [[Custom Events\|v2-Custom-Events#changes-from-1x]] |
+| `trackAction( group, name, label, value )` | [`trackCustomEvent( name, { eps_…: … } )`](v2-Custom-Events#changes-from-1x) |
 | `addOrganicSearchEngine( domain, query_param, prepend )` | Nothing: the server recognises search engines from `conf/searchengines.php` |
 | The option `cookiePersistence` set to `false` | The option `stateStoreExpirations` set to `{v: 0, s: 0}` |

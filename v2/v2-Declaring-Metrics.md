@@ -113,7 +113,7 @@ A session or user metric is a `distinct_count` of `session_id` or `visitor_id`, 
 
 ## What a metric can count
 
-Only columns of the cube: raw's columns, and those a cube build derives. A value the tracker sends that is not a column is in `params` and cannot be counted until it is registered as a [[custom dimension|v2-Custom-Dimensions]], which gives each Property's cube its own column. A new column for every cube is added by a Base schema update (see [[Schema Updater|v2-Schema-Updater#helpers]]).
+Only columns of the cube: raw's columns, and those a cube build derives. A value the tracker sends that is not a column is in `params` and cannot be counted until it is registered as a [[custom dimension|v2-Custom-Dimensions]], which gives each Property's cube its own column. A new column for every cube is added by a Base [[schema update|v2-Schema-Updater#helpers]].
 
 ## Changes from 1.x
 
@@ -123,4 +123,4 @@ Only columns of the cube: raw's columns, and those a cube build derives. A value
 | A metric declared against a fact table (`base.request`, `base.session`, …), several times for several tables | One declaration, against `base.event` |
 | Metric classes in a module's `Metric/` directory, registered with `registerMetric()`, for metrics that ran their own query | Removed. Every metric is a declaration |
 | `calculated` metrics with a `formula` | `ratio` and `difference`. A `formula` with `child_metrics` is refused with a notice |
-| 1.x metric names (`visits`, `uniqueVisitors`, `actions`, …) | Renamed. A saved custom report is rewritten during the upgrade: see [[Metrics and Dimensions\|v2-Metrics-and-Dimensions]] |
+| 1.x metric names (`visits`, `uniqueVisitors`, `actions`, …) | [[Renamed\|v2-Metrics-and-Dimensions]]. A saved custom report is rewritten during the upgrade |

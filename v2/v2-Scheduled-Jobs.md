@@ -11,8 +11,8 @@ code. An installation can retune them, add its own, or turn one off in
 ```
 
 **This entry is required.** Without it, OWA collects tracking data but shows no
-reports. Reports read a reporting cube that only a scheduled job builds. See
-[[Reporting Cubes|v2-Reporting-Cubes]].
+reports. Reports read a [[reporting cube|v2-Reporting-Cubes]] that only a scheduled job
+builds.
 
 ## Quick start
 
@@ -91,8 +91,8 @@ keeps it:
   ago **and** no event of theirs is left in raw. This rule is fixed and is not
   governed by the retention settings.
 - **Tracking bundles are not rebuilt on a schedule.** Saving a Profile publishes
-  its bundle at once. A change that affects several Profiles queues a one-off
-  `publish-trackers` job (see [One-off jobs](#one-off-jobs)), and a release with a
+  its bundle at once. A change that affects several Profiles queues a [one-off](#one-off-jobs)
+  `publish-trackers` job, and a release with a
   new tracker republishes bundles when its update is applied with `cmd=core-update-schema`.
 - **The user-agent pattern refresh is not scheduled.** `ua-update-definitions`
   downloads the patterns from the uap-core project. To schedule it, add it
@@ -223,8 +223,7 @@ data" skips days after a gap, with no error.
 
 ## A run has a time budget
 
-One `schedule-run` tick starts new jobs for a fixed time budget (see
-[Limits](#limits)). The budget is checked before each job starts, never during
+One `schedule-run` tick starts new jobs for a fixed [time budget](#limits). The budget is checked before each job starts, never during
 one. Jobs still due when it runs out stay due and start at the next tick.
 
 ## Retries
@@ -252,10 +251,9 @@ wait that passed while the scheduler was not running is not made up.
 **Where a policy comes from**, each filling in what the one above leaves out:
 
 1. the job's own: the `retry` key of its `OWA_SCHEDULED_JOBS` entry, or the
-   policy its module registers or queues it with (see
-   [For developers](#for-developers-registering-a-job));
+   policy its module [registers](#for-developers-registering-a-job) or queues it with;
 2. its command's default;
-3. the default for its kind (see [Limits](#limits)).
+3. the [default for its kind](#limits).
 
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
@@ -354,8 +352,8 @@ capability. Its sections include:
 - **Job queue**: the one-off jobs, and each failed job with its command, attempts
   and error.
 - A section of each active module that adds one, after Base's: **GeoIP**, with
-  the MaxMind module's web service as its lookup method, shows the last failed
-  lookup. See [[MaxMind GeoIP|v2-MaxMind-GeoIP#the-maxmind-web-service]].
+  the MaxMind module's [[web service|v2-MaxMind-GeoIP#the-maxmind-web-service]] as its lookup method, shows the last failed
+  lookup.
 
 ![The System Health screen: scheduler, recurring jobs and job queue](images/v2/scheduled-jobs-system-health.png)
 
@@ -423,7 +421,7 @@ first that applies on the job's `ACTION` line:
 
 A job whose schedule is `off` is listed and not flagged. A job is not called
 overdue until it is later than the grace in [Limits](#limits). Jobs that are no longer registered
-are listed separately as orphaned (see [Removing a job](#removing-a-job)).
+are listed separately as [orphaned](#removing-a-job).
 
 ### Pending schema updates stop every job but core-update
 
@@ -433,8 +431,8 @@ updates. Every other scheduled job, and every queued job, waits. Cubes are not
 rebuilt in that time, and reports stop advancing. `schedule-run job=<name>` for
 another job is refused, and so are `--prune-orphans` and `--force-release`.
 
-`core-update` can install a release that fixes a failed update (see
-[[Automatic Updates|v2-Automatic-Updates]]).
+`core-update` can install a release that fixes a
+[[failed update|v2-Automatic-Updates]].
 
 A release that changes only the tracker also asks for `cmd=core-update-schema`, but does not
 stop jobs.
@@ -605,5 +603,4 @@ on its controller, and a fixed lock lease as `const JOB_LEASE`.
   own crontab lines, remove them. The job lock does not cover a command run from
   another crontab line, and both run. 1.x's event queue does not exist in 2.0.
 - `rotate-partitions` takes no `keep=` argument, and a run given one is refused.
-  Retention is set by the Data Retention settings; see
-  [[Upgrading from 1.x|Upgrading-from-1.x#retention]].
+  [[Retention|Upgrading-from-1.x#retention]] is set by the Data Retention settings.

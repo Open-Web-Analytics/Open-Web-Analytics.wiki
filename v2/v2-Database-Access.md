@@ -179,7 +179,7 @@ $db->endTransaction();
 
 ## Creating and changing tables
 
-Tables are created from their entities. `$entity->createTable()` runs `CREATE TABLE IF NOT EXISTS` with the entity's columns, indexes, primary key and partitions. Activating a module creates the tables of the entities it registers; a schema update creates any added later. See [[Entities|v2-Entities#declaring-an-entity]] and [[Schema Updater|v2-Schema-Updater]].
+Tables are created from their [[entities|v2-Entities#declaring-an-entity]]. `$entity->createTable()` runs `CREATE TABLE IF NOT EXISTS` with the entity's columns, indexes, primary key and partitions. Activating a module creates the tables of the entities it registers; a [[schema update|v2-Schema-Updater]] creates any added later.
 
 Changes to an existing table, through the entity, which supplies each column's definition:
 
@@ -199,9 +199,9 @@ And on `$db`, by table name:
 | `addIndex( $table, 'col_a, col_b' )` | An index named `idx_<columns>`. Does nothing when an index over the same columns exists |
 | `dropIndex( $table, $index_name )` | Takes the index's name, not its columns |
 | `addColumn( $table, $column, $definition )` | For a column no entity declares any more, such as one a `down()` restores |
-| `addColumnRebuilding()`, `alterColumnsRebuilding()`, `rebuildTable()` | Column changes that rewrite every row. A reporting cube needs these: see [[Schema Updater\|v2-Schema-Updater#helpers]] |
+| `addColumnRebuilding()`, `alterColumnsRebuilding()`, `rebuildTable()` | [[Column changes that rewrite every row\|v2-Schema-Updater#helpers]]. A reporting cube needs these |
 
-A module's partitioned table is maintained by the `rotate-partitions` job: see [[Entities|v2-Entities#table-options]].
+A module's [[partitioned table|v2-Entities#table-options]] is maintained by the `rotate-partitions` job.
 
 ## Column types
 
@@ -225,7 +225,7 @@ The driver's dialect defines the types a column is declared with. The MySQL valu
 | `OWA_DTD_BLOB` | `BLOB` | text |
 | `OWA_DTD_TIMESTAMP` | `TIMESTAMP` | neither |
 
-Whether a type is numeric or text decides which falsy values an entity stores and what it writes for an unset column: see [[Entities|v2-Entities#falsy-values]]. Compare a column's type against these constants, not the MySQL spelling. Another dialect spells them differently.
+Whether a type is numeric or text decides which [[falsy values|v2-Entities#falsy-values]] an entity stores and what it writes for an unset column. Compare a column's type against these constants, not the MySQL spelling. Another dialect spells them differently.
 
 ## Changes from 1.x
 

@@ -21,7 +21,7 @@ The command is on [[Javascript Tracker|v2-Javascript-Tracker#trackcustomevent]],
 | To see | Use |
 |---|---|
 | Events by one of their properties | Register the property as a [[custom dimension\|v2-Custom-Dimensions]], then use it in the Events report's table or a [[custom report\|v2-Custom-Reports]] |
-| An event as a conversion | A goal event definition triggered by the event, chosen under **Custom events** in its event picker. It needs no conditions. See [[Goals\|v2-Goals]] |
+| An event as a conversion | A [[goal event definition\|v2-Goals]] triggered by the event, chosen under **Custom events** in its event picker. It needs no conditions |
 | The steps leading to an event | A [[funnel\|v2-Custom-Reports#funnel-editor]] whose last step is the event |
 
 ## Roles and Permissions
@@ -29,7 +29,7 @@ The command is on [[Javascript Tracker|v2-Javascript-Tracker#trackcustomevent]],
 | To | Who |
 |---|---|
 | See custom events in reports | Anyone who can view reports on the Property |
-| Make a custom event a goal | Administrators. See [[Goals\|v2-Goals#roles-and-permissions]] |
+| Make a custom event a goal | [[Administrators\|v2-Goals#roles-and-permissions]] |
 
 The roles are on [[User Permissions|v2-User-Permissions]].
 
@@ -44,4 +44,4 @@ The roles are on [[User Permissions|v2-User-Permissions]].
 | **Action Tracking** and **Action Groups** reports | The **Events** report |
 | `trackAction` | `trackCustomEvent`. A `trackAction` call from an old tag or the PHP SDK is stored as a custom event, named as above |
 
-The upgrade migrates 1.x actions by the same rule; see [[Upgrading from 1.x|Upgrading-from-1.x#actions]]. To report new events together with migrated ones, use the same name and send `eps_group`, `eps_label` and `epn_value`.
+The upgrade [[migrates 1.x actions|Upgrading-from-1.x#actions]] by the same rule. To report new events together with migrated ones, use the same name and send `eps_group`, `eps_label` and `epn_value`.

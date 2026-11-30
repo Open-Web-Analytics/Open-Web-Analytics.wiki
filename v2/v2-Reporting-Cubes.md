@@ -13,13 +13,13 @@ A scheduled run skips a partition when:
 - nothing has reached raw for that Property since the partition was last built, **and** that build came at least one session length (`session_length`, 30 minutes by default) after the newest arrival; or
 - it is empty both in raw and in the cube.
 
-A partition that meets the first condition is still built once more if a build now would **settle** it (see [Catching up after a gap](#catching-up-after-a-gap)). For example, a day whose last beacon came in the evening is rebuilt once after midnight.
+A partition that meets the first condition is still built once more if a build now would **[settle](#catching-up-after-a-gap)** it. For example, a day whose last beacon came in the evening is rebuilt once after midnight.
 
 A session that runs across midnight is one session on both days. A row that arrives later and continues one of a partition's sessions makes that partition due again. The next day's other traffic does not.
 
 A run that finds a cube locked by another run skips it.
 
-To change the cadence, retune the job in `owa-config.php` (see [[Scheduled Jobs|v2-Scheduled-Jobs]]):
+To change the cadence, [[retune the job|v2-Scheduled-Jobs]] in `owa-config.php`:
 
 ```php
 define( 'OWA_SCHEDULED_JOBS', array(
@@ -166,7 +166,7 @@ Two partition states need action:
 - **Rows in the catch-all** (**Action needed**). The dated partitions ran out and rows landed in the final `MAXVALUE` partition, which no build can rebuild. Run `cmd=partition-rotate` and check that its job runs.
 - **Today is not in a daily partition** (**Attention**). Every build then rewrites a whole period. `cmd=partition-rotate` carves the daily front back.
 
-`partition-reorganize` leaves a cube's daily front alone and refuses `granularity=daily` for a cube. See [[Partitioning|v2-Partitioning]] for the partition commands in general.
+[`partition-reorganize`](v2-Partitioning) leaves a cube's daily front alone and refuses `granularity=daily` for a cube.
 
 ## Adding columns to a cube
 
@@ -214,4 +214,4 @@ ALTER TABLE owa_event_<property id> FORCE;
 
 ## Changes from 1.x
 
-After an upgrade from 1.x, the first build covers all migrated history and takes far longer than later runs. As a rough guide, allow 1.5 to 3 minutes per 100,000 events. See [[Upgrading from 1.x|Upgrading-from-1.x]].
+After an [[upgrade from 1.x|Upgrading-from-1.x]], the first build covers all migrated history and takes far longer than later runs. As a rough guide, allow 1.5 to 3 minutes per 100,000 events.

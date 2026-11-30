@@ -10,14 +10,14 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 |---|---|---|
 | **My preferences** | **User profile** | Your own account: [[User Accounts\|v2-User-Accounts]] |
 | | **Application passwords** | See [[Application Passwords\|v2-Application-Passwords]] |
-| **Server configuration** | **General** | Install-wide settings: see [General](#general) |
+| **Server configuration** | **General** | [Install-wide settings](#general) |
 | | **Modules** | See [Modules](#modules) |
 | | **Reporting cubes** | See [[Reporting Cubes\|v2-Reporting-Cubes#the-reporting-cubes-screen]] |
 | | **System health** | See [[Scheduled Jobs\|v2-Scheduled-Jobs#the-system-health-screen]] |
 | | **Data retention** | See [[Data Retention\|v2-Data-Retention]] |
 | | **Updates** | See [[Automatic Updates\|v2-Automatic-Updates]] |
-| | **GeoIP** | While the MaxMind GeoIP module is active. See [[MaxMind GeoIP\|v2-MaxMind-GeoIP]] |
-| | **AWS SQS** | While the AWS SQS module is active. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
+| | **GeoIP** | While the [[MaxMind GeoIP\|v2-MaxMind-GeoIP]] module is active |
+| | **AWS SQS** | While the [[AWS SQS\|v2-Server-Roles#collectors-on-aws-sqs]] module is active |
 | **Organization** | **Details** | The Organization's name |
 | | **Users** | See [[User Accounts\|v2-User-Accounts]] |
 | **Property** | **Details** | Name, domain, attribution settings, **e-commerce Reporting** and **Currency**, and tracking tag settings |
@@ -49,11 +49,11 @@ The tracking tag settings are explained on [[Tracking Tag|v2-Tracking-Tag#tag-se
 | Column or control | What it shows or does |
 |---|---|
 | **Module** | Its name and what it does |
-| **Current Schema**, **Required Schema**, **Schema Up to Date?** | The module's database schema version, the version its code needs, and whether they match. A module behind blocks the installation until its update runs: see [[Updating\|v2-Updating]] |
+| **Current Schema**, **Required Schema**, **Schema Up to Date?** | The module's database schema version, the version its code needs, and whether they match. A module behind blocks the installation until its [[update\|v2-Updating]] runs |
 | **Activate**, **Deactivate** | Turns the module on or off |
 | **Active while** *constant* **is set** | The module is turned on by a constant in `owa-config.php`, such as `OWA_SQS_QUEUE_URL` for AWS SQS. Remove the constant to turn it off |
 
-From the command line: `php cli.php cmd=activate module=<name>` and `cmd=deactivate`. See [[Command Line Interface|v2-Command-Line-Interface]].
+From the [[command line|v2-Command-Line-Interface]]: `php cli.php cmd=activate module=<name>` and `cmd=deactivate`.
 
 ## A Profile's Page
 
@@ -61,7 +61,7 @@ A Profile's entry in the column opens its page, which has three tabs:
 
 | Tab | What is on it |
 |---|---|
-| **Tracking tag** | The tag to paste into your pages, and the Profile's tracking tag settings. **Save and republish** saves them and publishes the Profile's tracker. See [[Tracking Tag\|v2-Tracking-Tag]] |
+| **Tracking tag** | The tag to paste into your pages, and the Profile's [[tracking tag settings\|v2-Tracking-Tag]]. **Save and republish** saves them and publishes the Profile's tracker |
 | **Observation settings** | **Page URLs** (**URL Parameters**), **Campaign parameters** and **Privacy and exclusions** (**Anonymize IP Addresses**, **Excluded IP Addresses**). **Save Settings** saves them |
 | **Details** | The Profile's name, domain or app ID, and description. **Delete Profile** is here |
 
@@ -86,7 +86,7 @@ Saving with the switch off removes the value stored at this level. A setting has
 
 ## Roles and Permissions
 
-Every signed-in user has **My preferences**. The other groups are for administrators. See [[User Permissions|v2-User-Permissions]].
+Every signed-in user has **My preferences**. The other groups are for [[administrators|v2-User-Permissions]].
 
 ## Settings Reference
 

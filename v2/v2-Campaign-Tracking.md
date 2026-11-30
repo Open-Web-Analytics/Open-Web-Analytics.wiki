@@ -94,7 +94,7 @@ The campaign an untagged visit gets, such as **(direct)** or **(organic)**, is l
 | `owa_ad_type` | Not recorded. It is still removed from the page's address |
 | `trafficAttributionMode` and the `campaignAttributionWindow` tracker option | Removed. See [[Channels and Attribution\|v2-Channels-and-Attribution#three-ways-to-credit-a-visit]] |
 | The `owa_c` campaign cookie | Removed. The tracker keeps no campaign cookie |
-| Untagged medium `direct` | `(none)`. See [[Channels and Attribution\|v2-Channels-and-Attribution#medium]] |
+| Untagged medium `direct` | [`(none)`](v2-Channels-and-Attribution#medium) |
 | Untagged medium `organic-search` | `organic` |
 | Untagged medium `social-network` | `referral`, in the Organic Social channel |
 | Untagged medium `referral` | `referral`, or `ai-agent` for a site on the AI assistant list |

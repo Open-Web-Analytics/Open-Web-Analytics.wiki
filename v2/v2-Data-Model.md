@@ -12,7 +12,7 @@ OWA 2.0 keeps tracking data in three kinds of table:
 
 Raw and the visitor store are shared by every Property in the installation. Each Property has its own cube.
 
-A build derives values from raw, such as which source a session came from or whether it was engaged, and stores them only in the cube. A changed rule reaches past data when the cube is rebuilt from raw; see [[Reporting Cubes|v2-Reporting-Cubes]].
+A build derives values from raw, such as which source a session came from or whether it was engaged, and stores them only in the cube. A changed rule reaches past data when the [[cube is rebuilt|v2-Reporting-Cubes]] from raw.
 
 ## Raw events: `owa_event_raw`
 
@@ -29,7 +29,7 @@ The tracker sends one event per beacon, carrying flags such as "this starts a ne
 | Any other event | that event |
 | Any of the above, where an event meets one of the Property's goal event definitions | the rows above, plus a goal event per definition met: a row named by the definition, with `is_goal_event` = 1. A definition that counts once per session adds none when the session already has one. |
 
-The event that met a definition stays an ordinary row with `is_goal_event` = 0. A definition's goal events are the rows under its name. See [[Event Properties|v2-Event-Properties#goal-events]].
+The event that met a definition stays an ordinary row with `is_goal_event` = 0. A definition's [[goal events|v2-Event-Properties#goal-events]] are the rows under its name.
 
 All of a beacon's rows, its visitor store write and its user properties go in **one transaction**. If any part fails, nothing from that beacon is stored.
 
@@ -166,7 +166,7 @@ A row holds three things, each with its own write rule:
 
 Acquisition is stored as collected: the tags and the referring host. A build classifies it into the cube's `acq_source`, `acq_medium`, `acq_channel` and other `acq_*` columns.
 
-When a returning visitor starts a session, ingest copies their last touch onto that session's first raw rows as `prior_touch_*`, and builds fill the `attributed_*` columns from there (see [[Channels and Attribution|v2-Channels-and-Attribution]]).
+When a returning visitor starts a session, ingest copies their [[last touch|v2-Channels-and-Attribution]] onto that session's first raw rows as `prior_touch_*`, and builds fill the `attributed_*` columns from there.
 
 A visitor whose first landing was never seen, for example because its beacon was lost, has no acquisition. Their cube rows show **(unknown)** in the acquisition columns. A first visit with no tags and no referrer is recorded as **direct**, not as unknown.
 
@@ -181,7 +181,7 @@ While raw keeps everything (the default), nothing is deleted from the store.
 
 ## Reporting cubes: `owa_event_<property id>`
 
-A cube is the table reports read. There is one per Property, named after the Property's id. It does not exist until the first build after the Property has collected data. Reports for a Property with no cube show a notice in place of the report (see [[Reporting Cubes|v2-Reporting-Cubes#before-a-cube-exists]]).
+A cube is the table reports read. There is one per Property, named after the Property's id. It does not exist until the first build after the Property has collected data. Reports for a Property with no cube show a [[notice in place of the report|v2-Reporting-Cubes#before-a-cube-exists]].
 
 A cube row has:
 
@@ -256,7 +256,7 @@ Two values mean "no value" in a cube, and reports label them differently:
 
 ## Which cube a Profile's data goes into
 
-Tracking is collected per Observation Profile, and raw records each event's Profile as `site_id`. A cube belongs to a **Property**, and a build fills it with the raw rows of every Profile under that Property. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles]].
+Tracking is collected per [[Observation Profile|v2-Organizations-Properties-and-Profiles]], and raw records each event's Profile as `site_id`. A cube belongs to a **Property**, and a build fills it with the raw rows of every Profile under that Property.
 
 The Profile-to-Property mapping is read at build time, not stored on raw rows. A Profile moved to another Property takes its history with it on the next rebuild of the affected days. Likewise, a renamed Profile's new `profile_name` appears on the days rebuilt after the rename.
 
@@ -274,7 +274,7 @@ These tables hold no tracking data. Each is declared by an [[entity|v2-Entities]
 | `owa_site_user` | Base | Which users are granted which Profile. A grant to any Profile of a Property grants the Property |
 | `owa_user` | Base | User accounts |
 | `owa_app_password` | Base | [[Application passwords\|v2-Application-Passwords]]: a hash of each, never the password |
-| `owa_setting` | Base | Every stored setting, one row per setting and scope. See [[Settings\|v2-Settings]] |
+| `owa_setting` | Base | Every stored [[setting\|v2-Settings]], one row per setting and scope |
 | `owa_goal_event_definition`, `owa_goal_event_definition_condition` | Base | Goal event definitions and their conditions |
 | `owa_custom_dimension` | Base | The [[custom dimensions\|v2-Custom-Dimensions]] each Property has registered, and whether each column is on the cube yet |
 | `owa_custom_report`, `owa_custom_report_favorite` | Base | Custom reports, funnels and users' own versions of shipped reports, and which users starred them |

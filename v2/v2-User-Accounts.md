@@ -10,9 +10,9 @@ Select **Settings → Organization → Users**.
 
 | Control | What it does |
 |---|---|
-| **Add New User** | Opens the form for a new account. See [Adding a user](#adding-a-user) |
-| **Edit** | Opens the account's profile. See [Editing a user](#editing-a-user) |
-| **Delete** | Deletes the account, after **Delete this user?**. See [Deleting a user](#deleting-a-user). Not shown beside your own account |
+| **Add New User** | Opens the [form for a new account](#adding-a-user) |
+| **Edit** | Opens the [account's profile](#editing-a-user) |
+| **Delete** | [Deletes the account](#deleting-a-user), after **Delete this user?**. Not shown beside your own account |
 
 ## Adding a User
 
@@ -22,12 +22,12 @@ Select **Settings → Organization → Users**.
 |---|---|
 | **User Name** | What the user signs in with. Required, and not in use by another account. It cannot be changed later |
 | **Real Name** | Optional. Shown on the Users screen |
-| **Role** | What the user can do. Starts at `viewer`. See [[User Permissions\|v2-User-Permissions#roles]] |
+| **Role** | [[What the user can do\|v2-User-Permissions#roles]]. Starts at `viewer` |
 | **E-mail Address** | Required, and not in use by another account. The invitation and password resets are sent to it |
 
-The form has no password. OWA emails the new user an invitation, **OWA User Account Setup**, with their user name and a link to set their password. **The link works for 7 days.** When the invitation cannot be sent, the Users screen says so; how OWA sends mail is set in `owa-config.php` (see [[Configuration|v2-Configuration#setting-a-config-only-setting]]). Once mail works, the user can get a link with **Forgot your password?** on the login form.
+The form has no password. OWA emails the new user an invitation, **OWA User Account Setup**, with their user name and a link to set their password. **The link works for 7 days.** When the invitation cannot be sent, the Users screen says so; how OWA sends mail is [set in `owa-config.php`](v2-Configuration#setting-a-config-only-setting). Once mail works, the user can get a link with **Forgot your password?** on the login form.
 
-A new user who is not an `admin` sees no Property until you grant one on **Settings → Property → Access**. See [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles#access]].
+A new user who is not an `admin` sees no Property until you [[grant one|v2-Organizations-Properties-and-Profiles#access]] on **Settings → Property → Access**.
 
 ## Editing a User
 
@@ -40,7 +40,7 @@ A new user who is not an `admin` sees no Property until you grant one on **Setti
 | **User Name** | Shown, not editable |
 | **Real Name**, **Role**, **E-mail Address** | Editable. Select **Save**. A new role applies from the user's next request |
 | **Change password for this user** | Opens the password reset form. Enter the user's address there and they are emailed a link to set a new password. You cannot set another user's password on this screen |
-| **Application Passwords** | The user's application passwords: **Name**, **Access**, **Created**, **Last used** and **From**. **Revoke** revokes one. See [[Application Passwords\|v2-Application-Passwords]] |
+| **Application Passwords** | The user's [[application passwords\|v2-Application-Passwords]]: **Name**, **Access**, **Created**, **Last used** and **From**. **Revoke** revokes one |
 
 The only `admin` account keeps the `admin` role: give another user the `admin` role first. Changing a user's address here sends no email and needs no password.
 
@@ -84,11 +84,11 @@ Your [[application passwords|v2-Application-Passwords]] are under **Application 
 |---|---|
 | **User name**, **Password** | Your account's user name and password |
 | **Login** | Signs you in, and opens the page that sent you to the form, or else the start page |
-| **Forgot your password?** | Opens **Reset your password**. See [Resetting a password](#resetting-a-password) |
+| **Forgot your password?** | Opens **[Reset your password](#resetting-a-password)** |
 
 ### Repeated Failed Sign-Ins
 
-**After 5 failed sign-ins within 15 minutes, OWA refuses every sign-in by that user name, or from that address, until 15 minutes after the last failure**, with the right password too. The user name is counted in any letter case and from any address. A successful sign-in or a password change clears the user name's count. An operator changes the limits in `owa-config.php`; see `login_throttle_max_failures` and `login_throttle_window` in the [[Settings reference|v2-Settings#base]].
+**After 5 failed sign-ins within 15 minutes, OWA refuses every sign-in by that user name, or from that address, until 15 minutes after the last failure**, with the right password too. The user name is counted in any letter case and from any address. A successful sign-in or a password change clears the user name's count. An operator changes the limits, [`login_throttle_max_failures` and `login_throttle_window`](v2-Settings#base), in `owa-config.php`.
 
 ### An Expired Login Form
 
@@ -143,7 +143,7 @@ php cli.php cmd=change-password user=<user name> password='<new password>'
 
 ## The First Admin Account
 
-The installer makes the first account, with the `admin` role, from the user name, email address and password given to it. See [[Installation|v2-Installation#your-first-property]]. The Users screen shows it with the **Real Name** `default admin`. It is an ordinary `admin` account: its name and role can be changed, and it can be deleted while another account has the `admin` role.
+The [[installer|v2-Installation#your-first-property]] makes the first account, with the `admin` role, from the user name, email address and password given to it. The Users screen shows it with the **Real Name** `default admin`. It is an ordinary `admin` account: its name and role can be changed, and it can be deleted while another account has the `admin` role.
 
 ## Roles and Permissions
 
@@ -153,7 +153,7 @@ The installer makes the first account, with the `admin` role, from the user name
 | Change your own name and password | Every signed-in user |
 | Change your own email address | Administrators |
 
-An installation can let other roles do more; see [[User Permissions|v2-User-Permissions]].
+An installation can [[let other roles do more|v2-User-Permissions]].
 
 ## Changes from 1.x
 

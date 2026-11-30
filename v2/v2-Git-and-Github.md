@@ -10,13 +10,13 @@ OWA's code is in the GitHub repository [Open-Web-Analytics/Open-Web-Analytics](h
 | `release-<version>` | The code a release was built from. The release's tag points at it. Not updated afterwards |
 | `fix/…`, `feat/…`, `refactor/…`, `chore/…`, `test/…`, `perf/…`, `docs/…`, `ci/…` | One change each, for a pull request |
 
-`vendor/` and the built assets are not in git. After checking out a branch, run `composer install` and `npm ci && npm run build`. See [[Development|v2-Development#setting-up-a-checkout]].
+`vendor/` and the built assets are not in git. After [[checking out a branch|v2-Development#setting-up-a-checkout]], run `composer install` and `npm ci && npm run build`.
 
 ## Pull requests
 
 - One change per pull request, and one step of it per commit.
 - A commit message is a short summary line, a blank line, then a paragraph saying what changed and its effect.
-- Every change comes with tests, and updates the existing tests it affects. CI runs them on every pull request. See [[Testing|v2-Testing]].
+- Every change comes with [[tests|v2-Testing]], and updates the existing tests it affects. CI runs them on every pull request.
 - Do not open a public issue or pull request for a security vulnerability. `SECURITY.md` says how to report one.
 
 `CONTRIBUTING.md` in the repository has the rest.

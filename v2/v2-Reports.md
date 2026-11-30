@@ -10,12 +10,12 @@ Reports show what was tracked on a Property over a date range. How to build your
 |---|---|
 | The rail | Down the left edge: a section for each group of reports, then **Custom Reports**, and **Settings** at the foot. Hover over a section to see its reports without leaving the page |
 | The column | Beside the rail: the reports of the current section. **Overview** opens the section's own report. **Dashboard**, **Realtime** and **Goals** are single reports and have no column. The chevron at its top hides it, and your browser remembers the choice |
-| The Property chooser | In the header, beside the logo. Switches to another Property. See [[Organizations, Properties and Profiles\|v2-Organizations-Properties-and-Profiles#the-property-chooser]] |
-| The date range | At the right of the report's title. See [Choosing the date range](#choosing-the-date-range) |
-| **Data as of** | Under the title. See ["Data as of"](#data-as-of) |
+| The [[Property chooser\|v2-Organizations-Properties-and-Profiles#the-property-chooser]] | In the header, beside the logo. Switches to another Property |
+| The [date range](#choosing-the-date-range) | At the right of the report's title |
+| **[Data as of](#data-as-of)** | Under the title |
 | The menu button | On a narrow screen, in the header: opens the navigation and the Property chooser |
 
-Until the Property's reporting cube is first built, a report shows a notice in place of its data. See [[Reporting Cubes|v2-Reporting-Cubes]].
+Until the Property's [[reporting cube|v2-Reporting-Cubes]] is first built, a report shows a notice in place of its data.
 
 ## Choosing the Date Range
 
@@ -52,11 +52,11 @@ On a phone the panel opens as a sheet from the bottom of the screen, with the pe
 
 <!-- END GENERATED: report-periods-user -->
 
-Days are calendar days in the installation's timezone. A report opened without a period shows **Last 7 days**, unless an administrator sets another default; see [[Settings|v2-Settings]]. When the range is a single day, trend charts are drawn by hour.
+Days are calendar days in the installation's timezone. A report opened without a period shows **Last 7 days**, unless an administrator [[sets another default|v2-Settings]]. When the range is a single day, trend charts are drawn by hour.
 
 ### "Data as of"
 
-When the range includes today or yesterday, the header shows **Data as of** and the time the Property's cube was last built. New events appear in reports after the next build. A warning follows when the scheduled build is not running or the last build stopped on this Property's cube; administrators see a **details** link to the cube's status. See [[Reporting Cubes|v2-Reporting-Cubes]].
+When the range includes today or yesterday, the header shows **Data as of** and the time the Property's [[cube|v2-Reporting-Cubes]] was last built. New events appear in reports after the next build. A warning follows when the scheduled build is not running or the last build stopped on this Property's cube; administrators see a **details** link to the cube's status.
 
 ## Overview Reports
 
@@ -151,9 +151,9 @@ Some tables give each row an **Actions** menu beside its first value.
 
 | Action | Opens |
 |---|---|
-| **Heatmap** | The page, in a new window, with the clicks made on it in the date range drawn over it. See [[Heatmaps and Recordings\|v2-Heatmaps-and-Recordings#heatmaps]] |
+| **Heatmap** | The page, in a new window, with the [[clicks made on it\|v2-Heatmaps-and-Recordings#heatmaps]] in the date range drawn over it |
 | **Element clicks** | **Dom Clicks** for the page: its clicks by the id and tag of the element clicked |
-| **Recordings** | **Recordings**, filtered to the page. Offered while the Domstream module is active. See [[Heatmaps and Recordings\|v2-Heatmaps-and-Recordings#recordings]] |
+| **Recordings** | **Recordings**, filtered to the page. Offered while the [[Domstream module\|v2-Heatmaps-and-Recordings#recordings]] is active |
 | **Previous and next pages** | **Page Detail** for the page: its page views and sessions, and the pages viewed before and after it |
 
 The actions are on the **Pages** report, the **Pages** card of the **Content** overview and the **Top Content** card of the **Dashboard**.
@@ -188,4 +188,4 @@ The roles are on [[User Permissions|v2-User-Permissions]].
 ## Changes from 1.x
 
 - A report is of a Property, across all of its Observation Profiles. A 1.x report was of one site.
-- Several 1.x periods are gone. See [[Changes from 1.x|v2-Changes-from-1.x]].
+- Several [[1.x periods|v2-Changes-from-1.x]] are gone.

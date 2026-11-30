@@ -24,7 +24,7 @@ public function _registerEventHandlers() {
 | `$handler` | An object, or the name of a class in the module's `Handler/` directory: `'signupHandlers'` is `OWA\Module\Acme\Handler\SignupHandlers` |
 | `$method` | The method called. `notify` by default |
 
-A handler is attached once per module, event and handler class, however many times the module is constructed. Handlers registered for the exact name run first, in the order registered, then those registered for a namespace the name falls under (see [Tracking events](#tracking-events)).
+A handler is attached once per module, event and handler class, however many times the module is constructed. Handlers registered for the exact name run first, in the order registered, then those registered for a [namespace the name falls under](#tracking-events).
 
 ## The handler
 
@@ -66,7 +66,7 @@ If any handler returns `OWA_EHS_EVENT_FAILED`, `notify()` marks the event failed
 
 | Event | On failure |
 |---|---|
-| A tracking event | The beacon goes to the tracker-ingest queue to be retried, with back-off, then to the dead-letter queue. See [[Server Roles\|v2-Server-Roles#the-tracking-queue]] |
+| A tracking event | The beacon goes to the [[tracker-ingest queue\|v2-Server-Roles#the-tracking-queue]] to be retried, with back-off, then to the dead-letter queue |
 | `base.new_session`, `base.new_visitor`, `base.new_page_view` | Nothing: they are raised after the beacon's rows are written |
 | Any other | Nothing |
 
@@ -85,7 +85,7 @@ A handler that throws an exception stops the dispatch, and the exception reaches
 | `base.new_session` | A beacon that started a session was stored | the beacon's properties |
 | `base.new_visitor` | A beacon from a new visitor was stored | the beacon's properties |
 | `base.new_page_view` | A page view was stored | the beacon's properties |
-| `tracking.<event type>` | A tracking event, after its properties are resolved and before it is stored | every property of the event: see [[Event Properties\|v2-Event-Properties]] |
+| `tracking.<event type>` | A tracking event, after its properties are resolved and before it is stored | [[every property of the event\|v2-Event-Properties]] |
 
 ### Tracking events
 
@@ -93,7 +93,7 @@ A tracking event is dispatched as `tracking.` followed by the name the tracker s
 
 Any dispatch name can be heard by namespace, at any depth: `acme.*` hears `acme.signup` and `acme.billing.paid`. A handler registered both by name and by namespace runs once.
 
-Writes that must be in the same transaction as the event's rows are not done in a handler. They are callbacks on the `tracking_events_pre_save` filter: see [[Filters|v2-Filters#the-events-a-beacon-is-saved-as]].
+Writes that must be in the same transaction as the event's rows are not done in a handler. They are [callbacks on the `tracking_events_pre_save` filter](v2-Filters#the-events-a-beacon-is-saved-as).
 
 ## Dispatching your own event
 
@@ -154,7 +154,7 @@ The processor is a controller action, registered with `registerAction()`, that r
 
 | 1.x | 2.0 |
 |---|---|
-| `asyncNotify()`, which sent an event to the event queue | Removed. `notify()` is the only dispatch. Tracking beacons are queued by the tracker-ingest queue: see [[Server Roles\|v2-Server-Roles]] |
+| `asyncNotify()`, which sent an event to the event queue | Removed. `notify()` is the only dispatch. Tracking beacons are queued by the [[tracker-ingest queue\|v2-Server-Roles]] |
 | `base.page_request`, `base.first_page_request`, `base.page_request_logged`, `base.session_update`, `base.feed_request`, `dom.click`, `dom.stream` | `tracking.<event type>` for each tracking event as it arrives, and `base.new_session`, `base.new_visitor` and `base.new_page_view` once it is stored. Feeds are not tracked. Clicks are `tracking.click`. Recordings go to the Domstream module's processor and are not dispatched |
 | A failed handler's event retried from `owa_queue_item` | A failed tracking event is retried from the tracker-ingest queue. Other events are not retried |
 | `owa_event` | `\OWA\Module\Base\Classes\Event`. The old name does not resolve |

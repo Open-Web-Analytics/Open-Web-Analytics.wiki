@@ -37,13 +37,13 @@ Select **Settings → Property → Details**.
 | **This Property is** | **A website**. Chosen when the Property is made, and cannot be changed |
 | **Domain** | The website's domain, which tracking requests are accepted from. Required. See [One live Property per domain](#one-live-property-per-domain) |
 | **Description** | Optional |
-| **Attribution lookback (days)**, **Read utm_ Campaign Parameters**, **Campaign Parameter Names** | How sessions are attributed. See [[Channels and Attribution\|v2-Channels-and-Attribution]] and [[Campaign Tracking\|v2-Campaign-Tracking]] |
+| **Attribution lookback (days)**, **Read utm_ Campaign Parameters**, **Campaign Parameter Names** | How sessions are [[attributed\|v2-Channels-and-Attribution]]. See [[Campaign Tracking\|v2-Campaign-Tracking]] |
 | **e-commerce Reporting**, **Currency** | See [[Ecommerce Tracking\|v2-Ecommerce-Tracking]] |
-| The tracking tag settings | The defaults for every Profile of the Property. See [[Tracking Tag\|v2-Tracking-Tag]] |
+| The [[tracking tag settings\|v2-Tracking-Tag]] | The defaults for every Profile of the Property |
 | **Save Property** | Saves the form |
-| **Delete Property** | Asks **Delete this Property?**, then deletes it. See [Deleting a Profile or a Property](#deleting-a-profile-or-a-property) |
+| **Delete Property** | Asks **Delete this Property?**, then [deletes it](#deleting-a-profile-or-a-property) |
 
-A setting saved on a Property applies to all of its Profiles, unless a Profile saves its own. See [[Settings|v2-Settings#how-a-value-is-inherited]].
+A setting saved on a Property [[applies to all of its Profiles|v2-Settings#how-a-value-is-inherited]], unless a Profile saves its own.
 
 ### One Live Property per Domain
 
@@ -61,11 +61,11 @@ Select **Settings → Property → Access**. It sets which users can see the Pro
 | Checkbox | Grants the user the Property, or takes it away. An administrator's box is always ticked and cannot be changed |
 | **Save Users** | Saves the grants |
 
-A grant covers every Profile of the Property. What a granted user can do there is set by their role; see [[User Permissions|v2-User-Permissions]].
+A grant covers every Profile of the Property. What a granted user can do there is set by their [[role|v2-User-Permissions]].
 
 ## Observation Profiles
 
-**Settings → Profiles** lists the current Property's Profiles, with **Add profile** below them. A Profile opens on its tabs: **Tracking tag** (see [[Tracking Tag|v2-Tracking-Tag]]), **Observation settings** (see [[Settings|v2-Settings#a-profiles-page]]) and **Details**.
+**Settings → Profiles** lists the current Property's Profiles, with **Add profile** below them. A Profile opens on its tabs: **[[Tracking tag|v2-Tracking-Tag]]**, **[[Observation settings|v2-Settings#a-profiles-page]]** and **Details**.
 
 ### Adding a Profile
 
@@ -95,7 +95,7 @@ A Profile for a domain that a live Property has goes into that Property. From th
 | **Profile Name:** | What the Profile is called in Settings and in the **Profile Name** dimension |
 | **Description:** | Optional |
 | **Save Profile** | Saves the form |
-| **Delete Profile** | Asks **Delete this Observation Profile?**, then deletes it. See [Deleting a Profile or a Property](#deleting-a-profile-or-a-property) |
+| **Delete Profile** | Asks **Delete this Observation Profile?**, then [deletes it](#deleting-a-profile-or-a-property) |
 
 ## Deleting a Profile or a Property
 
@@ -123,7 +123,7 @@ php cli.php cmd=property id=<property id> --restore
 | Add or delete a Property | Administrators |
 | Edit the Organization's details | Administrators |
 
-An installation can let other roles do these; see [[User Permissions|v2-User-Permissions]].
+An installation can let other [[roles|v2-User-Permissions]] do these.
 
 ## Changes from 1.x
 

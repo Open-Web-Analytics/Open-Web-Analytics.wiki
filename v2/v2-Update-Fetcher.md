@@ -1,6 +1,6 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]].
 
-An OWA installation makes these requests to `updates.openwebanalytics.com`, OWA's update host, for its automatic updates. Only the `full` server makes them (see [[Server Roles|v2-Server-Roles]]).
+An OWA installation makes these requests to `updates.openwebanalytics.com`, OWA's update host, for its [[automatic updates|v2-Automatic-Updates]]. Only the [`full` server](v2-Server-Roles) makes them.
 
 ## Every request
 
@@ -28,7 +28,5 @@ An OWA installation makes these requests to `updates.openwebanalytics.com`, OWA'
 | To stop | Set |
 |---|---|
 | Downloads | **Install Updates Automatically** off (`auto_update`, `OWA_AUTO_UPDATE`). The listing is still requested four times a day, for the notifications bell |
-| Every request | The `core-update` job's schedule to `off`: `define( 'OWA_SCHEDULED_JOBS', array( 'core-update' => array( 'schedule' => 'off' ) ) );` in `owa-config.php` (see [[Scheduled Jobs\|v2-Scheduled-Jobs]]). `cmd=core-update`, **Check now** and `cmd=core-install` still request when run |
+| Every request | The `core-update` [[job's schedule\|v2-Scheduled-Jobs]] to `off`: `define( 'OWA_SCHEDULED_JOBS', array( 'core-update' => array( 'schedule' => 'off' ) ) );` in `owa-config.php`. `cmd=core-update`, **Check now** and `cmd=core-install` still request when run |
 | Requests to this host | `OWA_AUTO_UPDATE_RELEASES_URL` and `OWA_AUTO_UPDATE_DOWNLOAD_URL`, set to another listing and download location |
-
-See [[Automatic Updates|v2-Automatic-Updates]].

@@ -48,14 +48,14 @@ A suite that passes on a development install can fail in CI, which runs it once 
 
 ## The upgrade cycle
 
-No other test environment runs a schema update: each is a fresh install, at the latest schema version. `composer test:upgrade` (`tests/tools/upgrade_cycle_run.sh`) makes a database with a history and runs the updates against it:
+No other test environment runs a [[schema update|v2-Schema-Updater]]: each is a fresh install, at the latest schema version. `composer test:upgrade` (`tests/tools/upgrade_cycle_run.sh`) makes a database with a history and runs the updates against it:
 
 1. `selfhost_harness.php up` installs into a scratch database.
 2. `upgrade_cycle.php down` fingerprints the schema, then rolls the updates back one at a time, as far as their `down()`s go.
 3. `php cli.php cmd=core-update-schema` brings it forward again.
 4. `upgrade_cycle.php verify` checks the schema matches the first fingerprint, then re-applies every rolled-back update to the schema it already built, each of which has to succeed.
 
-`upgrade_cycle.php` refuses a database whose name does not contain `scratch`, `owa_test`, `selfhost` or `tmp`. See [[Schema Updater|v2-Schema-Updater]].
+`upgrade_cycle.php` refuses a database whose name does not contain `scratch`, `owa_test`, `selfhost` or `tmp`.
 
 ## Jest
 

@@ -2,7 +2,7 @@
 
 An entity is a class that declares one database table and holds one row of it. It extends `\OWA\Core\Entity`. The same object creates the table, reads a row into itself, and writes it back.
 
-Report data is read through metrics and dimensions (see [[Declaring Metrics|v2-Declaring-Metrics]]), not through entities. Entities are for the tables a module reads and writes row by row: settings, Profiles, users, goal event definitions, and a module's own tables.
+Report data is read through [[metrics and dimensions|v2-Declaring-Metrics]], not through entities. Entities are for the tables a module reads and writes row by row: settings, Profiles, users, goal event definitions, and a module's own tables.
 
 ## Names
 
@@ -18,7 +18,7 @@ The table prefix is always `owa_` (`Entity::TABLE_PREFIX`).
 
 ## Declaring an entity
 
-The constructor names the table and declares each column as a `DbColumn`, with a type from the `OWA_DTD_*` constants (see [[Database Access|v2-Database-Access#column-types]]).
+The constructor names the table and declares each column as a `DbColumn`, with a [[type|v2-Database-Access#column-types]] from the `OWA_DTD_*` constants.
 
 ```php
 <?php
@@ -53,7 +53,7 @@ The module class lists it, and activating the module creates the table:
 const ENTITIES = [ 'signup' ];
 ```
 
-A table added after the module's first release is created by a schema update, not by activation. See [[Schema Updater|v2-Schema-Updater]].
+A table added after the module's first release is created by a [[schema update|v2-Schema-Updater]], not by activation.
 
 ### Column options
 
@@ -84,7 +84,7 @@ Called on the entity:
 | `setCharacterEncoding( $encoding )` | The table's character set, where it differs from the installation's |
 | `setCachable()` | A row looked up by a column is kept for the rest of the request |
 
-A partitioned table of an active module is maintained by the `rotate-partitions` job with OWA's own: kept partitioned ahead, and old partitions dropped by `raw_retention_months`. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+A partitioned table of an active module is maintained by the `rotate-partitions` [[job|v2-Scheduled-Jobs]] with OWA's own: kept partitioned ahead, and old partitions dropped by `raw_retention_months`.
 
 ## Loading a row
 
@@ -116,7 +116,7 @@ $chunk->load( $id, 'id', \OWA\Core\Db::factDateConstraint( $yyyymmdd ) );
 
 `get( $name )` returns a column's value, and `null` for a column the entity does not declare. `set( $name, $value )` changes it. Both ignore names that are not columns.
 
-`setProperties( $array )` sets every key of the array that is a column, and skips the rest. It does not run `SetFilter` methods, and does not mark columns as changed (see [Saving](#saving)). A whitespace-only string is treated as no value.
+`setProperties( $array )` sets every key of the array that is a column, and skips the rest. It does not run `SetFilter` methods, and does not [mark columns as changed](#saving). A whitespace-only string is treated as no value.
 
 An entity may define `<column>GetFilter( $value )` and `<column>SetFilter( $value )` methods. `get()` and `set()` pass the value through them. `get( $name, false )` and `set( $name, $value, false )` skip them.
 
@@ -159,7 +159,7 @@ $entity->update();
 
 Each returns `true` on success and `false` when the database refused the statement.
 
-`delete()` with no value and no id is refused. The error log says `Refusing to delete from <table>: no <column> given, from <file>:<line>.` The database layer refuses an unfiltered `UPDATE` or `DELETE` too: see [[Database Access|v2-Database-Access#where-drops-empty-values]].
+`delete()` with no value and no id is refused. The error log says `Refusing to delete from <table>: no <column> given, from <file>:<line>.` The [[database layer|v2-Database-Access#where-drops-empty-values]] refuses an unfiltered `UPDATE` or `DELETE` too.
 
 ## Entities worth knowing
 
@@ -172,12 +172,12 @@ Not every entity: the ones a module or an integration is most likely to read.
 | `base.site` | `owa_site` | An Observation Profile, the thing a tracking tag names by `site_id`. `\OWA\Module\Base\Entity\Site::forSiteId( $site_id )` loads one |
 | `base.site_user` | `owa_site_user` | Which users may see which Profile. A user granted any Profile of a Property sees the Property |
 | `base.user` | `owa_user` | A user account |
-| `base.setting` | `owa_setting` | One setting at one scope. Read settings with `\OWA\Core\CoreAPI::getSetting()`, not this entity. See [[Settings\|v2-Settings]] |
+| `base.setting` | `owa_setting` | One [[setting\|v2-Settings]] at one scope. Read settings with `\OWA\Core\CoreAPI::getSetting()`, not this entity |
 | `base.goal_event_definition` | `owa_goal_event_definition` | One goal event definition of a Property |
 | `base.goal_event_definition_condition` | `owa_goal_event_definition_condition` | One condition of a goal event definition |
-| `base.custom_dimension` | `owa_custom_dimension` | One registered custom dimension. See [[Custom Dimensions\|v2-Custom-Dimensions]] |
+| `base.custom_dimension` | `owa_custom_dimension` | One registered [[custom dimension\|v2-Custom-Dimensions]] |
 | `base.custom_report` | `owa_custom_report` | A custom report, a funnel, or a user's own version of a shipped report, of one Property |
-| `base.event_raw` | `owa_event_raw` | Every tracked event. See [[Data Model\|v2-Data-Model]] |
+| `base.event_raw` | `owa_event_raw` | [[Every tracked event\|v2-Data-Model]] |
 | `base.visitor_acquisition` | `owa_visitor_acquisition` | One row per visitor |
 | `base.event` | none | The shape of a reporting cube. Each Property's cube is its own table, `owa_event_<property id>`; `\OWA\Module\Base\Classes\Cube\Cubes::entityFor( $property_id )` binds the shape to one |
 

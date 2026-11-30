@@ -6,13 +6,13 @@ What OWA records about visitors, and the settings that limit it.
 
 | Control | Where it is set | What it does |
 |---|---|---|
-| **Honor Privacy Signals** | The **Privacy signals** group of the tracking tag settings: install, Property or Profile | Browsers that send Do Not Track or Global Privacy Control are not tracked. On by default. See [below](#do-not-track-and-global-privacy-control) |
-| **Anonymize IP Addresses** | **Tracking Request Processing** on **Settings → Server configuration → General**, or **Privacy and exclusions** on a Profile's **Observation settings** | Masks the IP address before it is stored. Off by default. See [Anonymizing addresses](#anonymizing-addresses) |
-| **Excluded IP Addresses** | The same | Requests from these addresses are not recorded. See [Excluding addresses](#excluding-addresses) |
-| **URL Parameters** | **Tracking Request Processing**, or **Page URLs** on a Profile's **Observation settings** | Parameters removed from every stored URL. See [Page URLs and page content](#page-urls-and-page-content) |
+| **Honor Privacy Signals** | The **Privacy signals** group of the tracking tag settings: install, Property or Profile | Browsers that send [Do Not Track or Global Privacy Control](#do-not-track-and-global-privacy-control) are not tracked. On by default |
+| **Anonymize IP Addresses** | **Tracking Request Processing** on **Settings → Server configuration → General**, or **Privacy and exclusions** on a Profile's **Observation settings** | [Masks the IP address](#anonymizing-addresses) before it is stored. Off by default |
+| **Excluded IP Addresses** | The same | Requests from these addresses are [not recorded](#excluding-addresses) |
+| **URL Parameters** | **Tracking Request Processing**, or **Page URLs** on a Profile's **Observation settings** | Parameters removed from every [stored URL](#page-urls-and-page-content) |
 | **Visitor Cookie Lifetime (days)**, **Session Cookie Lifetime (days)**, **Tracker Cookie Domain** | The **Visits and cookies** group of the tracking tag settings | See [Cookies](#cookies) |
-| **Keep event data (months)**, **Keep reporting data (months)** | **Data retention** | How long tracked data is kept. By default nothing is deleted. See [[Data Retention\|v2-Data-Retention]] |
-| `OWA_TRUSTED_PROXIES` | `owa-config.php` | Proxies passed over when the visitor's address is chosen. See [Trusted proxies](#trusted-proxies) |
+| **Keep event data (months)**, **Keep reporting data (months)** | **Data retention** | [[How long tracked data is kept\|v2-Data-Retention]]. By default nothing is deleted |
+| `OWA_TRUSTED_PROXIES` | `owa-config.php` | [Proxies](#trusted-proxies) passed over when the visitor's address is chosen |
 
 Where the tracking tag settings are set is on [[Tracking Tag|v2-Tracking-Tag#where-each-setting-is-set]], and how a Profile's value overrides the installation's on [[Settings|v2-Settings#how-a-value-is-inherited]].
 
@@ -28,9 +28,9 @@ Switched off, browsers that send a signal are tracked like any other. A [[classi
 
 ## Consent
 
-`setConsentState` records the page's consent state, `granted` or `denied`, on each event the tracker sends after it. Reports show it as the **Consent State** dimension, **(not set)** when the page set none. Set it on every page, and again when the visitor changes their choice. See [[Javascript Tracker|v2-Javascript-Tracker#setconsentstate]].
+[`setConsentState`](v2-Javascript-Tracker#setconsentstate) records the page's consent state, `granted` or `denied`, on each event the tracker sends after it. Reports show it as the **Consent State** dimension, **(not set)** when the page set none. Set it on every page, and again when the visitor changes their choice.
 
-OWA sends events and writes cookies whatever the consent state. To send nothing until a visitor consents, add the tracking tag only once they have, or queue `pause-owa` before the tag and `unpause-owa` and `trackPageView` once they consent. See [[Javascript Tracker|v2-Javascript-Tracker#pausing-tracking]].
+OWA sends events and writes cookies whatever the consent state. To send nothing until a visitor consents, add the tracking tag only once they have, or queue [`pause-owa`](v2-Javascript-Tracker#pausing-tracking) before the tag and `unpause-owa` and `trackPageView` once they consent.
 
 ## IP Addresses
 
@@ -73,13 +73,13 @@ It applies to events as they arrive. Events already stored keep the address they
 
 OWA records nothing from a request whose address is in **Excluded IP Addresses**, a list separated by commas. Each entry is compared, whole, with the visitor's address before it is masked and with the address as it would be stored. Ranges and wildcards are not supported. With **Anonymize IP Addresses** on, a masked entry such as `203.0.113.0` matches every address that masks to it.
 
-To leave out your own visits, add your addresses here. On WordPress, see [[Integration Plugins|v2-Integration-Plugins#excluding-signed-in-users]].
+To leave out your own visits, add your addresses here, or on WordPress use the [[Integration Plugins|v2-Integration-Plugins#excluding-signed-in-users]].
 
 ### On a Collector Server
 
-A server with the `collector` role cannot read a Profile's **Anonymize IP Addresses** or **Excluded IP Addresses**. It queues each beacon with the full address. The `full` server applies both settings when it ingests the queue.
+A server with the `collector` role [[cannot read|v2-Server-Roles#what-a-collector-reads]] a Profile's **Anonymize IP Addresses** or **Excluded IP Addresses**. It queues each beacon with the full address. The `full` server applies both settings when it ingests the queue.
 
-Until then, the full address is in the queue: the files in `owa-data/queue/` on the collector, or the SQS queue. A beacon that fails to ingest six times moves to the dead-letter queue with its full address. See [[Server Roles|v2-Server-Roles#what-a-collector-reads]].
+Until then, the full address is in the queue: the files in `owa-data/queue/` on the collector, or the SQS queue. A beacon that fails to ingest six times moves to the dead-letter queue with its full address.
 
 ### Web Server Logs
 
@@ -87,7 +87,7 @@ An event of up to 2,000 characters is sent to `log.php` in the query string of t
 
 ## Geolocation
 
-With the MaxMind GeoIP module active, OWA looks up each event's stored IP address, masked when **Anonymize IP Addresses** is on, and stores the country, city and region. Without the module, no location is stored. See [[MaxMind GeoIP|v2-MaxMind-GeoIP#what-it-records]].
+With the [[MaxMind GeoIP|v2-MaxMind-GeoIP#what-it-records]] module active, OWA looks up each event's stored IP address, masked when **Anonymize IP Addresses** is on, and stores the country, city and region. Without the module, no location is stored.
 
 ## Visitor Identity
 
@@ -97,7 +97,7 @@ A user id, name or e-mail address is sent only when your page sets it, and is st
 
 | Command | Stored |
 |---|---|
-| `setUserId( id )` | On each event, and in the visitor cookie `owa_v`. Reported as the **User ID** dimension. Call it with no value when the person signs out. See [[Javascript Tracker\|v2-Javascript-Tracker#setuserid]] |
+| [`setUserId( id )`](v2-Javascript-Tracker#setuserid) | On each event, and in the visitor cookie `owa_v`. Reported as the **User ID** dimension. Call it with no value when the person signs out |
 | `setUserProperty( 'user_name', name )`, `setUserProperty( 'user_email', address )` | On the visitor's record |
 
 ## Page URLs and Page Content
@@ -108,7 +108,7 @@ A user id, name or e-mail address is sent only when your page sets it, and is st
 | URL parameters | Every parameter, except those in **URL Parameters**. Add any parameter that can carry personal data, such as an e-mail address or a token |
 | Clicks | The element clicked: its tag, id and class, where on the page the click landed, and for a link, button or image, its text, label or alt text. A click on a text field sends no value |
 | Forms | The form's id, name and destination, its first field's id, name and type, and the submit button's text. No field values |
-| Page interaction recording | Pointer movement, scrolling, clicks, and for each key press the tag, id and name of the field that had the focus, never which key. Off by default; see [[Heatmaps and Recordings\|v2-Heatmaps-and-Recordings#what-is-recorded]] |
+| [[Page interaction recording\|v2-Heatmaps-and-Recordings#what-is-recorded]] | Pointer movement, scrolling, clicks, and for each key press the tag, id and name of the field that had the focus, never which key. Off by default |
 
 ## Cookies
 
@@ -121,11 +121,11 @@ The tracker sets two first-party cookies on the page's domain, and uses no local
 
 The lifetimes, and **Tracker Cookie Domain**, are on [[Tracking Tag|v2-Tracking-Tag#cookie-lifetimes]].
 
-`shareStateByLink` and `shareStateByPost` copy the visitor and session state onto a URL for OWA's tracker on another domain to read. See [[Javascript Tracker|v2-Javascript-Tracker#cross-domain-state]].
+`shareStateByLink` and `shareStateByPost` copy the visitor and session state onto a URL for OWA's tracker [[on another domain|v2-Javascript-Tracker#cross-domain-state]] to read.
 
 ## Automated Browsers
 
-The tracker sends nothing from a browser that reports `navigator.webdriver` as `true`. To track your own automated tests, set `window.owa_track_automated_browsers = true` before the tracker loads. See [[Javascript Tracker|v2-Javascript-Tracker#browsers-that-are-not-tracked]].
+The tracker [[sends nothing|v2-Javascript-Tracker#browsers-that-are-not-tracked]] from a browser that reports `navigator.webdriver` as `true`. To track your own automated tests, set `window.owa_track_automated_browsers = true` before the tracker loads.
 
 ## Where Visitor Data Is Kept
 
@@ -137,14 +137,14 @@ The tracker loads from your OWA server and sends events only to its `log.php`, o
 
 | When | Sent to | What |
 |---|---|---|
-| The MaxMind GeoIP module uses the web service | MaxMind | Each event's stored IP address. See [[MaxMind GeoIP\|v2-MaxMind-GeoIP#the-maxmind-web-service]] |
-| Beacons are queued on AWS SQS | The SQS queue in your AWS account | Each beacon, with the full address when a collector queued it. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
+| The MaxMind GeoIP module uses the [[web service\|v2-MaxMind-GeoIP#the-maxmind-web-service]] | MaxMind | Each event's stored IP address |
+| Beacons are queued on [[AWS SQS\|v2-Server-Roles#collectors-on-aws-sqs]] | The SQS queue in your AWS account | Each beacon, with the full address when a collector queued it |
 
-The local GeoLite2 lookup, the user-agent pattern download and the release check send no visitor data. See [[Automatic Updates|v2-Automatic-Updates#what-the-release-check-sends]].
+The local GeoLite2 lookup, the user-agent pattern download and the [[release check|v2-Automatic-Updates#what-the-release-check-sends]] send no visitor data.
 
 ## Roles and Permissions
 
-The install-wide settings and a Profile's **Observation settings** are for administrators. See [[User Permissions|v2-User-Permissions]].
+The install-wide settings and a Profile's **Observation settings** are for [[administrators|v2-User-Permissions]].
 
 ## Changes from 1.x
 

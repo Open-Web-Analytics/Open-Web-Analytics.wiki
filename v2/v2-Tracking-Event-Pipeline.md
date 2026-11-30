@@ -17,7 +17,7 @@ This page follows one tracking request from the browser to the rows it becomes i
 
 ## 1. Send
 
-The [[Javascript Tracker|v2-Javascript-Tracker]] sends each event as one request, under short wire keys such as `e_t` (event name), `site`, `v_id` and `s_id`. Other clients may send the same keys, or the long property names with or without the `owa_` prefix. See [[Sending Events|v2-Sending-Events]].
+The [[Javascript Tracker|v2-Javascript-Tracker]] sends each event as one request, under short wire keys such as `e_t` (event name), `site`, `v_id` and `s_id`. [[Other clients|v2-Sending-Events]] may send the same keys, or the long property names with or without the `owa_` prefix.
 
 ## 2. Answer
 
@@ -49,7 +49,7 @@ The event is then queued, if the server queues, or ingested at once.
 
 ## 5. Queue
 
-A server queues every event when `OWA_QUEUE_TRACKING_EVENTS` is `true`, its role is `collector`, or a schema update is pending. The `drain-tracker-ingest` job ingests the queue every minute, from stage 6. When an event ingested at once fails to be written, it is queued and retried. See [[Server Roles|v2-Server-Roles#the-tracking-queue]] and [[Scheduled Jobs|v2-Scheduled-Jobs]].
+A server [[queues every event|v2-Server-Roles#the-tracking-queue]] when `OWA_QUEUE_TRACKING_EVENTS` is `true`, its role is `collector`, or a schema update is pending. The `drain-tracker-ingest` [[job|v2-Scheduled-Jobs]] ingests the queue every minute, from stage 6. When an event ingested at once fails to be written, it is queued and retried.
 
 A queued event keeps the edge stamp from stage 4. Its `ts` is the time it arrived.
 
@@ -71,14 +71,14 @@ The event goes to the processor registered for its name: `base.processRequest` f
 
 `EventRawHandlers` listens for every `tracking.*` event.
 
-1. **Spam score.** The request is scored against the spam rules. One whose score reaches the **Spam Threshold** writes nothing, and is counted in `owa_spam_block`. See [[Spam Detection|v2-Spam-Detection]].
+1. **Spam score.** The request is scored against the [[spam rules|v2-Spam-Detection]]. One whose score reaches the **Spam Threshold** writes nothing, and is counted in `owa_spam_block`.
 2. **The set of events.** The incoming event is handed to the `tracking_events_pre_save` filter as a list. OWA's callbacks, by priority:
 
    | Priority | Callback | Adds or removes |
    |---|---|---|
    | 10 | `MaterializedEvents` | Adds `session_start` when the event carries `is_new_session_start`, and `first_visit` when it carries `is_new_visitor_created` |
    | 50 | `PurchaseDeduplication` | Removes a `purchase` whose transaction id the Profile already has, compared case-sensitively |
-   | 100 | `GoalMarking` | Adds a goal event for each goal event definition an event in the set meets. See [[Goals\|v2-Goals]] |
+   | 100 | `GoalMarking` | Adds a goal event for each [[goal event definition\|v2-Goals]] an event in the set meets |
 
 3. **Rows.** Each event becomes a row. An event with no site id, visitor id, session id or time is dropped, with a notice in the error log: `v2 ingest: dropping an event, it carries no visitor id.` An integer its column cannot hold, such as a `scroll_depth` of 200, is stored as NULL.
 4. **Already stored?** A row's id is derived from its site, visitor, session, time, name and sequence number. A beacon delivered twice derives the same ids. When the first row's id is already in `owa_event_raw`, nothing is written.
@@ -89,13 +89,13 @@ The event goes to the processor registered for its name: `base.processRequest` f
 
 ## 8. Build
 
-The `rebuild-cube` job runs every five minutes and builds each Property's reporting cube from `owa_event_raw`. Reports read the cube. An event appears in them after the next build. **Realtime** reads `owa_event_raw` directly. See [[Reporting Cubes|v2-Reporting-Cubes]].
+The `rebuild-cube` job runs every five minutes and builds each Property's [[reporting cube|v2-Reporting-Cubes]] from `owa_event_raw`. Reports read the cube. An event appears in them after the next build. **Realtime** reads `owa_event_raw` directly.
 
-Source, medium, campaign, channel and attribution are worked out in the build. A corrected rule reaches past days when they are rebuilt. See [[Channels and Attribution|v2-Channels-and-Attribution]].
+Source, medium, campaign, [[channel and attribution|v2-Channels-and-Attribution]] are worked out in the build. A corrected rule reaches past days when they are rebuilt.
 
 ## Filter points
 
-A module can change an event at each stage through these filters. See [[Filters|v2-Filters]].
+A module can change an event at each stage through these [[filters|v2-Filters]].
 
 | Filter | Stage | Value passed |
 |---|---|---|
