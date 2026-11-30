@@ -1,10 +1,10 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Conversion Tracking|Conversion-Tracking]].
 
-A goal is something you want visitors to do: reach a confirmation page, sign up, buy. You describe one as a **goal event definition** on a Property. Each event that meets the definition adds a **goal event**, named after the definition, which reports count like any other event. Goal event definitions match events you already collect; your pages change only when the goal is a custom event your site sends.
+A goal is something you want visitors to do: reach a confirmation page, sign up, buy. You describe one as a **goal event definition** on a Property. Each event that meets the definition adds a **goal event**, named after the definition, which reports count like any other event.
 
 ## Goal Event Definitions
 
-The list of a Property's definitions is under **Settings** > **Property** > **Goal event definitions**, for the Property chosen in the Property chooser.
+The list of a Property's definitions is on **Settings → Property → Goal event definitions**.
 
 ![The goal event definitions of a Property: two active and one inactive](images/v2/goals/list.png)
 
@@ -18,11 +18,11 @@ The list of a Property's definitions is under **Settings** > **Property** > **Go
 
 ## The Goal Event Definition Form
 
-![A new goal event definition: page_view where Page path is exactly /cart, once per session](images/v2/goals/editor.png)
+![A new goal event definition named Basket_Viewed: a page_view where Page path is exactly matching /cart](images/v2/goals/editor.png)
 
 | Control | What it does |
 |---|---|
-| **Name** | The event name its goal events are stored under, such as `Signup_Completed`: a letter, then up to 39 letters, digits and underscores. It must differ from the Property's other definitions, from the built-in events, and from the event that triggers it. **It cannot be changed once saved** |
+| **Name** | The event name its goal events are stored under, such as `Signup_Completed`. Letters, digits and underscores. **It cannot be changed once saved** |
 | **Counts when** | A sentence: **A** *event* **event where** **all** or **any** **of these match:**, then the conditions. The event button opens the [event chooser](#the-event-that-counts) |
 | A condition | A **Property**, a **Comparison** and a **Value**. See [Conditions](#conditions) |
 | **+**, **X** | Add another condition, or remove this one |
@@ -43,7 +43,7 @@ The event button opens the [[field chooser|v2-Reports#the-field-chooser]] on two
 | **Built-in events** | Such as `page_view`, `click`, `form_submit`, `file_download`, `purchase`, `session_start` and `first_visit`, each with what it is. `exception` cannot trigger a goal |
 | **Custom events** | The custom events the Property's sites sent in the last 90 days, most frequent first, up to 100. **Another custom event…** shows a field beside the button to type any other name |
 
-A definition on a built-in event needs at least one condition. A definition on a custom event, sent with `trackCustomEvent`, needs none: every one of those events is a goal event. A custom event's name starts with a letter, has up to 40 letters, digits and underscores, and does not start with `owa_`; see [[Event Properties|v2-Event-Properties#custom-events]].
+A definition on a built-in event needs at least one condition. A definition on a [[custom event|v2-Custom-Events]] needs none: every one of those events is a goal event. The names a custom event can have are on [[Event Properties|v2-Event-Properties#custom-events]].
 
 ### Conditions
 
@@ -108,7 +108,7 @@ The goal metrics (**Goal Events**, **Goal Value**, **Goal Events Per Session**, 
 
 | To | Who |
 |---|---|
-| See, create, edit and delete goal event definitions | Administrators, on the Properties they can see |
+| See, create, edit and delete goal event definitions | Administrators |
 | See goal events in reports | Anyone who can view reports on the Property |
 
 The roles are on [[User Permissions|v2-User-Permissions]].

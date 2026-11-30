@@ -60,6 +60,16 @@ One job, `core-update`, does everything, every hour.
 
 Four of the day's runs, six hours apart, read the releases listing. The hours, and a wait of up to a minute before each request, are fixed per installation. Each stores any new release in the bell (see [[Notifications|v2-Notifications]]), then chooses the release to update to: the highest version that is newer than the installed one, not a draft or pre-release, a step **Releases To Install** allows, and shipping `owa_<version>_packaged.tar`.
 
+The bell gets the newest three releases at the first listing, then each release newer than the newest it holds; drafts are skipped. A release automatic updates will install is not announced: its **OWA** *version* **is installed** notice takes its place. Opening the bell does not contact the update host. A run by hand, `php cli.php cmd=core-update`, always reads the listing. Turning the `core-update` job off in `owa-config.php` stops the announcements and automatic updates:
+
+```php
+define( 'OWA_SCHEDULED_JOBS', [
+    'core-update' => [ 'schedule' => 'off' ],
+] );
+```
+
+See [[Scheduled Jobs|v2-Scheduled-Jobs#configuring-jobs]].
+
 | Releases To Install | The release chosen |
 |---|---|
 | Patch and minor releases (`minor`, the default) | The highest newer release in the installed major version |

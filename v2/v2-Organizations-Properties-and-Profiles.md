@@ -12,20 +12,22 @@ A report covers every Profile of its Property. To see the Profiles separately, a
 
 ## The Property Chooser
 
-The chooser above the navigation rail shows the Organization and the current Property. Select it to switch Property.
+The chooser in the header, beside the logo, shows the Organization and the current Property. Select it to open the list of Properties. On a narrow screen it is in the menu that the header's menu button opens.
 
-![The Property chooser open, with the Organization and its Properties](images/v2/organizations-properties-and-profiles/chooser.png)
+![The Property chooser open: the Organization column, and the Properties column with add new](images/v2/organizations-properties-and-profiles/chooser.png)
 
 | Control | What it does |
 |---|---|
-| A Property | Opens its dashboard. Only the Properties you have access to are listed |
+| A Property | Opens its **Dashboard**. Each Property is listed with its domain. Only the Properties you have access to are listed |
 | **edit** beside the Organization | Opens **Organization Details**: the Organization's **Name**, and **Save Organization** |
 | **edit** beside a Property | Opens its [Property Details](#property-details) |
-| **add new** | Opens **New Property**, the same form for a new Property |
+| **add new** | At the top of the **Properties** column. Opens **New Property**, the same form for a new Property |
+
+**edit** shows when the pointer is over the row or the row has the keyboard focus; on a touch screen or a narrow one it is always shown.
 
 ## Property Details
 
-Select **Settings**, then **Details** under **Property**.
+Select **Settings → Property → Details**.
 
 ![Property Details for a store's website](images/v2/organizations-properties-and-profiles/property-details.png)
 
@@ -36,7 +38,7 @@ Select **Settings**, then **Details** under **Property**.
 | **Domain** | The website's domain, which tracking requests are accepted from. Required. See [One live Property per domain](#one-live-property-per-domain) |
 | **Description** | Optional |
 | **Attribution lookback (days)**, **Read utm_ Campaign Parameters**, **Campaign Parameter Names** | How sessions are attributed. See [[Channels and Attribution\|v2-Channels-and-Attribution]] and [[Campaign Tracking\|v2-Campaign-Tracking]] |
-| **e-commerce Reporting**, **Currency** | See [[E-commerce Tracking\|v2-Ecommerce-Tracking]] |
+| **e-commerce Reporting**, **Currency** | See [[Ecommerce Tracking\|v2-Ecommerce-Tracking]] |
 | The tracking tag settings | The defaults for every Profile of the Property. See [[Tracking Tag\|v2-Tracking-Tag]] |
 | **Save Property** | Saves the form |
 | **Delete Property** | Asks **Delete this Property?**, then deletes it. See [Deleting a Profile or a Property](#deleting-a-profile-or-a-property) |
@@ -49,7 +51,7 @@ A setting saved on a Property applies to all of its Profiles, unless a Profile s
 
 ## Access
 
-Select **Settings**, then **Access** under **Property**. It sets which users can see the Property.
+Select **Settings → Property → Access**. It sets which users can see the Property.
 
 ![Property Access Management, with one analyst granted and the administrators always granted](images/v2/organizations-properties-and-profiles/property-access.png)
 
@@ -63,7 +65,7 @@ A grant covers every Profile of the Property. What a granted user can do there i
 
 ## Observation Profiles
 
-Settings lists the current Property's Profiles under **Profiles**, with **Add profile** below them. A Profile opens on its tabs: **Tracking tag** (see [[Tracking Tag|v2-Tracking-Tag]]), **Observation settings** (see [[Settings|v2-Settings#a-profiles-page]]) and **Details**.
+**Settings → Profiles** lists the current Property's Profiles, with **Add profile** below them. A Profile opens on its tabs: **Tracking tag** (see [[Tracking Tag|v2-Tracking-Tag]]), **Observation settings** (see [[Settings|v2-Settings#a-profiles-page]]) and **Details**.
 
 ### Adding a Profile
 
@@ -121,7 +123,7 @@ php cli.php cmd=property id=<property id> --restore
 | Add or delete a Property | Administrators |
 | Edit the Organization's details | Administrators |
 
-An installation can let other roles do these; see [[User Permissions|v2-User-Permissions]]. A user who is not an administrator and adds a Profile is granted it, and so its Property.
+An installation can let other roles do these; see [[User Permissions|v2-User-Permissions]].
 
 ## Changes from 1.x
 

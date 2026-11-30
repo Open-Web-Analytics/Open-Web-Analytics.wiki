@@ -2,7 +2,7 @@
 
 Select **Settings**, the gear at the foot of the navigation rail. The column beside the rail lists the settings screens in groups, from the whole installation down to one Profile. You see only the screens your role can open.
 
-## Where settings are set
+## Where Settings Are Set
 
 ![The General screen, with the settings column beside the rail](images/v2/settings/general.png)
 
@@ -20,7 +20,7 @@ Select **Settings**, the gear at the foot of the navigation rail. The column bes
 | | **AWS SQS** | While the AWS SQS module is active. See [[Server Roles\|v2-Server-Roles#collectors-on-aws-sqs]] |
 | **Organization** | **Details** | The Organization's name |
 | | **Users** | See [[User Accounts\|v2-User-Accounts]] |
-| **Property** | **Details** | Name, domain, attribution and e-commerce settings, and tracking tag settings |
+| **Property** | **Details** | Name, domain, attribution settings, **e-commerce Reporting** and **Currency**, and tracking tag settings |
 | | **Goal event definitions** | See [[Goals\|v2-Goals]] |
 | | **Custom dimensions** | See [[Custom Dimensions\|v2-Custom-Dimensions]] |
 | | **Data retention** | See [[Data Retention\|v2-Data-Retention#a-propertys-reporting-data]] |
@@ -55,19 +55,19 @@ The tracking tag settings are explained on [[Tracking Tag|v2-Tracking-Tag#tag-se
 
 From the command line: `php cli.php cmd=activate module=<name>` and `cmd=deactivate`. See [[Command Line Interface|v2-Command-Line-Interface]].
 
-## A Profile's page
+## A Profile's Page
 
 A Profile's entry in the column opens its page, which has three tabs:
 
 | Tab | What is on it |
 |---|---|
-| **Tracking tag** | The tag to paste into your pages, and the Profile's tracking tag settings. **Save and republish** saves them and rebuilds the Profile's tracking bundle. See [[Tracking Tag\|v2-Tracking-Tag]] |
+| **Tracking tag** | The tag to paste into your pages, and the Profile's tracking tag settings. **Save and republish** saves them and publishes the Profile's tracker. See [[Tracking Tag\|v2-Tracking-Tag]] |
 | **Observation settings** | **Page URLs** (**URL Parameters**), **Campaign parameters** and **Privacy and exclusions** (**Anonymize IP Addresses**, **Excluded IP Addresses**). **Save Settings** saves them |
 | **Details** | The Profile's name, domain or app ID, and description. **Delete Profile** is here |
 
 ![A Profile's Observation settings tab](images/v2/settings/observation-settings.png)
 
-## How a value is inherited
+## How a Value Is Inherited
 
 A value applies at the level it is saved at and every level below it: the installation, then the Property, then each Profile of the Property. The **Scopes** column of the [Settings reference](#settings-reference) lists the levels each setting can be saved at. A Property or Profile screen shows only the settings that can be saved there.
 
@@ -88,9 +88,9 @@ Saving with the switch off removes the value stored at this level. A setting has
 
 Every signed-in user has **My preferences**. The other groups are for administrators. See [[User Permissions|v2-User-Permissions]].
 
-## Settings reference
+## Settings Reference
 
-> The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
+<!-- The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten. -->
 
 <!-- BEGIN GENERATED: settings -->
 

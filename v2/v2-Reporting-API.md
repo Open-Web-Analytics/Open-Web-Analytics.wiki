@@ -89,7 +89,7 @@ A result set reads one Property's cube, which holds every Profile of the Propert
 
 The REST API never infers the Property, and never reads or writes the last-Property cookie (`lpr`) the report screens use. Capabilities are checked against the Property: access to any Profile of it is access to the Property. A `siteId` parameter replaces a `siteId` written in `constraints`.
 
-A Property's [[custom dimensions|v2-Custom-Dimensions]] can be named once it is known, from `propertyId` or `siteId`.
+A Property's [[custom dimensions|v2-Custom-Dimensions]] can be named once it is known, from `propertyId` or `siteId`, as `cd_<name>`, such as `cd_plan`.
 
 Until the Property's first cube build, the request answers **409**, with the reason in `data.notReady`: `state` (`scheduler` when the scheduled jobs are not running, `waiting` when the first build has not run, `no_property`), `headline`, `message`, `cron` and `property_id`.
 

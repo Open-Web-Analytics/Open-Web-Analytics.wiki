@@ -4,7 +4,7 @@ An application password lets a script or another application use OWA's [[REST AP
 
 ## The Application Passwords Screen
 
-Select **Settings**, then **Application passwords** under **My preferences**. Every signed-in user has this screen.
+Select **Settings → My preferences → Application passwords**. Every signed-in user has this screen.
 
 ![The Application Passwords screen with three passwords, one of them never used](images/v2/application-passwords/list.png)
 
@@ -45,9 +45,9 @@ A password does not expire. It acts with your current role, so a change of role 
 
 OWA emails your account's address, **An application password was made for your account**, with the password's name, its access, when it was made and from where, and a link that revokes it. The email does not contain the password. When the email cannot be sent, your [[bell|v2-Notifications]] shows **An application password,** *name***, was made for your account.** instead.
 
-## Revoking One From the Email
+## Revoking One from the Email
 
-The link in the email works without signing in. It opens **Revoke an application password**, which asks **Revoke** *name***? Anything using it stops working immediately.** Only the **Revoke** button revokes the password: opening the link changes nothing.
+The link in the email works without signing in. It opens **Revoke an application password**, which asks **Revoke** *name***? Anything using it stops working immediately.**
 
 ## Passwords and Your Account
 
@@ -75,18 +75,12 @@ php cli.php cmd=app-password-create user=<user name> name="Nightly export"
 
 Both are install-wide, under **REST API** on **Settings → Server configuration → General**.
 
-> The table below is generated from the code. To change it, change the code; an edit to a generated section is overwritten.
+| Control | What it does |
+|---|---|
+| **Allow Application Passwords** | On by default. Off refuses every application password; the passwords are kept, and work again when it is turned back on |
+| **Application Passwords Need HTTPS** | On by default. Refuses an application password on a request that did not arrive over HTTPS. Turn it off only on a development install without TLS |
 
-<!-- BEGIN GENERATED: settings-rest_api -->
-
-**REST API**
-
-| Setting | Default | Type | Scopes | Stored in | Description |
-|---|---|---|---|---|---|
-| `app_passwords_enabled` | `true` | boolean | install | database | **Allow Application Passwords** — Whether REST API requests can authenticate with an application password, which each user makes under My Preferences. Off refuses every one; the passwords are kept and work again when it is turned back on. |
-| `app_passwords_require_https` | `true` | boolean | install | database | **Application Passwords Need HTTPS** — Whether an application password is refused on a request that did not arrive over HTTPS. Turn off only on a development install without TLS. |
-
-<!-- END GENERATED: settings-rest_api -->
+They are listed in the [[Settings reference|v2-Settings#base]].
 
 ## Roles and Permissions
 

@@ -10,7 +10,7 @@ A **heatmap** draws the clicks made on a page over the page itself. A **recordin
 
 ## Heatmaps
 
-Open the **Actions** menu on a row of the **Pages** report, the **Pages** card of the **Content** overview or the **Top Content** card of the **Dashboard**, and choose **Heatmap**. See [[Reports|v2-Reports#row-actions]]. The heatmap draws the clicks made in the report's date range.
+Choose **Heatmap** in a page's **Actions** menu; see [[Reports|v2-Reports#row-actions]]. The heatmap draws the clicks made in the report's date range.
 
 | Table grouped by | Opens | Draws |
 |---|---|---|
@@ -21,7 +21,7 @@ The page must carry this installation's tracking tag and be on the domain of one
 
 ![A heatmap over a store's Tents page, with the Stats panel open](images/v2/heatmaps-and-recordings/heatmap.png)
 
-The page is covered by a grey layer, with each click drawn as a coloured spot; the more clicks, the hotter the spot. Each click is drawn on the element it landed on, at the same point inside it, wherever that element sits in your window. A click with no recorded element is drawn at its position on the page, and only when it was made in a window within 24 pixels of the width of yours.
+The page is covered by a grey layer, with each click drawn as a coloured spot where it landed; the more clicks, the hotter the spot.
 
 **Stats**, in the panel, counts what was drawn:
 
@@ -42,8 +42,8 @@ A **Not drawn** line appears only when it counts something. New clicks appear af
 
 ### Turning Recording On
 
-1. Activate the **Domstream** module on **Settings** > **Server configuration** > **Modules**, or with `php cli.php cmd=activate module=domstream`. See [[Command Line Interface|v2-Command-Line-Interface#activate]].
-2. In the Observation Profile's tag settings, turn on **Record Page Interactions**, in the **Page interaction recording** group, and choose **Save and republish**. It can also be turned on for the whole installation or a Property; see [[Settings|v2-Settings#how-a-value-is-inherited]].
+1. Activate the **Domstream** module on **Settings → Server configuration → Modules**, or with `php cli.php cmd=activate module=domstream`. See [[Command Line Interface|v2-Command-Line-Interface#activate]].
+2. On the Observation Profile's **Tracking tag** tab, turn on **Record Page Interactions**, in the **Page interaction recording** group, and choose **Save and republish**. It can also be turned on for the whole installation or a Property; see [[Settings|v2-Settings#how-a-value-is-inherited]].
 3. Optionally, lower **Recording Sample Rate (%)**, the share of page loads recorded, at random. It is 100 unless you change it; 0 records nothing.
 
 On a tag you write yourself, and to keep one page from being recorded, see [[Tracking Tag|v2-Tracking-Tag#page-interaction-recording]] and [[Javascript Tracker|v2-Javascript-Tracker#trackdomstream]].
@@ -64,7 +64,7 @@ Recordings are kept for **Keep event data (months)**; see [[Data Retention|v2-Da
 
 ### The Recordings Report
 
-**Recordings** is under **Content** in the navigation while the Domstream module is active. It lists the Property's recordings in the date range, newest first, 50 to a page.
+**Content → Recordings** is in the navigation while the Domstream module is active. It lists the Property's recordings in the date range, newest first, 50 to a page.
 
 ![The Recordings report: eight recordings of two pages](images/v2/heatmaps-and-recordings/recordings.png)
 
@@ -109,16 +109,6 @@ A browser that sends Do Not Track or Global Privacy Control is not tracked or re
 
 A recording does not carry a consent state. To record only after a visitor consents, leave **Record Page Interactions** off and start the recorder with `trackDomStream` once they do; see [[Javascript Tracker|v2-Javascript-Tracker#trackdomstream]].
 
-### Overlays in Your Own Browser
-
-While a heatmap or the player is open, the tracker on that page sends nothing.
-
-| Your browser | The overlay | OWA cookies |
-|---|---|---|
-| Sends no privacy signal | Opens | Kept |
-| Sends Do Not Track or Global Privacy Control | Opens | Erased |
-| Under automation | Opens | Kept |
-
 ## Troubleshooting
 
 | Problem | Cause, and what to do |
@@ -128,9 +118,8 @@ While a heatmap or the player is open, the tracker on that page sends nothing.
 | The newest clicks are missing | They arrived after the last cube build. Wait for the next one |
 | A recording is missing | The Domstream module is not active; **Record Page Interactions** is off for the Profile, or the tag was not republished; the page load fell outside the sample rate; the visitor's browser sends a privacy signal; the page's tag turns `trackDomStream` off; or the date range or a filter leaves it out. Refused recordings are written to the error log as `domstream: chunk refused`; see [[Troubleshooting\|v2-Troubleshooting#the-error-log]] |
 | No **Play** link | The recorded page is not on the Profile's domain or a subdomain of it |
-| **This recording cannot be played.** | The recording is not on that Profile, or its page is not on the domain of a live web Profile |
-| **The recording could not be loaded.** | The page was opened more than five minutes ago, or from a saved address. Choose **Play** again |
-| **This recording has no samples.** | Nothing of the recording was stored |
+| The player opens and does not play | The page was opened more than five minutes ago, or from a saved address: choose **Play** again. Or nothing of the recording was stored |
+| The recording cannot be played at all | Its page is no longer on its Profile's domain, for example after the Profile's domain changed or the Profile was deleted |
 
 ## Roles and Permissions
 

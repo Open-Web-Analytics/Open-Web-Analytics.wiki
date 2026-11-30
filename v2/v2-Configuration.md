@@ -50,7 +50,7 @@ A server missing a required one answers every request with HTTP 503 and writes o
 | `OWA_DB_SQL_MODE` | `STRICT_ALL_TABLES` | The session `sql_mode` |
 | `OWA_LOCALE` | English | The language of the user interface |
 
-Changing `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG` changes what each tracking bundle holds. Run `php cli.php cmd=publish-trackers` afterwards. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
+Changing `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG` changes what each tracking bundle holds. Run `php cli.php cmd=publish-trackers` afterwards. See [[Tracking Tag|v2-Tracking-Tag#publishing-the-tracker]].
 
 Every constant, with the setting it governs, is on [[Settings|v2-Settings]].
 

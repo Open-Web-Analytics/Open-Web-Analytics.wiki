@@ -11,17 +11,17 @@ Both settings are install-wide, under **Tracking Request Processing** on **Setti
 | Setting | What it does | Default |
 |---|---|---|
 | **Spam Detection** | **Normal** blocks requests whose user agent names a robot or crawler. **Strict** also checks that a request looks like it came from the browser it claims to be, from a page of your site, with an ordinary URL | **Normal** |
-| **Spam Threshold** | The score at which a request is blocked: a number of at least 0.1, with at most one decimal place. Blank blocks nothing, and every request is still scored | 5.0 |
+| **Spam Threshold** | The score at which a request is blocked. Blank blocks nothing, and every request is still scored | 5 |
 
 **A blank threshold also turns off Normal's robot blocking.** The robots are then recorded, and stay in your reports until you delete them.
 
-## Blocked requests on System health
+## Blocked Requests on System Health
 
 When anything was blocked today or yesterday, **Settings → Server configuration → System health** shows **Blocked as spam** under **Tracker ingest**: the number of blocked beacons, and how many met each rule.
 
 ![Tracker ingest on System health, with the beacons blocked as spam by rule](images/v2/spam-detection/system-health.png)
 
-## The rules
+## The Rules
 
 | Rule | Level | Points | The request |
 |---|---|---|---|
@@ -46,16 +46,25 @@ When anything was blocked today or yesterday, **Settings → Server configuratio
 
 Requests from an excluded IP address, and requests for a site ID the installation does not have, are refused before they are scored and are not counted as spam.
 
-### Behind a proxy or CDN
+### Behind a Proxy or CDN
 
 Strict reads the headers of the request to `log.php`. A proxy, CDN or cache in front of OWA that drops or rewrites request headers can make real visitors score points; Varnish, for example, rewrites `Accept-Encoding`. Configure it to pass `log.php` requests through unchanged before you choose Strict, then check the scores of your own visits.
 
 With queued beacons (`OWA_QUEUE_TRACKING_EVENTS`, or a collector), the headers travel with each beacon and the request is scored when the queue is drained.
 
+## Roles and Permissions
+
+| To | Who |
+|---|---|
+| Change **Spam Detection** and **Spam Threshold** | Administrators |
+| See the blocked requests on **System health** | Administrators |
+
+The roles are on [[User Permissions|v2-User-Permissions]].
+
 ## Changes from 1.x
 
 | 1.x | 2.0 |
 |---|---|
-| **Log Requests From Known Robots** (`log_robots`) off | **Normal**, threshold **5.0**: the same robots are blocked |
+| **Log Requests From Known Robots** (`log_robots`) off | **Normal**, threshold **5**: the same robots are blocked |
 | `log_robots` on | Threshold blank: nothing is blocked. The update sets it and removes `log_robots` |
 | The `is_robot` property | Removed. Each request is scored instead |

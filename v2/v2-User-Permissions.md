@@ -34,15 +34,15 @@ A user who tries something their role does not allow sees **Your account does no
 
 ## Property Access
 
-Access is granted per Property on **Property → Access**, and covers every Profile of the Property; see [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles#access]]. An `admin` has every Property.
+Access is granted per Property on **Settings → Property → Access**, and covers every Profile of the Property; see [[Organizations, Properties and Profiles|v2-Organizations-Properties-and-Profiles#access]]. An `admin` has every Property.
 
-A user with no Property granted can sign in, and sees no Property. Access alone grants nothing: a user given a Property sees its reports only if their role can read reports.
+A user with no Property granted can sign in, and sees no Property.
 
 ## Capabilities
 
 A role is a list of capabilities. These are the defaults.
 
-> The table below is generated from the code. To change it, change the code; an edit to a generated section is overwritten.
+<!-- The table below is generated from the code. To change it, change the code; an edit to a generated section is overwritten. -->
 
 <!-- BEGIN GENERATED: capabilities -->
 

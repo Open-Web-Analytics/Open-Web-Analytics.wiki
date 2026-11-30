@@ -1,16 +1,16 @@
 > **This is the documentation for OWA 2.0, which has not been released yet.** 2.0 pages start at [[v2 Home|v2-Home]]. For the current release, see [[Reports|Reports]].
 
-A report shows one Property's data for the date range in its header, across every Observation Profile of the Property. To see one Profile on its own, filter or group by the **Profile Name** dimension (see [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]). How to build your own reports and funnels is on [[Custom Reports|v2-Custom-Reports]].
+Reports show what was tracked on a Property over a date range. How to build your own reports and funnels is on [[Custom Reports|v2-Custom-Reports]].
 
 ## The Report Screen
 
-![The Dashboard: the navigation, the Property chooser, the date range and the cards](images/v2/reports/dashboard.png)
+![The Dashboard: the rail, the Property chooser, the date range, and the Site Metrics boxes and trend chart](images/v2/reports/dashboard.png)
 
 | Control | What it does |
 |---|---|
 | The rail | Down the left edge: a section for each group of reports, then **Custom Reports**, and **Settings** at the foot. Hover over a section to see its reports without leaving the page |
 | The column | Beside the rail: the reports of the current section. **Overview** opens the section's own report. **Dashboard**, **Realtime** and **Goals** are single reports and have no column. The chevron at its top hides it, and your browser remembers the choice |
-| The Property chooser | In the header, beside the logo: the Organization, the current Property and its domain. Open it to list every Property you can see. Administrators also see **edit** beside each name, which opens its settings, and **add new**, which creates a Property. Choosing a Property opens its **Dashboard** |
+| The Property chooser | In the header, beside the logo. Switches to another Property. See [[Organizations, Properties and Profiles\|v2-Organizations-Properties-and-Profiles#the-property-chooser]] |
 | The date range | At the right of the report's title. See [Choosing the date range](#choosing-the-date-range) |
 | **Data as of** | Under the title. See ["Data as of"](#data-as-of) |
 | The menu button | On a narrow screen, in the header: opens the navigation and the Property chooser |
@@ -60,29 +60,15 @@ When the range includes today or yesterday, the header shows **Data as of** and 
 
 ## Overview Reports
 
-**Dashboard** and the **Overview** of each section are made of cards:
-
-| Card | Shows |
-|---|---|
-| Trend | The period's totals for a few metrics, above a chart of one of them |
-| Table card | One metric by one dimension, ten rows, each with a bar against the largest; the bar with a chevron under the rows shows more of them. Above the rows: what it counts and any filter of its own, such as **Sessions by Source, where Medium is referral**, and the total over every row. **Full report** at its foot opens the report it summarizes |
-| Share chart | Each value of one dimension as its share of one metric: the five largest, and the rest summed as **Other** |
-| Table | A full table, such as **Most Recent Visits** on the Dashboard. See [The table](#the-table) |
-
-**View Full Report**, beside a card's title, opens the report it summarizes. The card types are on [[Report Widgets|v2-Report-Widgets]].
+**Dashboard** and the **Overview** of each section are made of widgets: info boxes, trend charts, table cards, share charts and tables. Each type, and the links to the full report it summarizes, are on [[Report Widgets|v2-Report-Widgets]].
 
 ## Detail Reports
 
-Most other reports show a trend chart, a box per metric under it, and a full-width table.
+Most other reports show a [[trend chart|v2-Report-Widgets#trend-chart]] with a box per metric under it, and a full-width [table](#the-table).
 
-![The Channels report: the metric set tabs, the trend chart and its boxes, and the table](images/v2/reports/detail-report.png)
+![The Channels report: the Site Usage tab, the trend chart of sessions by channel, the metric boxes and the top of the table](images/v2/reports/detail-report.png)
 
-| Control | What it does |
-|---|---|
-| Tabs above the chart | On a report measured by the Property's metric sets (below): one tab per set |
-| A metric box | Charts that metric, and sorts the table by it, largest first |
-| **Hour**, **Day**, **Month** | Beside the chart's title: how the chart is drawn over time. **Hour** is offered for ranges of up to eight days |
-| The chart's lines | One for each of the table's top five rows, in the order the table is sorted, and the total as the filled area. Hover over the chart to read each line's value on a day |
+A report measured by the Property's metric sets has a tab per set above the chart:
 
 <!-- BEGIN GENERATED: report-metric-sets -->
 
@@ -188,7 +174,7 @@ A funnel report counts how many people reached each step of a path, in order, in
 
 A **Page path** condition takes a path such as `/basket`, without the domain or the query string; the trailing slash and an index page such as `index.html` are ignored. To test the query string, add a **Page query** condition.
 
-When the database cannot count a funnel within 60 seconds, the report shows **The database could not count this funnel in time. Try a shorter period or fewer conditions.**
+When the database cannot count a funnel within 60 seconds, the report shows no counts. Try a shorter period or fewer conditions.
 
 ## Roles and Permissions
 
@@ -196,7 +182,6 @@ When the database cannot count a funnel within 60 seconds, the report shows **Th
 |---|---|
 | Open a report, including the Ecommerce reports | Anyone who can view reports on the Property |
 | See the details of a cube build from **Data as of** | Administrators |
-| Edit or add a Property from the Property chooser | Administrators |
 
 The roles are on [[User Permissions|v2-User-Permissions]].
 

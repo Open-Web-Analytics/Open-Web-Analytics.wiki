@@ -163,7 +163,7 @@ While an automatic update is being installed, `cmd=core-update-schema` is refuse
 php cli.php cmd=publish-trackers
 ```
 
-Writes every bundle that is not current: missing, or made from other settings or another tracker build. `force=1` rewrites every bundle; `site=<id>` publishes one Profile's. Run it after a change that `cmd=core-update-schema` and the settings screens do not see, such as a new `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG`. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
+Writes every bundle that is not current: missing, or made from other settings or another tracker build. `force=1` rewrites every bundle; `site=<id>` publishes one Profile's. Run it after a change that `cmd=core-update-schema` and the settings screens do not see, such as a new `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG`. See [[Tracking Tag|v2-Tracking-Tag#publishing-the-tracker]].
 
 ## After updating
 

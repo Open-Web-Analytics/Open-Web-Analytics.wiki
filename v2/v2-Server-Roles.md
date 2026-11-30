@@ -14,7 +14,7 @@ An install has exactly one `full` server. It is the only server that runs the sc
 
 A comma list combines roles, such as `collector,api`. `full` in a list is all of them.
 
-The Profiles' tracking bundles, `public/tracker/`, are written on the `full` server only, by its scheduler. A Profile created or saved on any server, through the admin screens or `POST /v1/sites` on an `api` server, queues its bundle in the shared database, and the `full` server's scheduler writes it within a minute. Serve `public/tracker/` from the `full` server, or copy it from there to where your tags load it. See [[Tracking Tag|v2-Tracking-Tag#how-bundles-are-published]].
+The Profiles' tracking bundles, `public/tracker/`, are written on the `full` server only, by its scheduler. A Profile created or saved on any server, through the admin screens or `POST /v1/sites` on an `api` server, queues its bundle in the shared database, and the `full` server's scheduler writes it within a minute. Serve `public/tracker/` from the `full` server, or copy it from there to where your tags load it. See [[Tracking Tag|v2-Tracking-Tag#publishing-the-tracker]].
 
 `cmd=server-check` and `cmd=instance-info` run under every role. Each command's roles are on [[Command Line Interface|v2-Command-Line-Interface]].
 

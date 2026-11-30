@@ -27,19 +27,7 @@ A warning or a critical notice has a coloured icon. Reading and dismissing chang
 
 ## Release Announcements
 
-The `core-update` job reads OWA's releases from the update host four times a day and stores each new one as a notification. Opening the bell does not contact the update host. To read the releases now:
-
-```bash
-php cli.php cmd=core-update
-```
-
-| | |
-|---|---|
-| Runs on | A `full` server; see [[Server Roles\|v2-Server-Roles]] |
-| Source | `OWA_AUTO_UPDATE_RELEASES_URL`. The default is `https://updates.openwebanalytics.com/releases` |
-| First run | Stores the newest three releases |
-| Later runs | Store each release newer than the newest one stored. Drafts are skipped |
-| A release automatic updates will install | Not announced. Its **OWA** *version* **is installed** notice takes its place. See [[Automatic Updates\|v2-Automatic-Updates]] |
+OWA reads its releases from the update host four times a day and adds each new one to the bell. How the releases are read is on [[Automatic Updates|v2-Automatic-Updates#1-the-listing]].
 
 ## Automatic Update Notices
 
@@ -57,15 +45,15 @@ A failed or broken install's notice says what failed, what to do, and each step 
 
 ## Turning Them Off
 
-Turning off the `core-update` job in `owa-config.php` stops release announcements and automatic updates:
+An operator who turns off the `core-update` job also turns off release announcements and automatic update notices; see [[Automatic Updates|v2-Automatic-Updates#1-the-listing]]. Notifications already in your bell stay until you dismiss them.
 
-```php
-define( 'OWA_SCHEDULED_JOBS', [
-    'core-update' => [ 'schedule' => 'off' ],
-] );
-```
+## Roles and Permissions
 
-Notifications already stored stay in each user's bell until they dismiss them. See [[Scheduled Jobs|v2-Scheduled-Jobs]].
+| To | Who |
+|---|---|
+| Open the bell, and read and dismiss your notifications | Every signed-in user |
+
+The roles are on [[User Permissions|v2-User-Permissions]].
 
 ## Changes from 1.x
 

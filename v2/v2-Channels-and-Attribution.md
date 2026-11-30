@@ -2,7 +2,7 @@
 
 Every session has a **source**, a **medium**, a **campaign**, an **ad** and a **channel**. They come from the campaign parameters on the page the session landed on (see [[Campaign Tracking|v2-Campaign-Tracking]]), or, without them, from the site that referred it.
 
-## Source, medium and campaign
+## Source, Medium and Campaign
 
 ### Source
 
@@ -57,7 +57,7 @@ Whether a visit was social or paid is in its [channel](#channels). An untagged v
 
 The **Campaigns** report lists only tagged campaigns: it leaves out **(not set)** and these names.
 
-### Ad and search terms
+### Ad and Search Terms
 
 | Value | Where it comes from |
 |---|---|
@@ -101,7 +101,7 @@ The rules are tested in order, and the first rule that matches gives the channel
 
 <!-- END GENERATED: channels -->
 
-## Site lists
+## Site Lists
 
 Six lists of domains classify referrers and tagged sources:
 
@@ -133,7 +133,7 @@ An entry matches **whole labels** of the host or tagged source. `google` matches
 
 A host is on **one list at most**: the list of its longest matching entry. `mail.google.com` is on `webmail` and `gemini.google.com` on `ai`, although both match the `search` list's `google`.
 
-## Changing the rules and lists
+## Changing the Rules and Lists
 
 The channel rules and site lists are files in OWA's `conf/` directory, changed by whoever runs the server. To change one, put a file of the same name in the data directory's `conf/` (`owa-data/conf/` by default; see `OWA_DATA_DIR` on [[Configuration|v2-Configuration]]).
 
@@ -165,9 +165,9 @@ return [
 
 OWA runs a copy only when nobody but the owner of OWA's files can write it. Otherwise it uses the shipped file, and **System health** names the copy and the reason. See [[File System Permissions|v2-File-System-Permissions#the-data-directory]].
 
-A change applies to days built after it. To apply it to past days, rebuild them with `php cli.php cmd=cube-rebuild` (see [[Command Line Interface|v2-Command-Line-Interface#cube-rebuild]]).
+A change to these files, or to [Attribution lookback (days)](#attribution-lookback), applies to days built after it. To apply it to past days, rebuild them with `php cli.php cmd=cube-rebuild` (see [[Command Line Interface|v2-Command-Line-Interface#cube-rebuild]]).
 
-## Three ways to credit a visit
+## Three Ways to Credit a Visit
 
 Each value is available three times, one for each question:
 
@@ -189,16 +189,14 @@ The attributed values credit a direct return visit to the visit that brought the
 
 The **Tagged Source**, **Tagged Medium** and **Tagged Campaign** dimensions hold the campaign parameters as they were on the link. **Referring Site** is the referring host.
 
-### Attribution lookback
+### Attribution Lookback
 
-**Attribution lookback (days)** sets how far back a direct session looks for the user's last tagged or referred visit. It is on the Property's **Details** screen (**Settings** > **Property** > **Details**), and for the installation under **Reporting** on **Settings** > **Server configuration** > **General**.
+**Attribution lookback (days)** sets how far back a direct session looks for the user's last tagged or referred visit. It is on **Settings → Property → Details**, and for the installation under **Reporting** on **Settings → Server configuration → General**.
 
 | Value | Means |
 |---|---|
 | 90 | The default |
 | 0 to 365 | The range. At 0, every direct session is attributed to **(direct)** |
-
-A change applies to days built after it. To apply it to past days, rebuild them with `cmd=cube-rebuild`.
 
 ## Reports
 
@@ -217,9 +215,9 @@ The reports under **Traffic**:
 | **Model Comparison** | Goal events, goal value, transactions and revenue by First Channel (**First Visit**) beside the same by Attributed Channel (**Last Touch in Window**) | Both |
 | **Creative Performance** | Sessions by Attributed Ad and Landing Page | Attributed |
 
-![The Channels report](images/v2/channels-and-attribution/channels-report.png)
+![The Channels report: sessions by attributed channel over time](images/v2/reports/detail-report.png)
 
-![The Model Comparison report, with revenue by first channel and by attributed channel](images/v2/channels-and-attribution/model-comparison.png)
+![The Model Comparison report: goal events, goal value, transactions and revenue by first channel, above the same by attributed channel](images/v2/channels-and-attribution/model-comparison.png)
 
 The **Dashboard**'s Channels card and the **Ecommerce** report's Revenue by Channel and Revenue by Source also use the attributed values. Every dimension above can be used in a [[custom report|v2-Custom-Reports]].
 
@@ -230,3 +228,9 @@ The **Dashboard**'s Channels card and the **Ecommerce** report's Revenue by Chan
 | Read the reports | Anyone who can view reports on the Property |
 | Change **Attribution lookback (days)** on a Property | Administrators |
 | Change the channel rules and site lists | Whoever can write to the server's data directory |
+
+## Changes from 1.x
+
+- Channels are new.
+- The first-visit and attributed values, with **Attribution lookback (days)**, replace 1.x's `trafficAttributionMode` and its campaign cookie. See [[Campaign Tracking|v2-Campaign-Tracking#changes-from-1x]].
+- Sessions migrated from 1.x are classified by these rules from their referrer and campaign parameters. See [[Upgrading from 1.x|Upgrading-from-1.x]].

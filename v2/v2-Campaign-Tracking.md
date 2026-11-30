@@ -2,21 +2,19 @@
 
 Campaign parameters on a link tell OWA where a visit came from. Add them to the links you place on other sites, in email and in ads. How OWA turns them into source, medium, campaign and channel is on [[Channels and Attribution|v2-Channels-and-Attribution]].
 
-## Tagging a link
+## Tagging a Link
 
 Add the parameters to the query string of the link's URL:
 
 ```
-https://www.example.com/pricing?owa_source=newsletter&owa_medium=email&owa_campaign=spring_sale&owa_ad=header_button
+https://www.example.com/pricing?owa_source=newsletter&owa_medium=email&owa_campaign=spring-sale&owa_ad=header_button
 ```
 
 The same link with `utm_` parameters:
 
 ```
-https://www.example.com/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale&utm_content=header_button
+https://www.example.com/pricing?utm_source=newsletter&utm_medium=email&utm_campaign=spring-sale&utm_content=header_button
 ```
-
-Nothing needs adding to the page itself.
 
 ## Parameters
 
@@ -36,7 +34,7 @@ Nothing needs adding to the page itself.
 |---|---|---|
 | `source` | Who sent the visit: the site, the mailing list, the ad network | `newsletter`, `facebook`, `partner_site` |
 | `medium` | The kind of traffic. Use a value the [[channel rules\|v2-Channels-and-Attribution#channels]] test for, such as `email`, `cpc`, `display`, `social` or `affiliate`. A medium the rules do not know puts the visit in the **Unassigned** channel | `email`, `cpc` |
-| `campaign` | The promotion the link belongs to | `spring_sale`, `monthly_newsletter` |
+| `campaign` | The promotion the link belongs to | `spring-sale`, `monthly_newsletter` |
 | `search_terms` | The paid keyword that showed the ad | `blue mugs` |
 | `ad` | Which ad, banner or link in the campaign was clicked | `header_button`, `red_banner` |
 
@@ -44,7 +42,7 @@ Nothing needs adding to the page itself.
 - An empty parameter, such as `owa_campaign=`, counts as absent.
 - The parameters are removed from the page's address in page reports: a visit to `/pricing?utm_source=newsletter` is counted as the page `/pricing`.
 
-### Click ids
+### Click IDs
 
 When the landing URL carries no source, medium or campaign parameter, OWA reads an ad network's click id instead:
 
@@ -61,29 +59,29 @@ A link that carries campaign parameters keeps them, and its click id is ignored.
 
 ## Settings
 
-On the Property's **Details** screen (**Settings** > **Property** > **Details**):
+On **Settings → Property → Details**:
 
 | Setting | What it does |
 |---|---|
-| **Read utm_ Campaign Parameters** | Reads the `utm_` parameters as well as the `owa_` ones. On by default. The installation's value is under **Tracking Request Processing** on **Settings** > **Server configuration** > **General** |
+| **Read utm_ Campaign Parameters** | Reads the `utm_` parameters as well as the `owa_` ones. On by default. The installation's value is under **Tracking Request Processing** on **Settings → Server configuration → General** |
 | **Campaign Parameter Names** | Renames the parameter a role is read from, as role=parameter pairs separated by commas, such as `source=src, medium=channel`. A role not named keeps its `owa_` name. One Profile can have its own, under **Campaign parameters** on its **Observation settings** tab |
 
 A changed setting applies to visits recorded after the change.
 
-## Only the landing page's parameters count
+## Only the Landing Page's Parameters Count
 
 OWA reads the parameters from the page that starts a session. A visitor who follows a tagged link while a session is still going keeps that session, and the link's parameters are not recorded. A session ends after 30 minutes without activity.
 
 To test a tagged link, open it in a new private window.
 
-## Seeing campaigns in reports
+## Seeing Campaigns in Reports
 
-![The Campaigns report, with the spring-sale newsletter campaign](images/v2/campaign-tracking/campaigns-report.png)
+![The Campaigns report: sessions of the spring-sale newsletter campaign over time](images/v2/campaign-tracking/campaigns-report.png)
 
 | To see | Use |
 |---|---|
-| Tagged campaigns, with the source and medium of each | **Traffic** > **Campaigns**. Untagged visits are left out |
-| Which ad or link was clicked | **Traffic** > **Ad Performance**, and **Creative Performance** for the landing page each ad led to |
+| Tagged campaigns, with the source and medium of each | **Traffic → Campaigns**. Untagged visits are left out |
+| Which ad or link was clicked | **Traffic → Ad Performance**, and **Traffic → Creative Performance** for the landing page each ad led to |
 | The parameters exactly as they were on the links | The **Tagged Source**, **Tagged Medium** and **Tagged Campaign** dimensions, in a [[custom report\|v2-Custom-Reports]] |
 | Links tagged without a campaign | **(not set)** under the **Campaign** dimension |
 
@@ -96,4 +94,7 @@ The campaign an untagged visit gets, such as **(direct)** or **(organic)**, is l
 | `owa_ad_type` | Not recorded. It is still removed from the page's address |
 | `trafficAttributionMode` and the `campaignAttributionWindow` tracker option | Removed. See [[Channels and Attribution\|v2-Channels-and-Attribution#three-ways-to-credit-a-visit]] |
 | The `owa_c` campaign cookie | Removed. The tracker keeps no campaign cookie |
-| Medium values `organic-search`, `direct` and `feeds` for untagged visits | `organic`, `(none)`, `ai-agent` and `referral`. See [[Channels and Attribution\|v2-Channels-and-Attribution#medium]] |
+| Untagged medium `direct` | `(none)`. See [[Channels and Attribution\|v2-Channels-and-Attribution#medium]] |
+| Untagged medium `organic-search` | `organic` |
+| Untagged medium `social-network` | `referral`, in the Organic Social channel |
+| Untagged medium `referral` | `referral`, or `ai-agent` for a site on the AI assistant list |

@@ -2,7 +2,7 @@
 
 How long OWA keeps what it tracks, and the reference data that goes stale unless it is refreshed. **By default nothing tracked is ever deleted.**
 
-## The retention windows
+## The Retention Windows
 
 **Settings → Server configuration → Data retention** sets both windows for the whole installation.
 
@@ -12,28 +12,19 @@ How long OWA keeps what it tracks, and the reference data that goes stale unless
 |---|---|
 | **Keep event data (months)** | How many months of tracked events to keep, including page interaction recordings. Blank keeps everything. Older months are deleted at the next daily maintenance run and **cannot be recovered** |
 | **Keep reporting data (months)** | How many months reports can show, for every Property that does not set its own. Blank is the same as event data. Older months leave the reports; the event data is kept |
-| **Save** | Saves the screen, asking first when the change deletes data or changes what reports show (below) |
+| **Save** | Saves the screen, asking first when the change deletes data or changes what reports show |
 
 Both take 1 to 1200 months. A reporting window longer than the event-data window is treated as the event-data window.
 
-When a save changes what is kept, a confirmation says what will happen at the next run:
+The confirmation says what the next run will do: delete the older event data (changing the window back before then keeps it), stop showing the older months in reports, or rebuild the newly covered months from event data in the background.
 
-| Change | The confirmation | What happens at the next run |
-|---|---|---|
-| Event data shorter | **Delete event data older than** *n* **months?**, with **Save and delete** | The older event data is deleted, with an estimate of how many events. Changing the window back before the run keeps everything |
-| Event data longer | None, unless reporting data gets longer with it | Nothing more is deleted. What was deleted does not come back |
-| Reporting data shorter | **Shorten reporting data?** | Reports stop showing the older months |
-| Reporting data longer | **Rebuild older reporting data?**, with **Save and rebuild** | The newly covered months are rebuilt from event data in the background. The confirmation estimates how long that takes |
+## A Property's Reporting Data
 
-![The confirmation before a shorter event-data window is saved](images/v2/data-retention/delete-confirm.png)
+**Settings → Property → Data retention** sets **Keep reporting data (months)** for the chosen Property alone. Once the installation sets a window, an **Override** switch beside it works as on every Property screen; see [[Settings|v2-Settings#how-a-value-is-inherited]]. Saving asks first, as above.
 
-## A Property's reporting data
+![A Property's Data Retention screen, with Keep reporting data (months) blank](images/v2/data-retention/property.png)
 
-**Settings → Property → Data retention** sets **Keep reporting data (months)** for the chosen Property alone. Its **Override** switch works as on every Property screen; see [[Settings|v2-Settings#how-a-value-is-inherited]]. Saving asks first, as above.
-
-![A Property's Data retention screen](images/v2/data-retention/property.png)
-
-## When data is deleted
+## When Data Is Deleted
 
 The daily `rotate-partitions` job applies the windows. It drops a partition only when every day in it is older than the window, so data can outlive its window by up to one partition. See [[Partitioning|v2-Partitioning]].
 
@@ -47,7 +38,7 @@ php cli.php cmd=partition-rotate --dry-run cube-months=6 property=<id>    # a 6-
 
 For a one-off prune outside the windows, use `cmd=partition-drop`; see [[Partitioning|v2-Partitioning#partition-drop]].
 
-## Everything 2.0 keeps, and what removes it
+## Everything 2.0 Keeps, and What Removes It
 
 | Data | Removed by | When |
 |---|---|---|
@@ -57,7 +48,7 @@ For a one-off prune outside the windows, use `cmd=partition-drop`; see [[Partiti
 | The file queue's processed batches, `owa-data/queue/archive/` | The daily `prune-tracker-ingest-archive` job | Older than **Keep event data**. **Never when it is blank** |
 | Dead letters (beacons that failed every retry), `owa-data/queue/dead-letter/` or the AWS SQS `-dlq` queue | The daily `replay-tracker-ingest` job | Older than **Keep event data**. AWS SQS also deletes a message after the queue's retention period, fourteen days at most |
 | One-off jobs | The daily `prune-job-queue` job | Done ones after 7 days, failed ones after 30 |
-| Spam block counts | Nothing | One row per day, Profile and rule |
+| Spam block counts | Nothing | Kept |
 | Notifications | Nothing | See [[Notifications\|v2-Notifications]] |
 | The error log, `owa-data/logs/errors_<hash>.txt` | Nothing | Rotate it with your system's log rotation |
 
@@ -69,13 +60,11 @@ define( 'OWA_ARCHIVE_OLD_EVENTS', false );
 
 The jobs are on [[Scheduled Jobs|v2-Scheduled-Jobs]]; each runs only while the `schedule-run` cron entry does.
 
-## Checking an install
+## Checking an Install
 
 `php cli.php cmd=instance-info` reports the retention windows, the age of the user-agent patterns and the GeoIP database, and the rest of the installation's state; see [[Command Line Interface|v2-Command-Line-Interface#instance-info]]. The **Data** section of **System health** shows the size of the event table, the oldest partition holding data, the retention window, and whether `rotate-partitions` is running.
 
-## Reference data that goes stale
-
-A stale file causes no error, and the reports look normal.
+## Reference Data That Goes Stale
 
 | Data | Refreshed by | Scheduled | `instance-info` warns |
 |---|---|---|---|
