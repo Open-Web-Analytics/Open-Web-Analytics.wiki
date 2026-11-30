@@ -127,7 +127,7 @@ For a web request or `log.php` the message is also written to PHP's error log. I
 
 Every stored value is one row of `owa_setting`: a module, a key, a value, and the level it applies at (`install`, `property` or `profile`, with that Property's or Profile's id). A value set at one level [[applies to every level below it|v2-Settings#how-a-value-is-inherited]] unless overridden there.
 
-Each module [[declares its settings|v2-Settings-API]]: the default, whether it can be stored, and the levels it can be stored at. A setting not declared storable is never read from the database.
+Each module declares its settings: the default, whether it can be stored, and the levels it can be stored at. A setting not declared storable is never read from the database. The [[Settings API|v2-Settings-API]] covers declaring settings and reading them in code.
 
 ## Changes from 1.x
 
