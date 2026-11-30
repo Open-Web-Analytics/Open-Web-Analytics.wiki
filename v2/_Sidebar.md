@@ -28,6 +28,7 @@
 
 ### Reporting & Data
 - [Reports](v2-Reports)
+- [Realtime](v2-Realtime)
 - [Custom Reports](v2-Custom-Reports)
 - [Heatmaps and Recordings](v2-Heatmaps-and-Recordings)
 - [Report Widgets](v2-Report-Widgets)

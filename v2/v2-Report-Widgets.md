@@ -2,7 +2,7 @@
 
 A report is made of widgets. Each widget draws metrics, by dimensions, over the report's date range. You add them to a custom report in the [[report editor|v2-Custom-Reports#report-editor]]. A funnel has no widgets; see [[Reports|v2-Reports#funnels]].
 
-![A custom report with info boxes above a trend chart of sessions](images/v2/report-widgets/report.png)
+![A custom report: info boxes, a trend chart of sessions, a share chart of channels and a table card of landing pages](images/v2/report-widgets/report.png)
 
 <!-- BEGIN GENERATED: report-widgets -->
 
