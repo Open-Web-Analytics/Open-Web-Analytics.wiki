@@ -8,7 +8,7 @@
 | Database server | **MySQL 8.0.21 or later, or MariaDB 10.11 or later** |
 | Web server | Apache HTTP Server 2.4, or another server configured to match OWA's `.htaccess` |
 | Cron | **Required**: one entry, every minute |
-| [Disk space](#disk-space) | Each event is stored twice |
+| Disk space | See [Disk space](#disk-space) |
 
 ## Server operating system
 
