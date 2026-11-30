@@ -20,13 +20,13 @@ https://www.example.com/pricing?utm_source=newsletter&utm_medium=email&utm_campa
 
 <!-- BEGIN GENERATED: campaign-parameters -->
 
-| Role | OWA parameter | `utm_` parameter | Stored in |
-|---|---|---|---|
-| `source` | `owa_source` | `utm_source` | `tagged_source` |
-| `medium` | `owa_medium` | `utm_medium` | `tagged_medium` |
-| `campaign` | `owa_campaign` | `utm_campaign` | `tagged_campaign` |
-| `search_terms` | `owa_search_terms` | `utm_term` | `tagged_search_terms` |
-| `ad` | `owa_ad` | `utm_content` | `tagged_ad` |
+| Role | OWA parameter | `utm_` parameter |
+|---|---|---|
+| `source` | `owa_source` | `utm_source` |
+| `medium` | `owa_medium` | `utm_medium` |
+| `campaign` | `owa_campaign` | `utm_campaign` |
+| `search_terms` | `owa_search_terms` | `utm_term` |
+| `ad` | `owa_ad` | `utm_content` |
 
 <!-- END GENERATED: campaign-parameters -->
 

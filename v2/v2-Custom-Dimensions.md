@@ -54,12 +54,10 @@ A registered dimension cannot be edited.
 
 | Limit | Value |
 |---|---|
-| A key | matches `^[A-Za-z][A-Za-z0-9_]{0,39}$`: a letter, then letters, digits and underscores, up to 40 characters |
-| Its column | `cd_<key>`, lowercased |
-| The companion column of a `user` dimension | `cd_<key>_set_ts`, when the value was set |
-| Dimensions per Property | 20, or fewer if the database server's row size limit allows fewer |
-| A `string` value | up to 64 characters; a build truncates a longer one |
-| Custom properties kept on one event, per scope | 25; ingest drops any beyond that and still records the event |
+| **Name** | A letter, then letters, digits and underscores, up to 40 characters |
+| Dimensions per Property | 20, or fewer on some database servers |
+| A `string` value | Reports show up to 64 characters of it |
+| Custom values on one event | 25 `event` and 25 `user` values. Any beyond those are not kept; the event is still recorded |
 
 <!-- END GENERATED: custom-dimension-limits -->
 

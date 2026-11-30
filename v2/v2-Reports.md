@@ -32,25 +32,25 @@ The date range button shows the current period. Select it to open the panel.
 
 On a phone the panel opens as a sheet from the bottom of the screen, with the periods as buttons.
 
-<!-- BEGIN GENERATED: report-periods -->
+<!-- BEGIN GENERATED: report-periods-user -->
 
-| Predefined period | `owa_period` | Covers |
-|---|---|---|
-| Today | `today` | Today |
-| Yesterday | `yesterday` | Yesterday |
-| This week (Sun – Sat) | `this_week` | Sunday to Saturday of the current week |
-| Last 7 days | `last_seven_days` | Today and the six days before it |
-| Last week (Sun – Sat) | `last_week` | Sunday to Saturday of the previous week |
-| Last 28 days | `last_28_days` | Today and the 27 days before it |
-| Last 30 days | `last_thirty_days` | Today and the 29 days before it |
-| This month | `this_month` | The current calendar month |
-| Last month | `last_month` | The previous calendar month |
-| Last 90 days | `last_90_days` | Today and the 89 days before it |
-| This quarter | `quarter_to_date` | The current calendar quarter |
-| This year | `this_year` | The current calendar year |
-| Last calendar year | `last_year` | The previous calendar year |
+| Predefined period | Covers |
+|---|---|
+| Today | Today |
+| Yesterday | Yesterday |
+| This week (Sun – Sat) | Sunday to Saturday of the current week |
+| Last 7 days | Today and the six days before it |
+| Last week (Sun – Sat) | Sunday to Saturday of the previous week |
+| Last 28 days | Today and the 27 days before it |
+| Last 30 days | Today and the 29 days before it |
+| This month | The current calendar month |
+| Last month | The previous calendar month |
+| Last 90 days | Today and the 89 days before it |
+| This quarter | The current calendar quarter |
+| This year | The current calendar year |
+| Last calendar year | The previous calendar year |
 
-<!-- END GENERATED: report-periods -->
+<!-- END GENERATED: report-periods-user -->
 
 Days are calendar days in the installation's timezone. A report opened without a period shows **Last 7 days**, unless an administrator sets another default; see [[Settings|v2-Settings]]. When the range is a single day, trend charts are drawn by hour.
 
@@ -76,7 +76,7 @@ A report measured by the Property's metric sets has a tab per set above the char
 |---|---|---|
 | **Site Usage** | Always | Sessions, Engagement Rate, Pages Per Session, Average Engagement Time Per Session, Total Users |
 | **Goals** | The Property has an active goal event definition | Sessions, Goal Events, Goal Value, Goal Events Per Session |
-| **Ecommerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
+| **Ecommerce** | **e-commerce Reporting** is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
 
 <!-- END GENERATED: report-metric-sets -->
 
@@ -100,7 +100,7 @@ A full-width table can be regrouped, filtered, sorted and paged. Your changes la
 
 | Control | Offers |
 |---|---|
-| **Rows per page** | 10, 25, 50 or 100 |
+| **Rows per page** | 10, 25, 50 or 100. A table that opens with another number of rows, such as 30 or 5, also offers that number |
 | Dimension pickers in the headings | On a table grouped by up to 2 dimensions |
 
 <!-- END GENERATED: report-table-limits -->

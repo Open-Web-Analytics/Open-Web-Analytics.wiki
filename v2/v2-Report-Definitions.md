@@ -138,7 +138,7 @@ A report with no `metrics` is drawn once per metric set the Property offers, as 
 |---|---|---|
 | **Site Usage** | Always | Sessions, Engagement Rate, Pages Per Session, Average Engagement Time Per Session, Total Users |
 | **Goals** | The Property has an active goal event definition | Sessions, Goal Events, Goal Value, Goal Events Per Session |
-| **Ecommerce** | `enableEcommerceReporting` is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
+| **Ecommerce** | **e-commerce Reporting** is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
 
 <!-- END GENERATED: report-metric-sets -->
 

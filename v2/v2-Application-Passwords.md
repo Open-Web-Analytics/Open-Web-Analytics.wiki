@@ -32,10 +32,10 @@ The screen also shows how a script sends the password; see [[REST API|v2-REST-AP
 
 <!-- BEGIN GENERATED: app-password-access -->
 
-| Access | `scope=` | Allows |
-|---|---|---|
-| **Read only** | `read` | `GET` and `HEAD` requests |
-| **Read and write** | `full` | Every request the user's role allows |
+| Access | Allows |
+|---|---|
+| **Read only** | `GET` and `HEAD` requests |
+| **Read and write** | Every request the user's role allows |
 
 <!-- END GENERATED: app-password-access -->
 
