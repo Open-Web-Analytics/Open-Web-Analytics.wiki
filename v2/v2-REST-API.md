@@ -223,17 +223,17 @@ A report query: metrics by dimensions over a date range, read from a Property's 
 |---|---|---|---|
 | `propertyId` | An existing Property's id. |  | The Property the report is of. Required unless siteId is given. |
 | `siteId` | An existing Profile's site id. |  | One of the Property's Profiles, to report on it alone. Names the Property when propertyId is not given. |
-| `metrics` | `<metric>[,<metric>...]` | Required | The metrics, separated by commas. |
-| `dimensions` | `<dimension>[,<dimension>...]` |  | The dimensions to break the metrics down by, separated by commas. |
+| `metrics` | A JSON list: `["<metric>", ...]` | Required | The metrics. |
+| `dimensions` | A JSON list: `["<dimension>", ...]` |  | The dimensions to break the metrics down by. |
+| `sort` | A JSON list: `[{"name": <name>, "descending": <true\|false>}, ...]` |  | The sort order, by metrics and dimensions of the query; descending is false when left out. |
+| `segment` | A JSON list: `[{"dimension": <name>, "operator": <operator>, "value": <value>}, ...]` |  | A segment: the sessions or visitors to count, as dimension filters. |
+| `dimensionFilters` | A JSON list: `[{"dimension": <name>, "operator": <operator>, "value": <value>}, ...]` |  | Conditions on dimensions, all of which a row meets. operator is == when left out; empty and notEmpty take no value. |
+| `metricFilters` | A JSON list: `[{"metric": <name>, "operator": <operator>, "value": <number>}, ...]` |  | Conditions on the metrics' values for each row, all of which a row meets. operator is == when left out. |
 | `period` | One of `today`, `yesterday`, `this_week`, `last_seven_days`, `last_week`, `last_28_days`, `last_thirty_days`, `this_month`, `last_month`, `last_90_days`, `quarter_to_date`, `this_year`, `last_year`, `date_range`. |  | The reporting period: today when neither it nor dates are given; date_range with startDate and endDate. |
 | `startDate` | A date, yyyymmdd. |  | The first day, with endDate. |
 | `endDate` | A date, yyyymmdd. Not before `startDate=`. |  | The last day, with startDate. |
 | `startTime` | A whole number of at least 0. |  | The start of a time range in Unix time, with endTime, in place of dates. |
 | `endTime` | A whole number of at least 0. |  | The end of a time range in Unix time, with startTime. |
-| `dimensionFilters` | A JSON list: `[{"dimension": <name>, "operator": <operator>, "value": <value>}, ...]` |  | Conditions on dimensions, all of which a row meets. operator is == when left out; empty and notEmpty take no value. |
-| `metricFilters` | A JSON list: `[{"metric": <name>, "operator": <operator>, "value": <number>}, ...]` |  | Conditions on the metrics' values for each row, all of which a row meets. operator is == when left out. |
-| `segment` | `<name><operator><value>[,...]` |  | A segment: the sessions or visitors to count, written out as constraints. |
-| `sort` | `<name>[-][,...]` |  | The sort order: names separated by commas, each followed by - for descending. |
 | `page` | A whole number of at least 1. |  | The page of rows. |
 | `resultsPerPage` | A whole number from 1 to 1000. |  | Rows per page. |
 | `compare` | One of `previous_period`, `previous_period_dow`, `previous_year`, `previous_year_dow`, `date_range`. |  | A period to compare with; date_range with compareStartDate and compareEndDate. |
@@ -336,4 +336,4 @@ A preflight allows the methods `GET, POST, DELETE, OPTIONS` and the headers `Aut
 | `GET base/v1/reports` | `POST base/v2/reports`, with [[filters as JSON\|v2-Reporting-API#filters]] |
 | Named reports under `reports/<report_name>` (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) | Removed. Query the dimensions you need |
 | JSONP | Not offered. Responses are JSON |
-| `segment=id::<n>` | Refused. A segment is [[written out as constraints\|v2-Reporting-API#segments]] |
+| `segment=id::<n>` | Refused. A segment is [[a list of dimension filters\|v2-Reporting-API#segments]] |

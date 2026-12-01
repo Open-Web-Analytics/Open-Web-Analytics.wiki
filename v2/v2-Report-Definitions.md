@@ -38,15 +38,15 @@ The file is read and checked each time the report is opened, not at registration
     "params": {
         "pagePath": {}
     },
-    "metrics": "sessions,pageViews",
+    "metrics": [ "sessions", "pageViews" ],
     "widgets": [
         {
             "type": "trend",
             "id": "trend",
             "container": "trend-chart",
             "chartMetric": "pageViews",
-            "query": { "dimensions": "date", "sort": "date" },
-            "constraints": [
+            "query": { "dimensions": [ "date" ], "sort": [ { "name": "date" } ] },
+            "dimensionFilters": [
                 { "dimension": "pagePath", "fromParam": "pagePath" }
             ]
         },
@@ -57,11 +57,11 @@ The file is read and checked each time the report is opened, not at registration
             "title": "Next Pages",
             "colspan": 6,
             "query": {
-                "metrics": "pageViews",
-                "dimensions": "nextPagePath",
-                "sort": "pageViews-"
+                "metrics": [ "pageViews" ],
+                "dimensions": [ "nextPagePath" ],
+                "sort": [ { "name": "pageViews", "descending": true } ]
             },
-            "constraints": [
+            "dimensionFilters": [
                 { "dimension": "pagePath", "fromParam": "pagePath" }
             ],
             "link": {
@@ -83,10 +83,10 @@ The file is read and checked each time the report is opened, not at registration
 | `description` | One sentence saying what the report shows. The list under [Reports OWA ships](#reports-owa-ships) is generated from it |
 | `titleSuffix` | Added after the title, usually naming what a detail report is of |
 | `params` | The request [parameters](#parameters) the report reads |
-| `metrics` | Comma-separated metrics every widget measures unless its own query names others. A report with `metrics` is drawn once |
+| `metrics` | A list of the metrics every widget measures unless its own query names others. A report with `metrics` is drawn once |
 | `metricSets` | Which [metric sets](#metric-sets) the report offers, when it declares no `metrics` |
 | `widgets` | [What the report draws](#widgets), in order |
-| `settings` | `constraints`, the [filter on every widget](#constraints) |
+| `settings` | `dimensionFilters` and `metricFilters`, the [filters on every widget](#filters) |
 | `deprecated` | `{ "message": "…" }`: a notice drawn above the widgets, for a report that is kept but no longer receives data |
 | `capability` | The capability a reader needs to open the report, in place of `view_reports`. A saved custom report cannot declare one |
 
@@ -100,15 +100,15 @@ Any other key is refused, by name. `title`, `titleSuffix`, `description` and eac
 
 A declared parameter is read from the request (`owa_pagePath`, or `pagePath`) and can be used as `{pagePath}` in `title`, `titleSuffix`, `metrics`, `deprecated`, a widget, `metricSets` and `settings`. `{name}` is replaced by the value and nothing else is evaluated. The only option is `lowercase`, which lowercases the value.
 
-A parameter that a constraint reads with `fromParam` is required: a request without it is refused with a 400, and the log says `is constrained on pagePath, which the request did not supply`. A parameter read only by the title is optional.
+A parameter that a filter reads with `fromParam` is required: a request without it is refused with a 400, and the log says `is constrained on pagePath, which the request did not supply`. A parameter read only by the title is optional.
 
-## Constraints
+## Filters
 
-A constraint narrows the rows a report or a widget reads. Write it as a list of parts:
+A filter narrows the rows a report or a widget reads. `dimensionFilters` and `metricFilters` are lists of parts, as the [[Reporting API|v2-Reporting-API#filters]] takes them:
 
 ```json
 "settings": {
-    "constraints": [
+    "dimensionFilters": [
         { "dimension": "attributedCampaign", "operator": "notEmpty" },
         { "dimension": "attributedCampaign", "operator": "!~", "value": "^[(](direct|organic|ai-agent|referral)[)]$" }
     ]
@@ -117,16 +117,16 @@ A constraint narrows the rows a report or a widget reads. Write it as a list of 
 
 | Key | |
 |---|---|
-| `dimension` | **Required.** The dimension, or metric, to test |
-| `operator` | Any operator on [[Metrics and Dimensions\|v2-Metrics-and-Dimensions#filtering-by-a-dimension-or-a-metric]], or `empty` (is not set) or `notEmpty` (has a value). `==` when absent |
+| `dimension`, or `metric` in `metricFilters` | **Required.** The dimension or metric to test |
+| `operator` | Any operator on [[Reporting API\|v2-Reporting-API#filters]], or `empty` (is not set) or `notEmpty` (has a value). `==` when absent |
 | `value` | A literal value, used as written |
-| `fromParam` | A declared parameter whose value is the value. It is escaped for the constraint string and URL-encoded |
+| `fromParam` | A declared parameter whose value is the value |
 
-A part needs `value` or `fromParam`, and `empty` and `notEmpty` take neither. `constraints` may instead be a plain constraints string, such as `"eventName==click"`, which is used as written after `{name}` replacement.
+A part needs `value` or `fromParam`, and `empty` and `notEmpty` take neither. Filters are checked as the Reporting API checks them, in the same words.
 
-**A widget's constraints are added to the report's; they never replace them.** A widget with `constraints` of its own gets the report's and its own, joined. `constraints` written inside a widget's `query` is refused.
+**A widget's filters are added to the report's; they never replace them.** A widget with `dimensionFilters` or `metricFilters` of its own gets the report's and its own, joined. Filters written inside a widget's `query` are refused, and so is a `constraints` key anywhere.
 
-`constraints` is the only key of `settings` that OWA reads.
+`dimensionFilters` and `metricFilters` are the only keys of `settings` that OWA reads.
 
 ## Metric sets
 
@@ -147,13 +147,13 @@ Their keys are `site_usage`, `goals` and `ecommerce`. `metricSets` narrows or re
 | Form | |
 |---|---|
 | A list of keys, `[ "ecommerce", "site_usage" ]` | Those of the Property's sets, in this order. A key the Property does not offer is skipped |
-| An object, `{ "roi": { "label": "ROI", "metrics": "transactionRevenue,sessions", "chartMetric": "transactionRevenue" } }` | This report's own sets. Each needs `label` and `metrics`; `chartMetric` is optional |
+| An object, `{ "roi": { "label": "ROI", "metrics": [ "transactionRevenue", "sessions" ], "chartMetric": "transactionRevenue" } }` | This report's own sets. Each needs `label` and `metrics`; `chartMetric` is optional |
 
 `metrics` and `metricSets` cannot both be declared. A widget's `metricSets`, a list of set keys, draws it only on those tabs.
 
 ## Metrics: a widget's query replaces
 
-A widget measures the report's `metrics`, or the current metric set's, unless its `query` names `metrics`, which replace them. The rule for both: **a key inside `query` replaces that query parameter; a key on the widget itself (`constraints`) adds to the report's.**
+A widget measures the report's `metrics`, or the current metric set's, unless its `query` names `metrics`, which replace them. The rule for both: **a key inside `query` replaces that query parameter; a key on the widget itself (`dimensionFilters`, `metricFilters`) adds to the report's.**
 
 ## Widgets
 
@@ -164,8 +164,8 @@ Each widget draws one thing. The keys every type takes:
 | `type` | **Required.** See the types below |
 | `id` | The widget's name in the page; also its `data-ui="widget:<id>"` hook. Letters, digits and `_` are kept, anything else becomes `_` |
 | `container` | The element id the widget draws into. Defaults to `id` |
-| `query` | The widget's result set request: `metrics`, `dimensions`, `sort`, `resultsPerPage` and any other parameter on [[Reporting API\|v2-Reporting-API]]. Merged over the report's metrics and constraints |
-| `constraints` | Added to the [report's](#constraints) |
+| `query` | The widget's result set request: `metrics`, `dimensions` and `sort` as lists, `resultsPerPage` and any other parameter on [[Reporting API\|v2-Reporting-API]] but filters. Merged over the report's metrics and filters |
+| `dimensionFilters`, `metricFilters` | Added to the [report's](#filters) |
 | `title` | The widget's name, drawn as its heading |
 | `showTitle` | `false` keeps a named widget's heading off. Drawn by default when there is a `title` |
 | `colspan` | Width, out of 12 columns |
@@ -238,7 +238,7 @@ A custom report is checked when it is saved and each time it is opened. A widget
 | Rows link to a registered report about the row's dimension | `Widget <n> links to report "…", which is not registered.` |
 | The full report link goes to a registered report that shows something this widget shows | `Widget <n> has a full-report link to "…", which shows nothing this widget shows.` |
 | Sorts on a metric or dimension | `Widget <n> sorts on "…", which is not a metric or a dimension.` |
-| Filters that name a metric or dimension, with an operator and a value | The constraint's own message |
+| Filters that name a metric or dimension, with an operator and a value | The filter's own message |
 
 A report saved before an upgrade can break a rule it met when it was made, for example by naming a dimension that was since renamed. It is listed with **Can't be drawn**, and opening it shows `This saved report cannot be drawn: … Edit the report to fix it.`
 
@@ -355,11 +355,11 @@ A definition is checked each time the report is opened. These messages are writt
 | `widget <n>: "excludeColumns" must be a list of column names` | |
 | `widget <n>: "<name>" is not a formatter this grid implements; it has attributionList` | |
 | `widget <n>: "valueLabels" must map a dimension value to a label` | And a label that is not a string |
-| `widget <n> puts "constraints" inside "query", …` | |
-| `constraint <n> needs a "dimension"` | For the report's constraints or, prefixed `widget <n>: `, a widget's |
-| `constraint on "<dimension>" needs either a "value" or a "fromParam"` | |
-| `constraint on "<dimension>" is "empty", which takes no value` | |
-| `constraint on "<dimension>" reads the undeclared parameter "<name>"` | |
+| `widget <n> puts "dimensionFilters" inside "query", …` | And `metricFilters` or `constraints` |
+| `"constraints" is not a key: filters are "dimensionFilters" and "metricFilters"` | Prefixed `widget <n>: ` for a widget's |
+| `dimensionFilters: Filter <n> names no dimension.`, and each message of the [[Reporting API\|v2-Reporting-API#filters]]'s check | For the report's filters or, prefixed `widget <n>: `, a widget's |
+| `the filter on "<dimension>" reads the undeclared parameter "<name>"` | |
+| `metrics=<value>: Not a list of metric names.`, `sort: Sort <n> is not an object.`, and the other messages of the query's own check | A `metrics`, `dimensions` or `sort` that is not a list of the form the Reporting API takes; prefixed `widget <n>: ` or `metric set "<key>": ` |
 | `report link <n> needs a "reportId"` (or `"label"`), and `params` that are not a flat map of scalars | |
 | `a report-links widget with no links renders an empty list` | |
 | `"deprecated" must be an object with a "message"`, `a deprecation notice needs a "message" saying what changed` | |
@@ -392,7 +392,7 @@ A custom report's definition is checked when it is saved, each time it is opened
 | One to ten widgets | `A report needs at least one widget.`, `A report has at most 10 widgets; this one has 11.` |
 | Each widget's rules | See [What a widget must satisfy](#what-a-widget-must-satisfy) |
 | Every metric and dimension resolves for the report's Property, its [[custom dimensions\|v2-Custom-Dimensions]] included | `Widget 2 names "…", which is not a known dimension.` |
-| Its `settings` hold only `constraints`, the filter every widget applies, by dimensions that resolve and reading no URL value | `A saved report's settings take only constraints; this one has …` |
+| Its `settings` hold only `dimensionFilters`, the filter every widget applies, by dimensions that resolve and reading no URL value | `A saved report's settings take only dimensionFilters; this one has …` |
 
 A **Table** is always saved at full width. A report that fails these checks when it is opened is drawn as `This saved report cannot be drawn: … Edit the report to fix it.`
 

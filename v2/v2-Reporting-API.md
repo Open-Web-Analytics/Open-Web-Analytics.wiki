@@ -11,12 +11,12 @@ curl -X POST -H "Authorization: Bearer <password>" \
   -H "Content-Type: application/json" \
   -d '{
         "propertyId": "3",
-        "metrics": "sessions,pageViews",
-        "dimensions": "pagePath",
+        "metrics": [ "sessions", "pageViews" ],
+        "dimensions": [ "pagePath" ],
         "period": "last_seven_days",
         "dimensionFilters": [ { "dimension": "deviceType", "value": "mobile" } ],
         "metricFilters": [ { "metric": "pageViews", "operator": ">=", "value": 10 } ],
-        "sort": "pageViews-",
+        "sort": [ { "name": "pageViews", "descending": true } ],
         "resultsPerPage": 10
       }' \
   "https://owa.example.com/api/base/v2/reports"
@@ -35,12 +35,15 @@ $owa = new owa();
 
 $rsm = new \OWA\Module\Base\Classes\ResultSetManager;
 
-$rsm->metrics = $rsm->metricsStringToArray( 'sessions,pageViews' );
-$rsm->setDimensions( $rsm->dimensionsStringToArray( 'pagePath' ) );
+$rsm->setMetrics( [ 'sessions', 'pageViews' ] );
+$rsm->setDimensions( [ 'pagePath' ] );
 $rsm->setPropertyId( '3' );
 $rsm->setTimePeriod( 'last_seven_days' );
-$rsm->setConstraints( $rsm->constraintsStringToArray( 'deviceType==mobile' ) );
-$rsm->setSorts( $rsm->sortStringToArray( 'pageViews-' ) );
+$rsm->setFilters(
+    [ [ 'dimension' => 'deviceType', 'value' => 'mobile' ] ],
+    [ [ 'metric' => 'pageViews', 'operator' => '>=', 'value' => 10 ] ]
+);
+$rsm->setSort( [ [ 'name' => 'pageViews', 'descending' => true ] ] );
 $rsm->setLimit( 10 );
 
 $rs = $rsm->getResults();
@@ -53,24 +56,24 @@ foreach ( $rs->getResultsRows() as $row ) {
 
 | Call | REST parameter |
 |---|---|
-| `$rsm->metrics = $rsm->metricsStringToArray( … )` | `metrics` |
-| `setDimensions( dimensionsStringToArray( … ) )` | `dimensions` |
+| `setMetrics( [ … ] )` | `metrics` |
+| `setDimensions( [ … ] )` | `dimensions` |
 | `setPropertyId( … )` | `propertyId` |
 | `setSiteId( … )` | `siteId` |
 | `setTimePeriod( $period, $startDate, $endDate )` | `period`, `startDate`, `endDate`. For a range, pass `'date_range'` and both dates |
-| `setConstraints( constraintsStringToArray( … ) )` | `dimensionFilters` and `metricFilters`, written as [constraint text](#filters-as-text) |
-| `setSegment( … )` | `segment` |
-| `setSorts( sortStringToArray( … ) )` | `sort` |
+| `setFilters( $dimensionFilters, $metricFilters )` | `dimensionFilters` and `metricFilters` |
+| `setSegment( [ … ] )` | `segment` |
+| `setSort( [ … ] )` | `sort` |
 | `setLimit( … )`, `setPage( … )` | `resultsPerPage`, `page` |
 
-PHP calls are not checked against any user's capabilities, and the period is not validated. `getResults()` returns the result set object described [below](#the-result-set).
+Each setter takes its part as the REST parameter does, and checks it the same way: a part of the wrong form, or a name that is not a metric or a dimension, is a request error, and the query is not run. PHP calls are not checked against any user's capabilities, and the period is not validated. `getResults()` returns the result set object described [below](#the-result-set).
 
 ## Request parameters
 
 | Parameter | Default | |
 |---|---|---|
-| `metrics` | — | **Required.** Comma-separated metric names |
-| `dimensions` | None: the totals alone | Comma-separated dimension names |
+| `metrics` | — | **Required.** A list of metric names |
+| `dimensions` | None: the totals alone | A list of dimension names |
 | `propertyId` | See [Which Property](#which-property) | The Property whose cube is read |
 | `siteId` | — | A Profile's tracking id: only that Profile's events are counted |
 | `period` | `today` | A predefined period, or `date_range` |
@@ -81,12 +84,12 @@ PHP calls are not checked against any user's capabilities, and the period is not
 | `dimensionFilters` | — | [Filters](#filters) on dimensions: a list of `{ "dimension", "operator", "value" }` |
 | `metricFilters` | — | [Filters](#filters) on metrics: a list of `{ "metric", "operator", "value" }` |
 | `segment` | — | See [Segments](#segments) |
-| `sort` | Unsorted | Comma-separated names; a trailing `-` sorts descending |
+| `sort` | Unsorted | A list of `{ "name", "descending" }`; see [Sort](#sort) |
 | `resultsPerPage` | 25, or every interval of the period when grouped by date | Rows per page, 1 to 1,000 |
 | `page` | 1 | The page of rows |
 | `rowValues` | — | An object of a dimension name to a list of up to 25 of its values: only those rows are returned. The dimension must be one of `dimensions`, and not `date`, `dateHour`, `yearMonth` or `year` |
 
-`metrics`, `dimensions`, `sort` and `segment` are strings. Any other parameter is refused with a 400 naming it. The REST route's own table, with each parameter's form, is on [[REST API|v2-REST-API#post-basev2reports]]. Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to the limits on [[Report Definitions|v2-Report-Definitions#what-a-widget-must-satisfy]].
+`metrics`, `dimensions`, `sort`, `segment`, `dimensionFilters` and `metricFilters` are JSON lists, in the request's body; no URL carries a query. Any other parameter is refused with a 400 naming it. The REST route's own table, with each parameter's form, is on [[REST API|v2-REST-API#post-basev2reports]]. Names are those in [[Metrics and Dimensions|v2-Metrics-and-Dimensions]]. Over REST, a request may name any number of metrics and dimensions; a custom report widget is held to the limits on [[Report Definitions|v2-Report-Definitions#what-a-widget-must-satisfy]].
 
 ## Which Property
 
@@ -211,17 +214,19 @@ In `dimensionFilters`, `empty` and `notEmpty` are written as the operator, with 
 
 `=~` and `!~` run in the database, and a [[pattern that could run for too long|v2-Metrics-and-Dimensions#regular-expressions]] is refused. A query that runs for more than 60 seconds is stopped.
 
-### Filters as text
-
-A [segment](#segments), a report's link and the PHP API write filters as text: `name`, operator, value, such as `deviceType==mobile`, several separated by commas. `==(not set)` and `!=(not set)` are `empty` and `notEmpty`. A comma or `%` inside a value is written `%2C` or `%25`. In a URL the whole value is URL-encoded as well: a comma inside a value is sent as `%252C`.
-
 ## Segments
 
-`segment` is [filters as text](#filters-as-text) on dimensions, optionally after `dynamic::`, such as `dynamic::deviceType==mobile`. Only the cube rows that match it, within the period and the `siteId`, are read; the request's own filters apply on top. A name in it that is not a dimension or a metric is refused, and so is a metric: `"<name>" is a metric; a segment can select only on dimensions.` `id::` segments do not exist in 2.0 and are refused: `A saved segment (id::) is not supported. Send its conditions as dynamic::.`
+`segment` is a list of [dimension filters](#filters), such as `[ { "dimension": "deviceType", "value": "mobile" } ]`. Only the cube rows that match it, within the period and the `siteId`, are read; the request's own filters apply on top. A name in it that is not a dimension or a metric is refused, and so is a metric: `"<name>" is a metric; a segment can select only on dimensions.` A segment of text, such as 1.x's `dynamic::` and `id::` segments, is refused.
 
 ## Sort
 
-`sort` lists names from the request's `metrics` and `dimensions`, in order of precedence: `sort=date-,sessions`. A trailing `-` sorts descending. A name not among the request's metrics or dimensions is ignored.
+`sort` lists names from the request's `metrics` and `dimensions`, in order of precedence, each with `descending` `true` or `false` (`false` when left out):
+
+```json
+"sort": [ { "name": "date", "descending": true }, { "name": "sessions" } ]
+```
+
+A name not among the request's metrics or dimensions is ignored.
 
 ## Pages
 
@@ -229,7 +234,7 @@ A [segment](#segments), a report's link and the PHP API write filters as text: `
 |---|---|
 | Rows per page | `resultsPerPage`: 25 when not given; at most 1,000. A result set grouped by `date`, `dateHour`, `yearMonth` or `year` without `resultsPerPage` returns every interval of the period |
 | Page | `page`, from 1 |
-| What is counted | `more` and `next` are set when a row exists past this page. `totalRows` counts the result's rows up to ten pages past this one; `totalCapped` is `true` when the count stopped there, and `totalRows` is then a lower bound. `total_pages` follows from `totalRows` |
+| What is counted | `more` is `true` when a row exists past this page. `totalRows` counts the result's rows up to ten pages past this one; `totalCapped` is `true` when the count stopped there, and `totalRows` is then a lower bound. `total_pages` follows from `totalRows` |
 | The next page | `query` is the request as it was read, with `page` and `resultsPerPage`. Post it again with `page` one higher |
 
 ## The result set
@@ -292,7 +297,8 @@ A cell:
 | `format` | Refused. The response is JSON |
 | `GET base/v1/reports` with `constraints` text | `POST base/v2/reports` with `dimensionFilters` and `metricFilters` |
 | `self`, `next`, `previous` links | `query`: post it again with the next `page` |
-| `segment=id::<n>` | Refused |
+| `segment=id::<n>`, `segment=dynamic::…` | Refused. A segment is a list of dimension filters |
+| `metrics`, `dimensions` and `sort` as comma-separated text | Lists |
 | `apiKey`, `signature` | Refused. Use [[application passwords\|v2-Application-Passwords]] |
 | 1.x metric and dimension names | 2.0's names, on [[Metrics and Dimensions\|v2-Metrics-and-Dimensions]] |
 
