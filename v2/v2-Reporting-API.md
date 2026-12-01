@@ -175,7 +175,7 @@ A filter is a name, an operator and a value. `dimensionFilters` and `metricFilte
 
 `operator` is `==` when left out. The operators:
 
-<!-- BEGIN GENERATED: constraint-operators -->
+<!-- BEGIN GENERATED: filter-operators -->
 
 | Operator | Meaning |
 |---|---|
@@ -189,10 +189,10 @@ A filter is a name, an operator and a value. `dimensionFilters` and `metricFilte
 | `!~` | does not match the regular expression |
 | `=@` | contains |
 | `!@` | does not contain |
-| `==(not set)` | is empty. A report definition's filter part writes it as the operator `empty`. |
-| `!=(not set)` | is not empty. A report definition's filter part writes it as the operator `notEmpty`. |
+| `empty` | has no value, and is written without a `value`; `==` with the value `(not set)` is the same test. |
+| `notEmpty` | has a value, and is written without a `value`; `!=` with the value `(not set)` is the same test. |
 
-<!-- END GENERATED: constraint-operators -->
+<!-- END GENERATED: filter-operators -->
 
 In `dimensionFilters`, `empty` and `notEmpty` are written as the operator, with no value.
 
@@ -200,7 +200,7 @@ In `dimensionFilters`, `empty` and `notEmpty` are written as the operator, with 
 |---|---|
 | A dimension filter | Filters the events counted, before the metrics are counted |
 | A metric filter | Filters the rows, by the metric's counted value for each row. The totals in `aggregates` are of the rows kept |
-| A metric filter on a calculated metric, such as a ratio | Refused: `"<name>" is calculated from other metrics, so it cannot be constrained on.` |
+| A metric filter on a calculated metric, such as a ratio | Refused: `"<name>" is calculated from other metrics, so it cannot be filtered on.` |
 | The same name twice | Both apply: `pagePath` `=@` `/blog` and `pagePath` `!@` `/blog/tag` is the blog without its tag pages |
 | A metric in `dimensionFilters` | Refused: `<name> is a metric: filter it in metricFilters.` |
 | A name in `metricFilters` that is not a metric | Refused: `<name> is not a metric.` |

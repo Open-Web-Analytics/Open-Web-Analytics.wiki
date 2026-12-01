@@ -10,13 +10,13 @@ Every 2.0 metric and dimension reads the Property's [[reporting cube|v2-Data-Mod
 |---|---|
 | [[A report's table\|v2-Reports]] | Choose a dimension's **Label** from the heading's picker, or filter on a metric or dimension. |
 | [[A custom report widget\|v2-Reports]] | Choose by **Label** in **Widget settings**. |
-| A report definition or a REST API request | Give the **Name**: `metrics=sessions,bounceRate`, `dimensions=pagePath`, `sort=sessions-` (a trailing `-` sorts descending). |
+| A report definition or a REST API request | Give the **Name**: `"metrics": ["sessions", "bounceRate"]`, `"dimensions": ["pagePath"]`, `"sort": [{"name": "sessions", "descending": true}]`. |
 
 ## Filtering by a dimension or a metric
 
-A filter, or **constraint**, is written `name` + operator + value. Separate several with commas; a row must match all of them.
+A filter is a dimension or a metric, an operator and a value. A row must match all of a query's filters.
 
-<!-- BEGIN GENERATED: constraint-operators -->
+<!-- BEGIN GENERATED: filter-operators -->
 
 | Operator | Meaning |
 |---|---|
@@ -30,20 +30,20 @@ A filter, or **constraint**, is written `name` + operator + value. Separate seve
 | `!~` | does not match the regular expression |
 | `=@` | contains |
 | `!@` | does not contain |
-| `==(not set)` | is empty. A report definition's filter part writes it as the operator `empty`. |
-| `!=(not set)` | is not empty. A report definition's filter part writes it as the operator `notEmpty`. |
+| `empty` | has no value, and is written without a `value`; `==` with the value `(not set)` is the same test. |
+| `notEmpty` | has a value, and is written without a `value`; `!=` with the value `(not set)` is the same test. |
 
-<!-- END GENERATED: constraint-operators -->
+<!-- END GENERATED: filter-operators -->
 
-For example: `sessionChannel==Organic Search`, `deviceType!=desktop`, `pageViews>10`, `pagePath=~^/blog/`, `pageTitle=@pricing`.
+For example: `{"dimension": "sessionChannel", "operator": "==", "value": "Organic Search"}`, `{"dimension": "pagePath", "operator": "=~", "value": "^/blog/"}`, `{"metric": "pageViews", "operator": ">", "value": 10}`.
 
-`(not set)` stands for an empty value: `attributedCampaign==(not set)` is "is not set" and `attributedCampaign!=(not set)` is "has a value". On a number dimension, such as `priorSessionCount` or `hour`, it is a missing number: `priorSessionCount==(not set)` does not select 0. Only a dimension can be tested for `(not set)`; on a metric it is refused, and so is on a Yes/No dimension such as `isOutbound`, which is filtered on `Yes` or `No`. A metric calculated from others, such as a ratio, cannot be constrained on. A comma in a value is written `%2C` and a `%` as `%25`; any other `%` is read as itself.
+On a number dimension, such as `priorSessionCount` or `hour`, `empty` is a missing number and does not select 0. Only a dimension can be tested with `empty` or `notEmpty`; on a metric they are refused, and so are on a Yes/No dimension such as `isOutbound`, which is filtered on `Yes` or `No`. A metric calculated from others, such as a ratio, cannot be filtered on.
 
-`(unknown)` selects the values OWA could not work out: `firstSource==(unknown)`. In a dimension joined from several, it stands for one part: `firstSourceMedium==(unknown) / referral`.
+The value `(unknown)` selects the values OWA could not work out. In a dimension joined from several, it stands for one part: `(unknown) / referral` on `firstSourceMedium`.
 
 The channel dimensions (`sessionChannel`, `attributedChannel`, `firstChannel`) and `newVsReturning` are shown in the reader's language, and a filter on them takes either the English or the translated word.
 
-On `sessionStartTime`, a date written `yyyymmdd` compares whole days in the installation's timezone: `sessionStartTime<20261101` is the sessions that started before 1 November, and `sessionStartTime==20261101` those that started on it. A value in epoch seconds is compared as given.
+On `sessionStartTime`, a value written `yyyymmdd` compares whole days in the installation's timezone: `<` with `20261101` is the sessions that started before 1 November, and `==` with `20261101` those that started on it. A value in epoch seconds is compared as given.
 
 ### Regular expressions
 
@@ -64,7 +64,7 @@ A report query that runs for more than 60 seconds is stopped.
 
 <!-- END GENERATED: regex-limits -->
 
-Anchors, alternation, character classes and bounded repeats are unaffected: `^/blog/`, `\.pdf$`, `^form_(start|submit)$` and `^[(](direct|organic)[)]$` all run. A repeat with two counts writes its comma as `%2C`: `{2%2C4}`.
+Anchors, alternation, character classes and bounded repeats are unaffected: `^/blog/`, `\.pdf$`, `^form_(start|submit)$` and `^[(](direct|organic)[)]$` all run.
 
 ## Reading the tables
 

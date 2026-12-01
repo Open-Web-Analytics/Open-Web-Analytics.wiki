@@ -91,7 +91,7 @@ OWA reads the header from `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, o
 - An id in the path fills its parameter.
 - Parameter names carry no prefix: `propertyId`, not `owa_propertyId`.
 - Each route takes the parameters in its table under [Routes](#routes). A parameter the route does not take, or a value the parameter does not take, such as a missing required one or a user that does not exist, is refused with a **400** before the route acts. `error` names each refused parameter and what it takes.
-- Parameter values are stripped of HTML tags on arrival: a `<` followed by a letter, `/`, `!` or `?`, to the next `>`, and comments. Any other `<`, as in `pageViews<5`, is kept.
+- Parameter values are stripped of HTML tags on arrival: a `<` followed by a letter, `/`, `!` or `?`, to the next `>`, and comments. Any other `<`, as in `"operator": "<"`, is kept.
 
 ```bash
 curl -X POST -H "Authorization: Bearer <password>" \

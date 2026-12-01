@@ -73,7 +73,7 @@ And these:
 |---|---|
 | `json` | Encoding stored report definitions and API responses. |
 | `mbstring` | Handling non-ASCII page titles, URLs and search terms. |
-| `pcre` | Matching URLs, goal conditions and constraint values. |
+| `pcre` | Matching URLs, goal conditions and filter values. |
 | `zlib` | Compressing and reading session recordings. |
 
 <!-- END GENERATED: php-extensions -->

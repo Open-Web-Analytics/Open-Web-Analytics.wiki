@@ -100,7 +100,7 @@ Any other key is refused, by name. `title`, `titleSuffix`, `description` and eac
 
 A declared parameter is read from the request (`owa_pagePath`, or `pagePath`) and can be used as `{pagePath}` in `title`, `titleSuffix`, `metrics`, `deprecated`, a widget, `metricSets` and `settings`. `{name}` is replaced by the value and nothing else is evaluated. The only option is `lowercase`, which lowercases the value.
 
-A parameter that a filter reads with `fromParam` is required: a request without it is refused with a 400, and the log says `is constrained on pagePath, which the request did not supply`. A parameter read only by the title is optional.
+A parameter that a filter reads with `fromParam` is required: a request without it is refused with a 400, and the log says `is filtered on pagePath, which the request did not supply`. A parameter read only by the title is optional.
 
 ## Filters
 
@@ -254,34 +254,34 @@ The reports below are listed in the order the navigation shows them. Most are de
 
 ### Dashboard
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+| Report | Id | What it shows | Groups by | Metrics | Filters |
 |---|---|---|---|---|---|
 | Dashboard | `dashboard` | The Property's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `newVsReturning`, `attributedChannel`, `pagePath`, `sessionSource`, `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
 
 ### Realtime
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+| Report | Id | What it shows | Groups by | Metrics | Filters |
 |---|---|---|---|---|---|
 | Realtime | `realtime` | Activity on the Property in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | — | — | — |
 
 ### Traffic
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+| Report | Id | What it shows | Groups by | Metrics | Filters |
 |---|---|---|---|---|---|
 | Traffic | `traffic` | Where sessions came from: channels, campaigns, sources, referring sites and landing pages. | `landingPage`, `attributedChannel`, `attributedCampaign`, `attributedSourceMedium`, `sessionSource` | `sessions`, `totalUsers` | — |
 | Channels | `channels` | Sessions by the channel of their attributed source: Direct, Organic Search, Referral, Paid Search and the rest. | `attributedChannel` | The Property's metric sets | — |
-| Search Terms | `keywords` | Sessions from organic search by the search terms that brought them and the search engine. | `sessionSearchTerms`, `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
+| Search Terms | `keywords` | Sessions from organic search by the search terms that brought them and the search engine. | `sessionSearchTerms`, `sessionSource` | The Property's metric sets | `sessionChannel` is `Organic Search` |
 | User Acquisition | `user-acquisition` | New and total users by the channel and source / medium that first acquired them. | `firstChannel`, `firstSourceMedium` | `newUsers`, `totalUsers`, `sessions` | — |
-| Search Engines | `search-engines` | Sessions from organic search, by search engine. | `sessionSource` | The Property's metric sets | `sessionChannel==Organic Search` |
-| Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The Property's metric sets | `sessionMedium==referral` |
-| Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign`, `attributedSourceMedium` | The Property's metric sets | `attributedCampaign!=(not set)`; `attributedCampaign!~^[(](direct\|organic\|ai-agent\|referral)[)]$` |
-| Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The Property's metric sets | `attributedAd!=(not set)` |
+| Search Engines | `search-engines` | Sessions from organic search, by search engine. | `sessionSource` | The Property's metric sets | `sessionChannel` is `Organic Search` |
+| Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The Property's metric sets | `sessionMedium` is `referral` |
+| Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign`, `attributedSourceMedium` | The Property's metric sets | `attributedCampaign` is not empty; `attributedCampaign` does not match the regular expression `^[(](direct\|organic\|ai-agent\|referral)[)]$` |
+| Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The Property's metric sets | `attributedAd` is not empty |
 | Model Comparison | `model-comparison` | Goal events, their value, transactions and revenue credited to the channel that first acquired the user, beside the channel credited by the last touch in the attribution window. | `firstChannel`, `attributedChannel` | `goalEvents`, `goalValue`, `transactions`, `transactionRevenue` | — |
-| Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to, for sessions credited to an ad. | `attributedAd`, `landingPage` | The Property's metric sets | `attributedAd!=(not set)` |
+| Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to, for sessions credited to an ad. | `attributedAd`, `landingPage` | The Property's metric sets | `attributedAd` is not empty |
 
 ### Visitors
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+| Report | Id | What it shows | Groups by | Metrics | Filters |
 |---|---|---|---|---|---|
 | Visitors | `visitors` | Users, new users and sessions, by new or returning, device, country, browser, operating system and number of prior sessions. | `newVsReturning`, `deviceType`, `priorSessionCount`, `country`, `browserType`, `osType` | `totalUsers`, `newUsers`, `sessions` | — |
 | Geo-location | `geolocation` | Sessions by the visitor's country. | `country` | The Property's metric sets | — |
@@ -296,22 +296,22 @@ The reports below are listed in the order the navigation shows them. Most are de
 
 ### Content
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+| Report | Id | What it shows | Groups by | Metrics | Filters |
 |---|---|---|---|---|---|
 | Content | `content` | What was viewed: top pages, the elements clicked on them, and the pages sessions started and ended on. | `pagePath`, `domElementId`, `landingPage` | `sessions`, `pageViews`, `pageViewsPerSession`, `eventCount`, `exits` | — |
 | Pages | `pages` | Page views and sessions by page path, every query string of a path counted as that path. Each page leads to its heatmap, its element clicks, its recordings and the pages before and after it. | `pagePath` | `pageViews`, `sessions` | — |
 | Page Types | `page-types` | Sessions and page views by content group. | `contentGroup` | `sessions`, `pageViews` | — |
 | Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage` | `sessions`, `bounceRate`, `engagementRate` | — |
 | Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath` | `pageViews`, `exits`, `exitRate` | — |
-| Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName==click` |
-| Scroll Depth | `scroll-depth` | How far down page views were scrolled, across the Property and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName==scroll`; `isDeepestScroll==1` |
-| Site Search | `site-search` | What visitors searched the Property's sites for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName==view_search_results` |
+| Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName` is `click` |
+| Scroll Depth | `scroll-depth` | How far down page views were scrolled, across the Property and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName` is `scroll`; `isDeepestScroll` is `1` |
+| Site Search | `site-search` | What visitors searched the Property's sites for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName` is `view_search_results` |
 | Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | — | — | — |
-| Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName=~^form_(start\|submit)$` |
+| Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName` matches the regular expression `^form_(start\|submit)$` |
 
 ### Ecommerce
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+| Report | Id | What it shows | Groups by | Metrics | Filters |
 |---|---|---|---|---|---|
 | Ecommerce | `ecommerce` | Transactions, revenue and e-commerce conversion rate, with revenue by channel, the top orders and revenue by attributed source. | `attributedChannel`, `transactionId`, `attributedSource` | `sessions`, `transactions`, `transactionRevenue`, `ecommerceConversionRate`, `revenuePerSession`, `revenuePerTransaction` | — |
 | Revenue | `revenue` | Transaction revenue by day, and by attributed channel. | `attributedChannel` | `transactionRevenue` | — |
@@ -321,7 +321,7 @@ The reports below are listed in the order the navigation shows them. Most are de
 
 ### Goals
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to |
+| Report | Id | What it shows | Groups by | Metrics | Filters |
 |---|---|---|---|---|---|
 | Goals | `goals` | Goal events, their value and goal events per session, by day, and each goal event's count and value by channel. | `eventName`, `attributedChannel` | `sessions`, `goalEvents`, `goalValue`, `goalEventsPerSession`, `totalUsers` | — |
 
@@ -329,10 +329,10 @@ The reports below are listed in the order the navigation shows them. Most are de
 
 These reports have no navigation entry. They open from a row or link in another report.
 
-| Report | Id | What it shows | Groups by | Metrics | Constrained to | Linked from |
+| Report | Id | What it shows | Groups by | Metrics | Filters | Linked from |
 |---|---|---|---|---|---|---|
 | Page Detail | `document` | Page views and sessions for one page over the period, and the pages viewed before and after it. | `previousPagePath`, `nextPagePath` | `sessions`, `pageViews` | the `pagePath` URL parameter | `content`, `dashboard`, `entry-pages`, `exit-pages`, `pages` |
-| Dom Clicks | `dom-clicks` | Clicks on one page, by the id and tag of the element clicked. | `domElementId`, `domElementTag` | `eventCount` | `pagePath==` the `pagePath` URL parameter; `eventName==click` | `content`, `dashboard`, `pages` |
+| Dom Clicks | `dom-clicks` | Clicks on one page, by the id and tag of the element clicked. | `domElementId`, `domElementTag` | `eventCount` | `pagePath` is the `pagePath` URL parameter; `eventName` is `click` | `content`, `dashboard`, `pages` |
 | Sources | `sources` | Sessions by attributed source and medium. | `attributedSourceMedium` | The Property's metric sets | — | `traffic` |
 
 <!-- END GENERATED: reports -->
