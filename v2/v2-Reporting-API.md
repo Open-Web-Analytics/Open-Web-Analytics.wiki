@@ -246,13 +246,13 @@ A name not among the request's metrics or dimensions is ignored.
 
 | Field | Type | |
 |---|---|---|
-| `aggregates` | object | The totals over every row: metric name => cell. |
-| `resultsRows` | list | The rows of this page, each name => cell. Empty without dimensions. |
 | `page` | integer | This page, from 1: rows (page - 1) * resultsPerPage + 1 to page * resultsPerPage. |
 | `resultsPerPage` | integer or null | Rows a page. null when the result set is not paged. |
 | `more` | boolean or null | true when a row exists past this page. |
 | `totalRows` | integer or null | The rows of the result, counted up to ten pages past this one. null when the result set is not paged. |
 | `totalCapped` | boolean | true when the count stopped ten pages past this one, and totalRows is a lower bound. |
+| `aggregates` | object | The totals over every row: metric name => cell. |
+| `resultsRows` | list | The rows of this page, each name => cell. Empty without dimensions. |
 | `query` | object or null | The request as it was taken, the defaults filled: its parameters, with page and resultsPerPage. Post it again with another page for that page. |
 | `timePeriod` | object or null | period, startDate, endDate, startTime, endTime, label, currentHour, axisEndDate. |
 | `labels` | object or null | Name => label for each metric and dimension of the query, rows or none. |
