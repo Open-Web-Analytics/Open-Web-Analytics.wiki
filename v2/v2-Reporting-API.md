@@ -234,32 +234,42 @@ A name not among the request's metrics or dimensions is ignored.
 |---|---|
 | Rows per page | `resultsPerPage`: 25 when not given; at most 1,000. A result set grouped by `date`, `dateHour`, `yearMonth` or `year` without `resultsPerPage` returns every interval of the period |
 | Page | `page`, from 1 |
-| What is counted | `more` is `true` when a row exists past this page. `totalRows` counts the result's rows up to ten pages past this one; `totalCapped` is `true` when the count stopped there, and `totalRows` is then a lower bound. `total_pages` follows from `totalRows` |
+| Which rows | Page N is rows (N − 1) × `resultsPerPage` + 1 to N × `resultsPerPage` |
+| What is counted | `more` is `true` when a row exists past this page. `totalRows` counts the result's rows up to ten pages past this one; `totalCapped` is `true` when the count stopped there, and `totalRows` is then a lower bound. The pages are `totalRows` over `resultsPerPage`, rounded up |
 | The next page | `query` is the request as it was read, with `page` and `resultsPerPage`. Post it again with `page` one higher |
 
 ## The result set
 
 `data` on the REST API, or the object `getResults()` returns:
 
-| Field | |
-|---|---|
-| `aggregates` | The totals over every row, metric name => cell |
-| `resultsRows` | The rows of this page, each name => cell. Empty without dimensions |
-| `resultsReturned` | Rows in `resultsRows` |
-| `resultsPerPage`, `page`, `total_pages`, `more` | [Paging](#pages) |
-| `totalRows`, `totalCapped` | The rows of the result, counted up to ten pages past this one, and whether the count stopped there. `null` and `false` when the result set is not paged |
-| `resultsTotal` | Rows read for this page: at most one more than `resultsPerPage` |
-| `sortColumn`, `sortOrder` | The last sort applied, `asc` or `desc` |
-| `labels` | Name => label for each metric and dimension |
-| `timePeriod` | `period`, `startDate`, `endDate`, `startTime`, `endTime`, `label`, `currentHour`, `axisEndDate` |
-| `asOf` | When the cube rows read were built, Unix time; `null` with no rows |
-| `query` | The request as it was read: its parameters, with the period as `startDate` and `endDate`, and `page` and `resultsPerPage` |
-| `relatedDimensions`, `relatedMetrics` | What could be added to this query, by group |
-| `compare` | The comparison, when `compare` was asked for |
-| `notReady` | Why the Property has no cube yet, or `null` |
-| `unavailable` | Why the database [could not answer](#errors), or `null` |
-| `guid` | A hash of the result set, which changes when its content does |
-| `errors`, `request_errors` | See [Errors](#errors) |
+<!-- BEGIN GENERATED: result-set-fields -->
+
+| Field | Type | |
+|---|---|---|
+| `aggregates` | object | The totals over every row: metric name => cell. |
+| `resultsRows` | list | The rows of this page, each name => cell. Empty without dimensions. |
+| `page` | integer | This page, from 1: rows (page - 1) * resultsPerPage + 1 to page * resultsPerPage. |
+| `resultsPerPage` | integer or null | Rows a page. null when the result set is not paged. |
+| `more` | boolean or null | true when a row exists past this page. |
+| `totalRows` | integer or null | The rows of the result, counted up to ten pages past this one. null when the result set is not paged. |
+| `totalCapped` | boolean | true when the count stopped ten pages past this one, and totalRows is a lower bound. |
+| `query` | object or null | The request as it was taken, the defaults filled: its parameters, with page and resultsPerPage. Post it again with another page for that page. |
+| `timePeriod` | object or null | period, startDate, endDate, startTime, endTime, label, currentHour, axisEndDate. |
+| `labels` | object or null | Name => label for each metric and dimension of the query, rows or none. |
+| `compare` | object or null | The comparison, when compare was asked for: compare, startDate, endDate and its aggregates. |
+| `asOf` | integer or null | When the cube rows read were built, Unix time. null with no rows. |
+| `currencyExponent` | integer | How many digits of a currency value are below the major unit, for the Property's currency. |
+| `relatedDimensions` | object | The dimensions that could be added to this query, by group. |
+| `relatedMetrics` | object | The metrics that could be added to this query, by group. |
+| `notReady` | object or null | Why the Property has no cube yet. null otherwise. |
+| `unavailable` | string or null | Why the database could not answer. null otherwise. |
+| `errors` | list or null | Messages about the query, the request errors among them. |
+| `request_errors` | list | The messages that refused the query: it was not run. |
+| `guid` | string or null | A hash of the result set, which changes when its content does. |
+
+<!-- END GENERATED: result-set-fields -->
+
+The response holds these fields and no others.
 
 A cell:
 

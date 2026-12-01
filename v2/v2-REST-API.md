@@ -243,6 +243,35 @@ A report query: metrics by dimensions over a date range, read from a Property's 
 
 <!-- END GENERATED: rest-post-base-v2-reports -->
 
+`data` is a result set, with these fields and no others:
+
+<!-- BEGIN GENERATED: result-set-fields -->
+
+| Field | Type | |
+|---|---|---|
+| `aggregates` | object | The totals over every row: metric name => cell. |
+| `resultsRows` | list | The rows of this page, each name => cell. Empty without dimensions. |
+| `page` | integer | This page, from 1: rows (page - 1) * resultsPerPage + 1 to page * resultsPerPage. |
+| `resultsPerPage` | integer or null | Rows a page. null when the result set is not paged. |
+| `more` | boolean or null | true when a row exists past this page. |
+| `totalRows` | integer or null | The rows of the result, counted up to ten pages past this one. null when the result set is not paged. |
+| `totalCapped` | boolean | true when the count stopped ten pages past this one, and totalRows is a lower bound. |
+| `query` | object or null | The request as it was taken, the defaults filled: its parameters, with page and resultsPerPage. Post it again with another page for that page. |
+| `timePeriod` | object or null | period, startDate, endDate, startTime, endTime, label, currentHour, axisEndDate. |
+| `labels` | object or null | Name => label for each metric and dimension of the query, rows or none. |
+| `compare` | object or null | The comparison, when compare was asked for: compare, startDate, endDate and its aggregates. |
+| `asOf` | integer or null | When the cube rows read were built, Unix time. null with no rows. |
+| `currencyExponent` | integer | How many digits of a currency value are below the major unit, for the Property's currency. |
+| `relatedDimensions` | object | The dimensions that could be added to this query, by group. |
+| `relatedMetrics` | object | The metrics that could be added to this query, by group. |
+| `notReady` | object or null | Why the Property has no cube yet. null otherwise. |
+| `unavailable` | string or null | Why the database could not answer. null otherwise. |
+| `errors` | list or null | Messages about the query, the request errors among them. |
+| `request_errors` | list | The messages that refused the query: it was not run. |
+| `guid` | string or null | A hash of the result set, which changes when its content does. |
+
+<!-- END GENERATED: result-set-fields -->
+
 ## Responses
 
 Every response is JSON, sent with `Content-Type: application/json; charset=utf-8` and `Cache-Control: private, no-store`:
