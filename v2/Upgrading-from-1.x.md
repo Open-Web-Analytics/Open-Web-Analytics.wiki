@@ -54,7 +54,7 @@ php cli.php cmd=core-update-schema since=2years       # newer than a cutoff
 php cli.php cmd=core-update-schema since=20240101
 ```
 
-`since=` takes a date (`yyyymmdd`) or a period back from today, such as `2years`, `18m` or `90days`. Run without either, the update prints the volume of 1.x data per site and year and stops. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until you drop them.
+`since=` takes a date (`yyyymmdd`) or a period back from today, such as `2years`, `18m` or `90days`. Run without either, `cmd=core-update-schema` applies the updates that come before the migration, prints the volume of 1.x data per site and year, and stops, asking you to run it again with `since=` or `--all`. Use those figures, and the retention window you plan to keep, to choose a cutoff. Rows older than the cutoff are not migrated; they stay in 1.x's tables until you drop them.
 
 When the update needs something from you, it ends with **`Updates paused: one needs …`**. Nothing has failed. Do what the message says and run `cmd=core-update-schema` again.
 
