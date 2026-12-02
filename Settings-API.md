@@ -1,9 +1,6 @@
-# Settings API
+How code reads, writes and declares settings. Every setting OWA ships, with its default, scopes and constant, is on [[Settings|Settings]].
 
-How a module reads and writes settings. Settings can be set once for the whole
-installation, or per Observation Profile, Property or Organization — see
-[[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]]
-for what those are.
+A setting belongs to a module and has a name: `base.excluded_ips` is Base's `excluded_ips`. It has a value for the install, and some settings can also hold a value for a [[Property or a Profile|Organizations-Properties-and-Profiles]], which overrides the install's.
 
 ## Reading
 
@@ -11,82 +8,157 @@ for what those are.
 \OWA\Core\CoreAPI::getSetting( $module, $name, $scopeType = '', $scopeId = '', $inherit = true );
 ```
 
-**Existing calls do not need changing.** With no scope it returns the
-install-wide value, exactly as it always did:
+With no scope it answers the install's value:
 
 ```php
-$value = \OWA\Core\CoreAPI::getSetting( 'base', 'excluded_ips' );
+$ips = \OWA\Core\CoreAPI::getSetting( 'base', 'excluded_ips' );
 ```
 
-### Reading a scoped setting
+A setting nothing declared and nothing set answers `false`.
 
-`$scopeType` is `profile`, `property` or `organization`, and `$scopeId` is that
-thing's id. A Profile that has no value of its own inherits from its Property,
-and a Property from the Organization:
+### For a Profile or Property
+
+`$scopeType` is `profile`, `property` or `organization`, and `$scopeId` that object's id: a Profile's site id, or a Property's id.
 
 ```php
-// The effective value for this Profile, wherever it comes from.
-$value = \OWA\Core\CoreAPI::getSetting( 'base', 'excluded_ips', 'profile', $siteId );
+// The value in force for this Profile, wherever it is set.
+$ips = \OWA\Core\CoreAPI::getSetting( 'base', 'excluded_ips', 'profile', $siteId );
 ```
 
-The chain is **Profile → Property → Organization → installation**. The first
-scope that owns a value answers.
+It walks **Profile → Property → Organization → install** and answers the first level that holds a value, then the declared default. A Profile with no Property, or a Property with no Organization, skips the missing level. No setting OWA ships is declared for the `organization` scope, so none holds a value there.
 
-### Asking whether one scope owns a value
+On a server whose role has no database (a `collector`), every scoped read answers the install's value.
 
-Pass `$inherit = false` to ask a different question — *does this scope set this
-itself?* — rather than *what is the effective value?*
+`getSiteSetting( $siteId, $name )` is the Profile read of a Base setting. For a site id that names no Profile it answers nothing, not the install's value.
+
+### Whether a level holds its own value
 
 ```php
 $own = \OWA\Core\CoreAPI::getSetting( 'base', 'excluded_ips', 'profile', $siteId, false );
 ```
 
-It returns `null` instead of falling through to the parent. This is what you
-want when drawing an override form: you need to know whether the field is empty
-or inheriting, and the effective value cannot tell you which.
+With `$inherit = false` it reads that one level and answers `null` when the level holds no value. A settings screen uses it to show whether a field is overridden here or inherited.
 
 ## Writing
 
-```php
-\OWA\Core\CoreAPI::setScopedSetting( $scopeType, $scopeId, $module, $name, $value );
-```
-
-Install-wide writes are unchanged:
+### Install-wide
 
 ```php
-\OWA\Core\CoreAPI::persistSetting( $module, $name, $value );
+\OWA\Core\CoreAPI::persistSetting( 'base', 'excluded_ips', '192.0.2.10' );
 ```
 
-## A scoped setting can hold `false`; an install-wide one cannot
+It sets the value for the rest of the request and stores it when the request ends. To store it now, call `\OWA\Core\CoreAPI::configSingleton()->save()`.
 
-This is the difference most likely to catch you when moving a module's settings
-to per-Profile.
+It returns `true` when the value is now the setting's. It returns `false`, and logs a notice, when:
 
-The install-wide store says "not set" by **omitting** the key, so writing
-`false` there erases the setting rather than storing it. Absent and `false` are
-the same statement.
+| Refused when | Notice |
+|---|---|
+| A constant in `owa-config.php` sets it | `Refusing to persist base.timezone: it is set by OWA_TIMEZONE in owa-config.php, which wins on every boot.` |
+| No module declares it | `Refusing to persist <module>.<name>: no module declares it.` |
+| It is not declared `storable` | `Refusing to persist <module>.<name>: it is not declared storable, so nothing would ever read the value.` |
+| `install` is not among its scopes | `Refusing to persist <module>.<name>: it is declared for <scopes> scope.` |
+| The value breaks the declaration's rule | `Refusing to persist <module>.<name>: ` followed by the problem, such as `Visitor Cookie Lifetime (days) is a whole number from 0 to 400.` |
 
-Scoped settings are rows, and store `false` as a value. They have to: an
-override of `false` must be able to beat a parent's `true`, and it cannot do
-that if writing `false` reads as "no opinion".
+A value equal to the declared default is not stored, and a stored copy is removed. The install then follows the default when a release changes it.
 
-So if your module has a boolean setting and you make it per-Profile, a Profile
-that turns the setting **off** now genuinely turns it off, where the same write
-install-wide would have reverted it to the default.
+### At a Profile or Property
 
-## Which settings are per-Profile today
+```php
+\OWA\Core\CoreAPI::setScopedSetting( 'profile', $siteId, 'base', 'anonymize_ips', false );
+```
 
-`excluded_ips`, `anonymize_ips`, `resolve_hosts`, `log_named_users`,
-`announce_visitors` and `notice_email`.
+Stored at once. It returns `false` when no module declares the setting (`Refusing to store <module>.<name> at <scope> scope: no module declares it.`), when it is not declared for that scope (`Refusing to store <module>.<name> at <scope> scope: it is declared for <scopes>.`), or when the value breaks the declaration's rule.
+
+A scoped value is stored whatever it is, including `false` or a value equal to the default. A stored value stops the level inheriting: a Profile set to `false` overrides its Property's `true`.
+
+To make a level inherit again, remove its value:
+
+```php
+\OWA\Core\CoreAPI::clearScopedSetting( 'profile', $siteId, 'base', 'anonymize_ips' );
+```
+
+### For this request only
+
+```php
+\OWA\Core\CoreAPI::setSetting( 'base', 'tracking_mode', true );
+```
+
+Changes the value in memory. `setSetting( $module, $name, $value, true )` is `persistSetting()`.
 
 ## Constants win
 
-A setting defined as a constant in `owa-config.php` overrides the stored value
-on every boot, and the options screen says so when an edit would be overridden.
-See [[Configuration]].
+A setting with a constant, such as `OWA_TIMEZONE` for `base.timezone`, takes the constant's value on every boot when `owa-config.php` defines it:
+
+- a stored value for it is not read, and `persistSetting()` refuses to store one;
+- its field on a settings screen is read-only and names the constant.
+
+The **Constant** column on [[Settings|Settings]] lists them. No setting with a constant can be stored for a Property or Profile.
+
+A module gives its own setting a constant by declaring `config_constant` (see below). `owa-config.php` defines constants only, so a setting that is not storable and has no `config_constant` can be changed only in code.
+
+What decides a setting's install value, lowest first:
+
+| | |
+|---|---|
+| 1 | The default declared in the module's `settings.php` |
+| 2 | The stored value |
+| 3 | The constant in `owa-config.php` |
+| 4 | The `$config` array passed to `new owa( $config )`, for this request |
+| 5 | `setSetting()`, for this request |
+
+## Declaring settings: the registry
+
+A module declares every setting it stores in `modules/<Dir>/settings.php`, which OWA reads before any module class is loaded. A setting no module declares cannot be stored install-wide. [[Writing a Module|Writing-a-Module#settingsphp]] has the file's layout. Each setting's entry takes:
+
+| Key | |
+|---|---|
+| `default` | The value when nothing is stored |
+| `storable` | A value can be stored. Without it the setting is static: it has its default and is never read from the database |
+| `autoload` | Read with the boot query. Other storable settings are read in one query the first time any of them is asked for. Implies `storable` |
+| `scopes` | The levels a value can be stored at: `install`, `organization`, `property`, `profile`. Default `[ 'install' ]` |
+| `type` | The control a settings screen draws: `text`, `integer`, `boolean`, `select`, `timezone` or `map` |
+| `label`, `description` | The field's name and help text. The [[Settings\|Settings]] reference is generated from `description` |
+| `options` | A `select`'s choices |
+| `min`, `max` | An `integer`'s bounds |
+| `blank` | An `integer` may be left empty. The text is shown in the empty field |
+| `pattern`, `pattern_problem` | A `text` value must match the regular expression. `pattern_problem` is the message when it does not |
+| `keys` | A `map`'s names. Typed as `name=value` pairs, each name must be one of these |
+| `secret` | The field is drawn empty, not with the stored value |
+| `internal` | State OWA keeps for itself. Left out of the [[Settings\|Settings]] reference |
+| `config_constant` | The [constant](#constants-win) in `owa-config.php` that sets it, such as `OWA_MAXMIND_LICENSE_KEY`. It must start with `OWA_` |
+
+`is_active` and `schema_version` are added to every module and need no declaration.
+
+A module with stored settings and no `settings.php` still loads: every row it has stored is read at boot, and a notice names the module.
+
+### Putting settings on a screen
+
+A screen draws the settings its **fieldsets** list. Register a fieldset in the module's `registerAdminPanels()`, and name it on the screen:
+
+```php
+public function registerAdminPanels() {
+
+    $this->registerSettingsPage( [
+        'do'        => 'maxmind_geoip.optionsGeoip',
+        'title'     => \OWA\Core\CoreAPI::t( 'GeoIP' ),
+        'section'   => 'Instance',
+        'order'     => 10,
+        'fieldsets' => [ 'maxmind_geoip.account' ],
+    ] );
+
+    $this->registerSettingsFieldSet( [
+        'id'       => 'maxmind_geoip.account',
+        'legend'   => \OWA\Core\CoreAPI::t( 'MaxMind Account' ),
+        'settings' => [ 'db_license_key', 'db_edition' ],
+    ] );
+}
+```
+
+The screen's controller passes `\OWA\Module\Base\Classes\SettingsForm::pageFieldSets( 'maxmind_geoip.optionsGeoip' )` to its template, and its form posts to a controller extending `\OWA\Module\Base\Controller\OptionsUpdate` that names the module it may write (`allowedModule()`) and the screen to return to (`returnAction()`). A setting a constant governs is drawn read-only. A fieldset id without a dot is prefixed with the module's name.
 
 ## Related
 
-- [[Creating A New Module|Creating-A-New-Module]]
-- [[Configuration]] — the constants an installation can set
-- [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]]
+- [[Settings|Settings]]: every setting, its default, scopes and constant
+- [[Configuration|Configuration]]: `owa-config.php`
+- [[Writing a Module|Writing-a-Module]]
+- [[Framework Overview|Framework-Overview]]

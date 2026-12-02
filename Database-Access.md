@@ -1,193 +1,234 @@
-OWA provides access to the database through `OWA\Core\Db` — a database access layer that implements platform-specific connection handling and SQL query construction. Using it ensures your queries execute properly whatever database platform is in use.
+OWA reaches its database through `\OWA\Core\Db`: a connection, a query builder, and the DDL and partition operations the schema updates and scheduled jobs use. A driver class extends it for one database.
 
-> The old class name `owa_db` still resolves, through the compatibility aliases kept for the 1.x series, and is removed in 2.0. New code should use the namespaced name.
+Most module code does not build SQL. Rows of a table are read and written through [[entities|Entities]]; report data is read through metrics and dimensions ([[Declaring Metrics|Declaring-Metrics]]).
 
-## Adding a Database Driver
+## Database servers
 
-OWA can be extended to support additional database platforms without patching core. This is done through a pluggable driver seam:
+<!-- BEGIN GENERATED: database-servers -->
 
-1. Create a class named `owa_db_<type>` that extends `OWA\Core\Db`, where `<type>` is the identifier you will use for the `db_type` configuration setting (e.g. `owa_db_postgresql` for `db_type` = `postgresql`). This seam matches on the unnamespaced `owa_db_<type>` name, so a third-party driver keeps that form.
-2. Place the class in a file at `plugins/db/owa_db_<type>.php` inside your OWA installation directory.
-3. Set the `db_type` configuration setting to `<type>`.
+| Server | Oldest supported |
+|---|---|
+| MySQL, and servers that report a MySQL version | 8.0.21 |
+| MariaDB | 10.11 |
 
-```php
-<?php
-// plugins/db/owa_db_postgresql.php
-class owa_db_postgresql extends \OWA\Core\Db {
-    // implement the platform-specific connection + SQL construction methods
-}
-```
+<!-- END GENERATED: database-servers -->
 
-When OWA initializes its storage engine, `\OWA\Core\CoreAPI::setupStorageEngine()` looks for `owa_db_<type>` and, if it is not already loaded, `require`s it from `plugins/db/`. The driver is loaded by file path, so it does not need to be registered with Composer's autoloader.
+The session SQL mode OWA sets on connect (`STRICT_ALL_TABLES` unless `OWA_DB_SQL_MODE` says otherwise) is on [[Technical Requirements|Technical-Requirements#database-server]].
 
-**Notes for driver authors:**
+## Drivers
 
-- The `plugins/` directory is **not** shipped with OWA. Create it yourself in your installation. Because the directory and your driver file are not tracked by OWA's git repository, they are **not** removed when you upgrade OWA with `git pull`. (A `git clone`, tarball re-deploy, or `git clean` will not preserve them — back up custom drivers before those.)
-- OWA's bundled drivers (such as MySQL) live in the `OWA\Core\Db` namespace and are autoloaded; the `plugins/db/` path is the extension point reserved for third-party drivers.
+The `db_type` setting, or `OWA_DB_TYPE` in `owa-config.php`, picks the driver:
 
-## Database Access Object
+| `db_type` | Driver class | Transport |
+|---|---|---|
+| `mysql` (the default) | `OWA\Core\Db\PdoMysql` where the `pdo_mysql` extension is loaded, otherwise `OWA\Core\Db\Mysql` | PDO, or mysqli |
+| `pdo_mysql`, `pdo` | `OWA\Core\Db\PdoMysql` | PDO |
+| `mysqli` | `OWA\Core\Db\Mysql` | mysqli, built on mysqlnd |
+| anything else, `<type>` | `owa_db_<type>` | The third-party driver's own |
 
-All access to the database is done via OWA's data access object (DAO). You can fetch the DAO via coreAPI by calling the `dbSingleton` method.
+Both bundled drivers bind values to `?` placeholders, and return every value as a string or `NULL`.
+
+### A third-party driver
+
+A driver for another database is a class `owa_db_<type>` that extends `\OWA\Core\Db`, and that an autoloader can load, such as one declared in a module's `composer.json` `autoload` section. Set `db_type` to `<type>`. When OWA cannot load the class, it has no database connection, and the error log says `No database driver for <type>: no class owa_db_<type> is loadable.`
+
+The driver supplies two things:
+
+| | Methods or constants | The MySQL version |
+|---|---|---|
+| Transport | `connect()`, `close()`, `query( $sql, $params )`, `get_row()`, `get_results()`, `get_result_iterator()`, `prepare()`, `getAffectedRows()` | `OWA\Core\Db\Pdo` |
+| Dialect | The `OWA_DTD_*` column types and `OWA_SQL_*` statement templates, defined when the driver loads, and the schema introspection: `tableExists()`, `indexExists()`, `listColumns()`, `supportsPartitioning()` and the partition queries | The `OWA\Core\Db\MysqlDialect` trait |
+
+`prepare()` has no default: the base class throws a `RuntimeException` naming the driver. A dialect that cannot partition answers `false` from `supportsPartitioning()`, and tables are then created unpartitioned.
+
+## The connection
 
 ```php
 $db = \OWA\Core\CoreAPI::dbSingleton();
 ```
 
-## Constructing SQL Queries
+One object per request, holding one connection, opened on the first query. It builds **one statement at a time**. Each query resets the builder: finish one statement before starting the next.
 
-`OWA\Core\Db` provides a facility to construct platform-independent SQL queries that will execute properly across all database platforms that OWA supports. `owa_db` implements many methods that should be used to construct the various parts of a SQL query.
+`$db->lastQueryError()` is what the server said about the most recent statement it refused. It is not cleared by a later success, so read it straight after the call that returned `false`.
+
+## SQL with placeholders
+
+For a statement the builder cannot express, write the SQL and pass the values separately:
+
+```php
+$row = $db->get_row(
+    'SELECT id, name FROM owa_site WHERE site_id = ?',
+    [ $site_id ] );
+
+$rows = $db->get_results(
+    sprintf( 'SELECT site_id FROM owa_site WHERE id IN (%s)', \OWA\Core\Db::placeholders( count( $ids ) ) ),
+    $ids );
+```
+
+| Method | Returns |
+|---|---|
+| `query( $sql, $params = [] )` | `true` for a statement with no result set, a result for one with, `false` when refused |
+| `get_row( $sql, $params = [] )` | One row as `column => value`, or `null` |
+| `get_results( $sql, $params = [] )` | A list of rows, or `null` when there are none or the query failed |
+| `get_result_iterator( $sql, $params = [] )` | A generator yielding one row at a time, for a result too large to hold as arrays |
+| `tableExists( $table )` | Whether the table is there |
+| `Db::placeholders( $n )` | `?, ?, ?` for an `IN` list of `$n` values. Throws for fewer than one |
+
+Values go in `$params`, in the order of the placeholders. A table or column name cannot be a placeholder: one that does not come from your own code must be checked before it is interpolated.
+
+## The query builder
 
 ### SELECT
 
-To construct a select query, begin by specifying the table to select from:
-
 ```php
-$db->selectFrom('name_of_table');
+$db->selectFrom( 'owa_acme_signup' );
+$db->selectColumn( 'plan' );
+$db->selectColumn( 'sum(seats)', 'seats' );
+$db->where( 'site_id', $site_id );
+$db->where( 'yyyymmdd', [ 'start' => 20261101, 'end' => 20261130 ], 'between' );
+$db->groupBy( 'plan' );
+$db->orderBy( 'seats', OWA_SQL_DESCENDING );
+$db->limit( 10 );
+
+$rows = $db->getAllRows();
 ```
 
-Then specify the columns that you wish to select using the `selectColumn` method. For example:
+| Method | |
+|---|---|
+| `selectFrom( $table, $as = '' )` | The table. Call again for a second one |
+| `selectColumn( $expression, $as = '' )` | A column or expression, and its alias |
+| `where( $column, $value, $operator = '=' )` | A condition. Conditions are joined with `AND` |
+| `whereSql( $key, $sql, $bindings = [] )` | A condition written as SQL, with its own `?` placeholders. The SQL must be your own, never a request's |
+| `groupBy( $column )` | |
+| `having( $expression, $value, $operator = '=' )` | As `where()`, for an aggregate |
+| `orderBy( $column, $direction = '' )` | `OWA_SQL_ASCENDING` or `OWA_SQL_DESCENDING`. Anything else is the default direction |
+| `limit( $n )`, `offset( $n )` | |
+| `getAllRows()` | Every row, or `null` |
+| `getOneRow()` | The first row, or `null`. Adds `LIMIT 1` |
+
+### INSERT, UPDATE, DELETE
 
 ```php
-$db->selectColumn('col');
-$db->selectColumn('col2');
-$db->selectColumn('count (col3)');
-$db->selectColumn('sum (col4) as column_4');
+$db->insertInto( 'owa_acme_signup' );
+$db->set( 'id', $id );
+$db->set( 'plan', 'team' );
+$db->executeQuery();
+
+$db->updateTable( 'owa_acme_signup' );
+$db->set( 'plan', 'business' );
+$db->where( 'id', $id );
+$db->executeQuery();
+
+$db->deleteFrom( 'owa_acme_signup' );
+$db->where( 'id', $id );
+$db->executeQuery();
 ```
 
-#### WHERE
+`executeQuery()` returns `true` on success and `false` when the statement was refused.
 
-Then construct your `WHERE` clause by adding constraints using the `where` method. The `where` method takes a column name, a value, and an alternative operator (the default is `=`):
+## Conditions
 
-```php
-$db->where('column_name', 'value');
-$db->where('column_name', 'value', '!=');
+`where()` binds the value. The column, or the expression in its place, is written into the statement as given, so it must come from your own code.
+
+| Operator | Matches |
+|---|---|
+| `=`, `==` | Equal |
+| `!=` | Not equal, or no value |
+| `>`, `>=`, `<`, `<=` | |
+| `between` | `$value` is `[ 'start' => …, 'end' => … ]`, both included |
+| `in` | `$value` is a list. An empty list matches nothing |
+| `=~`, `!~` | Matches, or does not match, a regular expression. `!~` also matches no value |
+| `=@`, `!@` | Contains, or does not contain, a string. `!@` also matches no value |
+| `empty` | `NULL` or `''`. The value is ignored, but must not be empty (see below) |
+| `notempty` | Neither `NULL` nor `''` |
+
+Any other operator is dropped from the statement, and the debug log says `Refusing constraint with disallowed operator: <operator>`.
+
+The negating operators (`!=`, `!~`, `!@`) match `NULL` in `where()` only, not in `having()`.
+
+A second `where()` on the same column replaces the first. To apply two conditions to one column, give each a key as the fourth argument: `where( 'yyyymmdd', $from, '>=', 'from' )`.
+
+### `where()` drops empty values
+
+`where()` ignores a condition whose value is empty: `''`, `null`, `false` or an empty array. `0` and `'0'` are values and are kept. To match an empty string, pass `' '` (one space).
+
+The builder refuses an `UPDATE` or `DELETE` with no `WHERE` clause, including one whose conditions were all empty and dropped. It returns `false`, resets the builder, and the error log says:
+
+```
+Refusing DELETE on owa_acme_signup with no WHERE clause, from modules/Acme/Classes/Signups.php:42.
 ```
 
-You can also set multiple constraints at once by passing `multiWhere` an array of constraints. For example:
+Check the value before building the statement when an empty one means something to the caller.
+
+## Transactions
 
 ```php
-$constraints = array();
-$constraints['my_constraint'] = array('col2', 'value');
-$constraints['my_constraint'] = array('col3', 'value', '!=');
-$db->multiWhere($constraints);
-```
+$db->beginTransaction();
 
-#### GROUP BY
-
-GROUP BY clauses can be added using the `groupBy` method:
-
-```php
-$db->groupBy('column_name');
-```
-
-#### ORDER BY
-
-ORDER BY clauses can be added using the `orderBy` method:
-
-```php
-$db->orderBy('column_name');
-```
-
-#### ORDER
-
-ORDER clauses can be added using the `order` method. Two constants implement the ascending (`OWA_SQL_ASCENDING`) and descending (`OWA_SQL_DESCENDING`) values.
-
-```php
-$db->order(OWA_SQL_DESCENDING);
-```
-
-#### LIMIT
-
-LIMIT clauses can be added using the `limit` method. The `limit` method takes a numeric value that represents the number of rows you want to limit the query to returning.
-
-```php
-$db->limit(10);
-```
-
-#### OFFSET
-
-OFFSET clauses can be added using the `offset` method. The `offset` method takes a numeric value that represents the offset to limit the query to returning.
-
-```php
-$db->offset(10);
-```
-
-#### Executing the Query
-
-Two execution methods are provided for SELECT queries.
-
-The `getAllRows` method should be used when the query is known to return multiple rows of data:
-
-```php
-$db->getAllRows();
-```
-
-The `getOneRow` method should be used when the query is known to return a single row:
-
-```php
-$db->getOneRow();
-```
-
-### INSERT
-
-To construct an INSERT query, first specify the table into which data will be inserted by using the `insertInto` method:
-
-```php
-$db->insertInto('table_name');
-```
-
-#### Specifying Values
-
-Next, specify the name of the column and the value that you wish to insert using the `set` method:
-
-```php
-$db->set('name', 'value');
-```
-
-#### Executing the Query
-
-Once the query is constructed, use the `executeQuery` method to execute it:
-
-```php
-$ret = $db->executeQuery();
-
-if ($ret == true) {
-     $this->debug('Query executed successfully');
-} else {
-     $this->debug('Query did not execute successfully');
+if ( $a->create() !== true || $b->create() !== true ) {
+    $db->rollbackTransaction();
+    return false;
 }
+
+$db->endTransaction();
 ```
 
-### UPDATE
+`endTransaction()` commits.
 
-To construct an UPDATE query, first specify the table in which data will be updated by using the `updateTable` method:
+## Creating and changing tables
 
-```php
-$db->updateTable('table_name');
-```
+Tables are created from their [[entities|Entities#declaring-an-entity]]. `$entity->createTable()` runs `CREATE TABLE IF NOT EXISTS` with the entity's columns, indexes, primary key and partitions. Activating a module creates the tables of the entities it registers; a [[schema update|Schema-Updater]] creates any added later.
 
-#### Specifying the Values to Update
+Changes to an existing table, through the entity, which supplies each column's definition:
 
-Next, specify the name of the column and the value that you wish to update using the `set` method:
+| Method | |
+|---|---|
+| `$entity->addColumn( $column )` | Adds a declared column, then its index if it declares one. Returns `false` when the column is already there, as well as on failure |
+| `$entity->dropColumn( $column )` | |
+| `$entity->modifyColumn( $column )` | Changes a column to its current declaration |
+| `$entity->renameColumn( $old, $new )` | |
+| `$entity->renameTable( $new_name )` | |
+| `$entity->dropTable()` | `DROP TABLE IF EXISTS` |
 
-```php
-$db->set('name', 'value');
-```
+And on `$db`, by table name:
 
-#### Executing the Query
+| Method | |
+|---|---|
+| `addIndex( $table, 'col_a, col_b' )` | An index named `idx_<columns>`. Does nothing when an index over the same columns exists |
+| `dropIndex( $table, $index_name )` | Takes the index's name, not its columns |
+| `addColumn( $table, $column, $definition )` | For a column no entity declares any more, such as one a `down()` restores |
+| `addColumnRebuilding()`, `alterColumnsRebuilding()`, `rebuildTable()` | [[Column changes that rewrite every row\|Schema-Updater#helpers]]. A reporting cube needs these |
 
-Once the query is constructed, use the `executeQuery` method to execute it:
+A module's [[partitioned table|Entities#table-options]] is maintained by the `rotate-partitions` job.
 
-```php
-$ret = $db->executeQuery();
+## Column types
 
-if ($ret == true) {
-     $this->debug('Query executed successfully');
-} else {
-     $this->debug('Query did not execute successfully');
-}
-```
+The driver's dialect defines the types a column is declared with. The MySQL values:
 
-### Table Creation
+| Constant | MySQL | Treated as |
+|---|---|---|
+| `OWA_DTD_BIGINT` | `BIGINT` | numeric |
+| `OWA_DTD_INT` | `INT` | numeric |
+| `OWA_DTD_SMALLINT` | `SMALLINT` | numeric |
+| `OWA_DTD_TINYINT` | `TINYINT(1)` | numeric |
+| `OWA_DTD_TINYINT2` | `TINYINT(2)` | numeric |
+| `OWA_DTD_TINYINT4` | `TINYINT(4)` | numeric |
+| `OWA_DTD_BOOLEAN` | `TINYINT(1)` | numeric |
+| `OWA_DTD_SERIAL` | `SERIAL` | numeric |
+| `OWA_DTD_DECIMAL6_1` | `DECIMAL(6,1)` | numeric |
+| `OWA_DTD_VARCHAR10`, `16`, `24`, `32`, `45`, `64`, `128`, `255`, `512`, `1024` | `VARCHAR(n)` | text |
+| `OWA_DTD_CHAR2`, `OWA_DTD_CHAR3` | `CHAR(2)`, `CHAR(3)` | text |
+| `OWA_DTD_TEXT` | `MEDIUMTEXT` | text |
+| `OWA_DTD_JSON` | `JSON` | text |
+| `OWA_DTD_BLOB` | `BLOB` | text |
+| `OWA_DTD_TIMESTAMP` | `TIMESTAMP` | neither |
 
-### Table Modification
+Whether a type is numeric or text decides which [[falsy values|Entities#falsy-values]] an entity stores and what it writes for an unset column. Compare a column's type against these constants, not the MySQL spelling. Another dialect spells them differently.
+
+## Changes from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| `owa_db`, `owa_db_mysql` | `\OWA\Core\Db`, `\OWA\Core\Db\Mysql`. The old names do not resolve |
+| A third-party driver required from `plugins/db/owa_db_<type>.php` | An autoloaded `owa_db_<type>` class. `plugins/` is not read |
+| MySQL 5.7 or later | MySQL 8.0.21 or later, or MariaDB 10.11 or later |

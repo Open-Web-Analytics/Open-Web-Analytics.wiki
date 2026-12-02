@@ -1,105 +1,97 @@
-OWA can track e-commerce transactions that visitors make on your web sit or via third party payment systems such as PayPal.
+OWA records a site's orders and refunds, and the **Ecommerce** reports add up their revenue for each Property, by the channel and source that brought the sale.
 
-## Overview
+## Turning On the Ecommerce Reports
 
-To track e-commerce transactions you must use OWA's commerce tracking methods as outlined below. These methods are available in the [[Tracker|javascript Tracker]]. If you need to track transactions from server-side PHP code (for example, when the order is finalized outside of the browser request), use the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk), which constructs and sends the same events to OWA's `log.php` logging endpoint.
+The settings are on **Settings → Property → Details**.
 
-1. _Describe the E-commerce Transaction_ - using the <code>addTransaction</code> method to tell OWA about the overall e-commerce transaction including it's unique order id, the total amount, total tax, and total shipping.
+![The e-commerce Reporting and Currency settings on a Property's Details screen, with e-commerce Reporting overridden to On](images/v2/ecommerce-tracking/property-settings.png)
 
-2. _Add Line Items to the Transaction_ - using the <code>addTransactionLineItem</code> method, tell OWA about the line items that make up this transaction. A good way to think of line items is as the rows on a paper invoice that describe the products being purchased, their unit prices and the quantities being ordered. Like offline transactions that might occur at a grocery store, a single e-commerce transaction can contain multiple products each of which is represented in OWA as it's own transaction line item. Line items are stored in OWA associated with their parent transaction using the ''order id'' supplied when you described the transaction.
+| Control | What it does |
+|---|---|
+| **e-commerce Reporting** | Shows the **Ecommerce** section in the report navigation, and an **Ecommerce** tab of revenue metrics on reports such as **Channels**. Off by default |
+| **Currency** | The ISO 4217 code revenue is reported in, such as USD or EUR. A purchase that names no currency is recorded in this one. `USD` by default. The line under it says how revenue in other currencies is added |
+| **Override** | Sets the value for this Property. Off, the Property [[follows the installation's value\|Settings#how-a-value-is-inherited]] |
 
-3. _Track the Transaction_ - using the <code>trackTransaction</code> method, will send the transaction and it's line items to OWA for processing.
+Purchases are recorded whether the reports are on or not.
 
-4. _Turn on E-commerce reporting for your site_ - you need to turn on e-commerce reporting for each site that you want to see the reports and metrics. This is a site setting and can be accessed by visiting  ''Administration -> Tracked Sites -> your site -> settings'' in OWA's interface.
+## What Your Site Must Send
 
-## Example
+The order confirmation page sends each purchase with the tracker's `trackPurchase` [[command|Javascript-Tracker#trackpurchase]], and a refund is sent with `trackRefund`.
 
-```javascript
-<!-- Start Open Web Analytics Tracker -->
-<script type="text/javascript">
-//<![CDATA[
-var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
-var owa_cmds = owa_cmds || [];
-owa_cmds.push(['setSiteId', '67b3053d792527f6b62e55b20453ad2c']);
-owa_cmds.push(['trackPageView']);
-owa_cmds.push(['trackClicks']);
-owa_cmds.push(['trackDomStream']);
-owa_cmds.push(['addTransaction', 
-           'order123', // the id of the order, comes from your ecommerce system -required
-           'test-app',  // the source or store name that originated the transaction
-           '100.50', // the total amount of revenue - required
-           '1.25', // amount of tax
-           '3.50',  // amount of shipping
-           'paypal', // transaction gateway name
-           'United States', // country
-           'CA', //state
-           'Palo Alto' //city
-]);
-owa_cmds.push(['addTransactionLineItem', 'order123', 'SKU123', 'widget', 'things', 10.00, 5]);
-owa_cmds.push(['addTransactionLineItem', 'order123', 'SKU456', 'widget', 'things', 10.10, 5]);
-owa_cmds.push(['trackTransaction']);
+| A purchase carries | |
+|---|---|
+| A transaction id | **Required.** The order's id from your store. Without it, nothing is sent |
+| A value | The order's value **without** tax and shipping. This is its revenue |
+| Tax and shipping | Optional, each on its own |
+| A currency | Optional. Without it, the page's `setCurrency`, else the Property's **Currency** |
+| Items | Optional. The products ordered, each with its id or name, price and quantity |
 
-(function() {
-	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
-	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
-}());
-//]]>
-</script>
-<!-- End Open Web Analytics Code -->		
-```
+Amounts are written as a price is, `59.98`, not `5998`.
 
+A purchase whose transaction id the Profile already has is not recorded again. Transaction ids are compared case-sensitively: `AB12` and `ab12` are two orders.
 
-## Tracking E-commerce Transactions via the log.php REST Interface
+## Currency
 
-In addition to the Javascript Tracker, OWA can record e-commerce transactions server-side by posting them to its REST based logging endpoint, <code>log.php</code>. This is the mechanism used to track transactions from PHP or any other server-side language.
+Reports show revenue in the Property's **Currency**. Revenue recorded in another currency is added as it was reported, without conversion: €19.99 on a USD Property adds $19.99. With the [[Currency Conversion|Currency-Conversion]] module active, it is converted at the European Central Bank's daily rates instead. To see how much of a total each currency added, add the **Currency** dimension to a report's table.
 
-Rather than assembling this request by hand, the recommended way to send a transaction from PHP is the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk), which builds the correct name/value pairs and posts them to <code>log.php</code> for you.
+## The Ecommerce Reports
 
-The following example shows the name/value pairs that make up the request for a single transaction with one line item:
+![The Ecommerce overview report](images/v2/ecommerce-tracking/ecommerce-report.png)
 
-```
-http://domain/path/to/owa/log.php?
-		owa_event_type=ecommerce.transaction&
-		owa_ct_order_id=foo&
-		owa_ct_order_source=foo&
-		owa_ct_total=100.23&
-		owa_ct_tax=10.21&
-		owa_ct_shipping=20.11&
-		owa_ct_gateway=paypal&
-		owa_page_url=some_encoded_url&
-		owa_ct_line_items[0][li_order_id]=foo&
-		owa_ct_line_items[0][li_sku]=foo&
-		owa_ct_line_items[0][li_product_name]=foo&
-		owa_ct_line_items[0][li_category]=foo&
-		owa_ct_line_items[0][li_unit_price]=10.34&
-		owa_ct_line_items[0][li_quantity]=10&
-		owa_siteId=yoursiteid
-```
+| Report | What it shows |
+|---|---|
+| **Overview** | A trend of **Sessions**, **Transactions**, **Revenue**, **Ecommerce Conversion Rate**, **Revenue Per Session** and **Average Order Value**, charting transactions first; Revenue by Channel, Top Orders and Revenue by Source |
+| **Revenue** | Revenue by day, and by attributed channel |
+| **Transactions** | Each order by its transaction ID, with its revenue, tax and shipping; refunds and net revenue |
+| **Average Order Value** | Revenue per transaction, by day and by attributed channel |
+| **Conversion Rate** | The share of sessions with a transaction, by day and by attributed channel |
 
-## Tracking Delayed E-commerce Transactions
+Revenue is credited to the session's [[attributed channel and source|Channels-and-Attribution#three-ways-to-credit-a-visit]]. **Traffic → Model Comparison** shows the same revenue by the channel that first acquired each user. The metrics are listed on [[Metrics and Dimensions|Metrics-and-Dimensions#ecommerce]].
 
-Some transactions cannot be fully authorized during the user's web request. This is common when a payment provider authorizes cards out of band (for example, PayPal IPN), so the order is only confirmed after the visitor has left your site. In these cases you can record the transaction later by posting it to <code>log.php</code> and telling OWA which of the visitor's earlier sessions it belongs to.
+A goal event definition triggered by purchases takes each purchase's revenue as [[its value|Goals#value]] when it has none of its own.
 
-To associate a delayed transaction with the session in which it originated, add the <code>owa_original_session_id</code> parameter to the request. When this parameter is present, OWA loads the original session and merges its dimensions (visitor, location, referer, etc.) into the transaction so it is attributed correctly:
+## Things to Keep in Mind
 
-```
-http://domain/path/to/owa/log.php?
-		owa_event_type=ecommerce.transaction&
-		owa_ct_order_id=foo&
-		owa_ct_total=100.23&
-		...
-		owa_original_session_id=some_session_id&
-		owa_siteId=yoursiteid
-```
+### The Day a Purchase Counts
 
-To do this, capture and store the visitor's OWA ''session id'' at the time of the transaction so it is available when you send the delayed request later. You can read the current session id from the OWA session cookie using the Javascript Tracker:
+A purchase counts on the day OWA receives it from the confirmation page, in the installation's [[Reporting Timezone|Reports#days-and-time-zones]]. With the Currency Conversion module active, it is converted at the [[rates of the last working day before that day|Currency-Conversion#what-is-converted]].
 
-```javascript
-var session_id = OWA.getState( OWATracker.storeName('s'), 'sid' );
-```
+### Refunds
 
-The session store is **scoped to the site**, so its name carries the site id —
-`storeName('s')` is what resolves it. Reading `'s'` directly returns nothing.
+A refund is an event of its own, counted on the day OWA receives it. **Revenue** does not go down: **Refunds** and **Refund Amount** count the refunds, and **Net Revenue** is revenue less refunds. A refund sent in a later period than its purchase lowers that later period's **Net Revenue**. A refund that names no currency is in its purchase's.
 
-As with real-time transactions, the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk) is the recommended way to construct and send the delayed request from server-side PHP.
+| A refund sends | Amount refunded |
+|---|---|
+| A value | That value |
+| Items, without a value | Their price times their quantity |
+| The transaction id alone | The purchase's revenue. Nothing when OWA has no purchase with that transaction id |
+
+### Transactions, Sessions and Rates
+
+**Ecommerce Conversion Rate** counts the sessions with at least one purchase: a session with two orders adds two **Transactions** and one converting session. **Revenue Per Session** divides revenue by every session, with a purchase or without.
+
+### Why OWA and Your Store Differ
+
+| Your store | OWA |
+|---|---|
+| Every order | The orders whose confirmation page sent the purchase. Orders taken by phone or by hand, and orders from visitors OWA [[does not record\|Reports#what-is-left-out]], are missing |
+| Order totals | **Revenue** without tax and shipping |
+| Refunds taken off sales | **Revenue** as sold; refunds are taken off in **Net Revenue** |
+| The store's time zone and order time | The day OWA received the purchase, in the installation's timezone |
+| Each currency on its own | Every currency added up in the Property's **Currency**, [as reported or converted](#currency) |
+
+## Roles and Permissions
+
+| To | Who |
+|---|---|
+| Read the Ecommerce reports | Anyone who can view reports on the Property |
+| Turn on **e-commerce Reporting**, or set the Property's **Currency** | Administrators |
+
+## Changes from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| Revenue was the order total as sent | Revenue excludes tax and shipping. A purchase migrated from 1.x keeps its 1.x total as its revenue |
+| **e-commerce Reporting** per Profile | Per Property. The upgrade turns it on for each Property where any Profile had it on |
+| **Products**, **Product SKUs**, **Product Categories**, **Visits To Purchase** and **Days To Purchase** reports | Removed |
+| `addTransaction`, `addTransactionLineItem` and `trackTransaction` | Still work. `addTransaction`'s total includes tax and shipping, and its revenue is the total less both |

@@ -1,58 +1,54 @@
-## Invocation
+What you can do with OWA 2.0.
 
-- **PHP SDK** — add OWA tracking to your PHP application via the [OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk). This allows for an easy way to build web analytics right into your application logic.
-- **Javascript Tracker** — invoke OWA from Javascript. This allows for remote logging and integration with non-PHP based applications.
-- **REST web service** — post tracking events directly over HTTP from any language. See [[REST API|REST-API]].
+## Track your sites and apps
 
-## Tracking/Reporting
+- **Track any number of websites** from one OWA server, with [[first-party tracking served from your own domain|Tracking-Tag]].
+- **Change what is tracked from OWA**, without editing the tag on your pages.
+- **See how visitors use your pages**: [[page views, clicks, outbound links, file downloads, scroll depth, forms, site search, engagement time and JavaScript errors|Event-Properties]]. Single-page apps are tracked as they change route.
+- **Track anything else** your site does with [[custom events|Custom-Events]].
+- **Measure sales**: [[purchases, line items and refunds|Ecommerce-Tracking]].
+- **Measure campaigns** from [[campaign links and ad click ids|Campaign-Tracking]].
+- **Know where visitors are and what they use**: [[location|MaxMind-GeoIP]], device, browser and operating system.
+- **[[Send events from your server|Sending-Events]]** or through [[a plugin|Integration-Plugins]].
 
-- Track page views, visits, and unique visitors over time
-- Track unique, new, and repeat visitors over time
-- **Multiple Web Site Support** — track any number of web sites and view statistics in aggregate or by site
-- **Click-streams** — view the actual click-stream of each visitor
-- **Click Tracking** — track where exactly on a web page users are clicking and view clicks by browser type
-- **Click Heat Maps** — view a heat map of where users are clicking on your web pages
-- **RSS/ATOM subscription tracking** — track unique feed readers, reader types, and feed requests
-- **Visitor Aging** — understand the age of your repeat visitors
-- **Canned and Custom Time Periods** — generate reports using pre-defined reporting periods or custom date ranges
-- **Referral Analysis** — view the sites, search engines and search terms that refer visitors
-- View visits by user agent
-- Track entry and exit pages
-- Track pages by custom page types
-- **Do Not Track support** — the Javascript tracker automatically honors the visitor's browser "Do Not Track" preference and records nothing for opted-out visitors
+## Understand the data
 
-## Development
+- **[[Standard reports|Reports]] and a dashboard**, with date range presets and a custom range.
+- **Build your own [[dashboards and reports|Custom-Reports]]**, and share them.
+- **Explore data** with any of OWA's [[metrics and dimensions|Metrics-and-Dimensions]], plus your own [[custom dimensions|Custom-Dimensions]].
+- **Watch activity as it happens** in the realtime view.
+- **See where people click and replay their visits** with [[click heatmaps and session recordings|Heatmaps-and-Recordings]].
+- **Measure conversions** with [[goals and funnels|Goals]].
+- **Report on sales**: revenue, transactions, average order value and ecommerce conversion rate.
+- **See which [[traffic sources, channels and campaigns|Channels-and-Attribution]] bring visitors and conversions.**
 
-- Full MVC based framework
-- Module framework allows developers to extend OWA's entities, events, reports, and graphs without modifying the base components
-- Plugin framework for authentication, database access objects, data validation, and geo-location
-- Object Relational Mapping layer
-- Lite templating layer
-- Event handlers
+## Respect visitors' privacy
 
-## Data Management
+- **Keep [[all data on your own servers|Privacy]].**
+- **Honour Do Not Track and Global Privacy Control**, on by default.
+- **Anonymize IP addresses** per website.
+- **Choose how long visitor cookies last**, from the browser session up to 400 days.
+- **Keep data only as long as you need it**, with [[retention windows|Data-Retention]] for events and reports.
 
-- **Date-partitioned fact tables** — fact tables are split into periods by date on MySQL, so removing old data is a metadata operation rather than a `DELETE` over millions of rows, and reports read only the periods they need. See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
-- **Retention windows** — keep a fixed window of history, applied by dropping whole periods. Off by default: nothing is deleted unless you ask for it.
-- **Scheduled maintenance** — periodic work runs from a job scheduler driven by a single cron entry. Jobs are registered in code and retuned per installation. See [[Scheduled Jobs|Scheduled-Jobs]].
+## Keep reports clean
 
-## Deployment
+- **[[Spam and bot traffic|Spam-Detection]] is scored and left out** of your reports.
 
-- Events can be written to the database asynchronously
-- OWA can run on multiple front-end web servers and write to a remote database
-- Event logging and the admin/reporting user interface can run on the same or separate servers
+## Run it yourself
 
-## WordPress Specific Features
+- **Organize websites** into [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].
+- **Give each person the access they need**, with [[roles and per-Property access|User-Permissions]].
+- **[[Stay up to date automatically|Automatic-Updates]]**: verified patch and minor releases install themselves in a window you choose.
+- **Integrate other systems** through the [[REST API|REST-API]], with revocable application passwords.
+- **Automate administration** from the [[command line|Command-Line-Interface]], and run every [[background job|Scheduled-Jobs]] from one cron entry.
+- **Scale out tracking** with [[collector servers|Server-Roles]] that queue to AWS SQS.
+- **[[Check on an installation|Troubleshooting]]** from the System Health screen.
 
-- Track visitors by WordPress user name or the e-mail address they use in comments
-- Track all WordPress page types (posts, pages, authors, archives, categories, etc.)
-- Track the number of comments made by visit
-- Reporting accessible via the Admin Dashboard
-- Track subscribers to RSS/Atom feeds
+## Extend it
 
-## MediaWiki
+- **Add reports, events, settings, screens and commands** with [[modules|Writing-a-Module]].
+- **Define reports as [[configuration|Report-Definitions]]** without writing code.
 
-The bundled MediaWiki plugin was removed and the standalone extension is no longer
-maintained. Track a MediaWiki site with the [[Javascript Tracker]] or the
-[OWA PHP SDK](https://github.com/Open-Web-Analytics/owa-php-sdk). See
-[[Integration Plugins|Integration-Plugins]].
+## Changes from 1.x
+
+[[New in 2.0|New-in-2.0]] lists the features 2.0 adds. [[Changes from 1.x|Changes-from-1.x]] lists every difference, including the 1.x features 2.0 removes.

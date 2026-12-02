@@ -1,36 +1,41 @@
-It is possible to update an existing OWA instance in just a few steps, however you will need access to the filesystem of the server where OWA is running.
+This page covers moving a 2.x installation to a newer 2.x release.
 
-##  Pre-Update Steps
+An update has two parts: replacing the code, then applying the updates the new code asks for.
 
-- Take a snapshot/backup of your database just in case the update fails and you need to roll back to your prior version.
-- Delete your `/path/to/owa/owa-data/caches/1` directory if it exists.
+An installation from a release package [[installs its own releases|Automatic-Updates]]: patch and minor releases by default, major releases too when **Releases To Install** says so. This page is for the rest: a release automatic updates do not install, a Git checkout, an installation with automatic updates off, and the schema updates themselves.
 
-## Updating From a Release Tarball
+## Before you start
 
-Download the latest [fully packaged release tarball](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases).
-The asset is named `owa_<version>_packaged.tar`, and it unpacks its contents **into the
-current directory** rather than into an `owa` folder, so unpack it somewhere empty rather
-than on top of your install.
+- Back up the database.
+- Have shell access. Updates can be applied from the browser, but some must run from the command line.
 
-It contains `vendor/` and the built JavaScript and CSS already, so there is no Composer or
-npm step. It also does not contain `composer.json`, so there is nothing for Composer to
-read even if you try.
+## Updating from a release package
 
-**Two things in your install are yours rather than the release's.** Neither is in the
-tarball, so neither can be overwritten by it — but both have to come with you when you
-move to a new directory:
-
-- `owa-config.php` — your database connection and any settings you keep in the file.
-- `owa-data/` — your logs and caches, the MaxMind GeoIP database if you use that module,
-  and the file event queue if you have one configured.
-
-Anything else you added yourself — a module of your own under `modules/`, a template
-override — has to come across too.
-
-### Unpack alongside, then swap
+On an installation from a release package, one command [[downloads, checks and installs a release|Automatic-Updates#installing-by-hand]], the same way automatic updates do, with automatic updates on or off:
 
 ```bash
-# 1. Back up the database, and the install directory as it stands.
+php cli.php cmd=core-install --version=<version>
+```
+
+It replaces OWA's files, deletes the files the release does not ship from the directories it ships, keeps your own, and puts the installed release back if the copy fails. The next `cli.php` run starts the new release and runs the schema updates and `cmd=publish-trackers`. It installs a release of any major version whose `upgrades_from` is the installed release or older; an older release needs `--force`. A release that needs a newer one installed first is refused, and names it. To do it yourself, replace the files as below.
+
+### By hand
+
+Download `owa_<version>_packaged.tar` from the [releases page](https://github.com/Open-Web-Analytics/Open-Web-Analytics/releases). It holds `vendor/` and the built JavaScript and CSS. There is no Composer or npm step. It unpacks into the current directory, with no wrapping folder.
+
+These hold your installation's own files. The tar has none of them; its `owa-data/` holds only placeholder `index.php` files.
+
+| Path | Holds |
+|---|---|
+| `owa-config.php` | The database settings, keys and constants |
+| `owa-data/` | The error log, the file queue, downloaded user-agent patterns and GeoIP data. Not inside OWA's directory if `OWA_DATA_DIR` moves it |
+| `public/tracker/` | Each Profile's published tracking bundle |
+| `extensions/` | Modules of your own. Not in the tar |
+
+#### Unpack alongside, then swap
+
+```bash
+# 1. Keep the current install.
 cp -a /path/to/owa /path/to/owa-backup
 
 # 2. Unpack the release into an empty directory.
@@ -40,167 +45,131 @@ tar -xf owa_<version>_packaged.tar -C /tmp/owa-new
 # 3. Carry your own files into it.
 cp -a /path/to/owa/owa-config.php /tmp/owa-new/
 cp -a /path/to/owa/owa-data       /tmp/owa-new/
+cp -a /path/to/owa/public/tracker /tmp/owa-new/public/
+cp -a /path/to/owa/extensions     /tmp/owa-new/   # if you have one
 
 # 4. Swap.
 mv /path/to/owa /path/to/owa-previous
 mv /tmp/owa-new /path/to/owa
+
+# 5. Create missing tables, apply the schema updates, republish the bundles.
+cd /path/to/owa
+php cli.php cmd=core-install
 ```
 
-Before step 4, this lists everything the old install has that the new release does not —
-your own additions, and anything left behind by earlier updates:
+Step 5 runs the four steps of [`core-install` on an installed system](Installation#running-core-install-on-an-installed-system): the permissions, the missing tables, the pending schema updates and the stale tracking bundles.
+
+Before step 4, this lists what the old install has that the new release does not:
 
 ```bash
 diff -rq /path/to/owa /tmp/owa-new | grep '^Only in /path/to/owa'
 ```
 
-Check that ownership and permissions on the result are what your web server expects; see
-[[File System Permissions|File-System-Permissions]].
+Check that [[ownership and permissions|File-System-Permissions]] are what the web server and the cron user need. If PHP runs with `opcache.validate_timestamps=0`, reload PHP-FPM after the swap.
 
-### Why not unpack over the top
+**If you do not carry `public/tracker/` across, every tracking tag answers 404** until the bundles are published again. Step 5 republishes them.
 
-Unpacking over your existing install does work, and it will not touch `owa-config.php` or
-your data, because neither is in the archive. What it does not do is **remove the files
-the new version deleted**: `tar` writes what is in the archive and leaves everything else
-alone, so those files stay on disk through that update and every one after it.
+With `OWA_QUEUE_TRACKING_EVENTS` on, beacons that arrive between step 3 and step 4 are queued in the old directory's `owa-data/logs/`. Copy `owa-data/` as close to the swap as you can, or set `OWA_DATA_DIR` to a directory outside OWA's.
 
-Most of them are inert. The case where they are not is a whole module, because OWA lists
-the module directories that are present on disk — so a module dropped from a release goes
-on being offered on the Modules settings screen long after you have updated past it.
-Swapping directories is what actually removes it.
+#### Why not unpack over the top
 
-### Apply any database updates
-
-- Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`.
-- If database updates are required OWA will prompt you to do apply those updates via the browser or tell you to run the update command using OWA's [[Command Line Interface (CLI)]].
-
-## Updating from Github
-
-If you installed OWA using Git, you can easily keep our installation up to date using the following steps:
-
-- `cd` into the directory where OWA is installed.
-- `git pull` - this updates your install with any new source files
-- `composer install` - this brings your PHP dependencies in line with the release, and regenerates the autoloader
-- `npm ci` - this installs the node dependencies the release was built against
-- `npm run build` - this rebuilds the Javascript and asset packages. `public/` is not committed, so a pull never updates it
-- Check to see if any database updates are required by opening a web browser and navigating to your OWA dashboard at `http://yourdomain/path/to/owa`. If database updates are required, OWA will prompt you to do apply those updates or tell you to run the `update` command using OWA's [[Command Line Interface (CLI)]].
-
-**Use `composer install`, not `composer update`.** `install` reproduces the dependency
-versions recorded in `composer.lock` — the ones the release was tested against. `update`
-ignores the lock file and resolves new versions of everything, which is a dependency bump
-nobody asked for and which is not covered by OWA's tests. `npm ci` and `npm update` differ
-the same way.
-
-**Run `composer install` even when no dependency changed.** It is also what rewrites
-`vendor/composer/autoload_classmap.php`. If you installed with `--optimize-autoloader`, as
-the [[production install instructions|Installing-from-Github]] suggest, that file is a
-snapshot of which class lived in which file on the day it was generated. A later `git pull`
-that deletes or renames a class leaves it pointing at files that no longer exist, and PHP
-writes two warnings to your error log every time one of them is looked up before falling
-back to resolving the class by namespace. Nothing breaks, which is why it can go unnoticed
-for a long time. If you have skipped the step, `composer dump-autoload` on its own repairs
-it.
-
-## After Updating to 1.13.0
-
-**1. Report URLs have changed.** Most reports are now [[report definitions|Report-Definitions]] rather than one controller each, and they are reached through a single action with a report id:
-
-```
-before:  index.php?do=base.reportPages&siteId=...
-now:     index.php?do=base.report&reportId=pages&siteId=...
-```
-
-**There is no redirect from the old form** — an old link answers 404. Links inside OWA are already correct, so this only affects links kept outside it: bookmarks, dashboards, emailed links, anything embedding a report URL. The available report ids are listed on the [[Reports]] page.
-
-Eight detail reports whose parent report already showed the same breakdown were retired, along with the transaction detail report. Those ids answer 404 rather than redirecting to anything.
-
-**2. Your goals are now goal events.** Goals were twenty numbered slots per site; they are rows now, with names and conditions. `cmd=update` migrates existing goals into the new tables — there is nothing to do by hand.
-
-The numbered metrics (`goal1Completions`, `goal2Completions` and so on) still exist and still work, and a goal event keeps its number so those metrics keep resolving. See [[Conversion Tracking|Conversion-Tracking]].
-
-**3. `cmd=activate` now installs a module.** It creates the module's tables and records its schema version — what the Modules settings screen's Activate control has always done. Previously the command only set the active flag, which left a module switched on with no tables and nothing reporting it.
-
-If you have ever enabled a module from the command line, check it:
+Unpacking over the existing install keeps your files, and leaves behind the files the new release deleted. To remove them, install the same release again from its tarball, with its `.sig` beside it:
 
 ```bash
-/path/to/php cli.php cmd=instance-info
+php cli.php cmd=core-install --file=/path/to/owa_<version>_packaged.tar
 ```
 
-A module in that state is listed as *"active, but never installed"*. Running `cmd=activate module=<name>` on it repairs it, and is safe to run on a module that is already installed.
+In each directory the release ships, `modules/` among them, it deletes the files the release does not ship, so a module dropped from a release goes too. `extensions/` is left as it is.
 
-`cmd=install-module` is deprecated in favour of `activate`. It still works and is removed in 2.0.
-
-**Your site ids do not change.** A site's identity is minted rather than derived from its domain from this version, so one domain can be measured by more than one Profile — but no update rewrites existing values. Tracking code already deployed keeps working.
-
-**Check the result.** `cmd=instance-info` is new in this release and reports the environment, module and schema state, the scheduler, partitioning, data freshness, queue depth and what the instance holds, in one pass. See [[Keeping an Install Healthy|Keeping-An-Install-Healthy]].
-
-## After Updating to 1.12.0
-
-**1. Check the site id in your tracking code.** OWA now refuses tracking events naming a site it does not have. An unregistered site id could never be reported on anyway — reporting is entered through a site — so anything recorded under one was invisible from the moment it was written.
-
-Nothing to do if your tracking code carries a real site id. If it carries the documentation placeholder, a truncated value, or the id of a site you have since deleted, that traffic stops being recorded and the reason is written to the error log:
-
-```
-Not logging event: site id "your_site_id" is not registered on this installation.
-```
-
-Your site id is the Tracking ID on the Observation Profile's own screen — pick the Profile from the site control at the top of the admin interface. See [[Troubleshooting]].
-
-**2. Convert your dimension ids, when it suits you.** Dimension ids are derived from content and were 32-bit, which collides at ordinary scale: the first collision arrives at a median of about 96,000 distinct values, and two pages sharing an id are merged in every report that touches them. They are 63-bit from this version.
-
-A new installation is created that way. An existing one keeps deriving 32-bit ids until you convert it, so its data stays internally consistent in the meantime and there is no hurry. `cmd=update` records that state; the conversion clears it at the end.
-
-**Prepare first — it makes the conversion much smaller.** The cost is driven by how many fact rows have to be touched, so partition your fact tables before converting, and then drop any history you do not report on. Every row removed beforehand is a row the conversion never has to rewrite or scan, and dropping from a partitioned table is a metadata operation rather than a mass delete:
+## Updating a Git checkout
 
 ```bash
-/path/to/php cli.php cmd=partition-init                       # partition first
-/path/to/php cli.php cmd=partition-drop older-than=24months   # then prune, if it suits you
-/path/to/php cli.php cmd=rederive-dimension-ids --dry-run
-/path/to/php cli.php cmd=rederive-dimension-ids
+cd /path/to/owa
+git pull                     # or: git fetch && git checkout <tag>
+composer install --no-dev
+npm ci
+npm run build
+php cli.php cmd=core-install
 ```
 
-Run it in a window you choose. It copies each dimension row to its new id, repoints every fact key at the copy, and only then removes the original, so both ids resolve throughout and reports run against a half-converted table still resolve every dimension. The fact-key rewrite is scoped to one partition at a time, so locks stay short and every partition except the current month is data nothing is writing to.
+| Step | What it does |
+|---|---|
+| `composer install` | Brings `vendor/` in line with `composer.lock`, and regenerates the autoloader |
+| `npm ci`, `npm run build` | Builds `public/` and the tracker build manifest. Neither is committed, and a pull does not update them |
+| `cmd=core-install` | Creates missing tables, applies the schema updates, and republishes the stale bundles |
 
-It is resumable: a run that is killed part way can simply be run again.
+**Use `composer install`, not `composer update`**, and `npm ci`, not `npm update`. `install` and `ci` install the versions in the lock files. `update` resolves new versions of everything.
 
-**Partition your fact tables first — this is a prerequisite, not a tuning tip.** The fact-key rewrite is issued one partition at a time, so on a partitioned table each statement is bounded and holds a short lock. On an unpartitioned table it becomes one statement per key column across the whole table: a single lock held for as long as it takes to rewrite every fact row you have, while your tracker is still writing. There is no hurry to convert ids, so partition first and convert afterwards.
+**Run `composer install` after every pull**, even when no dependency changed. Otherwise, after a pull that removes or renames a class, PHP logs a warning that the old file could not be opened. `composer dump-autoload` on its own also fixes it.
 
-**Check your storage headroom before you start.** The work is dominated by disk I/O rather than CPU. On an installation of roughly 136,000 dimension ids and 2.5 million fact rows across its partitioned fact tables, on storage sustaining 3,000 IOPS, the whole conversion took about **eight minutes**. Because it is I/O-bound, sustained IOPS decides the duration — so on burstable volumes, check your headroom has not been spent.
+Run `cmd=core-install` straight after the build. Until it has run, the admin screens show the updater.
 
-See [[Converting Dimension Ids|Converting-Dimension-Ids]] for preparation, timing, and what the conversion deliberately leaves behind.
+## Applying updates
 
-## After Updating to 1.11.0
+New code can ask for two kinds of update:
 
-Two steps that earlier versions did not need.
+| Kind | When |
+|---|---|
+| **Schema updates** | A module's code is ahead of the schema version recorded for it |
+| **A new tracker build** | The built tracker differs from the one the installation was last updated with. This counts as a pending update for Base even when no schema changes |
 
-**1. Add the job scheduler's cron entry.** OWA now runs its periodic maintenance from scheduled jobs, dispatched by one cron entry:
+### From the command line
+
+After unpacking a newer release or pulling new code, run:
 
 ```bash
-* * * * * cd /path/to/owa && php cli.php cmd=schedule-run
+php cli.php cmd=core-install
 ```
 
-Nothing periodic runs without it. OWA reminds you at the top of every admin page until it is in place. See [[Scheduled Jobs|Scheduled-Jobs]].
+It [[creates the missing tables|Installation#running-core-install-on-an-installed-system]], then applies the pending updates, then republishes the stale bundles.
 
-**2. Decide when to partition your fact tables.** New installations are partitioned by date automatically. An existing installation is deliberately **not** converted during the update, because converting rewrites every fact table with writes blocked, and that is something you should schedule rather than have fire during an upgrade.
+[`cmd=core-update-schema`](Command-Line-Interface) applies or rolls back one update with `apply=` or `rollback=`. With no argument it applies every pending update in order, then republishes every tracking bundle that is not current. It prints "Updates applied." or "There are no modules with pending updates to apply." When an update needs a decision first, it stops with "Updates paused: one needs …"; do what it says and run it again.
 
-Until you convert, the `rotate-partitions` job refuses with "no fact table is partitioned". That is the expected state, not a fault. Convert in a maintenance window when it suits you:
+| Command | Does |
+|---|---|
+| `cmd=core-update-schema --listpending` | Lists the modules with pending updates, and applies nothing |
+| `cmd=core-update-schema apply=<module>.<sequence>` | Applies one update, such as `apply=base.86` |
+| `cmd=core-update-schema rollback=<module>.<sequence>` | Rolls one update back |
+
+### From the browser
+
+Any admin screen opens **Open Web Analytics Updater** while an update is pending. It lists **Modules with updates to apply**. **Apply updates** applies them and returns you to the settings with "Updates applied."
+
+From the browser, the bundles are not published in the request. One `publish-trackers` job is queued instead, and the scheduler runs it within a minute.
+
+An update that cannot run over the web stops with "Apply these updates from the command line: `php cli.php cmd=core-update-schema`". A second **Apply updates** while one is running is told "Another request is applying them. Reload this page in a few minutes."
+
+### What a pending update stops
+
+| | Schema update pending | Only a new tracker build pending |
+|---|---|---|
+| Admin and report screens | Open the updater | Open the updater |
+| CLI commands | Refused: "Cannot perform action. OWA Updates required." | Run |
+| REST API | Refused | Answers |
+| Scheduled jobs | None run but `core-update`: "Schema updates are pending: running only core-update. Apply them with cmd=core-update-schema." | Run |
+| Tracking (`log.php`) | Queued, and ingested once the updates are applied | Not stopped |
+
+`cmd=core-update-schema` itself, and the updater, run in every case.
+
+While an automatic update is being installed, `cmd=core-update-schema` is refused: "An automatic update is being installed; it runs the schema updates itself. Try again once it has finished."
+
+## Publishing the tracking bundles
 
 ```bash
-/path/to/php cli.php cmd=partition-init --dry-run
-/path/to/php cli.php cmd=partition-init
+php cli.php cmd=publish-trackers
 ```
 
-Budget roughly five seconds per million rows, per table. See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
+Writes every [[bundle|Tracking-Tag#publishing-the-tracker]] that is not current: missing, or made from other settings or another tracker build. `force=1` rewrites every bundle; `site=<id>` publishes one Profile's. Run it after a change that `cmd=core-update-schema` and the settings screens do not see, such as a new `OWA_PUBLIC_URL`, `OWA_TRACKING_URL`, `OWA_ASSETS_URL` or `OWA_DEBUG`.
 
-## Applying Database Updates from the Command Line Interface
-
-When updating OWA (or any third party modules) from a prior version, the update may require changes be made to OWA's database schema. Because the time to apply updates to database tables vary by the size of the database, it is sometimes not possible to perform these updates via the browser interface.
-
-Instead, all database updates can be applied via OWA's command line interface (CLI). This requires that you have access to run PHP scripts in your server command shell. 
-
-To apply database updates via the CLI, run the following in the command shell on your server:
+## After updating
 
 ```bash
-/path/to/php /path/to/owa/cli.php cmd=update
+php cli.php cmd=instance-info
+php cli.php cmd=schedule-status
 ```
 
-See the documentation for the [[Command Line Interface (CLI)]] update command.
+`instance-info` reports the versions, the schema, the scheduler, data freshness and the tracking queue in one pass. The **System health** screen shows the same, with the state of every Profile's bundle.
+
+## Changes from 1.x
+
+To move a 1.x installation to 2.0, see [[Upgrading from 1.x|Upgrading-from-1.x]].

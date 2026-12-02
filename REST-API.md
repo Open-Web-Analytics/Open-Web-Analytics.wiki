@@ -1,298 +1,366 @@
-OWA provides a REST API for various functions. 
+OWA's REST API answers under `api/` in the install's directory. It lists and adds Observation Profiles, manages users and their access, and runs [[report queries|Reporting-API]]. It is served by servers whose [[role|Server-Roles]] is `full` or `api`.
 
-# Formulating a Request
+The 2.0 API is version `v2`. Of `v1`, only [`base/v1/sites`](#v1) remains, for clients written against 1.x.
 
-## Endpoint
+## Addressing a route
 
-The OWA REST API endpoint is located at: `http://some.domain.com/path/to/owa/api/`
+A route is a module, a version and a name, such as `base/v2/profiles`. Three URL forms reach it:
+
+| Form | Example |
+|---|---|
+| Path | `https://owa.example.com/api/base/v2/profiles` |
+| `rest_params` | `https://owa.example.com/api/index.php?rest_params=base/v2/profiles` |
+| Separate parameters | `https://owa.example.com/api/index.php?module=base&version=v2&do=profiles` |
+
+The path form needs the rewrite rule in OWA's own `.htaccess`, which turns `api/<path>` into `api/index.php?owa_rest_params=<path>`. On a server that does not read `.htaccess`, use one of the other two.
+
+Two routes take an id in the path: `api/base/v2/users/<userId>` and `api/base/v2/profiles/<profileId>/users`. A segment past the route's own, such as `api/base/v2/profiles/x`, names no route and answers 401. A trailing slash names nothing.
 
 ## Authentication
 
-### Version 1.7.2 or earlier
+A request signs in with an [[application password|Application-Passwords]] in the `Authorization` header, as a Bearer token or HTTP Basic auth:
 
-REST API requests are authenticated using OWA login cookies or via the OWA user's API key. The cookies or API key must be included with each request. API key may be passed using either the `X-API-KEY` http header or as the `owa_apiKey` query string parameter.
-
-### Version 1.7.3 or later 
-
-REST API requests are authenticated using OWA login cookies or via a properly signed API request. 
-
-#### Creating a Signed API request
-
-The steps to create a properly signed API request are as follows:
-
-1. Create a canonical request url.
-1. Use the canonical request url and additional metadata to create a string for signing.
-1. Use your secret OWA_AUTH_KEY (in your owa-config.php file) and the string from the previous step, to create a signature.
-1. Add the resulting signature and your API key to the HTTP request as either http headers or as query string parameters.
-
-The resulting signed API request URL would look as follows:
-
-```
-GET http://my.domain.com/api?
-   &owa_version=v1
-   &owa_module=base
-   &owa_do=users
-   &owa_apiKey=__YOUR_API_KEY__
-   &owa_signature=__COMPUTED_STRING__
+```bash
+curl -H "Authorization: Bearer <password>" \
+  "https://owa.example.com/api/base/v2/profiles"
 ```
 
-##### Step 1: Generate the canonical URL
+An application password is the only credential the API takes. A signed-in session cookie is not read.
 
-The canonical request URL is the protocol + endpoint + URI + any query string required. For example:
+A password acts with its user's role and access to Properties, which each route checks.
 
-``` http://my.domain.com/api/base/v1/users ```
+API keys and request signatures (`apiKey`, `signature`, `X-API-KEY`, `X-SIGNATURE`) are refused with a **401** that says so, even beside a valid credential.
 
-or 
+### Application passwords
 
-``` http://my.domain.com/api/?owa_module=base&owa_version=v1&owa_do=users ```
+Besides a Bearer token, as above, an application password can be sent as HTTP Basic auth with the user's user name, as `curl -u` sends it:
 
-**NOTES:** the canonical URL is the URL exactly as you will request it, without the signature. If you send your API key as the `owa_apiKey` query string parameter, it is part of that URL, so it is part of the canonical URL too, in the same position. If you send it in the `X-API-KEY` header instead, it is not. All query string values should be url encoded.
-
-##### Step 2: Generate the signing string
-
-Create a string that will be used to compute the signature. The string should be a concatenation of the following values in this exact order:
-
-1. the text: OWASIGNATURE
-2. your apiKey
-3. the canonical request url
-4. the date in "Ymd" format (e.g. 20210630). Must be UTC time.
-5. your secret OWA_AUTH_KEY
-
-Using PHP this would would be constructed as follows;
-
-```php
-$signing_string = "OWASIGNATURE" . $apiKey . $requestUrl .  date( 'Ymd' ) . $owa_auth_key; 
+```bash
+curl -u "<user name>:<password>" \
+  "https://owa.example.com/api/base/v2/profiles"
 ```
 
-##### Step 3: Create the signature value
+With Basic auth, the user name must be the password's owner.
 
-Hash the signing string with SHA-256, write the digest as lowercase hexadecimal, and base-64 encode that hexadecimal string. This is not an HMAC: the secret OWA_AUTH_KEY is part of the string being hashed.
+Only the `Authorization` header is read. A password sent in any other parameter or header is not recognised, and one sent as `apiKey` or `X-API-KEY` is refused as an API key.
 
-```php
-$signature = base64_encode( hash( 'sha256', $signing_string ) );
+#### When a request is refused
+
+A request is refused with a **401** when:
+
+- it carries no application password
+- application passwords are turned off (`app_passwords_enabled`)
+- the request did not arrive over HTTPS and `app_passwords_require_https` is on
+- the password is wrong or has been revoked
+- Basic auth names a user other than the password's owner
+- its user has been deleted
+
+A Basic auth header whose password is not shaped like an application password, such as one sent for site-wide HTTP Basic auth, is ignored.
+
+#### HTTPS behind a proxy
+
+OWA counts a request as HTTPS when PHP sees `HTTPS=on` or `SERVER_PORT` 443, or the proxy in front sends `X-Forwarded-Proto: https` or `X-Forwarded-Port: 443`. Behind a proxy that terminates TLS and sends none of these, every application password is refused until the proxy sends one.
+
+On a development install without TLS, turn off `app_passwords_require_https`.
+
+#### The Authorization header has to reach PHP
+
+Apache running PHP through PHP-FPM (`mod_proxy_fcgi`), FastCGI or CGI does not pass the `Authorization` header to PHP by default, and every request then gets a 401 as if the password were wrong. OWA's own `.htaccess` passes it on:
+
+```apache
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase ^Authorization$ "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
 ```
 
-##### Step 4
-
-Add the signature  and your API key to the request url by using either 1) the ```owa_apiKey``` and ```owa_signature``` query string parameters OR 2) the ```X-API-KEY``` and ```X-SIGNATURE``` HTTP headers of the request.
-
-## Methods 
-
-Here are the REST API routes and their parameters:
-### Sites
-#### GET /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
-
-Returns the Observation Profiles the authenticated user is allowed to see —
-every one for an administrator, and the assigned ones for other roles. Requires
-the `view_site_list` capability.
-
-Each entry carries the Profile's own columns — `site_id`, `name`, `domain`,
-`description`, `site_family` and the rest — plus:
-
-|Field            | Description     |
-|-----------------|-----------------|
-| `property_name` | The name of the Property this Profile observes. **Always present**, and empty rather than absent when the Profile has no Property, so a consumer can read it unconditionally. |
-
-**This payload shape is stable and is treated as a contract.** It was changed
-once, in 1.7.x, without a deprecation path, and that broke the WordPress plugin,
-which reads this endpoint to populate its site list. It has since been restored
-and is covered by tests. If you consume it, you can rely on the entries being
-whole Profile rows rather than a reduced subset.
-
-Note that "site" here means an **Observation Profile** — see
-[[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].
-The endpoint keeps its original name for compatibility.
-
-#### POST /api/base/v1/sites (/api/?module=base&version=v1&do=sites)
-
-Adds a new Observation Profile. 
-
-##### Request Params
-
-|Param           | Description     |
-|----------------|-----------------|
-| `domain`       | **Required.** The fully qualified domain name (including the protocol). e.g. `http://some.domain.com` |
-| `name`         | A label for the name of your website. |
-| `description`  | A brief description of the site useful for notes. |
-| `site_family`  | An arbitrary tag for grouping websites in the UI. |
-
-### Notifications
-
-Notifications are the messages shown in the admin UI. All three endpoints
-require the `view_site_list` capability — which is what every signed-in role
-carries — because a notification belongs to the person reading it.
-
-#### GET /api/base/v1/notifications (/api/?module=base&version=v1&do=notifications)
-
-Returns the current user's undismissed notifications.
-
-The response is **not paged**, deliberately: the unread badge is the length of
-this list, so a paged response would show a count of one page rather than a
-count of notifications.
-
-#### POST /api/base/v1/notifications (/api/?module=base&version=v1&do=notifications)
-
-Marks one notification as read. It stays in the list; only its read state
-changes.
-
-##### Request Params
-
-|Param             | Description     |
-|------------------|-----------------|
-| `notificationId` | **Required.** The id of the notification to mark read. |
-
-#### DELETE /api/base/v1/notifications (/api/?module=base&version=v1&do=notifications)
-
-Dismisses one notification, removing it from the list.
-
-##### Request Params
-
-|Param             | Description     |
-|------------------|-----------------|
-| `notificationId` | **Required.** The id of the notification to dismiss. |
-
-### Users
-
-#### GET /api/base/v1/users (/api/?module=base&version=v1&do=users)
-
-Returns a list of OWA users and their roles.
- 
-#### POST /api/base/v1/users (/api/?module=base&version=v1&do=users)
-
-##### Request Params
-
-|Param           | Description     |
-|----------------|-----------------|
-| `user_id`      | **Required.** A unique user_id string. |
-| `email_address`| A properly formed email address. |
-| `real_name`    | The real name of the user |
-| `role`         | **Required.** The role of the user. Possible values include `admin|analyst|viewer`. |
-
-#### DELETE /api/base/v1/users/<user_id> (/api/?module=base&version=v1&do=users&user_id=foo)
-
-Deletes an OWA user.
-
-|Param           | Description     |
-|----------------|-----------------|
-| `user_id`      | **Required.** A unique user_id string. |
-
-### Site Users
-
-#### POST /api/base/v1/siteUsers (/api/?module=base&version=v1&do=siteUsers)
-
-##### Request Params
-
-|Param           | Description     |
-|----------------|-----------------|
-| `user_id`      | **Required.** The user_id of an existing user. |
-| `siteId`       | **Required.** The siteId of an existing tracked website. |
-
-### Reports
-
-#### GET /api/base/v1/reports (/api/?module=base&version=v1&do=reports)
-
-Retrieves a custom report.
-
-##### Request Params
-
-See [[Data Access API]] for details on the request params for this route.
-
-#### GET /api/base/v1/reports/latest_visits (/api/?module=base&version=v1&do=reports&report_name=latest_visits)
-
-Returns a list of the latest visits.
-
-##### Request Params
-
-* `startDate` - a yyyymmdd data string (e.g. 20200415)
-* `endDate` - a yyyymmdd data string (e.g. 20200415)
-* `siteId` - a id of an existing tracked website
-
-#### GET /api/base/v1/reports/visit/ (/api/?module=base&version=v1&do=reports&report_name=visit&sessionId=foo)
-
-Returns the detail of a single visit.
-##### Request Params
-
-|Param           | Description     |
-|----------------|-----------------|
-|`sessionId`     | the ID of an existing session.|
-
-#### GET /api/base/v1/reports/latest_actions (/api/?module=base&version=v1&do=reports&report_name=latest_actions)
-
-Returns a list of the latest [[Actions|Action Tracking]].
-
-##### Request Params
-
-|Param           | Description     |
-|----------------|-----------------|
-| `startDate`    | a yyyymmdd data string (e.g. 20200415). |
-| `endDate`      | a yyyymmdd data string (e.g. 20200415). |
-| `siteId`       | The id of an existing tracked website. |
-
-#### GET /api/base/v1/reports/clickstream (/api/?module=base&version=v1&do=reports&report_name=clickstream)
-
-Returns the clickstream of a specific session. The clickstream is a time ordered list of the pages viewed within a given session.
-
-##### Request Params
-
-|Param           | Description     |
-|----------------|-----------------|
-|`sessionId`     | the ID of an existing session.|
-
-
-
-#### GET /api/base/v1/reports/transactions (/api/?module=base&version=v1&do=reports&report_name=transactions)
-
-Returns e-commerce transactions for a site, most recent first.
-
-##### Request Params
-
-|Param | Description |
-|------|-------------|
-|`siteId` | Required. The id of an existing tracked website. |
-|`period` / `startDate` / `endDate` | The time period to report on. |
-|`sort` | `asc` or `desc`. Defaults to `desc`. |
-
-#### GET /api/base/v1/reports/transaction (/api/?module=base&version=v1&do=reports&report_name=transaction)
-
-Returns a single transaction and its line items.
-
-##### Request Params
-
-|Param | Description |
-|------|-------------|
-|`transactionId` | Required. The order id of an existing transaction. |
-
-#### GET /api/base/v1/reports/transaction_items (/api/?module=base&version=v1&do=reports&report_name=transaction_items)
-
-Returns a transaction's detail with its line items attached. Answers an empty
-result if no transaction carries that order id.
-
-##### Request Params
-
-|Param | Description |
-|------|-------------|
-|`transactionId` | Required. The order id of an existing transaction. |
-
-#### Click data (the `clicks` report was removed)
-
-There is no `report_name=clicks` route. Click data is an ordinary dimensional
-query through the [[Data Access API]], which groups identical coordinates
-instead of returning one row per click:
-
-```
-owa_metrics=domClicks&owa_dimensions=clickX,clickY&owa_constraints=pagePath%3D%3D/some/page
+That needs [[Apache|Technical-Requirements#web-server]] to read `.htaccess`, with `AllowOverride AuthConfig FileInfo` or `All`. An install that does not use `.htaccess` (`AllowOverride None`) needs that line, or this one, in the server or virtual host configuration:
+
+```apache
+# Apache 2.4.13 or later
+CGIPassAuth On
 ```
 
-The resolver joins clicks to documents on its own, because `pagePath` is
-registered against the document.
+OWA reads the header from `HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, or, for Basic auth a server has already parsed, `PHP_AUTH_USER` and `PHP_AUTH_PW`. nginx passes it to PHP-FPM without any setting.
 
-# Working with the Response
+## Requests
 
-The default format of any response is a JSON object that contains the following properties:
+- `GET` and `HEAD` read the query string. A `HEAD` request is answered by the route's `GET`.
+- `POST` and `DELETE` send their parameters as a JSON object in the body, with `Content-Type: application/json`. Any other content type is refused with a **415**, a `DELETE` with no parameters included. A body that is not JSON, or not a JSON object, is refused with a **400**; one longer than 1,048,576 bytes with a **413**.
+- An id in the path fills its parameter.
+- Parameter names carry no prefix: `propertyId`, not `owa_propertyId`.
+- Each route takes the parameters in its table under [Routes](#routes). A parameter the route does not take, or a value the parameter does not take, such as a missing required one or a user that does not exist, is refused with a **400** before the route acts. `error` names each refused parameter and what it takes.
+- Parameter values are stripped of HTML tags on arrival: a `<` followed by a letter, `/`, `!` or `?`, to the next `>`, and comments. Any other `<`, as in `"operator": "<"`, is kept.
 
-* `requestID` - a GUID for the request
-* `error` - an array of any error or validation msgs
-* `data` - the data payload. Will be empty on error
-* `httpResponse` - info about the http request. currently just contains status_code
+```bash
+curl -X POST -H "Authorization: Bearer <password>" \
+  -H "Content-Type: application/json" \
+  -d '{"userId": "jordan", "emailAddress": "jordan@example.com", "role": "analyst"}' \
+  "https://owa.example.com/api/base/v2/users"
+```
 
-When working with a response object it's always best to first check if there are any errors populated in the `error` property. If there are no errors, then you can trust the value of `data`.
+## Routes
+
+Modules register routes with `registerRestApiRoute()` in their `registerApiMethods()`. OWA ships these:
+
+| Method | Route | Capability | Success | Does |
+|---|---|---|---|---|
+| `GET` | `base/v2/profiles` | `view_site_list` | 200 | Lists the Observation Profiles the user may see |
+| `POST` | `base/v2/profiles` | `edit_sites`; `create_properties` when it makes a Property | 201 | Adds an Observation Profile |
+| `POST` | `base/v2/profiles/<profileId>/users` | `edit_sites` | 201, or 200 when the user had access | Gives a user access to a Profile's Property |
+| `GET` | `base/v2/users` | `edit_users` | 200 | Lists users |
+| `POST` | `base/v2/users` | `edit_users` | 201 | Adds a user and emails them an invitation |
+| `DELETE` | `base/v2/users/<userId>` | `edit_users` | 200 | Deletes a user |
+| `POST` | `base/v2/reports` | `view_reports` | 200 | Runs a [[report query\|Reporting-API]] |
+| `GET`, `POST` | `base/v1/sites` | As `base/v2/profiles` | 200, 201 | [The 1.x route](#v1) |
+
+An `OPTIONS` request to any route is a CORS preflight, answered without authentication.
+
+### `GET base/v2/profiles`
+
+The Observation Profiles the user may see: every live one for an administrator, else those of the Properties the user has been given. Archived Profiles are not listed.
+
+`data` is a list of Profiles, each:
+
+| Field | |
+|---|---|
+| `profileId` | The Profile's tracking id |
+| `name` | Its name |
+| `propertyId`, `propertyName` | Its [[Property\|Organizations-Properties-and-Profiles]]. `propertyName` is empty when it has none |
+| `streamType` | `web` or `app` |
+| `domain` | A web Profile's domain |
+| `appId` | An app Profile's bundle ID or package name |
+| `description` | Its description |
+
+### `POST base/v2/profiles`
+
+<!-- BEGIN GENERATED: rest-post-base-v2-profiles -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `domain` | `<url>` |  | Required for a web Profile. Its domain: an http:// or https:// prefix and trailing slashes are dropped, and a port or a path is kept. |
+| `propertyId` | An existing Property's id. |  | The Property to add the Profile to. Without it, the live Property with the same domain, else a new one. |
+| `propertyName` | Text. |  | Required when a new Property is made: its name. |
+| `streamType` | One of `web`, `app`. | `web` | What the Profile observes. |
+| `appId` | `<id>` |  | Required for an app Profile: its bundle ID or package name. |
+| `description` | Text. |  | Stored on the Profile. |
+
+<!-- END GENERATED: rest-post-base-v2-profiles -->
+
+The Profile is named "Observation Profile" and a number. `data` is the new Profile, as `GET` lists it. A new web Profile's tracking bundle is published at once. When no Profile was made, the answer is a 422, `The Observation Profile could not be added.` A `propertyId` naming an archived Property is refused with a 422, `That Property is archived. Restore it first, or add the Profile to another Property.`
+
+### `POST base/v2/profiles/<profileId>/users`
+
+<!-- BEGIN GENERATED: rest-post-base-v2-profiles-users -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `profileId` | An existing live Profile's site id. | Required | The Profile. A grant on one Profile of a Property is a grant on the Property. Also the path segment: `base/v2/profiles/<profileId>/users`. |
+| `userId` | An existing user's user id. | Required | The user given access. |
+
+<!-- END GENERATED: rest-post-base-v2-profiles-users -->
+
+Access to one Profile of a Property is access to the Property. The caller needs `edit_sites` and access to that Property; a `profileId` that names no Profile answers 403.
+
+`data` holds `profileId`, `propertyId`, `user`, the user as `GET base/v2/users` lists them, and `granted`. The answer is 201 with `granted` `true` when the access is given, and 200 with `granted` `false` when the user had it already. An archived Profile is refused: `Profile <profileId> is archived.`
+
+### `GET base/v2/users`
+
+`data` is a list of users, by user name, each:
+
+| Field | |
+|---|---|
+| `userId` | The user name |
+| `realName` | The user's name |
+| `emailAddress` | Their email address |
+| `role` | Their role |
+| `created` | When the account was made, Unix time |
+
+Passwords and passkeys are never sent.
+
+### `POST base/v2/users`
+
+<!-- BEGIN GENERATED: rest-post-base-v2-users -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `userId` | `<user name>` | Required | The user name the new user signs in with. Not in use by another user. |
+| `emailAddress` | An email address. | Required | Where the invitation is sent. Not in use by another user. |
+| `role` | One of `admin`, `analyst`, `viewer`. | Required | A role named in the capabilities setting, other than everyone. |
+| `realName` | Text. |  | The user's name. |
+
+<!-- END GENERATED: rest-post-base-v2-users -->
+
+A `userId` or `emailAddress` another user has is refused with a 422. The new account has no password. OWA emails the user a link to set one. When the account cannot be created, the answer is a 422, `The user was not added. The error log says why.` `data` is the user, as `GET` lists them, with `invitationSent`, which is `false` when the email could not be sent.
+
+### `DELETE base/v2/users/<userId>`
+
+<!-- BEGIN GENERATED: rest-delete-base-v2-users -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `userId` | `<user name>` | Required | The user to delete. Also the path segment: `base/v2/users/<userId>`. |
+
+<!-- END GENERATED: rest-delete-base-v2-users -->
+
+Deletes the user, their access to Properties, their application passwords, notifications and favourites. The reports they shared pass to the user deleting them; their other reports are deleted.
+
+| Answer | When |
+|---|---|
+| 200 | The user was deleted. `data` is `{ "userId": … }` |
+| 404 | No user has that user name |
+| 422 | The user is the caller, `You cannot delete your own account.`, or the only admin account, `The only admin account cannot be deleted. Give another user the admin role first.` |
+| 500 | The database did not delete the user: `The user was not deleted. The error log says why.` |
+
+### `POST base/v2/reports`
+
+A report query: metrics by dimensions over a date range, read from a Property's reporting cube. The parameters, the filters and the answer are on [[Reporting API|Reporting-API]].
+
+<!-- BEGIN GENERATED: rest-post-base-v2-reports -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `propertyId` | An existing Property's id. |  | The Property the report is of. Required unless siteId is given. |
+| `siteId` | An existing Profile's site id. |  | One of the Property's Profiles, to report on it alone. Names the Property when propertyId is not given. |
+| `metrics` | A JSON list: `["<metric>", ...]` | Required | The metrics. |
+| `dimensions` | A JSON list: `["<dimension>", ...]` |  | The dimensions to break the metrics down by. |
+| `sort` | A JSON list: `[{"name": <name>, "descending": <true\|false>}, ...]` |  | The sort order, by metrics and dimensions of the query; descending is false when left out. |
+| `segment` | A JSON list: `[{"dimension": <name>, "operator": <operator>, "value": <value>}, ...]` |  | A segment: the sessions or visitors to count, as dimension filters. |
+| `dimensionFilters` | A JSON list: `[{"dimension": <name>, "operator": <operator>, "value": <value>}, ...]` |  | Conditions on dimensions, all of which a row meets. operator is == when left out; empty and notEmpty take no value. |
+| `metricFilters` | A JSON list: `[{"metric": <name>, "operator": <operator>, "value": <number>}, ...]` |  | Conditions on the metrics' values for each row, all of which a row meets. operator is == when left out. |
+| `period` | One of `today`, `yesterday`, `this_week`, `last_seven_days`, `last_week`, `last_28_days`, `last_thirty_days`, `this_month`, `last_month`, `last_90_days`, `quarter_to_date`, `this_year`, `last_year`, `date_range`. |  | The reporting period: today when neither it nor dates are given; date_range with startDate and endDate. |
+| `startDate` | A date, yyyymmdd. |  | The first day, with endDate. |
+| `endDate` | A date, yyyymmdd. Not before `startDate=`. |  | The last day, with startDate. |
+| `startTime` | A whole number of at least 0. |  | The start of a time range in Unix time, with endTime, in place of dates. |
+| `endTime` | A whole number of at least 0. |  | The end of a time range in Unix time, with startTime. |
+| `page` | A whole number of at least 1. |  | The page of rows. |
+| `resultsPerPage` | A whole number from 1 to 1000. |  | Rows per page. |
+| `compare` | One of `previous_period`, `previous_period_dow`, `previous_year`, `previous_year_dow`, `date_range`. |  | A period to compare with; date_range with compareStartDate and compareEndDate. |
+| `compareStartDate` | A date, yyyymmdd. |  | The comparison's first day, with compare=date_range. |
+| `compareEndDate` | A date, yyyymmdd. Not before `compareStartDate=`. |  | The comparison's last day, with compare=date_range. |
+| `rowValues` | A JSON object: `{<dimension>: [<value>, ...], ...}` |  | Only the rows with these values of the query's dimensions, at most 25 values a dimension. |
+
+<!-- END GENERATED: rest-post-base-v2-reports -->
+
+`data` is a result set, with these fields and no others:
+
+<!-- BEGIN GENERATED: result-set-fields -->
+
+| Field | Type | |
+|---|---|---|
+| `page` | integer | This page, from 1: rows (page - 1) * resultsPerPage + 1 to page * resultsPerPage. |
+| `resultsPerPage` | integer or null | Rows a page. null when the result set is not paged. |
+| `more` | boolean or null | true when a row exists past this page. |
+| `totalRows` | integer or null | The rows of the result, counted up to ten pages past this one. null when the result set is not paged. |
+| `totalCapped` | boolean | true when the count stopped ten pages past this one, and totalRows is a lower bound. |
+| `aggregates` | object | The totals over every row: metric name => cell. |
+| `resultsRows` | list | The rows of this page, each name => cell. Empty without dimensions. |
+| `query` | object or null | The request as it was taken, the defaults filled: its parameters, with page and resultsPerPage. Post it again with another page for that page. |
+| `timePeriod` | object or null | period, startDate, endDate, startTime, endTime, label, currentHour, axisEndDate. |
+| `labels` | object or null | Name => label for each metric and dimension of the query, rows or none. |
+| `compare` | object or null | The comparison, when compare was asked for: compare, startDate, endDate and its aggregates. |
+| `asOf` | integer or null | When the cube rows read were built, Unix time. null with no rows. |
+| `currencyExponent` | integer | How many digits of a currency value are below the major unit, for the Property's currency. |
+| `relatedDimensions` | object | The dimensions that could be added to this query, by group. |
+| `relatedMetrics` | object | The metrics that could be added to this query, by group. |
+| `notReady` | object or null | Why the Property has no cube yet. null otherwise. |
+| `unavailable` | string or null | Why the database could not answer. null otherwise. |
+| `errors` | list or null | Messages about the query, the request errors among them. |
+| `request_errors` | list | The messages that refused the query: it was not run. |
+| `guid` | string or null | A hash of the result set, which changes when its content does. |
+
+<!-- END GENERATED: result-set-fields -->
+
+## Responses
+
+Every response is JSON, sent with `Content-Type: application/json; charset=utf-8` and `Cache-Control: private, no-store`:
+
+```json
+{
+    "data": { … },
+    "error": null
+}
+```
+
+| Field | |
+|---|---|
+| `data` | The route's answer; `null` when it has none |
+| `error` | Why the request was refused, as one message; `null` on success |
+
+## Status codes
+
+| Status | When |
+|---|---|
+| 200, 201 | Success, as listed under [Routes](#routes). A `GET` answers 200 |
+| 400 | A parameter the route does not take, or a value the parameter does not take; a body that is not a JSON object |
+| 401 | No application password, a wrong one, a route that does not exist, or an API key or signature |
+| 403 | A caller whose role lacks the route's capability, or who has no access to the Property |
+| 404 | `DELETE users/<userId>` of no user |
+| 405 | A method the route does not take. `Allow` lists the ones it does |
+| 409 | `reports`: the Property has no reporting cube yet |
+| 413 | A body longer than 1,048,576 bytes |
+| 415 | A `POST` or `DELETE` whose `Content-Type` is not `application/json` |
+| 422 | A value the route's rules refuse, such as a user name in use, half a date range, an archived Property, or deleting yourself; a report query that cannot be run; `POST profiles` that made no Profile |
+| 500 | `DELETE users/<userId>`: the database did not delete the user |
+| 503 | A schema update is pending, `Cannot perform action. OWA Updates required.`; or `reports`: the database refused a statement, or stopped one at the time limit |
+
+An unknown route answers exactly as a failed sign-in does. To clear the 503 for a pending schema update, [[run the update|Updating]].
+
+## v1
+
+`GET` and `POST base/v1/sites` are kept as 1.x shipped them, for the PHP SDK and the WordPress plugin. A new client should use `base/v2/profiles`.
+
+- Parameters are read from the query string and a form-encoded body (`application/x-www-form-urlencoded` or `multipart/form-data`), with or without the `owa_` prefix. When a request carries both spellings, the prefixed one is used. A JSON body is refused with a **415**.
+- Authentication is as for v2: an application password only.
+- The answer is the 1.x envelope:
+
+```json
+{
+    "requestId": "4611686018427387904",
+    "httpResponse": { "status_code": 200 },
+    "error": [],
+    "data": { … }
+}
+```
+
+`requestId` is a random number identifying the request, as a string. `error` is a list: a refusal adds `{ "headline": …, "msg": … }`; failed validation adds an object of parameter name => message.
+
+`GET base/v1/sites` answers with an object keyed by each Profile's `site_id`. Each entry holds the Profile's columns (`site_id`, `name`, `domain`, `description`, `property_id`, `site_family` and the rest) and `property_name`, empty when the Profile has no Property.
+
+`POST base/v1/sites` takes:
+
+<!-- BEGIN GENERATED: rest-post-base-v1-sites -->
+
+| Parameter | Value | Default | Description |
+|---|---|---|---|
+| `domain` | `<url>` |  | Required for a web Profile. Its domain: an http:// or https:// prefix and trailing slashes are dropped, and a port or a path is kept. |
+| `propertyId` | An existing Property's id. |  | The Property to add the Profile to. Without it, the live Property with the same domain, else a new one. |
+| `name` | Text. |  | Required when a new Property is made: its name. |
+| `streamType` | One of `web`, `app`. | `web` | What the Profile observes. |
+| `appId` | `<id>` |  | Required for an app Profile: its bundle ID or package name. |
+| `description` | Text. |  | Stored on the Profile. |
+| `site_family` | Text. |  | Stored on the Profile. |
+
+<!-- END GENERATED: rest-post-base-v1-sites -->
+
+`data` is the new Profile's row; `false` with a 422 when none was made.
+
+## CORS
+
+A browser request from another origin is allowed only from the domain of a live web Observation Profile, or a subdomain of it, over `http` or `https`. `www.example.com` and `example.com` count as one domain. The port is not compared. The answer then carries `Access-Control-Allow-Origin` with the request's origin. No answer carries `Access-Control-Allow-Credentials`. Every answer carries `Vary: Origin`.
+
+A preflight allows the methods `GET, POST, DELETE, OPTIONS` and the headers `Authorization, X-API-KEY, X-SIGNATURE, Content-Type`, for 600 seconds. A request sending either key header gets the 401 that names their replacement.
+
+## Changes from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| API key in `owa_apiKey` or `X-API-KEY`, with a signature | Refused. Use an [[application password\|Application-Passwords]] |
+| A signed-in session cookie | Not read. Use an application password |
+| Form-encoded parameters, `owa_` prefixed | `v2`: a JSON body, names without a prefix |
+| `{ requestId, httpResponse, error, data }` | `v2`: `{ data, error }`, with the status as the HTTP status |
+| `base/v1/sites` | `base/v2/profiles`. `base/v1/sites` remains |
+| `base/v1/users`, `base/v1/siteUsers` | `base/v2/users`, `base/v2/profiles/<profileId>/users` |
+| `GET base/v1/reports` | `POST base/v2/reports`, with [[filters as JSON\|Reporting-API#filters]] |
+| Named reports under `reports/<report_name>` (`latest_visits`, `visit`, `latest_actions`, `clickstream`, `transactions`, `transaction`, `transaction_items`) | Removed. Query the dimensions you need |
+| JSONP | Not offered. Responses are JSON |
+| `segment=id::<n>` | Refused. A segment is [[a list of dimension filters\|Reporting-API#segments]] |

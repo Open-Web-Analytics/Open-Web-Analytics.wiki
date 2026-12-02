@@ -1,87 +1,153 @@
-In addition to the reports OWA [[ships|Reports]], you can define your own. A
-custom report behaves like any other: same URL form, same period and site
-controls.
+The analytics interface allows users to any number of create custom reports for Properties that hey have access to. A Custom report is property specific and can be shared with other users. There are two types of custom reports:
 
-## Building one
-
-1. Open **Custom Reports** in the reporting interface.
-2. Create a report and give it a name. The name appears in the list and as the
-   report heading.
-3. Add a widget and choose its type. The type determines what you are asked for
-   next — see [[Report Widgets|Report-Widgets]].
-4. Choose the widget's metrics and dimensions. Not every combination is valid;
-   see [[Metrics & Dimensions|Metrics-&-Dimensions]].
-5. Save.
-
-A report cannot be saved until each widget names at least one metric.
-
-Widget and report limits are listed in [[Report Widgets|Report-Widgets]].
-
-## Permissions
-
-| Action | Capability |
+| Type | Description |
 |---|---|
-| Open a report by its URL | `view_reports` |
-| See the custom report list | `view_site_list` |
-| Create, edit or delete | `edit_reports` |
+| **Report** | The [report editor](#report-editor): tables, trends and totals laid out on a grid |
+| **Funnel** | The [funnel editor](#funnel-editor) |
 
-**Opening a report and finding it in the list are governed by different things,
-and the list is the narrower of the two.**
+## Creating a Custom Report
 
-A report reached by its URL renders for anyone with `view_reports`. That is what
-makes the URL shareable, and it is safe because a custom report can show nothing
-its reader could not already query for themselves.
+The roster of custom reports reside under it's own icon in the left navigation rail.
 
-**The list shows you the reports you created, plus any their author has shared.**
-Holding `view_site_list` gets you the screen; it does not by itself get you other
-people's reports on it. A user who may see everyone's — one holding `edit_users` —
-sees them all regardless.
+![The Custom Reports list, with three favorites starred](images/v2/custom-reports/list.png)
 
-Editing is narrower still: a report may be edited by the user who created it, or
-by a user who may see every report. Deleting a report removes the definition
-only; the underlying event data is unaffected.
+| Control | What it does |
+|---|---|
+| **All**, **Just mine**, **Favorites** | Which reports to list: every report you can open, the ones you built, or the ones you starred. The number of reports listed is beside them |
+| Star | Adds the report to your favorites, or removes it |
+| Report name | Opens the report |
+| **Report**, **Type**, **Created by**, **Last updated** | Sort by that column. Select the same heading again to reverse the order. The list opens sorted by **Last updated**, newest first |
+| **New** | Makes a report or a funnel. Shown to those who can build reports |
+
+Favorites are listed first. The list holds at most 500 reports. **Type** is **Report** or **Funnel**. **Created by** says **you** for your own reports.
+
+| Tag beside a name | Means |
+|---|---|
+| **Shared** | The report is [in everyone's list](#sharing) |
+| **Can't be drawn** | The report names something that no longer exists, such as a dimension from a module that was turned off. Hover over the tag for the reason, and edit the report to fix it |
+
+## Report Editor
+
+Reports are comprised of one or more [[widgets|Report-Widgets]] which are added to a customizable layout.
+
+![The report editor for a new report, with nothing in it yet](images/v2/custom-reports/editor-empty.png)
+
+| Control | What it does |
+|---|---|
+| **Report name** | The report's title. Required |
+| **[Shared in everyone's list](#sharing)** | Off for a new report |
+| **Cancel** | Leaves without saving: back to the report, or to the list for a new one |
+| **Save report** | Saves the report and opens it. Turned off until the report can be saved, with the reason under it |
+| **Layout** | The report's widgets, as cards, in the order and at the width they are drawn. Above it, how many widgets the report has of the 10 it can hold |
+| **Add a widget** | Asks what kind of widget to add. Not shown once the report has 10 |
+
+| Under **Save report** | Means |
+|---|---|
+| **Add at least one widget before saving.** | The report is empty |
+| **Give the report a name before saving.** | **Report name** is empty |
+| **Sources has no metrics.** | The widget named has no metric chosen |
+
+
+### Widget settings
+
+The settings for each widget open in a panel beside the layout. 
+
+![The settings of a table card, with a filter on Page path](images/v2/custom-reports/editor-widget-settings.png)
+
+| Control | What it does |
+|---|---|
+| The type, and **change** | Shows the widget types again. Settings the new type cannot use are dropped; **Cancel** puts the old type back |
+| **Name** | The widget's heading. Left empty, it is **Widget 1**, **Widget 2** and so on |
+| **Width** | **Third**, **Half**, **Two thirds** or **Full**. A **Table** is always full width, and the panel says so in place of this control |
+| **Height** | **Short** or **Tall** |
+| **Metrics**, or **Metric** | **+ Add metric** opens the [[field chooser\|Reports#the-field-chooser]]; each metric picked shows as a chip with an **×** to remove it. At the type's limit, **+ Add metric** is turned off. On a trend, the first metric is the one charted |
+| **Dimensions**, or **Dimension** | **+ Add dimension**, as for metrics. Each dimension is another column of a table. A **Trend chart** is always over time, and this field is **Break out by**: optional, and each value of the dimension becomes its own line. A **Trend card** and **Info boxes** have no dimensions to choose |
+| **Sort** | Which column orders the rows, and **Highest first** or **Lowest first** (**A to Z** or **Z to A** for a dimension). A new widget is sorted by its first metric, highest first. Not shown for trends and info boxes |
+| **Filters** | **Filter** opens a form: pick a field, a condition and a value, then **Add filter**. Each filter shows as a pill with an **×**. A row must match every filter. The conditions are those of a [[report's table\|Reports#the-table]] |
+| **Rows link to** | On a **Table card** whose dimension has a report about each value, such as a page: the report each row opens. **Nothing — rows are not links** is the default |
+| **Full report link** and **Link text** | Where a dimension has a full report, such as Pages: a link to it, shown beside the widget's name or at the foot of a card. The text is **View Full Report »** unless you change it |
+| **Cancel** | Closes the panel without changing the widget. A widget just added is removed |
+| **Apply** | Puts the settings on the widget. Turned off while the widget is missing something, with the reason above the buttons: **Choose a metric.**, **Choose at least one metric.** or **Choose a dimension.** |
+
+### Report Layout
+
+![The layout with two widgets](images/v2/custom-reports/editor-layout.png)
+
+Each card shows the widget's type, its name, what it shows (for example **Page Views by Page Title · filtered: Page Path contains /tents**), and its width and height. A card with no metrics yet is marked.
+
+| On a card | What it does |
+|---|---|
+| Handle, at the top left | Drag the card onto another to move it there, or focus the handle and use the arrow keys |
+| ← and → | Moves the card one place earlier or later. Turned off on the first and last card |
+| Pencil | Opens the widget's settings |
+| **×** | Removes the widget |
+
+Widgets fill the report's rows in the order of the layout, left to right.
+
+## Funnel Editor
+
+The funnel editor builds a funnel from its steps, and counts them as you go.
+
+![The funnel editor with four steps and the Preview](images/v2/custom-reports/funnel-editor.png)
+
+| Control | What it does |
+|---|---|
+| **Funnel name** | The funnel's title. Required |
+| **[Shared in everyone's list](#sharing)** | As for a report |
+| **Steps** | The path, first to last, up to ten steps. Each step is an event, picked in the field chooser, and optionally conditions on what the event carries: **all** or **any** of them must match. A new step is a page view, with a **Page path** condition. A step with no conditions matches every event of that name |
+| **Add another condition**, **Remove this condition** | Add or remove a condition of a step |
+| Handle, and **×** on a step | Moves the step (drag it, or use the arrow keys), or removes it |
+| **Add a step** | Adds a step at the end |
+| **Filters** | As in a widget's settings. A filter applies to every step |
+| **Preview** | The sessions that reached each step, in order, in the last 30 days, and the share that continued from the step before |
+| **Cancel**, **Save funnel** | Leave without saving, or save and open the funnel |
+| **Delete this funnel** | On a saved funnel. Asks first: **Delete this funnel?** The funnel disappears from the list; nothing it counted is removed |
+
+**Save funnel** is turned off while a step is incomplete, with the reason under it, such as **Give the funnel a name.**, **Step 2 needs an event.** or **Add at least one step.**
+
+How a page step's path is matched, and what the funnel report shows, are on [[Reports|Reports#funnels]].
 
 ## Sharing
 
-A report's builder has **Show this report in everyone's list**. It is off by
-default.
+**Shared in everyone's list**, at the top of the editor, decides who can open the report.
 
-**Sharing decides whether a report is found, not whether it may be opened.**
-Anyone with `view_reports` can already open any custom report from its link —
-that is what makes the link worth sending, and it is safe because a custom report
-can show nothing its reader could not already query for themselves. What sharing
-changes is whose *list* it appears on.
+![The top of the editor, with Shared in everyone's list turned on](images/v2/custom-reports/editor-sharing.png)
 
-Two consequences worth knowing:
+| Switch | Who sees it in their list and can open it |
+|---|---|
+| Off | You and administrators |
+| On | Everyone who can view reports on the Property |
 
-- Un-sharing does not revoke anything. A link somebody already has goes on
-  working; the report simply stops appearing in their list.
-- A shared report is still only editable by its author, or by someone who may see
-  every report. Sharing changes listing and nothing else.
+Turning sharing off closes the report to the others again, including from links you already sent them. Sharing a report does not let others edit it.
 
-## Filtering the list
+## Favorites
 
-The list has **All** / **Just mine**. "Just mine" narrows to the reports you
-created, and means the same thing for an administrator — their own, not their own
-plus everyone's. It is a way of looking at the list rather than a permission, so
-it can only ever narrow, and it survives sorting.
+A favorite is yours alone: starring a report changes nothing for anyone else. You can star any report you can open, including someone else's shared one.
 
-See [[User Permissions|User-Permissions]].
+| Where | |
+|---|---|
+| The star on the list, or beside a report's title | Stars or unstars the report |
+| **Favorites** in the list | Lists only your favorites |
+| The rail's column | Lists up to ten of your favorites, by name |
 
-## Opening one
+Favorites are listed first in **All** and **Just mine**. Deleting a report removes it from everyone's favorites.
 
-Custom reports use the same URL form as shipped reports — see [[Reports]]. They
-are also readable through the [[REST API|REST-API]].
+## Roles and Permissions
 
-## Relationship to report definitions
+| To | Who |
+|---|---|
+| See the list and open reports | Anyone who can view reports on the Property. They see their own reports and the shared ones. Administrators see every report |
+| Star a report as a favorite | Anyone who can open it |
+| Build a report or a funnel | Administrators |
+| Edit or delete a report | Its author, and administrators |
+| Make your own version of a shipped report | Administrators |
 
-Custom reports and [[report definitions|Report-Definitions]] are the same model
-with different sources. A custom report is a database row created through the
-interface and specific to one installation; a report definition is a JSON file
-shipped by a module and present in every installation that has it. Both are
-validated against the same rules.
+An installation can let other [[roles|User-Permissions]] build reports. A user of such a role edits and deletes only the reports they built. An administrator who edits someone else's report does not become its author.
 
-## See also
 
-[[Report Widgets|Report-Widgets]] · [[Reports]] ·
-[[Report Definitions|Report-Definitions]] · [[User Permissions|User-Permissions]]
+## Changes from 1.x
+
+- A custom report belongs to one Property, and is listed only on it. In 1.x every report was seen from every site.
+- Reports and funnels are one list. Funnels are no longer part of a goal; their steps are events with conditions.
+- Your own version of a shipped report is new.
+- A 1.x custom report is converted to 2.0's metric and dimension names during the [[upgrade|Upgrading-from-1.x]].

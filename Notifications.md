@@ -1,64 +1,59 @@
-# Notifications
+The bell in the header of every admin and report screen holds your notifications: new OWA releases, notices from automatic updates, and notices about your account's application passwords.
 
-Notifications are the messages shown in OWA's admin interface — currently
-release announcements, so you find out an upgrade exists without going looking.
+## The Bell
 
-Every signed-in user sees them, whatever their role. They are per-user: marking
-one read or dismissing it affects only your own account.
+Select the bell to open the list, newest first.
 
-## Where they come from
+![The bell open, with a release announcement, an update notice and a read application password notice](images/v2/notifications/bell.png)
 
-A scheduled job fetches release announcements and stores them. It runs on OWA's
-scheduler, so it needs [[the cron entry|Scheduled-Jobs]] to be in place — the
-same single line everything else periodic runs from.
+| Control | What it does |
+|---|---|
+| Badge on the bell | The number of notifications you have not read. Hidden when there are none |
+| A notification | Its title, a short excerpt and how long ago it arrived. Selecting it marks it read: it stays in the list and is no longer counted. A title that is a link opens in a new tab |
+| **×** | Dismisses the notification: it leaves your list |
 
-It ships registered, on a daily schedule derived per installation rather than a
-fixed hour, so that every OWA install does not call the same endpoint at
-midnight.
+A warning or a critical notice has a coloured icon. Reading and dismissing change your own list only.
 
-You can also run it by hand:
+## What You Are Notified About
 
-```
-php cli.php cmd=fetch-notifications
-```
+| Notification | Who sees it |
+|---|---|
+| [A new OWA release](#release-announcements) | Every signed-in user |
+| A notice from [automatic updates](#automatic-update-notices) | Every signed-in user |
+| **An application password,** *name***, was made for your account.** Raised when the email about it could not be sent | The account |
+| **Your password was changed. Review your** *n* **application passwords.** Links to your [[application passwords\|Application-Passwords]] | The account, after a password change, when it has any |
 
-The job is idempotent. It sees the same releases every run and stores only the
-ones it does not already have, so running it twice does not produce duplicates.
+## Release Announcements
 
-## Why it is a job rather than a page load
+OWA reads its releases from the update host four times a day and adds each new one to the bell. How the releases are read is on [[Automatic Updates|Automatic-Updates#1-the-listing]].
 
-This replaced a design that called an external API **during every dashboard
-render** — uncached, never stored, and in the critical path. A slow network made
-the dashboard slow, and an unreachable endpoint made it slower.
+## Automatic Update Notices
 
-Fetching on a schedule and storing the result means the dashboard reads its own
-database, and a network problem delays the news rather than the page.
+Automatic updates raise each of these once. The e-mailed ones are also sent to **Admin Notice E-mail Address**, or to every admin account's address while it is empty.
 
-## Turning it off
+| Notice | Icon | E-mailed |
+|---|---|---|
+| A release cannot be installed yet, and why, once the problem has lasted 12 hours | warning | Yes |
+| A release must be installed by hand, and the backup to take | warning | Yes |
+| **OWA** *version* **is installed** | — | When **E-mail When An Update Installs** is on |
+| An install failed, was reverted, and will not be tried again | warning | Yes |
+| An install is broken: a step after the new release started failed | critical | Yes |
 
-It is an ordinary scheduled job, so it is turned off the way any job is, in
-`owa-config.php`:
+A failed or broken install's notice says what failed, [[what to do|Automatic-Updates#failures-and-recovery]], and each step the install took.
 
-```php
-define('OWA_SCHEDULED_JOBS', array(
-    'fetch-notifications' => array( 'schedule' => 'off' ),
-));
-```
+## Turning Them Off
 
-Nothing else changes; you simply stop receiving new announcements.
+An operator who [[turns off|Automatic-Updates#1-the-listing]] the `core-update` job also turns off release announcements and automatic update notices. Notifications already in your bell stay until you dismiss them.
 
-## For developers
+## Roles and Permissions
 
-Three REST endpoints back the UI — list, mark read, and dismiss. All require the
-`view_site_list` capability, which is what every signed-in role carries. See
-[[REST API|REST-API]].
+| To | Who |
+|---|---|
+| Open the bell, and read and dismiss your notifications | Every signed-in user |
 
-One thing to know if you consume the list: it is **not paged**, deliberately.
-The unread badge is the length of the list, so a paged response would show a
-count of one page rather than a count of notifications.
+The roles are on [[User Permissions|User-Permissions]].
 
-## Related
+## Changes from 1.x
 
-- [[Scheduled Jobs|Scheduled-Jobs]] — the scheduler this runs on
-- [[Keeping an Install Healthy|Keeping-An-Install-Healthy]] — everything periodic, in one place
-- [[REST API|REST-API]] — the endpoints
+- The bell replaces the OWA News panel on the dashboard.
+- **Announce New Visitors Via E-mail** is removed. No e-mail is sent when a session starts.

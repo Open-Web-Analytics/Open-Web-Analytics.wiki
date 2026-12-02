@@ -1,83 +1,185 @@
-This page outlines ways to troubleshoot OWA installations. Please try these steps _BEFORE_ filing support issues.
+Work through the section that matches the problem before filing an issue. Most checks start with one of these:
 
-## Installation Issues
+```bash
+php cli.php cmd=instance-info     # the whole installation, in one pass
+php cli.php cmd=schedule-status   # the scheduler and every job
+```
 
-The most common causes of problems/errors during installation relate to how your server environment is setup.
+The **System health** screen (**Settings → Server configuration → System health**) shows the same, with each Profile's tracking bundle.
 
-1. Read the [[Technical Requirements]] and make sure that you are running supported version of PHP and MySql.
-2. Prefer running OWA under a fully qualified domain such as `my.domain.com`. Tracking does work under `localhost` or a bare IP address on current browsers — the often-repeated claim that the tracker's cookies are rejected there is not true of a modern browser, which accepts them as host-scoped cookies. What a single-label host does cost you is data quality: the referrer check that decides whether a visit is first-party compares hosts including the port, so `localhost:8080` and `localhost` are treated as different sites, and a single-label host other than `localhost` itself records no host dimension. Both degrade reports rather than stopping tracking.
-3. OWA needs to write out its config file snd certain cache files. Make sure the directory that you are installing OWA into is writable by whatever user your web server is running under. 
-4. OWA needs access to a MySql database. Double check that your MySql database is accessible and that the login that your configure OWA to use has the ability to create and alter tables.
-5. Make sure that the public URL you specified in your `owa-config.php` file is correct and uses the correct protocol (http or https).
-6. Make sure you followed all steps to checkout the project from Github if you don´t using an packaged release https://github.com/Open-Web-Analytics/Open-Web-Analytics/wiki/Installing-from-Github (Check if there is an vendor directory)
+## Installation
 
-## Tracking Issues (javascript tracker)
-
-These steps are helpful for debugging situations where OWA was installed correctly but tracking data is not being recorded or showing up in reporting.
-
-1. The Javascript tracker must be accessible to browsers. Try to load the URL to your tracker file (`public/base/dist/owa.tracker.js`) directly in your browser. 
-
-2. If the tracker file is reachable then ensure that you are [properly including the tracking tag](Javascript-Tracker) on each page of your web app that you want OWA to track. To tell if the tracking is being includes simply "view Source" of your website and search for "owa". 
-
-3. If the tag is being inserted properly then open your browser's "inspector" tool and look for any javascript errors that might be occurring.
-
-4.  If you don't see any JavaScript errors, switch to the inspector's "network" tab and then reload your webpage. If the tracker is working then you should see one or more requests to log.php in the network inspector. If you don't see a request to log.php that means the tracker is not sending data to OWA on the server and you should double check that the tag is inserted properly and that there are no javascript errors. 
-
-5. If you see the log.php request being made by the browser, note the HTTP response code.
-    * `200` — the normal answer to a `GET` beacon, which is returned as a 1x1 GIF.
-    * `302` — the normal answer to a `POST` beacon, which is redirected to `blank.php`. This is expected, not an error.
-    * `500` — OWA is not installed correctly.
-    * `404` — the public URL in your tracker tag is pointing to the wrong place.
-
-    **A `200` or `302` does not by itself mean the event was recorded.** `log.php` sends its whole response before OWA is even started, so that the browser is never kept waiting on logging. Anything OWA later decides — an unregistered site id, a rejected value — happens after the response has gone and can only be seen in the error log. Use the log, not the status code, to confirm an event was stored.
-
-6. If log.php is answering normally but you are still not seeing any data, try clearing OWA's cookies — the visitor cookie `owa_v`, and the session cookie, which carries the site id in its name and so is `owa_s_<site id>` rather than `owa_s`. These could be present from earlier debugging attempts and might be confusing OWA when it tries to process the tracking requests made by log.php.
-
-7.  If log.php requests result in a `200` HTTP response code but you are still not seeing any data, then ensure you are using the correct `site ID` in your tracking tag, and viewing that particular site ID in the reporting interface (the site control at the top of each report).
-
-8.  If there's still no requests in the network tab make sure your browser does not send doNotTrack properties.
+| Symptom | Cause and fix |
+|---|---|
+| The wizard lists checks with a ✗ | Each failed check carries its fix. The checks are on [[Technical Requirements\|Technical-Requirements#what-the-install-wizard-checks]] |
+| **Dependencies** missing | A Git checkout, or GitHub's "Source code" archive, has no `vendor/`. Run `composer install`, or use the release package |
+| **Built assets** missing | Run `npm ci` then `npm run build`, or use the release package |
+| **Configuration file** "cannot be created" | PHP cannot write to OWA's directory. Make it writable, or copy `owa-config-dist.php` to `owa-config.php` and fill it in |
+| **Database connection** failed | `owa-config.php` exists and its details do not connect. Correct them in the file, then reload |
+| "Could not connect to the database." | The details typed on **Configuration Settings** do not connect. Check the host, port, user and password, and that the server accepts connections from this host |
+| "This database server is MySQL … OWA needs MySQL 8.0.21 or later …" | Upgrade the [[database server\|Technical-Requirements#database-server]] |
+| "The server refused to create the database: …" | The user cannot create databases. Create it yourself as the message shows, then choose **Use an existing database for this install** |
+| "The database schema could not be installed. See the error log." | Read the error log (below). The user needs permission to create and alter tables |
+| "The install did not complete, and nothing was saved. Check the error log, then submit this form again." | The admin user, first site and settings were rolled back. Fix what the log names and submit again |
+| `install.php` sends you to OWA's front page | The install is complete. To start again, see [[Installation\|Installation#re-installing]] |
+| A blank page or HTTP 500 | PHP failed before OWA could report anything. Read the web server's PHP error log |
 
 ## Nothing is being recorded
 
-**The site id in your tracking code is not one this installation has.** OWA refuses tracking events naming a site it does not know about, and says so in the error log:
+Check each stage in order. The **Tracking tag** tab of the Profile (**Settings → Profiles →** the Profile) shows when its last event arrived: **Last received** *time ago*, or **None received yet.**
+
+### 1. The tag and the bundle
+
+Open a tracked page with the browser's network inspector.
+
+| What you see | Cause and fix |
+|---|---|
+| No request for `public/tracker/<site id>.js` or `owa.tracker.js` | The tag is not on the page. View the page source and search for `owa_cmds` |
+| `public/tracker/<site id>.js` answers **404** | The Profile's bundle is not published. See below |
+| The bundle loads; no request to `log.php` | The browser was refused, or a script error stopped the tracker. See step 2 |
+
+**A bundle answers 404 when:**
+
+| Cause | Fix |
+|---|---|
+| The bundle could not be written when the Profile was created or saved (no tracker build manifest, or `public/tracker/` not writable), and the queued publish has not run | Fix the cause, then `php cli.php cmd=publish-trackers`, or **Save and republish** on the Profile's **Tracking tag** tab |
+| The code was replaced with a [[fresh release package\|Updating]] and `public/tracker/` was not carried across | `php cli.php cmd=publish-trackers` |
+| The tracker has not been built. The **Tracker** row reads **Not published: the tracker has not been built on this installation.** | `npm run build` on a Git checkout, then `cmd=publish-trackers` |
+| `public/tracker/` is not writable by the user that publishes | Make it writable by the web server user and the cron user. `cmd=publish-trackers` reports each bundle it could not write |
+| The web server does not serve `public/` | See [[Technical Requirements\|Technical-Requirements#web-server]] |
+| `OWA_ASSETS_URL` points at a CDN or host that does not have `public/tracker/` | Make the server that publishes bundles the CDN's origin, or share `public/tracker/` with it |
+
+The **Tracker** [[row|Tracking-Tag#status]] reads **Waiting to publish.** while the file is missing or out of date.
+
+### 2. The browser
+
+The tracker sends nothing, and makes no request to `log.php`, when the [[browser reports one of these|Javascript-Tracker#browsers-that-are-not-tracked]]:
+
+| Signal | What to do |
+|---|---|
+| Do Not Track, or Global Privacy Control | Expected. **Honor Privacy Signals** (`tracker_honor_privacy_signals`) on the Profile's **Tracking tag** tab turns it off. Test from a browser that sends neither |
+| `navigator.webdriver` is `true`: Playwright, Puppeteer, Selenium and other automation | Expected. The console shows "OWA: not tracking. navigator.webdriver is true …". To record your own automated tests, set `window.owa_track_automated_browsers = true` before the tracker loads |
+
+**Consent.** A consent manager that holds the tag back until the visitor agrees means nothing is sent until then. `setConsentState` records the state on each event; it does not stop or start sending.
+
+Content blockers and some browsers' tracking protection block analytics scripts and beacons. Test with them off.
+
+To see what the tracker does, queue `setDebug` in the tag, or [set `OWA_DEBUG`](#debug-logging) and republish:
+
+```javascript
+owa_cmds.push(['setDebug', true]);
+```
+
+### 3. The request to `log.php`
+
+| Response | Meaning |
+|---|---|
+| `200` with a 1×1 GIF | Normal for a `GET` beacon |
+| `302` to `blank.php` | Normal for a `POST` beacon |
+| `404` | The tracking URL is wrong: `OWA_TRACKING_URL`, or the public URL the bundle was published with. Republish after changing either |
+| `500` | OWA did not start. Read the error log |
+
+**A `200` or `302` does not mean the event was stored.** `log.php` answers before OWA starts. Whether the event was stored shows only in the database and the error log.
+
+### 4. On the server
+
+An event that reached `log.php` is not stored when:
+
+| Cause | How to tell | Fix |
+|---|---|---|
+| `owa-config.php` uses `$this` | PHP's error log has `OWA: owa-config.php is not read: it uses $this …` | Replace each line it names with [[its constant\|Configuration#a-file-that-uses-this]] |
+| The tag's site id is not a Profile of this installation | With `OWA_DEBUG` on, the log has `Not logging event: site id "…" is not registered on this installation.` | Copy the tag again from the Profile's **Tracking tag** tab. Look for a site id cut short by a CMS field |
+| The visitor's IP address is in **Excluded IP Addresses** (`excluded_ips`) | With `OWA_DEBUG` on: `Not logging event. IP address found in exclusion list.` | Remove it, at the install or Profile level |
+| The request's spam score reached **Spam Threshold** | The **System health** screen's **Blocked as spam** finding counts blocks by rule | See [[Spam Detection\|Spam-Detection]] |
+| Beacons are queued (`OWA_QUEUE_TRACKING_EVENTS`, or a collector) and nothing drains the queue | `cmd=instance-info`, **Tracker ingest** | The `drain-tracker-ingest` job runs on [[servers whose role runs the scheduler\|Server-Roles#the-tracking-queue]]. Check the cron entry there |
+
+If the database could not be reached, the beacon is queued and retried a minute later by `drain-tracker-ingest`.
+
+To confirm events are stored, ask the raw table:
+
+```sql
+SELECT event_type, COUNT(*) FROM owa_event_raw
+ WHERE site_id = '<site id>' AND yyyymmdd = 20261118
+ GROUP BY event_type;
+```
+
+### 5. Stored, but not in the reports
+
+Reports read the Property's [[reporting cube|Reporting-Cubes#troubleshooting]], which **only the scheduler builds**. Until the first build after data arrives, reports show **No reporting data yet.**, or **Reports need the job scheduler.** when the scheduler is not running.
+
+1. `php cli.php cmd=schedule-status`. If the dispatcher has never run, add the cron entry it prints.
+2. `php cli.php cmd=cube-rebuild` to build at once.
+3. Check you are reporting on the right Property, and a date range that includes the events.
+
+### Hour, Minute and Date + Hour show only (not set)
+
+The database server's [[time zone tables|Technical-Requirements#time-zone-tables]] are not loaded. **System Health** shows **Database time zones** under **Installation**. Load them on the database server with `mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root mysql`, or on a managed database ask the hosting provider to load them. The reports show the hours at once: nothing is rebuilt.
+
+## Scheduled jobs
+
+| Symptom | Cause and fix |
+|---|---|
+| **OWA's Job Scheduler is not running.** on every admin screen | No job has ever run: the cron entry is missing. Add `* * * * * cd /path/to/owa && php cli.php cmd=schedule-run` to the crontab of the user that owns the OWA files |
+| **OWA's Job Scheduler may have stopped.** | The scheduler ran once and has been silent since. Check the cron entry still exists and its user can run `cli.php` |
+| A job does not run | `php cli.php cmd=schedule-status` names the first cause that applies, such as pending schema updates, a schedule that cannot be read, a lock left by a run that died, or the job's last failure |
+| "Schema updates are pending: running only core-update. Apply them with cmd=core-update-schema." | Run `php cli.php cmd=core-update-schema`. See [[Updating\|Updating]] |
+| `schedule-run` is refused, naming the roles it runs under | The [[server's role\|Server-Roles]] is `collector` or `api`, which do not run the scheduler. Run it on the `full` server |
+| Jobs fail writing files | The cron user cannot write `owa-data/logs/`, `owa-data/queue/` or `public/tracker/`. Give it the same access as the web server user to `logs/` and `public/tracker/`, and make it the owner of `queue/` |
+| **Queue directory not private** under **Tracker ingest** on **System health** | Someone other than [[the owner of OWA's files\|File-System-Permissions#the-data-directory]] can write `owa-data/queue/` or a directory above it. Remove group and other write: `chmod go-w`. The web server needs only the inbox, `owa-data/logs/incoming-tracking-events/` |
+| **Batch set aside** or **Batch not removed** under **Tracker ingest** on **System health** | The drain ingested a batch of the [[file queue\|Server-Roles#the-tracking-queue]] and could not archive or delete it: the cron user cannot write the queue's `archive/` or `processing/`, or the disk is full. Fix that, then delete the batch the finding names |
+
+See [[Scheduled Jobs|Scheduled-Jobs]].
+
+## Admin screens
+
+| Symptom | Cause and fix |
+|---|---|
+| Every admin screen opens **Open Web Analytics Updater** | An update is pending, possibly only a new tracker build. Run `php cli.php cmd=core-update-schema`, or **Apply updates** |
+| HTTP 503 on every request, and `owa-config.php is not read: it uses $this` in PHP's error log and from any `cli.php` command | `owa-config.php` still has a `$this->set()` or `$this->addCapabilityToRole()`. The message names each line and [[the constant that replaces it\|Configuration#a-file-that-uses-this]] |
+| HTTP 503 on every request, `OWA_ROLE_CAPABILITIES names the role …, which does not exist` in the error log | `OWA_ROLE_CAPABILITIES` names a [[role\|User-Permissions#changing-roles-and-capabilities]] OWA does not have |
+| HTTP 503 on every request, otherwise | A setting the [[server's role\|Server-Roles#what-a-server-refuses]] needs is missing from `owa-config.php`, or `OWA_SERVER_ROLE` names no role. The error log names the cause; `php cli.php cmd=server-check` too |
+| HTTP 404 on `index.php` | The server's role does not serve the admin screens, such as a collector |
+| HTTP 503, "OWA is updating" | An automatic update is being installed. It usually takes a minute or two. When the page says the update may be stuck, see [[Automatic Updates\|Automatic-Updates#failures-and-recovery]] |
+| `cli.php` commands answer "OWA is installing an update; try again in a minute." | The same. `php cli.php cmd=core-update-status` is refused too until it finishes |
+
+## Debug logging
+
+### The error log
+
+OWA writes one log file:
 
 ```
-Not logging event: site id "your_site_id" is not registered on this installation.
+<data directory>/logs/errors_<hash>.txt
 ```
 
-The commonest cause is the documentation placeholder left in place. Your real site id is the **Tracking ID** on the Observation Profile's own screen — pick the Profile from the site control at the top of the admin interface — and is what `cmd=add-site` prints when it creates one.
-
-It is also worth checking for a **truncated** id. Ids seen in real installations have been cut short at various lengths by a template or a CMS field with a length limit, which produces a value that looks plausible and matches nothing.
-
-**Why refusing rather than recording it:** reporting is entered through a site, so data recorded under a site id that does not exist can never be displayed. It would accumulate silently, count against the database, and never appear anywhere.
-
-## Scheduled Jobs
-
-**"OWA's Job Scheduler is not running" appears at the top of every admin page.**
-OWA has no record of the scheduler ever having run, which almost always means its cron entry is missing. Add it to the crontab of the user that owns your OWA files:
+The data directory is `owa-data/` in OWA's directory unless `OWA_DATA_DIR` moves it. The hash is worked out from the database user and password, so **a new file starts when either changes**. To list them:
 
 ```bash
-* * * * * cd /path/to/owa && php cli.php cmd=schedule-run
+ls -lt /path/to/owa/owa-data/logs/errors_*.txt
 ```
 
-**A job is not running and you want to know why.** Run:
+To write the log elsewhere, set it in `owa-config.php`:
 
-```bash
-/path/to/php cli.php cmd=schedule-status
+```php
+define( 'OWA_ERROR_LOG_FILE', '/var/log/owa/owa.log' );
 ```
 
-It works through the possible causes and names the first that applies, rather than reporting only that something is behind: schema updates pending, the scheduler disabled in config, the job disabled, a lock held by a run that died, a job failing with its reason, or the dispatcher not running at all.
+Notices and errors are written by default. Commands run from `cli.php` also print them. The web server user and the cron user both write the file. It must be writable by both; `cmd=instance-info` checks it.
 
-**`rotate-partitions` refuses with "no fact table is partitioned".** Expected on an installation that has not been converted yet. Partitioning is not applied automatically to an existing database. See [[Partitioning Fact Tables|Partitioning-Fact-Tables]].
+### Turning debug on
 
-**Jobs refuse with a message about pending updates.** The dispatcher will not run anything while the schema is behind. Run `cli.php cmd=update`.
+```php
+define( 'OWA_DEBUG', true );
+```
 
-## General Debugging
+in `owa-config.php`:
 
-OWA generated a lot of debugging information for ever request it receives. Here's how to access that info:
+- writes debug lines to the log as well, including why a tracking event was not stored;
+- sends PHP's own errors to the log, and turns on PHP's `display_errors`, so warnings can appear in pages and API responses;
+- adds `setDebug` to each tracking bundle, so the tracker logs to the browser console. Run `php cli.php cmd=publish-trackers` after setting it, and again after removing it.
 
-1. Turn on debugging mode by uncommenting `define('OWA_ERROR_HANDLER', 'development');` in your `owa-config.php` file. Debugging output will beginning on the next tracking or admin request.
+The log grows quickly under debug. Turn it off when you are done.
 
-2. View the debug output in OWA's error log file located at `/path/to/owa/owa-data/logs/errors_xxxxxxx.txt
+## Filing an issue
 
-3. OWA's error log file will contain a step by step walk-through of exactly what steps OWA is performing for each request. Find the request you re looking for (usually the last one), and see if there are any errors present or exactly where OWA is getting stuck.
+See [[Support|Support]]. Include the output of `php cli.php cmd=instance-info`, the relevant lines of the error log, and the steps that reproduce the problem.

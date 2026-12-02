@@ -1,76 +1,207 @@
-This page contains information pertaining the development of OWA.
+Setting up a checkout of OWA 2.0 to work on, building it, and the style and static analysis checks a change has to pass. The test suites are on [[Testing|Testing]]; branches, pull requests and releases are on [[Git and GitHub|Git-and-Github]].
 
-## Testing
+## What a checkout needs
 
-OWA has PHP (PHPUnit), JavaScript (Jest), and end-to-end (Playwright) test suites, plus static analysis and lint, all wired into GitHub Actions CI. See the [Testing](Testing) page for what each suite covers, how to run them manually, and how they run in CI.
+| | |
+|---|---|
+| PHP | 8.2 or later, with the extensions on [[Technical Requirements\|Technical-Requirements#php]]. CI runs PHP 8.2 to 8.5 |
+| Composer | 2 |
+| Node.js and npm | CI uses Node 22 |
+| A database server | MySQL 8.0.21 or later, or MariaDB 10.11 or later, to install into |
 
-## PHP
+`vendor/` and the built assets are not in git.
 
-All third party PHP dependancies are managed via Composer.
+## Setting up a checkout
 
-### Composer
+1. Clone the repository and check out `v2`, where 2.0 is developed:
 
-Each module can specify its dependancies graph in its own `composer.json` file. The composer.json file for each module is automatically merged to create a single top level dependency graph.
+   ```bash
+   git clone https://github.com/Open-Web-Analytics/Open-Web-Analytics.git owa
+   cd owa
+   git checkout v2
+   ```
 
-- To install php dependancies run the following from the top level:
+2. Install the PHP dependencies, development tools included:
 
-`composer install`
+   ```bash
+   composer install
+   ```
 
-- To update php dependancies run:
+3. Install the JavaScript dependencies and build the assets:
 
-`composer update`
+   ```bash
+   npm install
+   npm run build
+   ```
 
-## Javascript
+4. [[Install OWA|Installation]] into a database, with the web installer or `php cli.php cmd=core-install`.
 
-JavaScript builds are managed using npm/webpack and all new Javascript code should be written using ES6 style modules.
+5. Add the [[scheduler's cron entry|Scheduled-Jobs]]. Reports stay empty until it has built a cube.
 
-### npm
+A checkout with no `vendor/` still boots far enough for the installer's first page, which reports **Dependencies** `missing` with "Run 'composer install' in the top level OWA directory." One with no build reports **Built assets** `missing` with "Run 'npm run build' in the top level OWA directory."
 
-Node Package Manager (npm) is used to manage OWA's Javascript dependancies and builds.The npm configuration is stored in `package.json`. 
+After pulling or switching branches, run `composer install`, `npm install` and `npm run build` again.
 
-- To install the necessary node modules for the project:
+## PHP dependencies
 
-`npm install`
+The root `composer.json` requires PHP and `wikimedia/composer-merge-plugin`, which merges each module's `modules/*/composer.json` into it:
 
-- To run a development build with live watching of files:
+| Module | Requires |
+|---|---|
+| `Base` | `guzzlehttp/guzzle`, `phpmailer/phpmailer`, `symfony/filesystem`, `symfony/yaml`, `ua-parser/uap-php` |
+| `MaxmindGeoip` | `maxmind-db/reader` |
+| `Sqs` | `aws/aws-sdk-php` |
 
-`npm start`
+The development tools are in the root `require-dev`: PHPUnit 10.5, PHPStan 2.1 and PHP-CS-Fixer 3.
 
-- To run a production build:
+- Dependencies resolve for PHP 8.2 whichever PHP runs Composer (`config.platform.php` is `8.2.0`).
+- Composer's `pre-autoload-dump` script removes every AWS SDK service but SQS.
+- The [[autoloader|Framework-Overview#namespaces-and-layout]] maps `OWA\Core\` to `Core/` and `OWA\Module\` to `modules/`.
 
-`npm run build`
+After editing a module's `composer.json`, run `composer update`.
 
-### Webpack
+## JavaScript and CSS
 
-We use Webpack 5 for **all** asset bundling — JavaScript **and** CSS. The configuration is stored in `webpack.config.js`.
+| Command | Does |
+|---|---|
+| `npm run build` | A production build of every package (`webpack-cli --mode production`) |
+| `npm start` | A development build that rebuilds on change (`webpack-cli --mode development --watch`) |
 
-> **The old `cmd=build` CLI pipeline has been retired.** Earlier versions built the combined reporting stylesheet (and registered build packages) through a PHP command, `php cli.php cmd=build`. That command, the `owa_buildController`, and the per-module build-package API have all been removed. **`npm run build` is now the single way to build every asset**, including the combined CSS.
+Webpack 5 builds all of OWA's JavaScript and CSS. `webpack.config.js` reads `build.manifest.json` from each module directory, in directory-name order, and makes one webpack configuration per package, named `<Dir>:<package>`. To build one package:
 
-#### Per-module build manifests
+```bash
+npx webpack-cli --mode production --config-name Base:owa.tracker.js
+```
 
-Build products are no longer hard-coded in `webpack.config.js`. Instead, each module declares what it builds in a **`build.manifest.json`** file at the module root (e.g. `modules/Base/build.manifest.json`), and `webpack.config.js` discovers these manifests and turns each declared package into a webpack build. This is the build-side analogue of how each module's `composer.json` is merged into one dependency graph.
+### build.manifest.json
 
-Each package entry declares its own `outputDir` (relative to the module directory). For example, `modules/Base/build.manifest.json` declares three packages:
+Paths are relative to the module's directory. `outputDir` may be outside it; OWA's packages write into `public/`.
 
-- **`owa.tracker.js`** (`type: js`) — the tracker, built from `src/tracker/tracker-dom.js`, with its npm vendor code split into `owa.vendors.js`. Output: `public/base/dist`.
-- **`owa.reporting-combined-min.js`** (`type: js`) — the reporting bundle, built from `src/reporting/v1/reporting-entry.js`. Output: `public/base/dist`.
-- **`owa.reporting-css-combined.css`** (`type: css`) — the combined reporting stylesheet, built from the six source CSS files, which also copies the url()-referenced images/fonts into `public/` alongside it. Output: `public/base/css`.
+| Key | Package type | |
+|---|---|---|
+| `name` | both | The output file's name |
+| `type` | both | `js` or `css` |
+| `outputDir` | both | Where the output is written |
+| `entry` | `js` | The entry module |
+| `splitVendors` | `js` | `false`, or the chunk name for code imported from `node_modules` |
+| `licence` | `js` | A licence file copied beside the output as `<name>.LICENSE.txt` |
+| `pluginApi` | `js` | `{ path, export }`: the class whose `registerLazyPlugin()` a lazy plugin's stub calls |
+| `bundleManifest` | `js` | A file to write listing the output and each lazy chunk with its SHA-256 |
+| `files` | `css` | The stylesheets, in cascade order |
+| `copy` | `css` | `{ from, to, ignore }` entries: files the stylesheet's `url()`s name, copied beside the output |
 
-#### Src & Dist Paths
-- JavaScript **and CSS source files** are stored under `modules/Base/src` and `modules/Base/css`.
-- Webpack emits packaged bundles into the web-facing `public/` tree (each package's `outputDir` is declared in its module's `build.manifest.json`). **NOTE:** The `public/` directory contains build artifacts and should never be checked into Git — it is regenerated by `npm run build` (and is included, pre-built, in the packaged release tarball).
+A manifest can also add to another module's package. Domstream's does both:
 
- **--> _IMPORTANT NOTE_ about the JS tracker location!!!**
+```json
+{
+    "contributes": {
+        "owa.tracker.js": [ "src/tracker/Overlay.js" ]
+    },
+    "contributes_lazy": {
+        "owa.tracker.js": [
+            {
+                "name": "domstream",
+                "chunk": "owa.domstream",
+                "entry": "src/tracker/Recorder.js",
+                "methods": [ "trackDomStream", "setDomstreamSampleRate" ],
+                "reservedEventNames": [ "domstream" ]
+            }
+        ]
+    }
+}
+```
 
-The JS tracker is now served from `public/base/dist/owa.tracker.js`. The old locations (`modules/base/dist/owa.tracker.js` and the older `js/owa.tracker-combined-min.js`) are no longer written; requests to them are handled by a 301 redirect to the new path so existing tracker tags keep working.
+- `contributes`: each file joins the package's entry, ahead of the package's own entry.
+- `contributes_lazy`: the plugin is built as its own chunk. The build generates a stub, compiled into the package, that registers the plugin's `methods` and loads the chunk the first time one is called.
 
-#### Bundles
+A contribution to a package no manifest declares fails the build.
 
-The current bundles are:
+### What the build writes
 
-- **owa.tracker.js**: an ES6 version of the entire tracker code base. Source files are in `src/tracker`.
-- **owa.vendors.js**: the npm-managed vendor files imported by the tracker's ES6 modules, split out of the tracker bundle.
-- **owa.heatmap.js & owa.player.js**: dynamic-import chunks separated out from the tracker bundle because they are only needed by reporting users viewing overlays.
-- **owa.reporting-combined-min.js**: the reporting bundle. Source files are in `src/reporting/v1`. As of 1.9.0 these are **real ES modules** built through the webpack module graph (the old flat concatenation has been retired), running on jQuery 3.x with modernized vendor plugins. A future v2 bundle will move the reporting UI to React.
-- **owa.reporting-css-combined.css**: the combined reporting stylesheet, also produced by webpack (see the manifest above).
+| Path | What |
+|---|---|
+| `public/base/dist/owa.tracker.js` | The tracker, from `modules/Base/src/tracker/tracker-dom.js`, with Domstream's overlay code contributed |
+| `public/base/dist/owa.tracker.js.LICENSE.txt` | The tracker's BSD-3 licence. The rest of OWA is GPL-2.0 |
+| `public/base/dist/owa.domstream.js` | Domstream's lazy recorder chunk |
+| `public/base/dist/owa.heatmap.js`, `owa.player.js` | The overlay chunks, loaded with `import()` |
+| `public/base/dist/owa.reporting-combined-min.js` | The reporting bundle, from `modules/Base/src/reporting/reporting-entry.js`, as one file |
+| `public/base/css/owa.reporting-css-combined.css` | Five of the stylesheets in `modules/Base/css/` (`owa.css`, `owa.admin.css`, `owa.report.css`, `owa.grid.css`, `owa.shell.css`), combined and not minified, with the rest of `modules/Base/css/` (fonts, sprites) copied beside it |
+| `public/base/i/` | `modules/Base/i/`, copied |
+| `public/.htaccess` | Grants access to `public/` on servers that read `Require` but not `<If>` |
+| `modules/Base/build/owa.tracker.manifest.json` | The tracker's bundle manifest: each file and its SHA-256 |
+| `.build/generated/` | The lazy-plugin stubs |
 
+All of it is git-ignored. The release tarball ships `public/` as the packager built it, and leaves out `modules/Base/src`, `modules/Domstream/src`, `package.json` and the webpack configuration.
+
+`public/tracker/` is not build output. OWA writes each Profile's [[tracking bundle|Tracking-Tag]] there when the Profile is created, its tag settings are saved, or its bundle is republished.
+
+### A new tracker build is an update
+
+Base records the hash of `modules/Base/build/owa.tracker.manifest.json` as its `tracker_build` setting. When a build produces a tracker with a different hash, Base reports an update pending, and the admin screens show the update notice until it is applied. Tracking, scheduled jobs and the REST API keep running meanwhile. `php cli.php cmd=core-update-schema` records the new hash and republishes the Profiles' bundles that are stale or missing.
+
+`babel.config.js` is used by Jest only. Webpack does not read it.
+
+## User-facing strings
+
+Text shown to people goes through `\OWA\Core\CoreAPI::t()`, or `tn()` for a count, in PHP, and `OWA.l()` or `OWA.ln()` in the reporting JavaScript. The English text is the key.
+
+The English catalogue, `conf/strings/en.php`, and the keys the reporting JavaScript uses, `conf/strings/script-keys.php`, are generated from those calls:
+
+```bash
+php cli.php cmd=strings-extract
+```
+
+Run it after adding or rewording a string. `StringsCatalogueTest` fails with "conf/strings/en.php is out of date: run php cli.php cmd=strings-extract" when the files differ from what the code says. A translation is `conf/strings/<locale>.php`, mapping the English to the translated text.
+
+## Coding style
+
+`.php-cs-fixer.dist.php` applies four PHP-CS-Fixer rules and no preset:
+
+| Rule | Effect |
+|---|---|
+| `indentation_type` | Indentation is four spaces. A tab in leading whitespace becomes four spaces |
+| `array_syntax` (`short`) | `[]`, not `array()` |
+| `no_closing_tag` | No `?>` at the end of a file that is only PHP |
+| `single_blank_line_at_eof` | The file ends in one newline |
+
+No other layout rule is applied. Keep the blank line after an opening brace. Templates are checked too; the rules change only the PHP in them.
+
+It checks every `.php` file except git-ignored paths, `vendor/`, `node_modules/` and the two generated string files. `owa-data/index.php` and `owa-data/logs/index.php` are checked although `owa-data/` is ignored.
+
+```bash
+composer cs        # lists what would change, with the diff; exits non-zero if anything would
+composer cs:fix    # applies it
+```
+
+Both run sequentially, in one process.
+
+## Lint and static analysis
+
+| Command | Does |
+|---|---|
+| `composer lint` | `php -l` on every `.php` file outside `vendor/` and `node_modules/` |
+| `composer phpstan` | PHPStan with `phpstan.neon`, in one process, with a 1 GB memory limit |
+
+PHPStan runs at **level 6** with **no baseline**, over `Core`, `modules` (templates included), `api` and the root entry points (`owa.php`, `owa_env.php`, `log.php`, `index.php`, `cli.php`, `install.php`, `blank.php`). It leaves out `vendor/`, `node_modules/`, `public/`, `tests/` and `owa-config*.php`.
+
+- `$view->anything` in a template is not reported as an undefined property. `$view` is an `OWA\Core\ViewScope`, declared a universal object crate.
+- The `owa-config.php` constants (`OWA_DB_*`, `OWA_PUBLIC_URL`, `OWA_SERVER_ROLE` and the rest) are declared dynamic. PHPStan does not take a value from one `define()` it finds.
+- `tests/phpstan/EntityFactoryReturnType.php` gives `CoreAPI::entityFactory()` the class of the entity it is asked for. Composer's `autoload-dev` loads it.
+- Paths in `phpstan.neon` are relative to that file. A copy elsewhere analyses nothing and reports no errors.
+
+[[CI|Testing#github-actions]] runs `lint`, `phpstan`, `cs` and the PHPUnit suite on every pull request.
+
+## Debugging
+
+`define('OWA_DEBUG', true);` in `owa-config.php` writes debug lines to [[OWA's error log|Troubleshooting]] as well as notices and errors, routes PHP's own errors there, and has the tracker log to the browser console. The log is `logs/errors_<hash>.txt` in the data directory, `owa-data/` unless `OWA_DATA_DIR` names another. Under the CLI each line is also printed.
+
+## Reference tables in the wiki
+
+Many tables on the v2 wiki pages are generated from the code by `tests/tools/wiki/generate.php`, between `<!-- BEGIN GENERATED: <section> -->` and `<!-- END GENERATED: <section> -->` markers. A setting's, command's or metric's description is written in the code that declares it.
+
+```bash
+php tests/tools/wiki/generate.php --list        # the sections
+php tests/tools/wiki/generate.php settings      # print one section
+```
+
+`--wiki <dir>` rewrites every marked section of a wiki checkout, and `--check <dir>` exits 1 if it would change anything. The sections are regenerated each time a release is published.

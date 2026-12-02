@@ -1,72 +1,158 @@
-_Event handlers_ are special classes that allow developers to extend the functionality of OWA by hooking into the various [[events|Event Types]] that are geenrated by the framework and it's modules. 
+OWA announces what happens, such as a user account created, settings saved or a tracking event arriving, by dispatching an **event** to the handlers registered for it. A module adds behaviour by registering a handler. To change a value rather than react to an event, use a [[filter|Filters]].
 
-Event handlers essentially allow a function or a class within your module to listen for [[events|Event Types]]. Event handlers are typically used to log information contained in events to OWA's database or to perform actions such as sending email or even generating new events of a different type.
+Dispatch is synchronous: `notify()` calls each handler in turn, in the same process, and returns when the last one has.
 
-OWA's event handling system utilizes the "observer" design pattern allowing for Events to be handled by more than one handler and handlers to listen for events of more than one type.
+## Registering a handler
 
-## Registering Event Handlers
-
-Event handlers are registered by [[modules|Creating-A-New-Module]] and listen for events of particular types.
-
-To register an event handler use the <code>registerEventHandler</code> method in the constructor of your module like so:
+In the module's `_registerEventHandlers()`:
 
 ```php
-$this->registerEventHandler('install_complete', $someobject, 'installCompleteHandler');
+public function _registerEventHandlers() {
+
+    $this->registerEventHandler( 'base.new_user_account', 'signupHandlers' );
+    $this->registerEventHandler( 'base.install_settings_saved', $this, 'onSettingsSaved' );
+}
 ```
 
-This example registers a new handler that will listen for events of type "install_complete". The second function parameter is the object that houses the handler code, while the third parameter is the method name of that object that should be called.
+`registerEventHandler( $event_name, $handler, $method = 'notify' )`:
 
-When the installCompleteHandler method is called it will be passed a single <code>\OWA\Module\Base\Classes\Event</code> object to operate on. (The old global name <code>owa_event</code> still resolves through the 1.x compatibility aliases, and is removed in 2.0.)
+| Argument | |
+|---|---|
+| `$event_name` | A dispatch name, a list of them, or a namespace such as `tracking.*` |
+| `$handler` | An object, or the name of a class in the module's `Handler/` directory: `'signupHandlers'` is `OWA\Module\Acme\Handler\SignupHandlers` |
+| `$method` | The method called. `notify` by default |
 
-## Event Dispatching
+A handler is attached once per module, event and handler class, however many times the module is constructed. Handlers registered for the exact name run first, in the order registered, then those registered for a [namespace the name falls under](#tracking-events).
 
-OWA utilizes the observer pattern to facilitate communicate among it's installed modules.
-
-Classes can generate events and use owa's event dispatch system to " notify" other modules that wish to filter them or perform actions.
-
-### Accessing the event dispatcher
-
-In order to dispatch events you must first retrieve the event dispatcher class. This can be done using the core API method <code>getEventDispatch</code> like so:
+## The handler
 
 ```php
-$dispatcher = \OWA\Core\CoreAPI::getEventDispatch();
+<?php
+namespace OWA\Module\Acme\Handler;
+
+class SignupHandlers extends \OWA\Core\Observer {
+
+    public function notify( $event ) {
+
+        if ( ! $event->get( 'email_address' ) ) {
+
+            return OWA_EHS_EVENT_HANDLED;
+        }
+
+        // ...
+
+        return OWA_EHS_EVENT_HANDLED;
+    }
+}
 ```
 
-## Creating New Events
+The method receives the event, a `\OWA\Module\Base\Classes\Event`, and returns `OWA_EHS_EVENT_HANDLED`, or `OWA_EHS_EVENT_FAILED` when it could not do its work.
 
-Sometimes as the result of handling one event you will want to create another. This is accomplished by creating a new event object and setting the event's type and various properties. For example:
+| `Event` method | |
+|---|---|
+| `get( $name )` | A property, or `false` when the event has none |
+| `set( $name, $value )` | Sets a property. Later handlers see it, and so does the code that dispatched the event |
+| `getProperties()` | Every property |
+| `getEventType()` | The event's name |
+| `getSiteId()` | The Profile, for a tracking event |
+
+`\OWA\Core\Observer`, which a handler need not extend, adds `handleEvent( $action )`, which runs a controller action with the event as its `event` parameter, and `sendMail( $address, $subject, $message )`, which sends a plain-text message through the configured mailer.
+
+## What a failure does
+
+If any handler returns `OWA_EHS_EVENT_FAILED`, `notify()` marks the event failed and returns `OWA_EHS_EVENT_FAILED`. What that means is up to the code that dispatched it:
+
+| Event | On failure |
+|---|---|
+| A tracking event | The beacon goes to the [[tracker-ingest queue\|Server-Roles#the-tracking-queue]] to be retried, with back-off, then to the dead-letter queue |
+| `base.new_session`, `base.new_visitor`, `base.new_page_view` | Nothing: they are raised after the beacon's rows are written |
+| Any other | Nothing |
+
+A handler that throws an exception stops the dispatch, and the exception reaches the code that called `notify()`.
+
+## Events OWA dispatches
+
+| Dispatch name | When | Properties |
+|---|---|---|
+| `init` | At the end of startup, on every request | none |
+| `install_complete` | The install's last step, in the wizard or `cmd=core-install`, has created the admin user and the first Profile | `u` (the admin's `user_id`), `site_id` |
+| `base.install_settings_saved` | Install-level settings were saved, once for each module whose settings changed | `module`, `keys` |
+| `base.new_user_account` | An admin added a user. Base's handler mails the invitation and sets `mail_sent` to `true` | the user's `user_id`, `email_address`, `real_name`, `role`, and `temp_passkey` |
+| `base.reset_password` | Someone asked for a password reset | `email_address` |
+| `base.set_password` | A user set a new password from a reset link. The password is already saved; Base's handler sends the confirmation mail | `ip`, `user_id` |
+| `base.new_session` | A beacon that started a session was stored | the beacon's properties |
+| `base.new_visitor` | A beacon from a new visitor was stored | the beacon's properties |
+| `base.new_page_view` | A page view was stored | the beacon's properties |
+| `tracking.<event type>` | A tracking event, after its properties are resolved and before it is stored | [[every property of the event\|Event-Properties]] |
+
+### Tracking events
+
+A tracking event is dispatched as `tracking.` followed by the name the tracker sent: `tracking.page_view`, `tracking.purchase`, or `tracking.signup` for a site's custom event `signup`. A handler registered for `tracking.*` hears every one, including custom events. Base writes `owa_event_raw` this way.
+
+Any dispatch name can be heard by namespace, at any depth: `acme.*` hears `acme.signup` and `acme.billing.paid`. A handler registered both by name and by namespace runs once.
+
+Writes that must be in the same transaction as the event's rows are not done in a handler. They are [callbacks on the `tracking_events_pre_save` filter](Filters#the-events-a-beacon-is-saved-as).
+
+## Dispatching your own event
 
 ```php
 $dispatch = \OWA\Core\CoreAPI::getEventDispatch();
-$event = $dispatch->eventFactory();
-$event->set('name', 'value');
+
+$event = $dispatch->makeEvent( 'acme.signup_confirmed' );
+$event->set( 'user_id', $user_id );
+$event->set( 'plan', 'team' );
+
+if ( $dispatch->notify( $event ) === OWA_EHS_EVENT_FAILED ) {
+    // a handler could not do its work
+}
 ```
 
-## Dispatching an event
+Name the event `<module>.<event>`. A name nothing has registered for is dispatched to no one, and the debug log says `no listeners registered for this event type.`
 
-Once an event has been created you can dispatch it in several different ways.
+## New tracking event types
 
-### Notify
+A tracking event's name is stored in `owa_event_raw.event_type` and reported as the **Event Name** dimension. There are three kinds.
 
-The notify method will dispatch the event to all handlers in the order that they were registered. For example:
+**A custom event.** A name the tracker sends with `trackCustomEvent`, and nothing on the server declares. It is accepted if it is a legal custom name, and stored by Base with its custom properties in `params`. Nothing needs registering. The rules for a name are on [[Event Properties|Event-Properties#custom-events]].
+
+**A module's own event.** A name a module routes to its own processor rather than to Base's, so it is stored by the module and not in `owa_event_raw`. The Domstream module does this for `domstream`, a chunk of a session recording:
 
 ```php
-$dispatch = \OWA\Core\CoreAPI::getEventDispatch();
-$event = $dispatch->eventFactory();
-$event->setEventType('foo');
-$event->set('name', 'value');
-$dispatch->notify($event);
+public function _registerEventProcessors() {
+
+    $this->addTrackingEventProcessor( 'domstream', 'domstream.processEvent' );
+}
 ```
 
-### Async Notify
-
-Asynchronous notification is possible using the <code>asyncNotify</code> method. This method will dispatch events to an [[asynchronous event queue|Event-Queueing]] where it will be processed by a separate php process. This mode requires that [[Event Queueing]] mode be turned on in OWA's configuration. If event queueing mode is not active this method will fall back to using the <code>notify</code> method instead.
-
-It is highly encouraged that you use this method to dispatch tracking events that require write to the database.
-
-Example:
+with the event's properties registered in the module's constructor, so that `log.php` accepts them from a beacon:
 
 ```php
-$dispatch = \OWA\Core\CoreAPI::getEventDispatch();
-$dispatch->asyncNotify($event_obj);
+$this->registerTrackingProperties( 'regular', [
+    'recording_id' => [
+        'set_by'    => 'client',
+        'from'      => [ 'recording_id' ],
+        'events'    => [ 'domstream' ],
+        'data_type' => 'string',
+        'required'  => false,
+        'callbacks' => [],
+    ],
+] );
 ```
+
+The processor is a controller action, registered with `registerAction()`, that receives the event as its `event` parameter. An exact name outranks `tracking.*`, so Base's processor never sees the event and it is not dispatched to Base's handlers. Base's checks do not run on the event: the processor makes its own, such as the spam score (`\OWA\Module\Base\Classes\Spam\Score::admit( $event )`).
+
+**A built-in event.** One of the names OWA declares, such as `page_view` or `purchase`, processed by Base and stored in `owa_event_raw`. These are listed in `modules/Base/config/tracking_events.php`, with the description that appears on [[Event Properties|Event-Properties]]. Adding one is a change to OWA itself:
+
+1. Add the name and its description to `modules/Base/config/tracking_events.php`. `'goal_trigger' => false` stops it triggering a goal event definition; `'materialized' => true` marks one OWA creates at ingest and never accepts from a beacon.
+2. Add its properties to `modules/Base/config/tracking_properties.json`, naming the event in each property's `events`.
+3. Add the name to `RESERVED_EVENT_NAMES` in `modules/Base/src/tracker/Tracker.js`, so a site cannot send it as a custom event. A test holds the two lists equal.
+4. Regenerate the `event-types` and `event-properties` sections of [[Event Properties|Event-Properties]].
+
+## Changes from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| `asyncNotify()`, which sent an event to the event queue | Removed. `notify()` is the only dispatch. Tracking beacons are queued by the [[tracker-ingest queue\|Server-Roles]] |
+| `base.page_request`, `base.first_page_request`, `base.page_request_logged`, `base.session_update`, `base.feed_request`, `dom.click`, `dom.stream` | `tracking.<event type>` for each tracking event as it arrives, and `base.new_session`, `base.new_visitor` and `base.new_page_view` once it is stored. Feeds are not tracked. Clicks are `tracking.click`. Recordings go to the Domstream module's processor and are not dispatched |
+| A failed handler's event retried from `owa_queue_item` | A failed tracking event is retried from the tracker-ingest queue. Other events are not retried |
+| `owa_event` | `\OWA\Module\Base\Classes\Event`. The old name does not resolve |

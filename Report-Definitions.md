@@ -1,51 +1,73 @@
-Most of OWA's reports are not code. A report is a JSON file that says what it measures, what it breaks that down by, and which widgets draw it. The reports directory holds one file per report, and `OWA\Core\ConfiguredReport` renders all of them.
-
-This page is the format reference. It describes what a definition may say, and — just as important — what it may not, because a definition is meant to be something a person can write without being able to reach into the application.
+Most of OWA's reports are JSON files: what the report measures, what it breaks that down by, and the widgets that draw it. A [[custom report|Custom-Reports]] is stored in the same format and held to stricter rules.
 
 ## Where a definition lives
 
-A definition is a JSON file under a module's `reports` directory:
-
-**`/path/to/owa/modules/Base/reports/pages.json`**
-
-and is registered by the module, by id:
+A definition is a file in a module's `reports` directory, such as `modules/Base/reports/pages.json`. The module registers it under an id in `registerReports()`:
 
 ```php
-$this->registerReport( 'pages', 'reports/pages.json' );
+public function registerReports() {
+
+    $this->registerReport( 'pages', 'reports/pages.json' );
+}
 ```
 
-The id is what appears in a URL as `reportId=pages`, and what other reports use to link to it.
+The id is the report's public name: it is in the report's URL, `index.php?owa_do=base.report&owa_reportId=pages`, and other reports link to it by it. An id another module already holds is refused with a notice.
 
-## A whole definition
+A report drawn by its own controller is registered with the controller's action and a description in place of the file:
+
+```php
+$this->registerReport( 'domstreams', [
+    'controller'  => 'domstream.reportDomstreams',
+    'description' => 'Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses.',
+] );
+```
+
+The file is read and checked each time the report is opened, not at registration. A definition that [fails the check](#what-the-loader-refuses) is not drawn: the reader gets "The page could not be found." with a 500, and the error log gets the reason, as `No controller for action "base.report:<id>" (500): <reason>`.
+
+## An example
+
+`modules/Base/reports/document.json`, **Page Detail**, abridged:
 
 ```json
 {
-    "title": "Web Pages",
-    "metrics": "pageViews,visits,uniquePageViews",
+    "title": "Page Detail: ",
+    "description": "Page views and sessions for one page over the period, and the pages viewed before and after it.",
+    "titleSuffix": "{pagePath}",
+    "params": {
+        "pagePath": {}
+    },
+    "metrics": [ "sessions", "pageViews" ],
     "widgets": [
         {
             "type": "trend",
             "id": "trend",
             "container": "trend-chart",
-            "query": { "dimensions": "date", "sort": "date" },
             "chartMetric": "pageViews",
-            "headline": "There were {pageViews.formatted} page views for {uniquePageViews.raw} unique pages."
+            "query": { "dimensions": [ "date" ], "sort": [ { "name": "date" } ] },
+            "dimensionFilters": [
+                { "dimension": "pagePath", "fromParam": "pagePath" }
+            ]
         },
         {
-            "type": "grid",
-            "id": "dim",
-            "container": "dimension-grid",
+            "type": "grid-card",
+            "id": "nextPages",
+            "container": "next-pages",
+            "title": "Next Pages",
+            "colspan": 6,
             "query": {
-                "dimensions": "pagePath,pageTitle,pageType,pageUrl",
-                "sort": "pageViews-",
-                "resultsPerPage": 30
+                "metrics": [ "pageViews" ],
+                "dimensions": [ "nextPagePath" ],
+                "sort": [ { "name": "pageViews", "descending": true } ]
             },
+            "dimensionFilters": [
+                { "dimension": "pagePath", "fromParam": "pagePath" }
+            ],
             "link": {
-                "linkColumn": "pagePath",
-                "template": { "do": "base.report", "reportId": "document", "pageUrl": "%s" },
-                "valueColumns": [ "pageUrl" ]
-            },
-            "excludeColumns": [ "pageUrl" ]
+                "linkColumn": "nextPagePath",
+                "template": { "do": "base.report", "reportId": "document", "pagePath": "%s" },
+                "valueColumns": "nextPagePath",
+                "except": [ "(exit)" ]
+            }
         }
     ]
 }
@@ -53,265 +75,333 @@ The id is what appears in a URL as `reportId=pages`, and what other reports use 
 
 ## Top-level keys
 
-**`title`** — required. The report's heading. May contain `{placeholders}`; see [Parameters](#parameters).
-
-**`titleSuffix`** — appended to the title. Detail reports use it to name the thing being detailed.
-
-**`metrics`** — a comma-separated list, measured by every widget that does not override it. Held once at the report level rather than repeated per widget, which is also what lets a [metric set](#metric-sets) replace it in one place.
-
-**`params`** — the request parameters this report reads. See [Parameters](#parameters).
-
-**`widgets`** — the list of things drawn, in order. See [Widgets](#widgets).
-
-**`settings`** — report-wide values, principally `constraints`. See [Constraints](#constraints).
-
-Anything else is refused, by name, when the definition loads. That is deliberate: a misspelled key is otherwise a setting that silently does nothing.
-
-### Keys a definition may not use
-
-A definition cannot name the view or subview that renders it. Every configured report renders through the widget renderer, which is fixed in `ConfiguredReport::SUBVIEW`, and the outer view is set by `ReportController`. Both were definition keys while reports were being converted and every definition ended up naming the same value, so they were required fields with one legal answer.
-
-They are removed rather than defaulted. A key naming a view can name *any* view in the tree, and a report definition is meant to become something a user can author. Widgets own their own rendering, which is what makes fixing this safe.
-
-## Widgets
-
-Each entry in `widgets` draws one thing. The common keys:
-
-| key | meaning |
+| Key | |
 |---|---|
-| `type` | required — which widget, see below |
-| `id` | the JavaScript variable and element id prefix |
-| `container` | the element the widget renders into |
-| `query` | this widget's query, merged over the report's |
-| `title` | the widget's name |
-| `showTitle` | draw the name or not; defaults to drawing it when there is one |
-| `colspan` | width in grid columns, out of 12 |
-| `rowspan` | height in grid rows, up to 6 |
-| `constraints` | narrows this widget's rows further, see [Constraints](#constraints) |
-| `metricSets` | limit the widget to named metric sets; defaults to all |
-| `more` | a "view full report" link below the widget: `{ "reportId": ..., "label": ... }` |
+| `title` | **Required.** The report's heading |
+| `description` | One sentence saying what the report shows. The list under [Reports OWA ships](#reports-owa-ships) is generated from it |
+| `titleSuffix` | Added after the title, usually naming what a detail report is of |
+| `params` | The request [parameters](#parameters) the report reads |
+| `metrics` | A list of the metrics every widget measures unless its own query names others. A report with `metrics` is drawn once |
+| `metricSets` | Which [metric sets](#metric-sets) the report offers, when it declares no `metrics` |
+| `widgets` | [What the report draws](#widgets), in order |
+| `settings` | `dimensionFilters` and `metricFilters`, the [filters on every widget](#filters) |
+| `deprecated` | `{ "message": "…" }`: a notice drawn above the widgets, for a report that is kept but no longer receives data |
+| `capability` | The capability a reader needs to open the report, in place of `view_reports`. A saved custom report cannot declare one |
 
-`more` is the "View Full Report »" link that sits under a summary widget and
-points at the report showing the whole thing. It is a property of the widget
-rather than a sibling `report-links` widget because it describes *that* widget —
-as a sibling it could be reordered away from the thing it refers to and mean
-nothing.
-
-It works on any widget type. Every one that declares it today happens to be a
-grid, but a trend or a pie may carry one too.
-
-`title` is the widget's *name*, not a layout instruction. Whether it is drawn is a separate choice, which is why `showTitle` exists: a widget can be named without the name appearing, which is what a report builder listing widgets needs, and what a report wants when the surrounding layout already says what the thing is.
-
-### Layout
-
-Widgets are placed on a twelve-column grid. `colspan` is a width out of twelve, `rowspan` a height in rows. A widget with no `colspan` fills the row.
-
-A span wider than the grid is clamped, because CSS grid would otherwise silently add implicit columns and the whole report would narrow.
-
-### `trend`
-
-A chart over time, optionally with a headline and metric boxes beneath it.
-
-| key | meaning |
-|---|---|
-| `chartMetric` | which metric the chart plots; defaults to the metric set's |
-| `headline` | a sentence with slots, see [Headlines](#headlines) |
-| `showMetricBoxes` | draw the boxes under the chart; on by default |
-
-### `grid`
-
-A table of rows.
-
-| key | meaning |
-|---|---|
-| `link` | make a column's values into links, see below |
-| `excludeColumns` | a **list** of column names to fetch but not display |
-
-`link` turns a column into links to another report:
-
-```json
-"link": {
-    "linkColumn": "actionName",
-    "template": { "do": "base.report", "reportId": "action-detail",
-                  "actionName": "%s", "actionGroup": "%s" },
-    "valueColumns": [ "actionName", "actionGroup" ]
-}
-```
-
-Each `%s` in `template` is filled from the corresponding entry in `valueColumns`, in order, taking the value from the row being drawn. A single column may be written as a plain string rather than a one-item list; most of the shipped definitions do.
-
-`excludeColumns` is a list of names. It used to be a string interpolated straight into the page, so definitions carried their own JavaScript quoting; a list says the same thing and cannot say anything else.
-
-### `pie`
-
-A share-of-total chart, one slice per value of the dimension the widget already queries. The dimension is **not** named separately — naming it twice is only a way for the chart and the query it charts to disagree. `chartMetric` chooses the measure; `chartWidth` sizes it.
-
-### `metric-boxes`
-
-A standalone set of labelled boxes, one per metric in the query, each with a sparkline. Distinct from `trend`, which also draws boxes but as part of a chart: these stand alone and each widget measures its own rows, which is why a widget can carry its own constraint.
-
-The widget's `title` is drawn as the label *inside* the box, so it is not also given a section header.
-
-### `report-links`
-
-A list of links to other reports, with descriptions. No query and no data.
-
-```json
-{
-    "type": "report-links",
-    "title": "Related Reports",
-    "links": [
-        { "reportId": "keywords", "label": "Keywords",
-          "description": "See what keywords your visitors are using to find your web site." }
-    ]
-}
-```
-
-Every link needs a `reportId` and a `label`. Written as markup these could not be checked, and two on the Content report pointed at the wrong report for years. As data, a test resolves every target — and not only these: the `more` link and a grid's per-column link name reports too, and all three kinds are checked against the registry.
-
-### `browser-badge`
-
-The browser's icon and family name, used above a browser detail report. Takes `properties`.
+Any other key is refused, by name. `title`, `titleSuffix`, `description` and each widget's `title` are translated into the reader's locale.
 
 ## Parameters
 
-A report declares the request parameters it reads:
-
 ```json
-"params": { "ad": { "lowercase": true }, "actionGroup": {} }
+"params": { "pagePath": {}, "ad": { "lowercase": true } }
 ```
 
-Declared rather than inferred from where they are used, so a definition says what it reads — and so a test can supply every parameter a report takes without parsing it.
+A declared parameter is read from the request (`owa_pagePath`, or `pagePath`) and can be used as `{pagePath}` in `title`, `titleSuffix`, `metrics`, `deprecated`, a widget, `metricSets` and `settings`. `{name}` is replaced by the value and nothing else is evaluated. The only option is `lowercase`, which lowercases the value.
 
-The only option is `lowercase`, which normalises the incoming value.
+A parameter that a filter reads with `fromParam` is required: a request without it is refused with a 400, and the log says `is filtered on pagePath, which the request did not supply`. A parameter read only by the title is optional.
 
-A declared parameter can then be used as `{name}` anywhere a value is authored — in `title`, in `titleSuffix`, in a constraint, or nested inside a widget:
+## Filters
 
-```json
-"title": "Traffic from {referralWebSite}"
-```
-
-## Constraints
-
-A constraint narrows which rows a report or a widget sees. They are written as parts, not as a string:
+A filter narrows the rows a report or a widget reads. `dimensionFilters` and `metricFilters` are lists of parts, as the [[Reporting API|Reporting-API#filters]] takes them:
 
 ```json
 "settings": {
-    "constraints": [
-        { "dimension": "medium", "value": "organic-search" },
-        { "dimension": "referralWebSite", "fromParam": "referralWebSite" }
+    "dimensionFilters": [
+        { "dimension": "attributedCampaign", "operator": "notEmpty" },
+        { "dimension": "attributedCampaign", "operator": "!~", "value": "^[(](direct|organic|ai-agent|referral)[)]$" }
     ]
 }
 ```
 
-Each part needs a `dimension`, and either a literal `value` or a `fromParam` naming a declared parameter. `operator` defaults to `==`.
-
-Structured rather than a template string because the two kinds of value are encoded differently — a value from the request is URL-encoded, a literal is not. As one string, that difference would have to be spelled with a filter, and every author would have to remember which side of the `==` they were on.
-
-A `fromParam` that names an undeclared parameter is refused. Otherwise the constraint quietly becomes `dimension==`, which matches nothing and reads as a report with no data rather than as a broken definition.
-
-### Widget constraints add; they never replace
-
-A widget may carry its own `constraints`, in the same form. They are **added** to the report's:
-
-| declared | resulting constraint |
+| Key | |
 |---|---|
-| report only | `host==example.com` |
-| widget only | `medium==organic-search` |
-| both | `host==example.com,medium==organic-search` |
+| `dimension`, or `metric` in `metricFilters` | **Required.** The dimension or metric to test |
+| `operator` | Any operator on [[Reporting API\|Reporting-API#filters]], or `empty` (is not set) or `notEmpty` (has a value). `==` when absent |
+| `value` | A literal value, used as written |
+| `fromParam` | A declared parameter whose value is the value |
 
-So a widget can only narrow, never widen. This matters beyond the definition: a grid's filter control seeds itself from the widget's own query URL and replaces the whole constraint string when the reader edits it. A widget that replaced the report's constraint would open a detail report's filter showing only its own — and the reader's first edit would silently widen from one host to every host.
+A part needs `value` or `fromParam`, and `empty` and `notEmpty` take neither. Filters are checked as the Reporting API checks them, in the same words.
 
-Writing `constraints` *inside* a widget's `query` is refused, because `query` is merged over the report-wide defaults and a `constraints` key there would win outright and drop the report's. The same word, in almost the same place, meaning the opposite, with no error between them, is worse than either.
+**A widget's filters are added to the report's; they never replace them.** A widget with `dimensionFilters` or `metricFilters` of its own gets the report's and its own, joined. Filters written inside a widget's `query` are refused, and so is a `constraints` key anywhere.
 
-If a widget ever genuinely needs to escape the report's constraint, that wants to be a key that says so.
-
-## Metrics: widgets replace
-
-Metrics work the other way round. A widget's `query.metrics` **replaces** the report's, or the active metric set's:
-
-```json
-{ "type": "grid", "query": { "metrics": "transactionRevenue", "dimensions": "source" } }
-```
-
-The asymmetry is deliberate, because the two things differ in kind. Metrics are a *selection* — which columns this widget measures. Appending them to the set's would make a widget's columns change depending on which metric set was active, which defeats the point of pinning them. Constraints are a *conjunction*; adding one is what filtering means.
-
-The rule, stated once: **a key inside `query` replaces that query parameter; a key on the widget composes with the report's.**
+`dimensionFilters` and `metricFilters` are the only keys of `settings` that OWA reads.
 
 ## Metric sets
 
-A metric set is one way of measuring a report's dimension — site usage, e-commerce, a goal group. The reader switches between them, drawn as tabs today.
+A report with no `metrics` is drawn once per metric set the Property offers, as tabs:
 
-Sets are **not** configuration and a definition cannot enumerate them. Which sets exist depends on the site: every site has site usage, a site with e-commerce reporting enabled has that, and a new set appears the moment somebody adds a goal. They are derived per site and merged with whatever the report declares.
+<!-- BEGIN GENERATED: report-metric-sets -->
 
-A report that declares no `metrics` is rendered once per set. A report that declares `metrics` is rendered once, with those.
+| Tab | Shown when | Metrics |
+|---|---|---|
+| **Site Usage** | Always | Sessions, Engagement Rate, Pages Per Session, Average Engagement Time Per Session, Total Users |
+| **Goals** | The Property has an active goal event definition | Sessions, Goal Events, Goal Value, Goal Events Per Session |
+| **Ecommerce** | **e-commerce Reporting** is on for the Property | Sessions, Transactions, Revenue, Revenue Per Session, Average Order Value, Ecommerce Conversion Rate |
 
-A widget may name which sets it appears for:
+<!-- END GENERATED: report-metric-sets -->
 
-```json
-"metricSets": [ "ecommerce" ]
-```
+Their keys are `site_usage`, `goals` and `ecommerce`. `metricSets` narrows or reorders them, or replaces them:
 
-Omit it and the widget renders for all of them.
-
-## Headlines
-
-A headline is a sentence with named slots. The widget does the substituting; a definition carries no template.
-
-```json
-"headline": "There were {visits.formatted} {visits|visit|visits} from all mediums."
-```
-
-| slot | meaning |
+| Form | |
 |---|---|
-| `{metric.formatted}` | the formatted value, keeping its thousands separators |
-| `{metric.raw}` | the underlying value |
-| `{metric\|singular\|plural}` | picks by count; `1` is singular, `0` is plural |
+| A list of keys, `[ "ecommerce", "site_usage" ]` | Those of the Property's sets, in this order. A key the Property does not offer is skipped |
+| An object, `{ "roi": { "label": "ROI", "metrics": [ "transactionRevenue", "sessions" ], "chartMetric": "transactionRevenue" } }` | This report's own sets. Each needs `label` and `metrics`; `chartMetric` is optional |
 
-Both forms of value exist because the shipped sentences reach for both, sometimes on different metrics in one sentence.
+`metrics` and `metricSets` cannot both be declared. A widget's `metricSets`, a list of set keys, draws it only on those tabs.
 
-An unknown metric renders as nothing rather than leaking the slot text into the sentence.
+## Metrics: a widget's query replaces
 
-These used to be [jqote](https://github.com/aefxx/jQote2) templates carried in the report's configuration. A definition that can hand a template engine arbitrary source cannot safely be authored by a user, which is what report configuration is meant to become — so the message stays data and the widget does the work.
+A widget measures the report's `metrics`, or the current metric set's, unless its `query` names `metrics`, which replace them. The rule for both: **a key inside `query` replaces that query parameter; a key on the widget itself (`dimensionFilters`, `metricFilters`) adds to the report's.**
 
-## What the format refuses
+## Widgets
 
-A definition is validated when it loads, and refused with a message naming the problem. Refusals worth knowing:
+Each widget draws one thing. The keys every type takes:
 
-- an unknown top-level key, by name
-- no `title`
-- naming a `view` or `subview`
-- a widget with no `type`
-- a constraint with no `dimension`, or with neither `value` nor `fromParam`
-- a constraint reading an undeclared parameter
-- `constraints` inside a widget's `query`
-- `excludeColumns` given as a string rather than a list
-- a `report-links` widget with no links, or a link missing `reportId` or `label`
-- a `more` link with no `reportId`
+| Key | |
+|---|---|
+| `type` | **Required.** See the types below |
+| `id` | The widget's name in the page; also its `data-ui="widget:<id>"` hook. Letters, digits and `_` are kept, anything else becomes `_` |
+| `container` | The element id the widget draws into. Defaults to `id` |
+| `query` | The widget's result set request: `metrics`, `dimensions` and `sort` as lists, `resultsPerPage` and any other parameter on [[Reporting API\|Reporting-API]] but filters. Merged over the report's metrics and filters |
+| `dimensionFilters`, `metricFilters` | Added to the [report's](#filters) |
+| `title` | The widget's name, drawn as its heading |
+| `showTitle` | `false` keeps a named widget's heading off. Drawn by default when there is a `title` |
+| `colspan` | Width, out of 12 columns |
+| `rowspan` | Height in rows, 1 to 6 |
+| `metricSets` | The metric set keys this widget is drawn for. All of them by default |
+| `more` | `{ "reportId": "…", "label": "…" }`: a link to the full report. Beside the heading, or at the foot of a table card or an untitled widget. The label defaults to "View Full Report", or "Full report" on a card |
 
-The pattern behind most of these: a report definition should not be able to carry executable code, name a file on disk, or name a class. Where a definition once did any of those, it now names data and the widget does the rest.
+A widget with no `colspan` takes its type's default: 3 columns for a `grid-card`, 6 for a `trend-card`, 12 for the rest. A span over 12 is drawn as 12.
 
-## See also
+### Types
 
-[[Reports]] · [[Custom Reports|Custom-Reports]] · [[Report Widgets|Report-Widgets]] · [[Metrics-&-Dimensions]] · [[REST-API]] · [[Data-Access-API]] · [[Creating-A-New-Module]]
+The types the [[report editor|Report-Widgets]] offers are `grid`, `grid-card`, `pie`, `trend`, `trend-card` and `metric-boxes`. A definition can also use `report-links` and `heatmap-link`. Any other type is refused.
 
-## What a definition must satisfy
+| Type | Keys of its own |
+|---|---|
+| `trend`, `trend-card` | A `trend-card` measures only its own `query.metrics`, never the report's or a metric set's. `chartMetric`: the metric the chart plots. A `trend` without one, and without one from its metric set, draws its boxes and no chart; a `trend-card` charts its first metric. `showMetricBoxes`: `false` draws the chart alone. `showBreakdownGrid`: `false` drops the table under a broken-out trend. `breakdownRows`: that table's rows, 25 by default. `plotGridRows`: `false` stops this trend drawing a line per row of the report's first `grid` |
+| `grid`, `grid-card` | `link`, `excludeColumns`, `formatters`, `rowActions` and `compare`, below |
+| `pie` | `chartMetric`: the metric whose share is drawn. `valueLabels`: a map of raw dimension value to the text shown, such as `{ "1": "New", "0": "Returning" }` |
+| `metric-boxes` | `boxWidth`: a CSS width for each box. With one metric and no `showTitle`, the `title` is drawn inside the box |
+| `report-links` | `links`: a list of `{ "reportId", "label", "description", "params" }`. `reportId` and `label` are required; `params` is a flat map of parameter name to value, carried to the target |
+| `heatmap-link` | `pagePath`: draws a link that opens that page's heatmap overlay |
 
-A report is refused rather than saved if it does not hold together. These are
-the rules a custom report is checked against, and shipped definitions are
-checked against the same ones.
+A trend's first dimension is its x axis, `date` in every shipped report; a second dimension draws a line per value, the six largest. When the period is a single day, a trend by `date` is drawn by `dateHour`.
 
-- **Every widget must name what it measures.** A widget with no `metrics` key,
-  or with an empty one, is refused — it would render an empty frame with no way
-  to tell that from a query returning nothing. A widget may inherit the report's
-  metric set instead of naming its own, provided that set exists.
-- **A card shows one metric against one dimension.** `grid-card` draws no
-  explorer controls and is a quarter of a row wide, so a second column has
-  nowhere to go.
-- **A pie must name its own metric.** It draws one series and cannot pick.
-- **At most four metrics and four dimensions** per widget.
-- **Metrics in one widget must share a fact table.** Metrics from different fact
-  tables cannot be resolved in a single query, so the combination is refused at
-  save time rather than producing an error at render time.
-- **Every metric and dimension must resolve** through the registry by name. An
-  unknown name is refused, including in a report-level metric set.
+A `grid-card` without `resultsPerPage` shows 10 rows.
+
+### Table keys
+
+| Key | |
+|---|---|
+| `link` | `{ "linkColumn", "template", "valueColumns", "except" }`: makes `linkColumn`'s values links. Each `%s` in `template` is filled, in order, from the row's `valueColumns` (a name, or a list). A row whose value is in `except` is not linked |
+| `excludeColumns` | A **list** of column names fetched but not shown |
+| `formatters` | A map of column name to a formatter name. The one formatter is `attributionList` |
+| `rowActions` | A list of row action names. See below |
+| `compare` | `false` keeps the report's comparison period out of this widget |
+
+### Row actions
+
+`rowActions` names what a row's **Actions** menu offers. A definition names actions and never their targets.
+
+<!-- BEGIN GENERATED: report-row-actions -->
+
+| Action | Opens | Needs first dimension | Offered on |
+|---|---|---|---|
+| **Heatmap** (`heatmap`) | The page itself, in a new window, with its clicks drawn over it. | `pagePathPlusQuery` | **Pages** |
+| **Heatmap** (`pathHeatmap`) | The page at the path, in a new window, with the clicks of every query string of it drawn over it. | `pagePath` | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Element clicks** (`clicks`) | Dom Clicks for the page's path: clicks by element id and tag. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Previous and next pages** (`paths`) | Page Detail for the page's path: its page views and sessions, and the pages viewed before and after it. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages** |
+| **Recordings** (`recordings`) | Recordings, filtered to the page's path. | — | **Content Overview**: the **Pages** card, **Dashboard**: the **Top Content** card, **Pages**. Needs the Domstream module |
+
+<!-- END GENERATED: report-row-actions -->
+
+A module adds actions through the `report_row_actions` filter; the Domstream module adds `recordings` this way. A name nothing registers, such as a module's while it is off, is left out of the menu. The `report_links` filter does the same for a `report-links` widget's links, given the links, the report id and the widget id.
+
+## What a widget must satisfy
+
+A custom report is checked when it is saved and each time it is opened. A widget is refused, with the message shown in the editor, when it breaks one of these:
+
+| Rule | Message |
+|---|---|
+| A known type | `Widget <n> has an unknown widget type "…". Types: …` |
+| Metrics and dimensions that exist, including the Property's [[custom dimensions\|Custom-Dimensions]] | `Widget <n> names "…", which is not a known metric.` (or `dimension`) |
+| At least one metric | `Widget <n> names no metrics.` |
+| At most six metrics; at most four dimensions, eight on a **Table** | `Widget <n> names 7 metrics; the most is 6.` |
+| A table card or share chart has exactly one metric and one dimension | `Widget <n> is a Share chart, which draws one metric. This one names 2 metrics.` |
+| A trend is over **Date** first | `Widget <n> is a Trend chart, which is always over date; this one starts with "…".` |
+| A trend adds at most one dimension, a trend card none | `Widget <n> is a Trend chart: one metric over date and at most one more dimension. This one names 2 more.`, or `Widget <n> is a Trend card: one metric over date and no other dimension. This one names 1 more.` |
+| A trend is not broken out by time | `Widget <n> cannot be broken out by "…": time is already its axis.` |
+| A chart's metric is one of the widget's metrics | `Widget <n> charts …, which it does not measure. Its metrics: ….` |
+| Rows link to a registered report about the row's dimension | `Widget <n> links to report "…", which is not registered.` |
+| The full report link goes to a registered report that shows something this widget shows | `Widget <n> has a full-report link to "…", which shows nothing this widget shows.` |
+| Sorts on a metric or dimension | `Widget <n> sorts on "…", which is not a metric or a dimension.` |
+| Filters that name a metric or dimension, with an operator and a value | The filter's own message |
+
+A report saved before an upgrade can break a rule it met when it was made, for example by naming a dimension that was since renamed. It is listed with **Can't be drawn**, and opening it shows `This saved report cannot be drawn: … Edit the report to fix it.`
+
+## Reports OWA ships
+
+The reports below are listed in the order the navigation shows them. Most are defined as JSON files, in the format above; **Realtime** and **Recordings** are not.
+
+"The Property's metric sets" means the report has the tabs described under [Metric sets](#metric-sets).
+
+> The tables below are generated from the code. To change one, change the code; an edit to a generated section is overwritten.
+
+<!-- BEGIN GENERATED: reports -->
+
+### Dashboard
+
+| Report | Id | What it shows | Groups by | Metrics | Filters |
+|---|---|---|---|---|---|
+| Dashboard | `dashboard` | The Property's users, page views and engagement, with its top events, pages, channels, sources and visits. | `eventName`, `newVsReturning`, `attributedChannel`, `pagePath`, `sessionSource`, `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `totalUsers`, `pageViews`, `pageViewsPerSession`, `engagementRate`, `averageEngagementTimePerSession`, `eventCount` | — |
+
+### Realtime
+
+| Report | Id | What it shows | Groups by | Metrics | Filters |
+|---|---|---|---|---|---|
+| Realtime | `realtime` | Activity on the Property in the last thirty minutes, read from incoming events as they arrive and refreshed while the page is open. | — | — | — |
+
+### Traffic
+
+| Report | Id | What it shows | Groups by | Metrics | Filters |
+|---|---|---|---|---|---|
+| Traffic | `traffic` | Where sessions came from: channels, campaigns, sources, referring sites and landing pages. | `landingPage`, `attributedChannel`, `attributedCampaign`, `attributedSourceMedium`, `sessionSource` | `sessions`, `totalUsers` | — |
+| Channels | `channels` | Sessions by the channel of their attributed source: Direct, Organic Search, Referral, Paid Search and the rest. | `attributedChannel` | The Property's metric sets | — |
+| Search Terms | `keywords` | Sessions from organic search by the search terms that brought them and the search engine. | `sessionSearchTerms`, `sessionSource` | The Property's metric sets | `sessionChannel` is `Organic Search` |
+| User Acquisition | `user-acquisition` | New and total users by the channel and source / medium that first acquired them. | `firstChannel`, `firstSourceMedium` | `newUsers`, `totalUsers`, `sessions` | — |
+| Search Engines | `search-engines` | Sessions from organic search, by search engine. | `sessionSource` | The Property's metric sets | `sessionChannel` is `Organic Search` |
+| Referring Web Sites | `referring-sites` | Sessions referred by other web sites, by referring host. | `sessionSource` | The Property's metric sets | `sessionMedium` is `referral` |
+| Campaigns | `campaigns` | Sessions by attributed campaign, for sessions credited to a campaign. | `attributedCampaign`, `attributedSourceMedium` | The Property's metric sets | `attributedCampaign` is not empty; `attributedCampaign` does not match the regular expression `^[(](direct\|organic\|ai-agent\|referral)[)]$` |
+| Ad Performance | `ads` | Sessions by the ad of their attributed source, for sessions credited to an ad. | `attributedAd` | The Property's metric sets | `attributedAd` is not empty |
+| Model Comparison | `model-comparison` | Goal events, their value, transactions and revenue credited to the channel that first acquired the user, beside the channel credited by the last touch in the attribution window. | `firstChannel`, `attributedChannel` | `goalEvents`, `goalValue`, `transactions`, `transactionRevenue` | — |
+| Creative Performance | `creative-performance` | Sessions by attributed ad and the landing page it led to, for sessions credited to an ad. | `attributedAd`, `landingPage` | The Property's metric sets | `attributedAd` is not empty |
+
+### Visitors
+
+| Report | Id | What it shows | Groups by | Metrics | Filters |
+|---|---|---|---|---|---|
+| Visitors | `visitors` | Users, new users and sessions, by new or returning, device, country, browser, operating system and number of prior sessions. | `newVsReturning`, `deviceType`, `priorSessionCount`, `country`, `browserType`, `osType` | `totalUsers`, `newUsers`, `sessions` | — |
+| Geo-location | `geolocation` | Sessions by the visitor's country. | `country` | The Property's metric sets | — |
+| Languages | `languages` | Sessions by the browser's language. | `language` | The Property's metric sets | — |
+| Visitor Loyalty | `visitors-loyalty` | Sessions by how many sessions the visitor had before. | `priorSessionCount` | The Property's metric sets | — |
+| Device Types | `devices` | Sessions by device type: desktop, mobile or tablet. | `deviceType` | The Property's metric sets | — |
+| Screen Resolutions | `screen-resolutions` | Sessions by screen resolution. | `screenResolution` | The Property's metric sets | — |
+| Browser Types | `browsers` | Sessions by browser, without its version. | `browserType` | The Property's metric sets | — |
+| Operating Systems | `os` | Sessions by operating system, without its version. | `osType` | The Property's metric sets | — |
+| Latest Visits | `latest-visits` | Visits, the most recent first: when each started, the visitor's address, landing page, source / medium, location and number of prior sessions. | `sessionStartTime`, `ipAddress`, `landingPage`, `sessionSourceMedium`, `city`, `country`, `priorSessionCount` | `sessions`, `pageViewsPerSession` | — |
+| Events | `events` | Every event recorded on the Property by name, with its count and the sessions and users that raised it. | `eventName` | `eventCount`, `sessions`, `totalUsers` | — |
+
+### Content
+
+| Report | Id | What it shows | Groups by | Metrics | Filters |
+|---|---|---|---|---|---|
+| Content | `content` | What was viewed: top pages, the elements clicked on them, and the pages sessions started and ended on. | `pagePath`, `domElementId`, `landingPage` | `sessions`, `pageViews`, `pageViewsPerSession`, `eventCount`, `exits` | — |
+| Pages | `pages` | Page views and sessions by page path, every query string of a path counted as that path. Each page leads to its heatmap, its element clicks, its recordings and the pages before and after it. | `pagePath` | `pageViews`, `sessions` | — |
+| Page Types | `page-types` | Sessions and page views by content group. | `contentGroup` | `sessions`, `pageViews` | — |
+| Entry Pages | `entry-pages` | Sessions by landing page, with bounce and engagement rates. | `landingPage` | `sessions`, `bounceRate`, `engagementRate` | — |
+| Exit Pages | `exit-pages` | The pages sessions ended on, with exits and exit rate. | `pagePath` | `pageViews`, `exits`, `exitRate` | — |
+| Clicks | `clicks` | Click events by page and by the id of the element clicked. | `pagePath`, `domElementId` | `eventCount` | `eventName` is `click` |
+| Scroll Depth | `scroll-depth` | How far down page views were scrolled, across the Property and by page: each page view that scrolled counts once, at the deepest threshold it reached, with the users who scrolled. | `scrollDepth`, `pagePath` | `eventCount`, `scrolledUsers` | `eventName` is `scroll`; `isDeepestScroll` is `1` |
+| Site Search | `site-search` | What visitors searched the Property's sites for, as searches and as the sessions that searched. | `searchTerm` | `eventCount`, `sessions` | `eventName` is `view_search_results` |
+| Recordings | `domstreams` | Session recordings, one row per recording and newest first, with its length and its counts of clicks and key presses. | — | — | — |
+| Forms | `forms` | Forms started and submitted, across the Property and by the page the form was on, with the share of starts that were submitted. | `pagePath` | `formStarts`, `formSubmits`, `formSubmitRate` | `eventName` matches the regular expression `^form_(start\|submit)$` |
+
+### Ecommerce
+
+| Report | Id | What it shows | Groups by | Metrics | Filters |
+|---|---|---|---|---|---|
+| Ecommerce | `ecommerce` | Transactions, revenue and e-commerce conversion rate, with revenue by channel, the top orders and revenue by attributed source. | `attributedChannel`, `transactionId`, `attributedSource` | `sessions`, `transactions`, `transactionRevenue`, `ecommerceConversionRate`, `revenuePerSession`, `revenuePerTransaction` | — |
+| Revenue | `revenue` | Transaction revenue by day, and by attributed channel. | `attributedChannel` | `transactionRevenue` | — |
+| Transactions | `transactions` | Each transaction by order id, with its revenue, tax, shipping and refunds. | `transactionId` | `transactions`, `transactionRevenue`, `netRevenue`, `revenuePerTransaction`, `taxRevenue`, `shippingRevenue`, `refunds`, `refundAmount`, `sessions`, `revenuePerSession`, `ecommerceConversionRate` | — |
+| Average Order Value | `avg-order-value` | Average revenue per transaction, by day, and by attributed channel. | `attributedChannel` | `revenuePerTransaction` | — |
+| Conversion Rate | `ecommerce-conversion-rate` | The share of sessions with a transaction, by day, and by attributed channel. | `attributedChannel` | `sessions`, `ecommerceConversionRate` | — |
+
+### Goals
+
+| Report | Id | What it shows | Groups by | Metrics | Filters |
+|---|---|---|---|---|---|
+| Goals | `goals` | Goal events, their value and goal events per session, by day, and each goal event's count and value by channel. | `eventName`, `attributedChannel` | `sessions`, `goalEvents`, `goalValue`, `goalEventsPerSession`, `totalUsers` | — |
+
+### Reached from other reports
+
+These reports have no navigation entry. They open from a row or link in another report.
+
+| Report | Id | What it shows | Groups by | Metrics | Filters | Linked from |
+|---|---|---|---|---|---|---|
+| Page Detail | `document` | Page views and sessions for one page over the period, and the pages viewed before and after it. | `previousPagePath`, `nextPagePath` | `sessions`, `pageViews` | the `pagePath` URL parameter | `content`, `dashboard`, `entry-pages`, `exit-pages`, `pages` |
+| Dom Clicks | `dom-clicks` | Clicks on one page, by the id and tag of the element clicked. | `domElementId`, `domElementTag` | `eventCount` | `pagePath` is the `pagePath` URL parameter; `eventName` is `click` | `content`, `dashboard`, `pages` |
+| Sources | `sources` | Sessions by attributed source and medium. | `attributedSourceMedium` | The Property's metric sets | — | `traffic` |
+
+<!-- END GENERATED: reports -->
+
+## What the loader refuses
+
+A definition is checked each time the report is opened. These messages are written to the error log:
+
+| Message | |
+|---|---|
+| `a report definition must be an object` | |
+| `a report definition needs a "title"` | |
+| `unknown key(s) …; a report definition may use …` | A top-level key not in the table above |
+| `"description" must be a string`, `"settings" must be an object`, `"params" must be an object of parameter name => options` | |
+| `widget <n> needs a "type"` | |
+| `widget <n>: "<type>" is not a widget type; the types are trend, trend-card, metric-boxes, pie, report-links, heatmap-link, grid, grid-card` | |
+| `widget <n> has a "more" link with no reportId` | |
+| `widget <n>: "rowActions" must be a list of action names` | |
+| `widget <n>: "compare" can only be false` | |
+| `widget <n>: "excludeColumns" must be a list of column names` | |
+| `widget <n>: "<name>" is not a formatter this grid implements; it has attributionList` | |
+| `widget <n>: "valueLabels" must map a dimension value to a label` | And a label that is not a string |
+| `widget <n> puts "dimensionFilters" inside "query", …` | And `metricFilters` or `constraints` |
+| `"constraints" is not a key: filters are "dimensionFilters" and "metricFilters"` | Prefixed `widget <n>: ` for a widget's |
+| `dimensionFilters: Filter <n> names no dimension.`, and each message of the [[Reporting API\|Reporting-API#filters]]'s check | For the report's filters or, prefixed `widget <n>: `, a widget's |
+| `the filter on "<dimension>" reads the undeclared parameter "<name>"` | |
+| `metrics=<value>: Not a list of metric names.`, `sort: Sort <n> is not an object.`, and the other messages of the query's own check | A `metrics`, `dimensions` or `sort` that is not a list of the form the Reporting API takes; prefixed `widget <n>: ` or `metric set "<key>": ` |
+| `report link <n> needs a "reportId"` (or `"label"`), and `params` that are not a flat map of scalars | |
+| `a report-links widget with no links renders an empty list` | |
+| `"deprecated" must be an object with a "message"`, `a deprecation notice needs a "message" saying what changed` | |
+| `"metricSets" must be a non-empty list …`, `metric set "<key>" needs a "label" and "metrics"; …` | |
+| `"metrics" and "metricSets" cannot both be declared: …` | |
+
+A definition is not checked for metric and dimension names when it is opened; an unknown name fails the widget's query instead, with `"<name>" cannot be queried here.` A [custom report](#custom-reports) is checked for them when it is saved.
+
+## Custom reports
+
+A [[custom report|Custom-Reports]] built in the report editor is stored in this format, as JSON, in the `definition` column of `owa_custom_report`. Its `title` is the report's name. A funnel is a row of the same table whose definition is its steps. There is no REST route for custom reports; each widget's data is an ordinary [[result set|Reporting-API]], which `POST base/v2/reports` also answers.
+
+| Column | Holds |
+|---|---|
+| `name` | The report's name |
+| `user_id` | The author |
+| `property_id` | The Property it belongs to |
+| `report_type`, `visualization_type` | `report`, or `visualization` with `funnel` |
+| `is_shared` | Whether it is in everyone's list |
+| `definition` | The definition |
+| `replaces`, `replaces_hash` | On a user's own version of a shipped report: the report's id, and the SHA-256 of the shipped definition it was made from |
+
+Which users starred which report is in `owa_custom_report_favorite`.
+
+A custom report's definition is checked when it is saved, each time it is opened, and each time the Custom Reports list is drawn. It is held to the rules above, and also:
+
+| Rule | Message |
+|---|---|
+| A name, and a definition | `A custom report needs a name and at least one widget.` |
+| One to ten widgets | `A report needs at least one widget.`, `A report has at most 10 widgets; this one has 11.` |
+| Each widget's rules | See [What a widget must satisfy](#what-a-widget-must-satisfy) |
+| Every metric and dimension resolves for the report's Property, its [[custom dimensions\|Custom-Dimensions]] included | `Widget 2 names "…", which is not a known dimension.` |
+| Its `settings` hold only `dimensionFilters`, the filter every widget applies, by dimensions that resolve and reading no URL value | `A saved report's settings take only dimensionFilters; this one has …` |
+
+A **Table** is always saved at full width. A report that fails these checks when it is opened is drawn as `This saved report cannot be drawn: … Edit the report to fix it.`
+
+See also [[Report Widgets|Report-Widgets]] · [[Custom Reports|Custom-Reports]] · [[Reports|Reports]] · [[Writing a Module|Writing-a-Module]] · [[Reporting API|Reporting-API]]
+
+## Changes from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| `headline` on a trend | Not read. The trend's boxes and chart carry the figures |
+| `browser-badge` | Not drawn |
+| `view` and `subview` | Refused as unknown keys. Every definition is drawn by the same renderer |
+| A metric set per goal group | One **Goals** set, shown when the Property has an active goal event definition |
+| Metrics in one widget must share a fact table | Any metrics combine in one widget |

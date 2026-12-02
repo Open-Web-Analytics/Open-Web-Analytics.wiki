@@ -1,58 +1,160 @@
-The OWA framework is comprised of several specialized objects/classes that can be used to accomplish various tasks.
+How OWA 2.0 boots and the objects it is built from. Building a module on top of them is on [[Writing a Module|Writing-a-Module]].
 
-## OWA Caller
+## Namespaces and layout
 
-<code>\OWA\Core\Caller</code> is the object that is used to [[invoke|Invocation]] and initialize the OWA framework. This object is typically what is embedded in your PHP script or application if you are not using the Javascript method of invoking OWA. The <code>\OWA\Core\Caller</code> object can be extended to add integration specific logic. 
+Composer autoloads OWA's classes by PSR-4. A class's namespace is its path.
 
-## Service Layer
+| Namespace | Directory | Holds |
+|---|---|---|
+| `OWA\Core` | `Core/` | The framework: `Caller`, `CoreAPI`, `Controller`, `View`, `Entity`, `Module`, `Db`, `RequestContainer`, `Lib`, `Env` |
+| `OWA\Core\Db` | `Core/Db/` | The database drivers: `PdoMysql`, `Mysql` |
+| `OWA\Core\Controller`, `OWA\Core\View` | `Core/Controller/`, `Core/View/` | Base classes for CLI, Ajax and install controllers, and admin, CLI, mail and REST views |
+| `OWA\Core\Validation` | `Core/Validation/` | Form validators |
+| `OWA\Module\<Dir>` | `modules/<Dir>/` | A module. `Module.php` is its `OWA\Module\<Dir>\Module` class |
+| `OWA\Module\<Dir>\Controller`, `\View`, `\Entity`, `\Classes`, `\Handler`, `\Filter`, `\Metric`, `\Update` | `modules/<Dir>/Controller/` and so on | One class per file |
 
-The highest level the OWA framework is the Service layer. OWA's Service layer is a global singleton and in turn houses a number of other global objects that are outlined below.
+A module's directory is its runtime name in PascalCase: `maxmind_geoip` is `modules/MaxmindGeoip/`. The runtime name stays lowercase in settings keys, action names (`base.optionsGeneral`) and entity names (`base.site`).
 
-### Request Container
+Without `vendor/`, OWA's own classes still load (`owa_env.php` registers the same two PSR-4 prefixes), and the installer says the dependencies are missing.
 
-The <code>requestContainer</code> object houses all the data that was was submitted with the web request. This includes GET, POST, COOKIE, and OWA specific request params. You can retrieve the Service layer using <code>\OWA\Core\CoreAPI::serviceSingleton()</code>.
+## Entry points
 
-### Current User
+Every entry point includes `owa.php` (or `owa_env.php`, which loads the autoloader), then constructs `owa` (`new owa( $config )`) with a request type:
 
-This is a <code>\OWA\Module\Base\Classes\ServiceUser</code> object for the user that has initiated the request. The current user is used by authentication modules as well as whenever you need to get data about the current user. 
+| File | Request type | Serves |
+|---|---|---|
+| `log.php` | `tracking` | Beacons. It answers the browser first, then boots OWA and logs the event |
+| `index.php` | `ui` | The admin and report screens |
+| `api/index.php` | `rest` | The [[REST API\|REST-API]] |
+| `cli.php` | `cli` | The [[command line\|Command-Line-Interface]]. Refuses to run from a web server |
+| `install.php` | `install` | The installer |
 
-### Modules
+`\OWA\Core\RequestType` holds these names. A [[server's role|Server-Roles]] decides which request types it serves.
 
-Modules are discreet collections of features or functionality that can be developed separately from the OWA core. The service layer houses an array of all active modules. See [[Modules|Creating-A-New-Module]] for more detail on how to build your own module.
+## Boot
+
+`owa` (in `owa.php`) extends `\OWA\Core\Caller`. Its constructor is the boot:
+
+1. The settings object is built: Base's defaults, then `owa-config.php`, then every module's `settings.php`, then the constants from `owa-config.php`.
+2. The request type is set, and the server role checks it. A request the role does not serve, or a configuration it cannot run on, is refused here.
+3. Stored settings are read from the database, unless the role has no database, `owa-config.php` is missing, or the installer is running.
+4. The timezone is set.
+5. The caller's `$config` is applied over the settings, for this request.
+6. The error handler is set, and messages logged before it are written.
+7. The service layer loads the active modules, then their filters, entities, metrics, dimensions and event processors, then the current user.
+8. An `init` event is dispatched.
+
+Then the entry point asks for the response: `handleRequest()` for a screen or command, `handleRestRequest()` for the REST API.
+
+Using OWA from another PHP application is on [[Sending Events|Sending-Events]].
+
+## Service layer
+
+`\OWA\Core\CoreAPI::serviceSingleton()` answers the `\OWA\Module\Base\Classes\Service` of the process, which holds:
+
+| | Reached with | |
+|---|---|---|
+| The request | `$service->request`, `CoreAPI::requestContainerSingleton()` | A `\OWA\Core\RequestContainer`: the request's parameters with OWA's prefix removed (`getParam()`, `getAllOwaParams()`), cookies, server variables, the visitor's state, and the time the request arrived |
+| The current user | `CoreAPI::getCurrentUser()` | A `\OWA\Module\Base\Classes\ServiceUser`: `getRole()`, `getUserData()`, `isCapable( $capability, $siteId )`, `isAuthenticated()` |
+| Modules | `$service->modules`, `$service->getModule( 'base' )` | Every active module, by runtime name |
+| Maps | `$service->getMapValue( $map, $name )` | What modules registered: actions, CLI commands, scheduled jobs, reports, event processors, implementations. REST routes are in `$service->getRestApiRoute()` |
+
+`CoreAPI::getRequestParam( $name )` reads one request parameter. `CoreAPI::isCurrentUserCapable( $capability, $siteId )` asks the [[current user|User-Permissions]].
 
 ## CoreAPI
 
-<code>\OWA\Core\CoreAPI</code> is a collection of methods that can be statically called from within any OWA class or object. The coreAPI is there to simplify access to the methods and properties contained in OWA's global objects.
+`\OWA\Core\CoreAPI` is a class of static methods, callable from anywhere once OWA has booted:
 
-## Global Objects
-OWA has a number of other global objects or singletons all of which can be accessed via the coreAPI.
+| For | Methods |
+|---|---|
+| [[Settings\|Settings-API]] | `getSetting()`, `setSetting()`, `persistSetting()`, `setScopedSetting()`, `clearScopedSetting()`, `getSiteSetting()` |
+| The singletons | `serviceSingleton()`, `configSingleton()`, `dbSingleton()`, `errorSingleton()`, `requestContainerSingleton()`, `cacheSingleton()` |
+| Building objects | `entityFactory( 'base.site' )`, `metricFactory()`, `viewFactory()`, `moduleFactory()`, `supportClassFactory()`, `validationFactory()` |
+| Requests | `handleRequest()`, `performAction()`, `handleRestRequest()`, `getRequestParam()`, `setRequestParam()` |
+| Users | `getCurrentUser()`, `isCurrentUserCapable()`, `isCurrentUserAuthenticated()`, `getCapabilities()` |
+| [[Events\|Event-Handlers]] and [[filters\|Filters]] | `logEvent()`, `getEventDispatch()`, `registerFilter()`, `filter()` |
+| [[Jobs\|Scheduled-Jobs]] | `enqueueJob()` |
+| Logging | `debug()`, `notice()`, `error()` |
+| Text | `t()`, `tn()` |
+| Tracking tags | `getJsTrackerBundleTag( $siteId )`, `getJsTrackerTag()` |
 
-### Settings
-<code>\OWA\Module\Base\Classes\Settings</code> is the global configuration object that houses all settings for all modules. This object can be accessed via <code>\OWA\Core\CoreAPI::configSingleton()</code>. See [[Settings|Configuration]] for more information about how to access individual settings values from within your classes.
+## Requests and actions
 
-### Configuration File
-The OWA framework looks for certain global configuration settings it's configuration file - <code>owa-config.php</code>. This file is created during install and is not part of the OWA distribution so it can be maintained without fear of it ever being overwritten as you upgrade. See [[Configuration File|Configuration]] for more info on the settings you can control in <code>owa-config.php</code>.
+A screen or command is an **action**, named `<module>.<action>`, which a module maps to a controller class with `registerAction()`. `index.php?do=base.optionsGeneral` runs the controller registered as `base.optionsGeneral`; `cli.php cmd=<command>` runs the action a module registered for that command.
 
-### Database Access Object
-OWA accesses its database via a global access object. This object can be retrieved by caling <code>\OWA\Core\CoreAPI::dbSingleton()</code>.
+`performAction()` looks the name up in the action map. A name nothing registered gets a 404, and a name not shaped `<module>.<action>` a 400. The controller's `doAction()` checks the user's capability and, where required, the nonce, runs its validations, then runs `action()` (or `errorAction()` when a validation failed), and returns a view to render or a redirect. A REST route is registered with `registerRestApiRoute()`, and its controller runs the same way.
 
-### Error
-<code>\OWA\Module\Base\Classes\Error</code> is the global error handling and logging object. It can be retrieved by calling <code>\OWA\Core\CoreAPI::errorSingleton()</code>. See [[Debugging OWA|Troubleshooting]] for more information on how to log errors and debug information.
+## Settings
 
-## Plugins
+`CoreAPI::configSingleton()` answers the `\OWA\Module\Base\Classes\Settings` of the process: [[every module's settings|Settings]], from declared defaults, stored values and `owa-config.php` constants. Read and write them [[through CoreAPI|Settings-API]].
 
-Plugins are special objects that extend the core functionality of the OWA 
-framework. Developers can write plugins to extend certain portions of OWA 
-including:
+[`owa-config.php`](Configuration) is written by the installer and is not part of the release. An upgrade does not overwrite it.
 
-* Authentication
-* Database Access
-* Form Field Validation
-* Geo-location Services
+## Database access
 
-## A note on class names
+`CoreAPI::dbSingleton()` answers the connection of the process: a `\OWA\Core\Db` driver, chosen by the `db_type` setting. It [[builds queries|Database-Access]] (`selectFrom()`, `selectColumn()`, `where()`, `getAllRows()`) with bound values, and runs schema changes for updates. Code that reads or writes one row of a table uses an [[entity|Entities]] (`CoreAPI::entityFactory()`).
 
-The names above are the current, namespaced ones. OWA also still answers to the
-old global names — `owa_coreAPI`, `owa_lib`, `owa_module` and the rest — through
-a compatibility bridge, so third-party modules written against them keep working.
-That bridge is removed at **2.0**. New code should use the namespaced names.
+## Error log
+
+`CoreAPI::errorSingleton()` answers the `\OWA\Module\Base\Classes\Error` of the process, which writes OWA's log: `logs/errors_<hash>.txt` in the data directory, and the terminal as well under the CLI. Log through CoreAPI:
+
+```php
+\OWA\Core\CoreAPI::debug( 'Bundle published.' );
+\OWA\Core\CoreAPI::notice( sprintf( 'Profile %s has no Property.', $siteId ) );
+\OWA\Core\CoreAPI::error( 'The queue could not be read.' );
+```
+
+Notices and above are written. [[Debug lines|Troubleshooting]] are written only when `OWA_DEBUG` is true in `owa-config.php`, which also sends PHP's own errors to the log.
+
+A class that extends `\OWA\Core\Base` has the error log as `$this->e`, the settings as `$this->c`, and Base's settings as an array in `$this->config`.
+
+## Extension points
+
+OWA reads no `plugins/` directory. A database driver or validator is a class an autoloader can find, such as one a module's `composer.json` declares.
+
+| To add | Provide |
+|---|---|
+| A database driver | A class `owa_db_<type>` extending `\OWA\Core\Db`, and `OWA_DB_TYPE` set to `<type>`. Without one the log says `No database driver for <type>` |
+| A form validator | `\OWA\Core\Validation\<Name>` is OWA's own. Another is a class `owa_<name>Validation` |
+| A geolocation service | A `geolocation` filter. The MaxMind GeoIP module registers one |
+| A tracking queue backend | `registerImplementation( 'event_queue_types', '<type>', $class )`, as the AWS SQS module does |
+| Screens, commands, REST routes, jobs, reports, entities, event handlers | A [[module\|Writing-a-Module]] |
+
+Authentication is not pluggable: `\OWA\Core\Auth::get_instance()` always answers a `\OWA\Core\Auth`.
+
+## Changes from 1.x
+
+2.0 has no `owa_*` class names and no alias bridge. Code that uses one gets "class not found". The [[path and version constants|Changes-from-1.x#removed-in-20]] (`OWA_PATH`, `OWA_VERSION` and the rest) are gone too. `tests/fixtures/legacy_class_names.json` in the repository lists every retired name.
+
+| 1.x | 2.0 |
+|---|---|
+| `owa_caller` | `\OWA\Core\Caller`. `owa` extends it |
+| `owa_coreAPI` | `\OWA\Core\CoreAPI` |
+| `owa_service` | `\OWA\Module\Base\Classes\Service` |
+| `owa_requestContainer` | `\OWA\Core\RequestContainer` |
+| `owa_serviceUser` | `\OWA\Module\Base\Classes\ServiceUser` |
+| `owa_settings` | `\OWA\Module\Base\Classes\Settings` |
+| `owa_db_mysql` | `\OWA\Core\Db\Mysql`, or `\OWA\Core\Db\PdoMysql` |
+| `owa_error` | `\OWA\Module\Base\Classes\Error` |
+| `owa_cache`, and the File Cache and Memcached modules | `\OWA\Module\Base\Classes\Cache`, which keeps values for the rest of the request only |
+| `owa_auth` | `\OWA\Core\Auth` |
+| `owa_eventDispatch` | `\OWA\Module\Base\Classes\EventDispatch` |
+| `owa_base`, `owa_entity`, `owa_module`, `owa_controller`, `owa_view`, `owa_lib` | `\OWA\Core\Base`, `\OWA\Core\Entity`, `\OWA\Core\Module`, `\OWA\Core\Controller`, `\OWA\Core\View`, `\OWA\Core\Lib` |
+
+CoreAPI methods removed in 2.0:
+
+| 1.x method | 2.0 |
+|---|---|
+| `persistSiteSetting()` | `setScopedSetting( 'profile', $siteId, … )` |
+| `getSiteSettings()` | `getSetting( $module, $name, 'profile', $siteId )` for each setting |
+| `rawEntityFactory()` | `entityFactory()` |
+| `displaySubView()` | `subViewFactory( $view )->assembleView( $data )` |
+| `getInstance( $class, $path )` | `$class::getInstance()` |
+| `implementationFactory()` | `serviceSingleton()->getMapValue( $group, $name )` |
+| `moduleRequireOnce()`, `moduleSpecificFactory()` | None: classes are autoloaded. The factories build PSR-4 names only |
+| `executeApiCommand()` | A REST route. The `do=` API is removed |
+| `getCurrentUserApiKey()`, `signRequestUrl()` | None. The API key and request signature are refused in favour of [[application passwords\|Application-Passwords]] |
+| `getGoalManager()` | None. Goals are goal event definitions, the entity `base.goal_event_definition` |
+| `getRegisteredDomain()`, `appNs()`, `displayImage()`, `getNavSort()`, `profile()`, `profileDisplay()`, `summarize()` | None |
+
+`Caller` lost `placeHelperPageTags()`, `handleHelperPageTagsRequest()`, `handleRequestFromUrl()` and `setErrorHandler()`. For a tracking tag, use `CoreAPI::getJsTrackerBundleTag()`.

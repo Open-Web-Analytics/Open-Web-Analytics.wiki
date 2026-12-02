@@ -1,188 +1,155 @@
-This page describes OWA's automated test suites: what they cover, how to run each one manually, and how they run in GitHub Actions CI.
+OWA's test suites, how to run each one, and what CI runs. Setting up a checkout, and the lint, style and static analysis commands, are on [[Development|Development]].
 
-OWA has four test layers:
+| Suite | Tool | Covers | Needs |
+|---|---|---|---|
+| PHP | PHPUnit 10.5 | Core and module classes, ingestion, cube builds, REST and CLI controllers, schema updates, templates | A database, for the tests that use one. They skip without one |
+| JavaScript | Jest 30, jsdom | The tracker, and the reporting bundle and its widgets | The built reporting bundle, for the tests in `tests/js/reporting/` |
+| End to end | Playwright, Chromium | The installer, the reports, the admin screens, the tracker in a browser | A database server and the built assets |
+| Upgrade cycle | `tests/tools/upgrade_cycle.php` | Every schema update, down and up again, against a database with a history | A scratch database |
 
-| Layer | Tool | What it covers | Needs a DB? |
-|-------|------|----------------|-------------|
-| PHP unit / ingestion | PHPUnit | `\OWA\Core\Lib` helpers, the full server-side ingestion pipeline, REST controllers, template XSS | Some (ingestion/REST tests skip cleanly if no DB) |
-| JavaScript unit | Jest | The ES6 tracker (beacon contract, transport, state, cookies, DOM streams) and the reporting bundle's build integrity | No |
-| End-to-end (browser) | Playwright | Real browser flows: reporting dashboard, admin write flows, tracker beacon, heatmap overlay, install wizard, access hardening | Yes |
-| Static analysis / lint | PHPStan, `php -l` | Type/def errors and parse errors across the PHP tree | No |
+Everything under `tests/` is left out of the release tarball.
 
-All test infrastructure lives under `tests/` and is **excluded from the release tarball** — it never ships to end users.
+## PHPUnit
 
----
+`phpunit.xml` runs every `*Test.php` in `tests/`, with `tests/bootstrap.php`. A PHP warning or deprecation fails the run (`failOnWarning`).
 
-## PHP unit & ingestion tests (PHPUnit)
-
-Configured by `phpunit.xml` (bootstrap `tests/bootstrap.php`, all suites under `tests/`).
-
-```
-composer install          # once, to get phpunit + deps
-composer test             # runs phpunit
-# or directly:
-vendor/bin/phpunit
-vendor/bin/phpunit tests/PageRequestIngestionTest.php   # a single file
+```bash
+composer test                                  # the whole suite
+vendor/bin/phpunit tests/SettingsRegistryTest.php   # one file
+vendor/bin/phpunit --filter testName           # by test name
 ```
 
-**Two kinds of PHP test:**
+### With and without a database
 
-- **Pure-helper tests** (e.g. `OwaLibTest`, `TemplateXssTest`) load only the class under test — no framework, no DB.
-- **Ingestion / REST tests** (e.g. `PageRequestIngestionTest`, `*RestControllerTest`) boot the full OWA framework in the `logger` role (via `tests/bootstrap_owa.php`, the same role `log.php` uses) and drive `\OWA\Core\CoreAPI::logEvent()` through the **real** ingestion pipeline down to the fact-table INSERT. These write to the database configured in `owa-config.php`.
+A test that needs the database requires `tests/bootstrap_owa.php`, which boots OWA in the `tracking` request type, as `log.php` does, against the database `owa-config.php` names. When no database answers, `owa_test_db_available()` returns false and those tests skip. Without `owa-config.php`, the suite still runs: `tests/bootstrap.php` defines `OWA_DB_TYPE` and `OWA_AUTH_KEY`.
 
-**DB handling:** each ingestion test uses a unique GUID per row and removes its own rows in `tearDown()`, so residue is bounded to a single row even on failure. If no database is reachable, `owa_test_db_available()` returns false and those tests **skip cleanly** (`markTestSkipped`) rather than error — so `composer test` is safe to run with no DB present (helper tests still run). When there is no `owa-config.php`, the bootstrap pre-defines `OWA_DB_TYPE='mysql'` so the storage-layer constants resolve.
+With a database:
 
----
+- the tests write to it, and each removes what it wrote;
+- for as long as the PHPUnit process runs, it holds the lease of every scheduled job, and `schedule-run` on the same install skips each job ("already running"). A job already running when the suite starts is waited for, up to two minutes;
+- tracking bundles a test publishes go to a temporary directory, not the install's `public/tracker/`.
 
-## JavaScript tests (Jest)
+Base classes for tests: `IngestionTestCase`, `RestControllerTestCase` and `CliControllerTestCase` in `tests/`.
 
-Configured by `jest.config.js`; specs live in `tests/js/`.
+### Running it the ways CI does
 
+A suite that passes on a development install can fail in CI, which runs it once with no database and once a file at a time on a fresh one. Four scripts reproduce those runs:
+
+| Command | Does |
+|---|---|
+| `composer test:configless [file]` | Copies the working tree, `vendor/` included, to a temporary directory without `owa-config.php` or `owa-data/`, and runs PHPUnit there: the CI unit job's conditions. Uncommitted changes are included |
+| `composer test:isolation [files…]` | Runs each test file in its own PHPUnit process and lists the files that pass in the suite but fail alone, which depend on something an earlier test did |
+| `composer test:scratch [--via cli\|web] [phpunit args]` | Stashes `owa-config.php`, installs into scratch databases (with `cmd=core-install`, or through the web installer with Playwright), runs PHPUnit against that install, and restores the config on any exit |
+| `composer test:upgrade [--verbose]` | The upgrade cycle, below |
+
+`test:scratch` and `test:upgrade` take the install's `owa-config.php` away while they run, so the install they run on is down until they finish. If one is killed, recover with `php tests/e2e/install_harness.php doctor` (`test:scratch`) or `php tests/e2e/selfhost_harness.php doctor` (`test:upgrade`).
+
+## The upgrade cycle
+
+No other test environment runs a [[schema update|Schema-Updater]]: each is a fresh install, at the latest schema version. `composer test:upgrade` (`tests/tools/upgrade_cycle_run.sh`) makes a database with a history and runs the updates against it:
+
+1. `selfhost_harness.php up` installs into a scratch database.
+2. `upgrade_cycle.php down` fingerprints the schema, then rolls the updates back one at a time, as far as their `down()`s go.
+3. `php cli.php cmd=core-update-schema` brings it forward again.
+4. `upgrade_cycle.php verify` checks the schema matches the first fingerprint, then re-applies every rolled-back update to the schema it already built, each of which has to succeed.
+
+`upgrade_cycle.php` refuses a database whose name does not contain `scratch`, `owa_test`, `selfhost` or `tmp`.
+
+## Jest
+
+`jest.config.js` runs `tests/js/**/*.test.js` in jsdom, transformed by Babel (`babel.config.js`).
+
+```bash
+npm test                          # all of them
+npx jest tests/js/Tracker.test.js # one file
 ```
-npm install               # once
-npm test                  # runs jest
-npx jest Tracker.test.js  # a single file
-```
 
-Covers the ES6 tracker (beacon contract, transport, cross-domain state, cookie domain, Do-Not-Track, DOM stream capture/playback, traffic attribution, etc.) and the reporting bundle under `tests/js/reporting/`.
+The tests in `tests/js/reporting/` load the built reporting bundle, `public/base/dist/owa.reporting-combined-min.js`. When it is missing they run `npm run build` themselves, and when that fails they pass without checking it. Build first: `npm run build && npm test`.
 
-**Important:** the reporting bundle tests (`BundleIntegrity`, `BundleLoad`, `CssBundleIntegrity`) load the **built** artifacts from `public/base/dist/`. Run a build first or they skip:
+## Playwright
 
-```
-npm run build
-npm test
-```
+The specs are `tests/e2e/*.spec.js`. They use URLs relative to Playwright's `baseURL`, and run against any installed OWA.
 
----
+**Every configuration runs one worker** (`workers: 1`, `fullyParallel: false`). The specs share one database and one set of fixtures. Retries are off.
 
-## End-to-end tests (Playwright)
+| Command | Configuration | Runs against |
+|---|---|---|
+| `npm run test:e2e:selfhost` | `playwright.selfhost.config.js` | A scratch install it creates, served by `php -S`. The one to use locally, and what CI runs |
+| `npm run test:e2e:install` | `playwright.install.config.js` | The web installer and `cmd=core-install`, each into scratch databases |
+| `npm run test:e2e` | `playwright.config.js` | An install that is already running, at `OWA_E2E_BASE_URL` |
 
-The browser specs live in `tests/e2e/*.spec.js`. They are ordinary app-behavior tests written entirely against relative URLs + Playwright's `baseURL` (`tests/e2e/fixtures.js`) plus a deterministic PHP seeder, so they don't care *what* serves OWA — only that an installed OWA answers at `baseURL`.
+`playwright.install-nostash.config.js` is the install configuration without its setup and teardown, for `test:scratch --via web`. It is not run directly.
 
-There are **three Playwright configs**, each a different way of standing up (or pointing at) an install:
+First time:
 
-| npm script | Config | What it does |
-|------------|--------|--------------|
-| `npm run test:e2e` | `playwright.config.js` | Runs against an **already-running** install — the live site, or any host via `OWA_E2E_BASE_URL`. Seeds fixtures into that install's DB. Runs the `@server-config` specs. |
-| `npm run test:e2e:selfhost` | `playwright.selfhost.config.js` | **Stands everything up from scratch** on a bare machine: `php -S` + a throwaway scratch install. The CI-friendly runner. |
-| `npm run test:e2e:install` | `playwright.install.config.js` | Exercises the **installer itself** (web wizard + CLI) into throwaway scratch DBs. |
-
-First-time setup for any of them:
-
-```
+```bash
 npm install
-npm run build                              # specs load the BUILT tracker/reporting bundles
-npx playwright install --with-deps chromium
+npm run build
+npx playwright install chromium
 ```
 
-### Self-hosted runner (recommended for local/CI)
+Every configuration adds ` Open Web Analytics` to Chromium's user agent, and keeps a failed test's trace and screenshot. In CI it also writes an HTML report.
 
-`npm run test:e2e:selfhost` is fully self-contained — no dependency on this box's Apache / installed config. `tests/e2e/selfhost_harness.php` stands up a throwaway install:
+### The self-hosted runner
 
-- **up:** if a live `owa-config.php` exists it is stashed; DB creds come from `OWA_E2E_DB_*` env (CI) or by parsing the live/stashed config (local, reusing its DB server); a sentinel scratch DB `owa_e2e_selfhost` is CREATEd; a fresh config is written pointing at the scratch DB + the `php -S` URL; the real CLI installer builds the schema.
-- **down:** drop the scratch DB, remove the scratch config, restore the live backup. Runs even on failure.
+`npm run test:e2e:selfhost`:
 
-Playwright owns the `php -S` lifecycle (default `127.0.0.1:8964`). This runner **skips** `install-*.spec.js` (they own their own config/DB lifecycle) and **grep-inverts `@server-config`** — see below.
+1. Playwright starts `php -S 127.0.0.1:8964` at the checkout's root, through `tests/e2e/selfhost_router.php`.
+2. Setup refuses to start when the build is missing (`public/base/dist/owa.reporting-combined-min.js`, `public/base/dist/owa.tracker.js`, `public/base/css/owa.reporting-css-combined.css`, `modules/Base/build/owa.tracker.manifest.json`), with "The built assets are missing: … Run `npm run build` in this checkout first."
+3. `selfhost_harness.php up` renames any `owa-config.php` to `owa-config.php.e2e-selfhost-bak`, creates the database `owa_e2e_selfhost`, writes a config for it and the `php -S` URL, and runs `php cli.php cmd=core-install`, the admin's password on standard input. The file queue and error log go to `owa-data/e2e-selfhost-logs/`.
+4. `seed_reporting_fixtures.php seed` adds the fixtures.
+5. The specs run. Some run only under this runner: they check for `OWA_E2E_SELFHOST=1`, which this configuration sets.
+6. Teardown removes the fixtures, drops the database and puts the config back, whether the specs passed or not.
 
-If a run is interrupted and leaves a stashed config or scratch DB behind:
+It skips `install-*.spec.js` and every spec tagged `@server-config`.
 
-```
-npm run test:e2e:selfhost:doctor          # recover an aborted self-hosted run
-```
+| Variable | Default | |
+|---|---|---|
+| `OWA_E2E_HOST`, `OWA_E2E_PORT` | `127.0.0.1`, `8964` | Where `php -S` listens |
+| `OWA_E2E_DB_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_TYPE` | Read from the stashed `owa-config.php` | The database server for the scratch database. CI sets them |
+| `OWA_E2E_DB_NAME` | `owa_e2e_selfhost` | The scratch database. A name equal to the stashed config's database is refused |
 
-### Install-flow runner
+After an interrupted run: `npm run test:e2e:selfhost:doctor`.
 
-`npm run test:e2e:install` drives the installer end to end via `tests/e2e/install_harness.php`, into two scratch schemas (`owa_e2e_install_scratch` for the web wizard, `owa_e2e_installcli_scratch` for CLI). Because the installer owns the config file and the DB — the two pieces of global state everything else depends on — it MUST stash the live config and install into throwaway DBs. Its recovery command:
+### The installer runner
 
-```
-npm run test:e2e:install:doctor           # recover an aborted install run
-```
+`npm run test:e2e:install` runs three projects in order: `install-web` (the web installer), `install-web-create` (the web installer creating its own database) and `install-cli` (`cmd=core-install`). Setup stashes `owa-config.php` and creates `owa_e2e_install_scratch` and `owa_e2e_installcli_scratch`; teardown drops them and restores the config. With `OWA_E2E_DB_HOST` set it serves the checkout with `php -S` on port 8965; without it, it drives the installer at `OWA_E2E_BASE_URL`. The timeout is 120 seconds a test, against 60 elsewhere.
 
-### Live-server runner
+After an interrupted run: `npm run test:e2e:install:doctor`.
 
-`npm run test:e2e` targets an already-running install. By default that's `https://test.openwebanalytics.com/owa/index.php`; override with `OWA_E2E_BASE_URL` to point at a staging host. This is the only runner that executes the `@server-config` specs.
+### The live-server runner
 
-### Seeding fixtures manually
+`npm run test:e2e` runs against an install that is already up. Set `OWA_E2E_BASE_URL` to its `index.php`. Setup seeds the fixtures into that install's database and teardown removes them.
 
-All runners seed via `tests/e2e/seed_reporting_fixtures.php`, which creates a stable, documented set of fixtures (a tracked site, an analyst user, an admin user, a password-change user, and a small deterministic set of pageviews spread across several days so charts have real shape). You can drive it directly:
+It is the only runner that runs `access-hardening.spec.js`, tagged `@server-config`, which checks what the web server allows and denies under OWA's `.htaccess`. The other runners skip it. `php -S` does not read `.htaccess`.
 
-```
-npm run test:e2e:seed        # php tests/e2e/seed_reporting_fixtures.php seed
-npm run test:e2e:teardown    # php tests/e2e/seed_reporting_fixtures.php teardown
-php tests/e2e/seed_reporting_fixtures.php info   # print fixture identifiers as JSON
-```
+### Fixtures
 
-The seeder is **idempotent** — it tops the fixture site up to a fixed number of pageviews rather than piling on new rows, so re-running is safe.
+`tests/e2e/seed_reporting_fixtures.php` creates a Profile for `https://owa-e2e.example.test` (id `OWA-e2e-reporting-fixture`), users with known passwords for the roles the specs sign in as, 11 page views over four days, and the transactions, clicks, notifications, goal and saved reports the specs check.
 
-### `@server-config` specs (`access-hardening.spec.js`)
+| Command | |
+|---|---|
+| `npm run test:e2e:seed` | `seed_reporting_fixtures.php seed` |
+| `npm run test:e2e:teardown` | `seed_reporting_fixtures.php teardown` |
+| `php tests/e2e/seed_reporting_fixtures.php info` | The identifiers, as JSON |
 
-`access-hardening.spec.js` asserts **real web-server** (`.htaccess`) deny/allow behavior. `php -S` serves every file itself and knows nothing about `.htaccess`, so this spec can only pass against a real Apache/nginx. Its `describe` title is tagged `@server-config` and the self-hosted/install runners grep-invert it, so a green self-hosted run never implies hardening was checked. It runs only in the live-server runner against real Apache.
+The self-hosted and live-server runners seed in their setup; seed by hand only to look at the fixtures. Seeding tops the page views up to 11 and never rewrites them. After changing how a stored value is derived, run `teardown` before `seed`: `"pageviews_seeded": 0` in its output means nothing new was written.
 
----
+### Writing a spec
 
-## Static analysis & lint
+Find an element by its role or label first (`getByRole`, `getByLabel`), then by its `data-ui="part:name"` attribute with the `ui()` helper in `tests/e2e/fixtures.js`, such as `ui(page, 'kpi:visits')`. Never by a styling class or id.
 
-```
-composer run-script lint       # php -l across the whole PHP tree (excludes vendor/node_modules)
-composer run-script phpstan    # PHPStan (memory limit 1G)
-```
+## GitHub Actions
 
----
+`.github/workflows/ci.yml` runs on every pull request and on every push to `master`, `v2` and `v1`. A new push to a branch cancels that branch's run in progress, except on `master` and `v1`.
 
-## GitHub Actions CI
+| Job | Matrix | Runs |
+|---|---|---|
+| `test`: Lint, analyse & test | PHP 8.2, 8.3, 8.4, 8.5 | `composer install`, `composer lint`, `composer phpstan`, `composer cs` (PHP 8.2 only), `composer test`. No database, so the database tests skip |
+| `js`: Tracker JS tests | Node 22 | `npm ci`, `npm run build`, `npm test` |
+| `isolation`: Test isolation sweep | MySQL 8.0 with PDO, MySQL 8.0 with mysqli, MariaDB 10.11, MySQL 8.4 on PHP 8.4, MariaDB 11.8 | `selfhost_harness.php up`, then `composer test:isolation`: every test file alone, against a fresh install. Where the database tests run in CI |
+| `upgrade`: Schema upgrade cycle | MySQL 8.0, MariaDB 10.11, MySQL 8.4 on PHP 8.4, MariaDB 11.8 | `composer test:upgrade` |
+| `core-update`: Automatic updates, end to end | MySQL 8.0, PHP 8.2 | `php tests/tools/self_update_e2e.php`, then the same from the newest 2.x release tag (skipped until there is one) |
+| `e2e`: E2E (self-hosted) | MySQL 8.0, MariaDB 10.11, MySQL 8.4 on PHP 8.4, MariaDB 11.8 | `npm run build`, `npx playwright install chromium`, `npm run test:e2e:install`, then `npm run test:e2e:selfhost`. A failure uploads `playwright-report` for 7 days |
 
-CI is defined in `.github/workflows/ci.yml` with five jobs, run on every push to `master` and every pull request:
-
-### 1. `test` — Lint, analyse & test (PHP matrix)
-
-Runs on a **matrix of PHP 8.2, 8.3, 8.4**. Steps: `composer install` → `composer lint` (`php -l`) → `composer phpstan` → `composer test` (PHPUnit). This job has **no MySQL service**, so the ingestion/REST tests skip cleanly there (via `owa_test_db_available()`); the pure-helper tests, lint, and static analysis run for real across all three PHP versions.
-
-### 2. `js` — Tracker JS tests (Jest)
-
-Node 20. Steps: `npm ci` → `npm run build` (so the reporting bundle integrity tests run for real instead of skipping) → `npm test`.
-
-### 3. `isolation` — Test isolation sweep (each file alone)
-
-Runs on a matrix of both database drivers (`mysql` and `mysqli`), with a MySQL
-service. It runs **each test file in its own PHPUnit process** rather than the
-whole suite in one.
-
-A test that passes in the suite but fails alone is inheriting state an earlier
-test set up — a registry the dispatcher builds lazily, or a legacy `owa_*` alias
-that only exists once something else has autoloaded it. PHPUnit runs the whole
-suite in a single process, so neither is visible in an ordinary run.
-
-### 4. `upgrade` — Schema upgrade cycle (rewind, then upgrade)
-
-**The only job in which the updates actually run.** Every other environment —
-the unit job, the isolation sweep, the e2e runner and a developer's own box —
-*installs*: `Module::install()` builds every table from the current entity
-definitions and stamps `schema_version` at the latest, so the update walk is
-always over an empty range and `modules/*/Update/*` is dead code under test.
-
-This job installs, rewinds the recorded schema version, and then upgrades
-forward, so each update is executed against a database an earlier version built.
-See [[Schema Updater|Schema-Updater]].
-
-### 5. `e2e` — E2E (self-hosted, `php -S` + MySQL)
-
-Node 20 + PHP 8.2, with a **`mysql:8.0` service** (root / empty password — nothing here is a real install). Job-level env points the harness at the service:
-
-```
-OWA_E2E_DB_HOST: 127.0.0.1
-OWA_E2E_DB_PORT: 3306
-OWA_E2E_DB_USER: root
-OWA_E2E_DB_PASSWORD: ''
-OWA_E2E_DB_NAME:  owa_e2e_selfhost
-```
-
-Setup: `composer install` → `npm ci` → `npm run build` (specs load the built bundles) → `npx playwright install --with-deps chromium`. Then two ordered steps:
-
-- **Step 1 — install suite:** `npm run test:e2e:install` (with `OWA_E2E_BASE_URL: http://127.0.0.1:8965/index.php`). Exercises the web wizard and CLI installers, each into its own scratch DB, self-served by `php -S`. This certifies the exact `installManager` schema/admin/site provisioning code the next step relies on.
-- **Step 2 — app-behavior suite:** `npm run test:e2e:selfhost`. Provisions a throwaway install via the CLI installer + `php -S` (derives its own `127.0.0.1:8964` URL) and runs the reporting / admin / tracker / cookie / overlay specs.
-
-On failure the Playwright HTML report is uploaded as an artifact (`playwright-report`, retained 7 days).
-
----
-
-See also: [Development](Development), [Installation](Installation), [Command Line Interface (CLI)](Command-Line-Interface-(CLI)), [Tracking Event Pipeline](Tracking-Event-Pipeline).
+The database jobs run the server image as a service, with an empty root password except in `core-update`, and pass its details to the harnesses in `OWA_E2E_DB_*`. The `isolation` and `upgrade` jobs write their verdict to the run's summary page.

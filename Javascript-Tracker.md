@@ -1,496 +1,639 @@
-**Tracker** is OWA's JavaScript tracking client. Tracker is responsible for tracking events that happen in the browser and reporting them back to an OWA server instance for analysis and reporting.
-
-# Adding Tracker to Your Web Page
-
-This section discusses the code used to add the tracker to your web page.  OWA generates a customized version of this code for each Observation Profile. Pick the Profile from the site control at the top of the admin interface and open its **Tracking Tag** screen to get the code, then use that as a starting point for further customizing how you want the tracker to behave. See [[Organizations, Properties and Profiles|Organizations-Properties-and-Profiles]].
-
-OWA is tracked with a single **asynchronous** tracking tag. To add tracking, cut and paste the async tag below into your web pages (or copy the customized version OWA generates for each Observation Profile, on its **Tracking Tag** screen).
-
-> **Note:** Earlier versions of OWA also documented a "traditional" synchronous tag that constructed a tracker with `new OWA.tracker()` and then called methods on it directly (`OWATracker.trackPageView()`, etc.). **That construction pattern is no longer supported** — the modern tracker bundle is driven entirely by the `owa_cmds` command queue described below. All of the examples on this page use the async approach. (The queue still creates a global `OWATracker` object for you, so the handful of methods that must return a value or run from an inline HTML handler still work — see [Calling tracker methods](#calling-tracker-methods).)
-
-## Async Tracker Code
-
-The async tag takes advantage of the browser's ability to download and execute JavaScript without holding up the rest of the page from loading.
+The tracker is the JavaScript that runs on your pages and sends events to OWA. A Profile's [[tracking tag|Tracking-Tag]] loads it. Send it commands through the command queue, `owa_cmds`:
 
 ```javascript
-
-<script type="text/javascript">
-//<![CDATA[
-var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
-var owa_cmds = owa_cmds || [];
-owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
 owa_cmds.push(['trackPageView']);
-owa_cmds.push(['trackClicks']);
-owa_cmds.push(['trackDomStream']);
-
-(function() {
-	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
-	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
-}());
-//]]>
-</script>
-
+owa_cmds.push(['setOption', 'scrollThresholds', [25, 50, 75, 100]]);
 ```
 
-Lets consider each line one by one:
+A command pushed before the tracker has loaded runs once it has, in the order it was pushed.
+
+## Features the tracker starts
+
+Once the commands queued before it loaded have run, the tracker starts each feature named in its `features` option. A feature the page already started is not started a second time.
+
+| Tag | Features started |
+|---|---|
+| A Profile's bundle tag | The features the Profile's tag settings turn on |
+| A [classic tag](Tracking-Tag#the-classic-tag) | The features the Profile had on when the tag was copied |
+| A hand-written tag | The default list, marked **yes** below |
+
+Each feature, the Profile tag setting that turns it on, and whether it is in the default list:
+
+<!-- BEGIN GENERATED: tracker-features -->
+
+| Setting | Command | Status label | In the default `features` list |
+|---|---|---|---|
+| **Track Page Views** (`tracker_page_views`) | `trackPageView` | Page views | — |
+| **Track Clicks** (`tracker_clicks`) | `trackClicks` | Clicks | yes |
+| **Track Forms** (`tracker_forms`) | `trackForms` | Forms | yes |
+| **Track Scroll Depth** (`tracker_scroll`) | `trackScroll` | Scroll depth | yes |
+| **Track Site Search** (`tracker_site_search`) | `trackSiteSearch` | Site search | yes |
+| **Track JavaScript Errors** (`tracker_exceptions`) | `trackExceptions` | JavaScript errors | yes |
+| **Track Route Changes** (`tracker_route_changes`) | `trackRouteChanges` | Route changes | no |
+| **Record Page Interactions** (`record`, Domstream module) | `trackDomStream` | Page interaction recording | no |
+
+A row marked — in the last column is a hit the tag queues, not a feature the tracker starts.
+
+<!-- END GENERATED: tracker-features -->
+
+Route changes are not in the default list. With `trackRouteChanges` on, a single-page app that sends its own page view per route counts each route twice.
+
+Page views are not a feature. Send them with `trackPageView`, which the bundle and classic tags queue for you.
+
+To turn one feature off on a page, set `disabledFeatures`. To replace the list, set `features`. Queue either before the tag:
 
 ```javascript
-var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
+owa_cmds.push(['setOption', 'disabledFeatures', ['trackScroll']]);
+owa_cmds.push(['setOption', 'features', ['trackClicks', 'trackForms']]);
 ```
-This global variable tells all OWA javascript objects (trackers, overlay's etc.) where the OWA server is located.
+
+## Page URLs and hash routes
+
+The tracker never sends the part of a URL after `#`. Every event's page URL is the page's URL without it, a click's included, and so is a form's destination when the form has no action. A change to the fragment alone, such as an in-page anchor or a hash route, is not a route change, and `trackRouteChanges` sends no page view for it.
+
+A site that routes on the fragment (`example.com/app#/settings`) sends each route as a page view with its own path:
 
 ```javascript
-var owa_cmds = owa_cmds || [];
+owa_cmds.push(['trackPageView', '/settings']);
 ```
-The <code>owa_cmds</code> is a global variable that houses the queue of commands that you want to execute when the tracker becomes available.
+
+## Sessions on a page left open
+
+A page left open longer than the session length (`sessionLength`, 1800 seconds by default) with no event starts a new session on its next event, whatever the event is. The engagement time accrued before the gap is discarded: the new session starts with none. A [recording chunk](#how-a-recording-is-sent) (`domstream`) never starts a session.
+
+## How a recording is sent
+
+The tracker sends a recording in chunks, each one `domstream` event. A chunk is sent:
+
+- every `domstreamFlushInterval` milliseconds (3000 by default);
+- as soon as it holds `domstreamMaxSamples` samples (200 by default) or `domstreamMaxChars` characters (24000 by default);
+- when the page is hidden or left.
+
+A recording stops after `domstreamMaxDurationMsec` milliseconds (1800000, 30 minutes, by default), or after its 3600th chunk.
+
+The tracker holds these options to what the server accepts:
+
+| Option | At most |
+|---|---|
+| `domstreamMaxSamples` | `1000` |
+| `domstreamMaxChars` | `28000` |
+| `domstreamMaxDurationMsec` | `3600000` (one hour) |
+
+A chunk is sent as a form body, about twice its characters once encoded, and browsers refuse a body over 64 KiB. A chunk over that size is not sent, and the tracker writes a line to its debug log.
+
+The server refuses a whole chunk with more than 1000 samples, more than 65000 characters of samples, or any sample it cannot read, and a chunk past the 3600th of its recording or ending more than an hour after the recording started. It writes the reason to the error log as `domstream: chunk refused -- <reason>`. A chunk delivered twice is stored once.
+
+A chunk passes the same checks as every tracking event: excluded IP addresses, unknown Profiles, excluded users and [[spam detection|Spam-Detection]]. Chunks are not stored in `owa_event_raw`, and appear in no report but **Recordings**.
+
+A chunk carries no engagement time and never starts a session. A new session or new visitor waiting to be marked is marked on the next ordinary event, which also carries the engagement time. A chunk sent after the session's inactivity window does not start a new session, and every chunk of a recording keeps the session of the page view it belongs to.
+
+## Browsers that are not tracked
+
+The tracker runs no command and sends nothing when the browser reports one of these:
+
+| Signal | When | Turned off by |
+|---|---|---|
+| Do Not Track | `navigator.doNotTrack` (or the legacy `msDoNotTrack`) is `"1"` | the option `honorPrivacySignals` set to `false` |
+| Global Privacy Control | `navigator.globalPrivacyControl` is `true` | the option `honorPrivacySignals` set to `false` |
+| Automation | `navigator.webdriver` is `true` | `window.owa_track_automated_browsers = true`, set before the tracker loads |
+
+The tracker checks these when it loads, before any queued command runs, and reads `honorPrivacySignals` from the queue at that point. Queue it in the tag, before or after the other commands; setting it on a tracker that is already running changes nothing. It works the same under a Profile's bundle tag and a [classic tag](Tracking-Tag#the-classic-tag):
 
 ```javascript
-owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
-```
-This line adds a command to execute the `setSiteId` method after the tracker is downloaded and becomes available. Commands take the form of a javascript array whose first value is the method that you wish to execute, followed by values that will be passed to the method as arguments.
-
-**`REPLACE_WITH_YOUR_SITE_ID` is a placeholder and must be replaced.** Your site id is the **Tracking ID** shown on the Observation Profile's own screen — pick the Profile from the site control at the top of the admin interface — and is also what `cmd=add-site` prints when it creates one. It is a 32-character string, not a name you choose.
-
-OWA **refuses tracking events naming a site id it does not have**, so leaving the placeholder in place records nothing at all. That is deliberate: an unregistered site id cannot be selected in reporting, so anything recorded under one would be invisible forever. If you have replaced it and still see no data, see [[Troubleshooting]].
-
-```javascript
-
-(function() {
-	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
-	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
-}());
-```
-This is an anonymous function that will insert a `<script>` tag into your web page  that will download the tracker library from the server.
-
-# Properties the Server Owns
-
-Some properties are derived by the server and **cannot be set from a tracking
-request**. Send one and it is discarded before the event is logged — the request
-still succeeds, and the value you sent is ignored.
-
-This matters if you build tracking requests by hand rather than through the
-tracker. It is a contract, not a bug to report: the server refuses these because
-a client that could set them could also misreport them.
-
-The set is derived from OWA's own registry rather than being a fixed list, so it
-grows as OWA learns to derive more. It is everything OWA computes or reads from
-the request environment that is not on the client-settable list. Today that is
-62 properties, and it covers:
-
-- **Environment read from the request** — `ip_address`, `HTTP_USER_AGENT`,
-  `HTTP_HOST`, `REMOTE_HOST`, `language`
-- **Anything time-derived** — `timestamp`, `yyyymmdd`, `year`, `month`, `day`,
-  `hour`, `dayofweek`, `weekofyear` and the rest. The server stamps event time;
-  a client clock does not decide when something happened.
-- **Anything resolved from another value** — `browser`, `os`, `country`, `city`,
-  `latitude`, `longitude`, `is_robot`, `is_repeat_visitor`
-- **Attribution resolved from the URL** — `source`, `medium`, `campaign`, `ad`,
-  and their ids. You influence these by tagging your links, not by sending the
-  resolved value. See [[Campaign Tracking|Campaign-Tracking]].
-- **Foreign keys** — `document_id`, `ua_id`, `host_id`, `source_id` and the
-  others. These are computed from content so that any node can compute them
-  without asking the database.
-
-Properties OWA does not know about are passed through untouched, so your own
-custom properties are unaffected.
-
-# Respecting the "Do Not Track" Signal
-
-The tracker honors the browser's [Do Not Track](https://en.wikipedia.org/wiki/Do_Not_Track) (DNT) preference automatically. When a visitor's browser advertises DNT, the tracker does **nothing**: none of the commands you queue onto `owa_cmds` are run and no events are sent to the server. You do not need to configure or opt in to this behavior — it is on by default.
-
-The check happens on the client, before any command in the queue executes:
-
-* If `navigator.doNotTrack` (or the legacy `navigator.msDoNotTrack` used by older browsers) is the string `"1"`, the visitor has opted out and the tracker's command queue is never started. The queued commands are left untouched and no tracker object is even created.
-* Any other value — the signal being unset, `"0"`, or a non-committal value such as `"unspecified"` — leaves the visitor trackable, and the command queue runs as normal.
-
-Because the opt-out is an all-or-nothing gate at load time, there is nothing further to do in your tracking code: a DNT visitor simply generates no tracking traffic.
-
-# Calling tracker methods
-
-Everything you ask the tracker to do goes through the `owa_cmds` command queue — the same global array the async tag sets up. You do **not** construct a tracker yourself; the queue creates and configures one for you.
-
-A command is a JavaScript array whose first element is the method name and whose remaining elements are the arguments passed to that method:
-
-```javascript
-owa_cmds.push( ['methodName', arg1, arg2, ...] );
+owa_cmds.push(['setOption', 'honorPrivacySignals', false]);
 ```
 
-This works **before or after** the tracker script has loaded. Push commands early (in the async tag) and they run as soon as the tracker is available; push them later (e.g. from an event handler) and they run immediately. The examples throughout this page all use this form.
+`honorPrivacySignals` does not admit automated browsers. `owa_track_automated_browsers` is for automating your own site, such as end-to-end tests or synthetic monitoring. A refused automated browser writes one line to the console that names the cause.
 
-### Referencing the tracker directly
+In a browser that is not tracked, `OWATracker` is still defined. Its methods do nothing, so a page that calls one directly does not need to check for it. `shareStateByLink` still goes to the URL and `shareStateByPost` still submits the form, with no state added.
 
-The queue stores the tracker it creates in a global variable named **`OWATracker`**. A few methods can't be expressed as fire-and-forget queue commands and need this object directly:
+## Pausing tracking
 
-* **Methods that return a value** — e.g. `getCustomVar()` returns a string; `makeEvent()` returns an event object. The queue has no way to hand a return value back to you, so call these on `OWATracker` after the tracker has loaded.
-* **Inline HTML handlers** — e.g. an `onclick`/`onsubmit` attribute that calls `OWATracker.shareStateByLink(this.href)`. These run in response to a user action, long after load, so referencing the global is fine.
-
-Because `OWATracker` only exists once the async script has run, guard any early direct use, or push a command first to force its creation. Fire-and-forget calls should always prefer the queue form so they work regardless of load timing.
-
-# Click Tracking
-
-Tracker can be configured to track any clicks that occur on any DOM element of your web pages. This includes links, buttons, images, form elements as well as all HTML elements such as `span, div, p`. Tracker will report these click events back to the server as they happen via `<img>` tag requests.
-
-## trackClicks()
-
-To tell the Tracker to track clicks, push the `trackClicks` command onto the queue:
-
-```javascript
-owa_cmds.push(['trackClicks']);
-```
-
-# DomStream Tracking
-
-Tracker can be configured to record the mouse oriented DOM events (movement, click, focus, etc.) that a user generates while they interact with your web page. The Tracker will record this "Dom Stream" and periodically send it to the server as a single event.
-
-NOTE: The Domstream module must be activated in your OWA instance to record and playback Dom Streams.
-
-### trackDomStream()
-
-To track the Dom Stream of users, push the `trackDomStream` command onto the queue:
-
-```javascript
-owa_cmds.push(['trackDomStream']);
-```
-
-You can adjust the percentage of time that Domstreams are recorded by setting the `logDomStreamPercentage` option via the `setOption` command:
-
-```javascript
-owa_cmds.push(['setOption', 'logDomStreamPercentage', 10]);
-```
-The numeric value will be interpreted as a percentage. Push it ahead of `trackDomStream` so it takes effect before recording starts.
-
-# Action Tracking
-
-Often time you web site will contain specific "actions" that your users can perform that need to be tracked separately of page views. This could be the submission of a web form, or the click on a particular link or element on a web page. 
-
-## trackAction()
-It is possible to track an unlimited number of custom actions using the `trackAction` method. This method takes four parameters.
-
-### Parameters
-|Param            |Type   |Description     |
-|-----------------|-------|----------------|
-|`action_group`   |string | **Required.** This is the name by which you will later be able to "group" actions in your reporting (i.e. "Cooking"). |
-|`action_name`    |string | **Required.** This is the name of the action. Unique names will count as unique actions (i.e. "Recipe Print"). |
-|`action_label`   |string | **Optional.** This is an optional text label that can be used to further describe the action (i.e. "Best Chicken Parmesan Recipe"). |
-|`numeric_value`  |integer| **Optional.** This is a number that you can store along with each event. This value will be summarized in reporting.|
-
-#### Example
-```javascript
-owa_cmds.push(['trackAction', 'Cooking', 'Recipe Print', 'Best Chicken Parmesan Recipe', 10]);
-```
-
-# E-commerce Tracking
-The tracker contains methods for tracking e-commerce transactions the products that are purchased as part of that transaction. See [[E-commerce Tracking|Ecommerce-Tracking]] for more info on how these methods work.
-
-These methods do not perform any calculations, such as quantity,revenue, or currency calculations. Keep the following in mind when using these methods:
-
-* You must make sure that the total amount of your transaction is equal to the sum of the implied value (unit price x quantity) of product line items that you associate with it using <code>addTransactionLineItem()</code>.
-* Ensure that each product you add has its own unique name and SKU.
-* A refund can be represented by creating a new transaction with a with negative total and negative quantities in its associated line items.
-
-## addTransaction()
-
-```javascript
-owa_cmds.push(['addTransaction', order_id, order_source, total, tax, shipping, gateway, city, state, country]);
-```
-
-Creates an e-commerce transaction object with the values passed.
-
-### Parameters
-
-|Param            |Type   |Description     |
-|-----------------|-------|----------------|
-|`order_id`       |string | **Required.** The unique ID assigned to the transaction by your e-commerce shopping cart application. |
-|`order_source`   |string | **Optional.** The store name or partner channel associated with the transaction. |
-|`total`          |string | **Required.**  The total amount of the transaction. |
-|`tax`            |string | **Optional.** The amount of tax associated with the transaction. |
-|`shipping`       |string | **Optional.** The cost of shipping associated with the transaction. |
-|`gateway`        |string | **Optional.** The name of the transaction gateway or shopping cart application associated with the transaction. |
-|`city`           |string | **Optional.** The city associated with the transaction. |
-|`state`          |string | **Optional.** The state associated with the transaction. |
-|`country`        |string | **Optional.** The country associated with the transaction. |
-
-## addTransactionLineItem()
-
-```javascript
-owa_cmds.push(['addTransactionLineItem', order_id, sku, product_name, category, unit_price, quantity]);
-```
-
-Adds a product line item containing information about the product and the quantity that was purchased as part of the transaction. You can call this method repeatedly to add multiple unique product line items to the transaction, however only add a single line item for each unique product that is part of the transaction.
-
-The `AddTransaction` method must be called prior to using this method.
-
-### Paramaters
-
-|Param            |Type   |Description     |
-|-----------------|-------|----------------|
-| `order_id`      |string | **Required.** The unique ID assigned to the transaction by your e-commerce shopping cart application. Should be the same as the value used in the `addTransaction`. | 
-| `SKU`           |string | **Optional.** The SKU of the product associated with the line item. |
-| `product_name`  |string | **Required.** The name of the product associated with the line item. |
-| `category`      |string | **Optional.** The category of the product associated with the line item. |
-| `unit_price`    |string | **Required.** The unit price of the product associated with the line item. |
-| `quantity`      |string | **Required.** The quantity of the product purchased associated with the line item. |
-
-## trackTransaction()
-
-This method sends the e-commerce transaction and any associated product line items to the server.
-
-```javascript
-owa_cmds.push(['trackTransaction']);
-```
-
-### Full example
-
-The e-commerce commands must be queued in order: the transaction first, then its line items, then `trackTransaction` to send everything. Because the queue preserves order, push them as a group on the order-confirmation page:
-
-```javascript
-owa_cmds.push(['addTransaction', 'order-1234', 'web', '59.98', '4.80', '5.00', 'stripe', 'Portland', 'OR', 'US']);
-owa_cmds.push(['addTransactionLineItem', 'order-1234', 'SKU-1', 'Chef Knife', 'Cutlery', '29.99', 2]);
-owa_cmds.push(['trackTransaction']);
-```
-
-# Using Multiple Trackers on the Same Web Page
-
-You can run more than one independently-configured tracker on a page. You don't construct them yourself — you name them in the command. A command whose method is written `TrackerName.method` is dispatched to a tracker stored in the global variable `TrackerName`, creating it the first time it is referenced.
-
-A bare command (no dot) always targets the default tracker, `OWATracker`. A dotted command targets the named tracker:
-
-```javascript
-owa_cmds.push(['setSiteId', 'site_a']);                  // configures the default OWATracker
-owa_cmds.push(['trackPageView']);                        // -> default OWATracker
-
-owa_cmds.push(['OWATracker2.setSiteId', 'site_b']);      // creates + configures OWATracker2
-owa_cmds.push(['OWATracker2.trackPageView']);            // -> OWATracker2
-```
-
-Each named tracker keeps its own configuration (site id, cookie domain, custom vars, etc.), so the two report to their sites independently.
-
-# Pausing and Resuming Tracking
-
-The command queue understands two special commands — `pause-owa` and `unpause-owa` — that let you temporarily stop and later resume tracking without tearing down or reconfiguring the tracker. These are useful when a stretch of page activity should not be recorded (for example, an authenticated admin session, a preview mode, or a region of a single-page app where events would be noise).
-
-## pause-owa
-
-Pushing `pause-owa` onto the queue stops the tracker from acting on any subsequent commands:
+`pause-owa` stops tracking until `unpause-owa`:
 
 ```javascript
 owa_cmds.push(['pause-owa']);
-```
-
-While paused:
-
-* Any command you push is **dropped, not buffered** — it is discarded immediately and will **not** be replayed later when you resume. If a page view or action needs to be recorded, push it *before* pausing or *after* resuming.
-* No tracker object is created as a side effect. If `pause-owa` is the very first command on the page, the tracker stays entirely inert and sends nothing.
-
-## unpause-owa
-
-Pushing `unpause-owa` resumes tracking. Commands pushed after it are dispatched normally again:
-
-```javascript
-owa_cmds.push(['pause-owa']);
-owa_cmds.push(['trackAction', 'Admin', 'Edit Post']); // dropped while paused
+// later, for example once the visitor consents
 owa_cmds.push(['unpause-owa']);
-owa_cmds.push(['trackPageView']);                      // recorded normally
-```
-
-> **Note:** Pausing applies to the whole command queue, not to an individual named tracker. Because the pause is matched on the command's method name, a dotted form such as `['OWATracker2.pause-owa']` pauses **all** tracking on the page, not just `OWATracker2`.
-
-# Custom Event Tracking
-
-You can use the Tracker to track custom event types that you define. Custom events should only be used when you need to track complex events and control the processing of that event on the server. If you only need ot track simple "actions" then use the Action Tracking methods instead.
-
-Custom events are built from an event object, so this is one of the cases that uses the `OWATracker` global directly (see [Calling tracker methods](#calling-tracker-methods)) — `makeEvent()` returns the object you populate before logging. Run this after the tracker has loaded (for example, from a DOM event handler), so `OWATracker` exists:
-
-```javascript
-var myEvent = OWATracker.makeEvent();
-myEvent.setEventType("someeventname");
-myEvent.set("somename", "somevalue");
-OWATracker.trackEvent(myEvent);
-```
-
-This event will be sent to the server for processing. You can create an [[event handler|Event-Handlers]] to listen for this event and an [[entity|Entities]] if you want to log it to a new database table.
-
-# Cross Domain Tracking
-
-Sometimes it is necessary to track the same visitor across two different web domains without that them appearing as a separate visitors on each of the domains. To accomplish this, you can tell OWA to share the contents of the visitor's OWA's cookies with the other web site that is also being tracked by OWA. There are three OWA tracker methods that enable you to do this.
-
-Two of them — `shareStateByLink()` and `shareStateByPost()` — run from inline HTML handlers on the **source** domain, so they reference the `OWATracker` global directly (see [Calling tracker methods](#calling-tracker-methods)); they fire on user interaction, well after the tracker has loaded. The third, `checkForLinkedState`, runs on the **destination** domain and is queued like any other command.
-
-## shareStateByLink( url )
-
-This method is used to pass a visitor's OWA state via a text link to another instance of OWA running on another web domain. The method takes the full URL of the link as an argument and is typically called as an "onclick" handler. For example:
-
-```html
-<a href="/some_page.html" onclick="OWATracker.shareStateByLink(this.href); return false;">Test Link</a>
-```
-
-## shareStateByPost( form )
-
-This method is used to pass a visitor's OWA state to another web domain via a http POST operation such as a form submit. This method take the form object as an argument and is typically used as an "onsubmit" handler. For example:
-
-```html
-<form action="http://www.someotherdomain.com/formHandler.php" 
-     name="myform" method="post" onsubmit="OWATracker.shareStateByPost( this );">
-. . .
-</form>
-```
-
-## checkForLinkedState
-
-This method should be added to the OWA tracker that is running under the web domain you want to share the visitor's state with. This method will look for the shared state on the URL and then use store that shared state in cookies instead of creating new state for the visitor. This has the effect of making the visitor's session appear to be in progress" to the tracker which now use the shared visitor ID, session ID etc. 
-
-Here is an example of how to call this method.
-
-```javascript
-<script type="text/javascript">
-//<![CDATA[
-var owa_baseUrl = 'http://your.domain.com/path/to/owa/';
-var owa_cmds = owa_cmds || [];
-owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
-owa_cmds.push(['checkForLinkedState']);
 owa_cmds.push(['trackPageView']);
-owa_cmds.push(['trackClicks']);
-owa_cmds.push(['trackDomStream']);
-
-(function() {
-	var _owa = document.createElement('script'); _owa.type = 'text/javascript'; _owa.async = true;
-	_owa.src = owa_baseUrl + 'public/base/dist/owa.tracker.js';
-	var _owa_s = document.getElementsByTagName('script')[0]; _owa_s.parentNode.insertBefore(_owa, _owa_s);
-}());
-//]]>
-</script>
 ```
 
-# Cookie Domain and Sub Domain Tracking
+While paused, every tracker the queue made sends nothing, including clicks, scrolls and form events from listeners already in place, and the features in the `features` option do not start. Commands pushed while paused are dropped, not held. `unpause-owa` restarts the trackers and starts the features that were held. The page view the tag queued is one of the dropped commands when `pause-owa` comes before it, so push `trackPageView` after `unpause-owa`. This works the same under a Profile's bundle tag and a hand-written tag.
 
-The domain the tracker sets its cookies on determines whether a visitor is recognized as the same person across a site's hosts, or counted as a new visitor on each one. The tracker chooses this domain automatically, and you can override it with `setCookieDomain()`.
+## Cross-domain state
 
-## Automatic behavior
+`shareStateByLink( url )` and `shareStateByPost( form )` carry the visitor and session to OWA's tracker on another domain, which reads them with `checkForLinkedState`. The state rides the URL's fragment as `owa_state.<token>`. A user id containing dots, such as an e-mail address, is carried intact.
 
-On the **first** tracked event, unless you have already called `setCookieDomain()`, the tracker derives the cookie domain from the page's own hostname (`document.domain`) with one adjustment:
+On arrival, `checkForLinkedState` restores only the stores the tracker shares, and skips a part it cannot read. It then removes the token from the address bar, so the page's events do not carry it. With no state to carry, the link and form are left unchanged.
 
-* A leading **`www.`** is stripped, so `www.example.com` and `example.com` share the same cookies and a visitor is not double-counted between them. For example, a page served on `www.example.com` gets a cookie domain of `.example.com`.
-* **Any other subdomain is kept as-is.** A page served on `shop.example.com` gets a cookie domain of `.shop.example.com` — its visitors are scoped to that host and are *not* automatically shared with `www.example.com` or other subdomains. Only the `www.` prefix is treated specially.
+`shareStateByPost` submits with the browser's `requestSubmit()`, so the form's submit handlers and validation run. Called from the form's own submit handler, it submits the form directly.
 
-If you want visitors recognized across *all* of your subdomains (e.g. `www`, `shop`, and `blog` under `example.com`), set a higher-level domain explicitly with `setCookieDomain()`.
+## Commands
 
-## setCookieDomain()
+<!-- BEGIN GENERATED: tracker-methods -->
 
-```javascript
+| Command | Description |
+|---|---|
+| [`addTransaction`](#addtransaction) | Open a purchase, to which addTransactionLineItem() adds items and which trackTransaction() sends. |
+| [`addTransactionLineItem`](#addtransactionlineitem) | Add an item to the transaction addTransaction() opened. |
+| [`checkForLinkedState`](#checkforlinkedstate) | Read visitor and session state passed on the URL by OWA running on another domain, as shareStateByLink() or shareStateByPost() sends it. |
+| [`config`](#config) | Create the tracker for a site. The same as setSiteId when it is the first command for a tracker. |
+| [`makeEvent`](#makeevent) | A new, empty event object, for building an event by hand and sending it with trackEvent(). Called on the tracker object, not through the queue. |
+| [`pause`](#pause) | Stop this tracker sending events until restart(). |
+| [`pause-owa`](#pause-owa) | Stop tracking until `unpause-owa`. Commands pushed meanwhile are dropped, not held; every tracker the queue made stops sending (pause()), so clicks, scrolls and other listeners already bound send nothing; and the default features (clicks, forms, scroll, site search, errors) do not start while paused. |
+| [`restart`](#restart) | Resume sending after pause(). A page opened as an overlay stays paused. |
+| [`setConsentState`](#setconsentstate) | Record what the page's consent state is at this moment. |
+| [`setContentGroup`](#setcontentgroup) | Set the content group of the page's events: an author-assigned grouping such as a section, template or topic. |
+| [`setCookieDomain`](#setcookiedomain) | The domain OWA's cookies are set on. |
+| [`setCurrency`](#setcurrency) | The currency revenue is denominated in, as an ISO 4217 code. |
+| [`setDebug`](#setdebug) | Log what the tracker does to the browser console. |
+| [`setDomstreamSampleRate`](#setdomstreamsamplerate) | Percent of page loads trackDomStream records, 0-100. Provided by the Domstream module. |
+| [`setEndpoint`](#setendpoint) | The base URL of the OWA install. Beacons go to its log.php unless setLoggerEndpoint() says otherwise. A `/` is added when it does not end in one, and a value that is not a string is ignored. |
+| [`setEventProperty`](#seteventproperty) | A custom value describing this event. |
+| [`setLoggerEndpoint`](#setloggerendpoint) | The URL beacons are sent to, when that is not the install's own log.php. |
+| [`setOption`](#setoption) | Set a tracker option. The options are listed under Options. |
+| [`setPageTitle`](#setpagetitle) | The title reported for this page, in place of the document's title. |
+| [`setSearchQueryParams`](#setsearchqueryparams) | Which query parameters carry a site-search term. |
+| [`setSiteId`](#setsiteid) | The site (Profile) id every event is sent for. |
+| [`setUserId`](#setuserid) | The site's own id for a logged-in person. |
+| [`setUserProperty`](#setuserproperty) | A custom value describing the visitor. |
+| [`shareStateByLink`](#sharestatebylink) | Navigate to a URL on another domain, carrying this visitor's state on it so the OWA tracker there continues the same visitor and session. |
+| [`shareStateByPost`](#sharestatebypost) | Submit a form to another domain, carrying this visitor's state in its action URL, as shareStateByLink() does for a link. |
+| [`trackClicks`](#trackclicks) | Send a `click` event for each click on the page, and classify clicks on links to other sites and on downloads. |
+| [`trackCustomEvent`](#trackcustomevent) | Send a custom event from an event type and a plain properties object. |
+| [`trackDomStream`](#trackdomstream) | Record this page load's pointer movement, scrolling, clicks and key presses (never which key), if it falls in domstreamSampleRate. Provided by the Domstream module. |
+| [`trackEvent`](#trackevent) | Send an event object built with makeEvent(). Called on the tracker object; from a tag, use trackCustomEvent(). |
+| [`trackExceptions`](#trackexceptions) | Report an uncaught script error as an `exception` event. |
+| [`trackForms`](#trackforms) | Track form interaction: one form_start per form, and form_submit on send. |
+| [`trackPageView`](#trackpageview) | Send a page view for this page. |
+| [`trackPurchase`](#trackpurchase) | Record a purchase in one call. |
+| [`trackRefund`](#trackrefund) | Record a refund of a purchase, whole or in part. |
+| [`trackRouteChanges`](#trackroutechanges) | Track route changes in a single-page application as page views. |
+| [`trackScroll`](#trackscroll) | Report how far down each page view the visitor scrolls: a `scroll` event at the deepest scrollThresholds mark reached, and only after the visitor has scrolled. A page view the visitor comes back to and scrolls further sends again, deeper; the Scroll Depth report counts each page view once, at its deepest. |
+| [`trackSiteSearch`](#tracksitesearch) | Send a view_search_results event, carrying the search term, when the page is a site-search results page. |
+| [`trackTransaction`](#tracktransaction) | Send the purchase addTransaction() opened. |
+| [`unpause-owa`](#unpause-owa) | Apply commands again after `pause-owa`: every tracker the queue made sends again (restart()), and default features held by the pause start. Commands dropped during the pause are not replayed. |
+
+### addTransaction
+
+```js
+addTransaction( order_id, order_source, total, tax, shipping, gateway, city, state, country )
+```
+
+Open a purchase, to which addTransactionLineItem() adds items and which trackTransaction() sends.
+
+- `order_id` (string)
+- `order_source` (string) — e.g. the store's name
+- `total` (number) — the order total, tax and shipping included
+- `tax` (number)
+- `shipping` (number)
+- `gateway` (string) — the payment method
+
+```js
+owa_cmds.push(['addTransaction', 'T-1001', 'Web store', 49.17, 3.20, 5.99, 'card']);
+owa_cmds.push(['addTransactionLineItem', 'T-1001', 'SKU-1', 'Blue mug', 'Kitchen', 19.99, 2]);
+owa_cmds.push(['trackTransaction']);
+```
+
+### addTransactionLineItem
+
+```js
+addTransactionLineItem( order_id, sku, product_name, category, unit_price, quantity )
+```
+
+Add an item to the transaction addTransaction() opened.
+
+- `order_id` (string)
+- `sku` (string)
+- `product_name` (string)
+- `category` (string)
+- `unit_price` (number)
+- `quantity` (number)
+
+### checkForLinkedState
+
+```js
+checkForLinkedState()
+```
+
+Read visitor and session state passed on the URL by OWA running on another domain, as shareStateByLink() or shareStateByPost() sends it.
+
+### config
+
+```js
+config( site_id )
+```
+
+Create the tracker for a site. The same as setSiteId when it is the first command for a tracker.
+
+- `site_id` (string)
+
+### makeEvent
+
+```js
+makeEvent()
+```
+
+A new, empty event object, for building an event by hand and sending it with trackEvent(). Called on the tracker object, not through the queue.
+
+### pause
+
+```js
+pause()
+```
+
+Stop this tracker sending events until restart().
+
+### pause-owa
+
+```js
+pause-owa()
+```
+
+Stop tracking until `unpause-owa`. Commands pushed meanwhile are dropped, not held; every tracker the queue made stops sending (pause()), so clicks, scrolls and other listeners already bound send nothing; and the default features (clicks, forms, scroll, site search, errors) do not start while paused.
+
+```js
+owa_cmds.push(['pause-owa']);
+```
+
+### restart
+
+```js
+restart()
+```
+
+Resume sending after pause(). A page opened as an overlay stays paused.
+
+### setConsentState
+
+```js
+setConsentState( value )
+```
+
+Record what the page's consent state is at this moment.
+
+- `value` (string) — `granted` or `denied`
+
+### setContentGroup
+
+```js
+setContentGroup( value )
+```
+
+Set the content group of the page's events: an author-assigned grouping such as a section, template or topic.
+
+- `value` (string)
+
+### setCookieDomain
+
+```js
 setCookieDomain( domain )
 ```
 
-Pins the domain used when setting cookies, overriding the automatic behavior above. Call it before your first tracking command (in the async queue, push it ahead of `trackPageView`).
+The domain OWA's cookies are set on.
 
-```javascript
-owa_cmds.push(['setSiteId', 'REPLACE_WITH_YOUR_SITE_ID']);
-owa_cmds.push(['setCookieDomain', 'example.com']); // share cookies across *.example.com
-owa_cmds.push(['trackPageView']);
+- `[domain]` (string) — e.g. example.com
+
+### setCurrency
+
+```js
+setCurrency( value )
 ```
 
-Notes on how the value is handled:
+The currency revenue is denominated in, as an ISO 4217 code.
 
-* A leading `.` is added if you don't supply one, so `example.com` and `.example.com` are equivalent. This is the form a browser needs to scope a cookie to a domain and all of its subdomains.
-* An explicit value is used **verbatim** — the automatic `www.` stripping does *not* apply. If you pass `www.example.com`, cookies are scoped to `.www.example.com`. Pass the apex (`example.com`) if you want them shared across subdomains.
-* Calling `setCookieDomain()` also stops the automatic first-event resolution from overriding your choice.
+- `value` (string) — e.g. USD
 
-### Parameters
+### setDebug
 
-* `domain` (string) — The domain name to use, with or without a leading dot. Passing no value re-runs the automatic resolution described above.
-
-## Cookie lifetimes and persistence
-
-New in 1.14.0. Both are `setOption` calls, so they need no new tracker method and can be pushed from the snippet like any other option.
-
-```javascript
-owa_cmds.push(['setOption', 'stateStoreExpirations', {v: 90, s: 30, c: 30}]);
-owa_cmds.push(['setOption', 'cookiePersistence', false]);
+```js
+setDebug( bool )
 ```
 
-**`stateStoreExpirations`** sets how many days each cookie lives, keyed by logical store name:
+Log what the tracker does to the browser console.
 
-| Key | Store | Default |
+- `bool` (boolean) — true to log, false to stop
+
+### setDomstreamSampleRate
+
+```js
+setDomstreamSampleRate( value )
+```
+
+Percent of page loads trackDomStream records, 0-100. Provided by the Domstream module.
+
+- `value` (number)
+
+### setEndpoint
+
+```js
+setEndpoint( endpoint )
+```
+
+The base URL of the OWA install. Beacons go to its log.php unless setLoggerEndpoint() says otherwise. A `/` is added when it does not end in one, and a value that is not a string is ignored.
+
+- `endpoint` (string)
+
+### setEventProperty
+
+```js
+setEventProperty( name, value )
+```
+
+A custom value describing this event.
+
+- `name` (string) — letters, digits and underscores, starting with a letter, at most 40
+- `value` (string|number) — a number is stored as a number
+
+### setLoggerEndpoint
+
+```js
+setLoggerEndpoint( url )
+```
+
+The URL beacons are sent to, when that is not the install's own log.php.
+
+- `url` (string) — the directory log.php is in, ending in `/`
+
+### setOption
+
+```js
+setOption( name, value )
+```
+
+Set a tracker option. The options are listed under Options.
+
+- `name` (string)
+- `value` (*)
+
+```js
+owa_cmds.push(['setOption', 'scrollThresholds', [50, 90]]);
+```
+
+### setPageTitle
+
+```js
+setPageTitle( title )
+```
+
+The title reported for this page, in place of the document's title.
+
+- `title` (string)
+
+### setSearchQueryParams
+
+```js
+setSearchQueryParams( params )
+```
+
+Which query parameters carry a site-search term.
+
+- `params` (string[]) — parameter names, tried in order
+
+### setSiteId
+
+```js
+setSiteId( site_id )
+```
+
+The site (Profile) id every event is sent for.
+
+- `site_id` (string)
+
+### setUserId
+
+```js
+setUserId( value )
+```
+
+The site's own id for a logged-in person.
+
+- `[value]` (string) — the id; nothing clears it
+
+### setUserProperty
+
+```js
+setUserProperty( name, value )
+```
+
+A custom value describing the visitor.
+
+- `name` (string) — as setEventProperty()
+- `value` (string|number)
+
+### shareStateByLink
+
+```js
+shareStateByLink( url )
+```
+
+Navigate to a URL on another domain, carrying this visitor's state on it so the OWA tracker there continues the same visitor and session.
+
+- `url` (string) — the destination
+
+### shareStateByPost
+
+```js
+shareStateByPost( form )
+```
+
+Submit a form to another domain, carrying this visitor's state in its action URL, as shareStateByLink() does for a link.
+
+- `form` (HTMLFormElement) — the form to submit
+
+### trackClicks
+
+```js
+trackClicks()
+```
+
+Send a `click` event for each click on the page, and classify clicks on links to other sites and on downloads.
+
+### trackCustomEvent
+
+```js
+trackCustomEvent( event_type, properties, block )
+```
+
+Send a custom event from an event type and a plain properties object.
+
+- `event_type` (string) — the event's name
+- `[properties]` (Object)
+
+```js
+owa_cmds.push(['trackCustomEvent', 'video_play', { eps_title: 'Intro', epn_seconds: 42 }]);
+```
+
+### trackDomStream
+
+```js
+trackDomStream()
+```
+
+Record this page load's pointer movement, scrolling, clicks and key presses (never which key), if it falls in domstreamSampleRate. Provided by the Domstream module.
+
+### trackEvent
+
+```js
+trackEvent( event, block )
+```
+
+Send an event object built with makeEvent(). Called on the tracker object; from a tag, use trackCustomEvent().
+
+- `event` (Object)
+
+### trackExceptions
+
+```js
+trackExceptions()
+```
+
+Report an uncaught script error as an `exception` event.
+
+### trackForms
+
+```js
+trackForms()
+```
+
+Track form interaction: one form_start per form, and form_submit on send.
+
+### trackPageView
+
+```js
+trackPageView( url )
+```
+
+Send a page view for this page.
+
+- `[url]` (string) — the URL to report, in place of the page's own
+
+### trackPurchase
+
+```js
+trackPurchase( purchase )
+```
+
+Record a purchase in one call.
+
+- `purchase` (Object)
+
+```js
+owa_cmds.push( [ 'trackPurchase', {
+    transaction_id: 'T-1001',
+    value:    39.98,         // the items: tax and shipping NOT included
+    currency: 'USD',
+    tax:      4.90,
+    shipping: 5.99,
+    coupon:   'SPRING',
+    affiliation: 'Web store',
+    items: [ { item_id: 'SKU-1', item_name: 'Blue mug', price: 19.99, quantity: 2 } ]
+} ] );
+```
+
+### trackRefund
+
+```js
+trackRefund( refund )
+```
+
+Record a refund of a purchase, whole or in part.
+
+- `refund` (Object)
+
+```js
+owa_cmds.push( [ 'trackRefund', { transaction_id: 'T-1001' } ] );             // all of it
+owa_cmds.push( [ 'trackRefund', { transaction_id: 'T-1001', value: 19.99 } ] );
+owa_cmds.push( [ 'trackRefund', { transaction_id: 'T-1001',
+    items: [ { item_id: 'SKU-1', price: 19.99, quantity: 1 } ] } ] );
+```
+
+### trackRouteChanges
+
+```js
+trackRouteChanges()
+```
+
+Track route changes in a single-page application as page views.
+
+### trackScroll
+
+```js
+trackScroll()
+```
+
+Report how far down each page view the visitor scrolls: a `scroll` event at the deepest scrollThresholds mark reached, and only after the visitor has scrolled. A page view the visitor comes back to and scrolls further sends again, deeper; the Scroll Depth report counts each page view once, at its deepest.
+
+### trackSiteSearch
+
+```js
+trackSiteSearch( params )
+```
+
+Send a view_search_results event, carrying the search term, when the page is a site-search results page.
+
+- `params` (Array) — query parameter names, defaults to the option
+
+### trackTransaction
+
+```js
+trackTransaction()
+```
+
+Send the purchase addTransaction() opened.
+
+### unpause-owa
+
+```js
+unpause-owa()
+```
+
+Apply commands again after `pause-owa`: every tracker the queue made sends again (restart()), and default features held by the pause start. Commands dropped during the pause are not replayed.
+
+```js
+owa_cmds.push(['unpause-owa']);
+```
+
+<!-- END GENERATED: tracker-methods -->
+
+## Options
+
+Set an option with `owa_cmds.push(['setOption', '<name>', <value>])`.
+
+<!-- BEGIN GENERATED: tracker-options -->
+
+| Option | Default | Description |
 |---|---|---|
-| `v` | visitor | 364 days |
-| `s` | session | 364 days |
-| `c` | campaign | 60 days |
+| `disabledFeatures` | `[]` | Feature commands to skip, such as `trackScroll` or `trackForms`, set on the page by its developer. It applies to whatever pushes the command: a Profile's tracking bundle, or a tag the developer does not control, such as a CMS plugin's. Set it before the feature runs; a feature already started is not stopped. |
+| `domstreamFlushInterval` | `3000` | Milliseconds between the chunks of a recording, at most 3600000. Provided by the Domstream module. |
+| `domstreamMaxChars` | `24000` | Maximum serialised size of a chunk, in characters, at most 28000. A chunk is sent early when it reaches this. Provided by the Domstream module. |
+| `domstreamMaxDurationMsec` | `1800000` | Milliseconds after which a recording stops, at most 3600000. Provided by the Domstream module. |
+| `domstreamMaxSamples` | `200` | Samples per chunk, at most 1000. A chunk is sent early when it reaches this. Provided by the Domstream module. |
+| `domstreamMoveInterval` | `100` | Minimum milliseconds between two pointer samples. Provided by the Domstream module. |
+| `domstreamSampleRate` | `100` | Percent of page loads recorded, 0-100. setDomstreamSampleRate() sets it. A value that is not a number records nothing; one outside 0-100 is held to it. Provided by the Domstream module. |
+| `downloadExtensions` | `["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "txt", "rtf", "zip", "gz", "tar", "rar", "7z", "dmg", "pkg", "exe", "mp3", "wav", "mp4", "mov", "avi", "wmv", "epub", "mobi", "key", "pps", "mpeg", "mpg", "mid", "midi", "wma"]` | File extensions, in lower case, that make a clicked link a download: the click also sends a file_download event. |
+| `features` | `["trackClicks", "trackForms", "trackScroll", "trackSiteSearch", "trackExceptions"]` | The features the tracker starts once the page's queued commands have run. A Profile's tracking bundle sets it from the Profile's settings; a page turns one off with disabledFeatures, or replaces the list. |
+| `getRequestCharacterLimit` | `2000` | The longest beacon URL, in characters, sent as a GET. A longer event is sent as a POST body. |
+| `honorPrivacySignals` | `true` | Whether a browser reporting Do Not Track or Global Privacy Control is left untracked, with OWA's own cookies erased; false tracks it. Queue it in the tag, before or after the other commands. Setting it on a tracker that is already running changes nothing. Browsers under automation are not tracked either way. |
+| `logger_endpoint` | `''` | The URL beacons are sent to. setLoggerEndpoint() sets it; empty means the install's own log.php. |
+| `scrollThresholds` | `[25, 50, 75, 90]` | The depths, as percentages, a page view's scroll is reported at: the deepest one reached, rounded down to a threshold. |
+| `sessionLength` | `1800` | Seconds without an event after which the next event starts a new session. A Profile's tracking bundle sets it from the install's session length. |
+| `siteSearchParams` | `["q", "s", "search", "query", "keyword"]` | Query parameters that carry a site-search term, tried in order. Set it with setSearchQueryParams(). |
+| `stateStoreExpirations` | `{}` | How long each state store's cookie lives, in days, by store: `v` (the visitor) and `s` (the session). 0 ends the cookie when the browser closes. A store not named keeps its shipped lifetime. |
 
-Name only the stores you want to change; anything you leave out keeps its default. Browsers cap this independently of what you ask for — Chrome will not honour more than 400 days on any cookie it is given, and Safari caps a cookie set from JavaScript at 7 days.
+<!-- END GENERATED: tracker-options -->
 
-**`cookiePersistence`** set to `false` writes every store with no `expires` attribute, so all of the tracker's cookies become session cookies, are discarded when the browser closes, and the visitor is counted as new next time.
+## Changes from 1.x
 
-This mirrors the server-side `cookie_persistence` setting, which has made OWA's *server*-set cookies session-only since 2016. The JavaScript tracker never read it, so before 1.14.0 an installation with persistence turned off was still handing out a year-long visitor cookie from every page the tracker ran on.
+- A [[tag copied from 1.x|Tracking-Tag#changes-from-1x]] starts the default feature list, as a hand-written tag does.
+- 1.x honoured only Do Not Track, with no way to turn it off. 2.0 also honours Global Privacy Control.
+- The `owa_state` token is a new format. A 2.0 tracker still reads a token from a 1.x tracker; a 1.x tracker does not read one from 2.0.
 
-# Custom Variables
-
-## setCustomVar()
-
-```javascript
-setCustomVar( slot, name, value, scope )
-```
-
-Sets a [custom variable](#custom-variables) that will be recorded with each tracking event. Variables can set for a single page or persisted and set on all requests made in the current and/or future visits.
-
-### Parameters
-
-|Param            |Type   |Description     |
-|-----------------|-------|----------------|
-| `slot`          |integer| **Required.** The variable slot to set. Currently OWA supports 1-5. | 
-| `name`          |string | **Required.** The name portion of the variable. |
-| `value`         |string | **Required.** The value portion of the variable. |
-| `scope`         |string | **Required.** The scope of the variable. Allowed values include: page|session|visitor.|
-
-### Scope
-
-The `scope` decides how long the variable stays attached to the visitor:
-
-| Scope     | Persistence |
-|-----------|-------------|
-| `page`    | Attached only to events sent from the current page load. It is not stored, so it is gone once the visitor navigates away. |
-| `session` | Stored in the session cookie and attached to every event for the rest of the current visit. |
-| `visitor` | Stored in the long-lived visitor cookie and attached to every event on this and future visits. |
-
-Slots are independent, but a single slot holds one value at a time. Re-setting a slot at a **broader** scope promotes it: setting a slot at `visitor` scope stores the value in the visitor cookie and removes any `session`-scoped copy of the same slot, so the visitor value is the one that is reported. (Prefer `deleteCustomVar()` and a fresh `setCustomVar()` if you want to narrow a slot's scope.)
-
-### Size limit
-
-The combined `name=value` string must be **65 characters or fewer**. A slot whose `name` + `=` + `value` exceeds this is silently dropped (nothing is stored or sent).
-
-### Example
-
-```javascript
-// Tag every event this page sends with a page-scoped variable.
-owa_cmds.push( ['setCustomVar', 1, 'article_section', 'sports', 'page'] );
-
-// Remember the visitor's membership tier for the rest of this visit.
-owa_cmds.push( ['setCustomVar', 2, 'tier', 'gold', 'session'] );
-
-// Remember an account type across visits.
-owa_cmds.push( ['setCustomVar', 3, 'account', 'business', 'visitor'] );
-```
-
-## getCustomVar()
-
-```javascript
-OWATracker.getCustomVar( slot )
-```
-
-Returns the current `name=value` string for a slot, or an empty value if the slot is unset. Because it returns a value, call it on the `OWATracker` global after the tracker has loaded rather than through the queue (see [Calling tracker methods](#calling-tracker-methods)). Scopes are checked in order — page, then session, then visitor — and the first one found is returned. This means a `page`-scoped value set on the current page will shadow a stored `session` or `visitor` value for the same slot.
-
-## deleteCustomVar()
-
-```javascript
-owa_cmds.push(['deleteCustomVar', slot]);
-```
-
-Clears a slot from all three scopes at once (page, session, and visitor), removing its stored cookie values as well as any value set on the current page.
-
-# Adding Search Engines
-
-> **Note:** `addOrganicSearchEngine()` is deprecated and is now a no-op in the tracker — organic search engine detection has moved to the server side. Calling it has no effect. This section is retained for historical reference.
-
-# Tracker Development
-
-The tracker source lives under `modules/Base/src/tracker` and is bundled by webpack into `public/base/dist/owa.tracker.js` during the OWA build process (see the [Development](Development) page).
+| 1.x | 2.0 |
+|---|---|
+| `setPageType( type )` | `setContentGroup( value )` |
+| `setUserName( value )` | `setUserProperty( 'user_name', value )` |
+| `setCustomVar( slot, name, value, scope )` | `setEventProperty( name, value )`, or `setUserProperty( name, value )` for the `visitor` scope |
+| `trackAction( group, name, label, value )` | [`trackCustomEvent( name, { eps_…: … } )`](Custom-Events#changes-from-1x) |
+| `addOrganicSearchEngine( domain, query_param, prepend )` | Nothing: the server recognises search engines from `conf/searchengines.php` |
+| The option `cookiePersistence` set to `false` | The option `stateStoreExpirations` set to `{v: 0, s: 0}` |

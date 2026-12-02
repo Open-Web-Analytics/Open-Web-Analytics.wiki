@@ -1,85 +1,106 @@
-OWA user permissions are determined by the role they are assigned. OWA provides a built-in permission and authentication framework: every user is assigned a role, a role provides a collection of capabilities, and capabilities are mapped to controllers.
-
-## How Authorization Works
-
-Authorization is evaluated on every request as follows:
-
-- A user makes a request to "do" something.
-- OWA evaluates the `do` param and creates the corresponding controller.
-- OWA checks the capability required by that controller.
-- OWA checks the role of the user to see if it has the required capability.
-- If the user possesses the necessary capability, the request proceeds.
-- If not, the user is directed to the login page, or to an error page if they are already authenticated.
+What a user can do is set by their **role**. Which Properties they can do it on is set by their **Property access**. Anything about a Property needs both: a role that allows it, and access to the Property.
 
 ## Roles
 
-The default roles are as follows:
+| Role | Who |
+|---|---|
+| `admin` | Administrators. Everything, on every Property |
+| `analyst` | Reports on the Properties they are granted. By default the same as `viewer` |
+| `viewer` | Reports on the Properties they are granted |
+| `everyone` | Every visitor, signed in or not. No account has this role |
 
-- admin
-- analyst
-- viewer
-- everyone
+An administrator sets each user's role on the [[Users screen|User-Accounts#editing-a-user]].
+
+## What Each Role Can Do
+
+By default:
+
+| | `admin` | `analyst`, `viewer` |
+|---|---|---|
+| Read the reports, Realtime, recordings and heatmaps of a Property | Every Property | The Properties they are granted |
+| Open custom reports shared with them, and star favorites | Yes | Yes |
+| Their own **User Profile**, **Application passwords** and notifications | Yes | Yes |
+| Change their own email address | Yes | — |
+| Build, edit and delete custom reports and funnels | Yes | — |
+| Manage a Property: its details, access, Profiles and tracking tags | Yes | — |
+| Add and delete Properties | Yes | — |
+| A Property's goal event definitions, custom dimensions and data retention | Yes | — |
+| **Server configuration**, the Organization's details, and **Users** | Yes | — |
+| **Modules**, **Reporting cubes** and **System health** | Yes | — |
+
+A user who tries something their role does not allow sees **Your account does not have access to this page.**
+
+## Property Access
+
+[[Access|Organizations-Properties-and-Profiles#access]] is granted per Property on **Settings → Property → Access**, and covers every Profile of the Property. An `admin` has every Property.
+
+A user with no Property granted can sign in, and sees no Property.
 
 ## Capabilities
 
-Roles are made up of "capabilities". Controllers specifies a required capability in order to make sure users have enough permissions to perform the controller's action. 
+A role is a list of capabilities. These are the defaults.
 
-### Role/Capability Matrix
+<!-- The table below is generated from the code. To change it, change the code; an edit to a generated section is overwritten. -->
 
-Default capabilities are stored in the bases modules default settings array and are as follows:
+<!-- BEGIN GENERATED: capabilities -->
 
-|Capability | admin | analyst | Viewer | Everyone | 
-|-----------|-------|---------|--------|----------|
-|install_schema|x|x|x|x|
-|view_site_list|x|x|x| |
-|view_reports|x|x|x| |
-|view_reports_ecommerce|x|x| | |
-|edit_settings|x| | | |
-|edit_sites|x| | | |
-|edit_users|x| | | |
-|edit_modules|x| | | |
-|edit_reports|x| | | |
-|edit_own_email|x| | | |
+| Capability | Roles that have it by default |
+|---|---|
+| `install_schema` | `admin`, `analyst`, `viewer`, `everyone` |
+| `view_site_list` | `admin`, `analyst`, `viewer` |
+| `view_reports` | `admin`, `analyst`, `viewer` |
+| `edit_settings` | `admin` |
+| `edit_sites` | `admin` |
+| `create_properties` | `admin` |
+| `edit_users` | `admin` |
+| `edit_modules` | `admin` |
+| `edit_reports` | `admin` |
+| `edit_own_email` | `admin` |
 
-`edit_reports` authorises authoring a [[custom report|Custom-Reports]], and
-`edit_own_email` changing the email address on your own account. Both are
-admin-only by default and both are meant to be granted more widely where that
-suits — see below.
+<!-- END GENERATED: capabilities -->
 
-**Capabilities are not the whole story for custom reports.** The list of them is
-scoped by authorship as well: `view_site_list` gets a user the screen, but it
-shows the reports that user created plus any their author has shared.
-`edit_users` is what makes someone see everyone's regardless. Opening a report by
-its URL is separate again and needs only `view_reports`. See
-[[Custom Reports|Custom-Reports]].
+| Capability | Allows |
+|---|---|
+| `install_schema` | The installer |
+| `view_site_list` | What every signed-in user needs: the reporting home, your own **User Profile** and **Application passwords**, and notifications |
+| `view_reports` | Reading reports, Realtime, recordings and heatmaps, and the custom reports list and favorites |
+| `edit_settings` | **Server configuration → General**, **Data retention**, **Updates**, **GeoIP** and **AWS SQS**; the Organization's details; a Property's goal event definitions, custom dimensions and data retention |
+| `edit_sites` | Managing a Property: its **Details** and **Access** screens, adding, editing and deleting its Profiles, and a Profile's tracking tag and observation settings |
+| `create_properties` | Adding and deleting Properties: the chooser's **add new**, **Delete Property**, and a Profile added with **— a new Property —** |
+| `edit_users` | **Users**: adding, editing and deleting accounts, and revoking another user's application passwords |
+| `edit_modules` | **Modules**, **Reporting cubes** and **System health** |
+| `edit_reports` | Building, editing and deleting custom reports and funnels |
+| `edit_own_email` | Changing the email address on your own **User Profile** |
 
-`edit_own_email` is separate from `edit_users`, which is about other people's
-accounts. The address is where password resets are sent, so changing it moves
-who can recover the account; anyone may edit their own name without that being
-true of their address.
+A user who is not an `admin` and adds a Profile is granted it, and so its Property.
 
-## Altering Roles and Capabilities
+## Changing Roles and Capabilities
 
-Several settings methods exist to change the capabilities assigned to a role. This must only be used within your owa-config.php file.
+No screen changes the capabilities. An operator adds capabilities to a role with `OWA_ROLE_CAPABILITIES` in `owa-config.php`, as role => list of capabilities:
 
 ```php
-// allow analysts to add/edit sites
-$this->addCapabilityToRole('analyst', 'edit_sites' );
-// do not allow analysts to view commerce reports
-$this->removeCapabilityFromRole('analyst', 'view_reports_ecommerce');
-// Allow anyone ot view reports without authentication
-$this->addCapabilityToRole('everyone', array('view_site_list', 'view_reports', 'view_reports_ecommerce') );
+// Analysts may add Properties, manage the ones they are granted, and build custom reports.
+define( 'OWA_ROLE_CAPABILITIES', [ 'analyst' => [ 'create_properties', 'edit_sites', 'edit_reports' ] ] );
 ```
 
-## Your own account
+| Rule | |
+|---|---|
+| It only adds | Nothing can be taken away from a role. Give the user a lower role instead |
+| The role must exist | No role can be created. A role OWA does not have, or a value that is not a list of capability names, stops OWA: every request is refused with HTTP 503, and the error log says `OWA_ROLE_CAPABILITIES names the role <role>, which does not exist. The roles are <roles>.` |
+| It gives no Property | A role given `edit_sites` uses it on the Properties its users are granted |
+| `edit_sites` does not add or delete a Property | A role that should needs `create_properties` as well |
 
-Any signed-in user can edit their own account, whatever their role, from
-**User Profile** in the settings navigation. That covers the display name, the
-address password resets are sent to, and the password.
+A capability given to `everyone` is held by every visitor without signing in, on every Property:
 
-Two things are shown there but not editable: the **username**, because it
-identifies everything the account has made — custom reports and site grants are
-stored against it — and the **role**, which only an administrator can change.
+```php
+// Every Property's reports are public.
+define( 'OWA_ROLE_CAPABILITIES', [ 'everyone' => [ 'view_site_list', 'view_reports' ] ] );
+```
 
-Editing somebody *else's* account is a separate, administrator-only screen:
-**Users**, under Organization.
+The command line runs every command as an administrator. Who can run `cli.php` is set by [[file permissions|File-System-Permissions]].
+
+## Changes from 1.x
+
+- 1.x's `$this->addCapabilityToRole()` in `owa-config.php` [[stops OWA|Configuration#a-file-that-uses-this]]; use `OWA_ROLE_CAPABILITIES`.
+- 1.x checked access to a site only for reading reports and editing sites. 2.0 checks the user's Property access for everything about a Property.
+- `view_reports_ecommerce` is gone: `view_reports` covers e-commerce reports. Naming it in `OWA_ROLE_CAPABILITIES` logs `OWA_ROLE_CAPABILITIES names view_reports_ecommerce, which OWA no longer has; ignored. Remove it from owa-config.php.`
