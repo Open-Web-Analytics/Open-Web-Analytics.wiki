@@ -1,6 +1,7 @@
 ### Getting Started
 - [Home](v2-Home)
 - [Features](v2-Features)
+- [New in 2.0](v2-New-in-2.0)
 - [Changes from 1.x](v2-Changes-from-1.x)
 - [Technical Requirements](v2-Technical-Requirements)
 - [Installation](v2-Installation)

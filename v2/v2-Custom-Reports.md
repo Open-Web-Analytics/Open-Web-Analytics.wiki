@@ -151,5 +151,5 @@ An installation can let other [[roles|v2-User-Permissions]] build reports. A use
 
 - A custom report belongs to one Property, and is listed only on it. In 1.x every report was seen from every site.
 - Reports and funnels are one list. Funnels are no longer part of a goal; their steps are events with conditions.
-- Sharing, favorites and your own version of a shipped report are new.
+- Your own version of a shipped report is new.
 - A 1.x custom report is converted to 2.0's metric and dimension names during the [[upgrade|Upgrading-from-1.x]].

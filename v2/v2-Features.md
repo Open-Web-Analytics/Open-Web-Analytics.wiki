@@ -53,4 +53,4 @@ What you can do with OWA 2.0.
 
 ## Changes from 1.x
 
-[[Changes from 1.x|v2-Changes-from-1.x]] lists every difference, including the 1.x features 2.0 removes.
+[[New in 2.0|v2-New-in-2.0]] lists the features 2.0 adds. [[Changes from 1.x|v2-Changes-from-1.x]] lists every difference, including the 1.x features 2.0 removes.

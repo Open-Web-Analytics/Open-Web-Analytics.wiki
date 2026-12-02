@@ -7,6 +7,7 @@ This is the documentation for the **Open Web Analytics 2.0** server and its **Ja
 ## Getting started
 
 - [[Features|v2-Features]]: what 2.0 does
+- [[New in 2.0|v2-New-in-2.0]]: the features 2.0 adds to 1.14
 - [[Changes from 1.x|v2-Changes-from-1.x]]: the major differences from 1.x, area by area
 - [[Technical Requirements|v2-Technical-Requirements]]: the server, PHP, database and browsers 2.0 needs
 - [[Installation|v2-Installation]]: a new install from a release or a git checkout
