@@ -111,10 +111,6 @@ Reports read the Property's [[reporting cube|Reporting-Cubes#troubleshooting]], 
 2. `php cli.php cmd=cube-rebuild` to build at once.
 3. Check you are reporting on the right Property, and a date range that includes the events.
 
-### Hour, Minute and Date + Hour show only (not set)
-
-The database server's [[time zone tables|Technical-Requirements#time-zone-tables]] are not loaded. **System Health** shows **Database time zones** under **Installation**. Load them on the database server with `mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root mysql`, or on a managed database ask the hosting provider to load them. The reports show the hours at once: nothing is rebuilt.
-
 ## Scheduled jobs
 
 | Symptom | Cause and fix |

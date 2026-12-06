@@ -147,6 +147,7 @@ Raw also keeps the inputs a build derives from: the full page URL and referrer, 
 | `spam_score` | The beacon's spam score: the points of the spam rules it met, added up. 0.0 when it met none; empty on rows stored before spam detection. Not carried into the cube. | `DECIMAL(6,1)` | `NULL` | `spam_score` (event) | no |
 | `spam_rules` | The spam rules the beacon met, each with its points, highest first, as NAME=points. Empty when it met none. Not carried into the cube. | `VARCHAR(255)` | `NULL` | `spam_rules` (event) | no |
 | `goal_trigger_event_name` | On a goal event, the name of the event that met the goal, such as page_view or purchase. Empty on every other event. Not carried into the cube. | `VARCHAR(64)` | `NULL` | `goal_trigger_event_name` (event) | no |
+| `hhmm` | The time of day the event was received, as HHMM (2330) in the install's timezone. | `SMALLINT` | `NULL` | `hhmm` (event) | yes |
 
 <!-- END GENERATED: raw-columns -->
 
