@@ -329,7 +329,7 @@ drains it after the scheduled jobs, in what is left of the time budget.
 
 | Argument | Value | Default | Description |
 |---|---|---|---|
-| `id=<id>` | Text. | Required | The job to delete. |
+| `id=<id>` | A whole number of at least 1. | Required | The job to delete. |
 
 <!-- END GENERATED: cli-jobs-forget -->
 

@@ -25,7 +25,7 @@ A command takes only the arguments its reference below lists. Given any other, i
 
 ## Output and the log
 
-A command prints its result to standard output. What it logs goes to the [[error log|Troubleshooting#the-error-log]] and, from the levels below, to standard error. Every command takes these switches. `version-info` prints its result even with `--quiet`.
+A command prints its result to standard output. What it logs goes to the [[error log|Troubleshooting#the-error-log]] and, from the levels below, to standard error. Every command takes these switches.
 
 | Switch | Standard output | Standard error |
 |---|---|---|
@@ -440,7 +440,7 @@ Runs on server roles: `full`.
 
 | Argument | Value | Default | Description |
 |---|---|---|---|
-| `id=<id>` | Text. | Required | The job to delete. |
+| `id=<id>` | A whole number of at least 1. | Required | The job to delete. |
 
 ### jobs-prune
 
