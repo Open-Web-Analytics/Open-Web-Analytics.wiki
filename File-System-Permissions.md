@@ -18,7 +18,7 @@ Two accounts use an OWA install: the **web server user** (or PHP-FPM pool user) 
 | `public/tracker/`, or `tracker/` in `OWA_PUBLIC_PATH` | read | **write, and no other account** | The Profiles' tracking bundles. Only `cmd=publish-trackers` writes them: a save on the admin screens queues it, and the scheduler runs it |
 | The rest of `public/` | read | read | Built scripts, styles and the tracker, written by the build or the release tarball |
 
-On a [`collector`](Server-Roles), both accounts need `owa-data/logs/`. `log.php` keeps beacons in the inbox there while AWS SQS does not answer. The CLI user's `drain-tracker-ingest forward_only=1` copies them into the file queue and sends them on.
+On a [`collector`](Server-Roles), both accounts need `owa-data/logs/`. `log.php` keeps beacons in the inbox there while AWS SQS does not answer. The CLI user's `drain-tracker-ingest --forward-only` copies them into the file queue and sends them on.
 
 ## The data directory
 

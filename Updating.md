@@ -127,7 +127,7 @@ It [[creates the missing tables|Installation#running-core-install-on-an-installe
 
 | Command | Does |
 |---|---|
-| `cmd=core-update-schema --listpending` | Lists the modules with pending updates, and applies nothing |
+| `cmd=core-update-schema --list-pending` | Lists the modules with pending updates, and applies nothing |
 | `cmd=core-update-schema apply=<module>.<sequence>` | Applies one update, such as `apply=base.86` |
 | `cmd=core-update-schema rollback=<module>.<sequence>` | Rolls one update back |
 

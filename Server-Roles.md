@@ -93,7 +93,7 @@ with a [[random string of at least 32 characters|Configuration#owa_secret]] in p
 with this in its crontab:
 
 ```
-* * * * * cd /path/to/owa && php cli.php cmd=drain-tracker-ingest forward_only=1
+* * * * * cd /path/to/owa && php cli.php cmd=drain-tracker-ingest --forward-only
 ```
 
 The `full` server: the same `OWA_SQS_QUEUE_URL`, and the one `schedule-run` cron entry from [[Scheduled Jobs|Scheduled-Jobs]].
@@ -107,7 +107,7 @@ On the `full` server, which builds pages and tracking bundles, set `OWA_TRACKING
 | Region | Read from the URL. `OWA_SQS_REGION` overrides it |
 | Credentials | The AWS SDK's default chain: the environment, `~/.aws`, then the instance or task role. Or `OWA_SQS_KEY`, `OWA_SQS_SECRET` and, for temporary credentials, `OWA_SQS_TOKEN`. OWA never stores them |
 | Creating the queues | The install that drains them creates both: when the module is activated, when the region is saved, by `cmd=tracker-ingest-provision`, and on first use when they are missing. `log.php` never creates a queue |
-| When SQS does not answer | A collector keeps the beacon in its file queue. The `forward_only=1` cron entry sends those on once SQS answers again |
+| When SQS does not answer | A collector keeps the beacon in its file queue. The `--forward-only` cron entry sends those on once SQS answers again |
 
 ### What a collector reads
 

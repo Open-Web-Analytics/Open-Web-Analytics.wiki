@@ -62,7 +62,7 @@ php -r 'echo bin2hex(random_bytes(32)), "\n";'
 The command takes no timezone. **Set `OWA_TIMEZONE` in `owa-config.php` before you run it**, or the install uses `America/Los_Angeles`.
 
 ```bash
-php cli.php cmd=core-install user_id=admin email_address=admin@example.com domain=www.example.com
+php cli.php cmd=core-install user-id=admin email-address=admin@example.com domain=www.example.com
 ```
 
 | Argument | |
@@ -81,7 +81,7 @@ Admin password for "admin": <password>  Save it now; it is not shown again.
 It is not written to the log. To choose it, pipe it in:
 
 ```bash
-printf '%s\n' "$OWA_ADMIN_PASSWORD" | php cli.php cmd=core-install --password-stdin user_id=admin email_address=admin@example.com domain=www.example.com
+printf '%s\n' "$OWA_ADMIN_PASSWORD" | php cli.php cmd=core-install --password-stdin user-id=admin email-address=admin@example.com domain=www.example.com
 ```
 
 `password=` is refused, and nothing is done: a password on the command line is seen by other users and kept in shell history.
@@ -126,7 +126,7 @@ Moved aside: owa_domstream_payload is now owa_domstream_payload_before_202611281
 Module domstream: installed fresh
 ```
 
-When the module is Base, this is a new installation. The setup arguments `user_id=`, `email_address=` and `domain=` are required, as for a new installation. The tables of every active module are moved aside, OWA is installed as new, and the other active modules are installed fresh after it.
+When the module is Base, this is a new installation. The setup arguments `user-id=`, `email-address=` and `domain=` are required, as for a new installation. The tables of every active module are moved aside, OWA is installed as new, and the other active modules are installed fresh after it.
 
 Before the install is complete, the tables are from an earlier attempt of the same install. Submitting the wizard's form again, or running `cmd=core-install` with the setup arguments again, creates the missing tables and finishes the install.
 

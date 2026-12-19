@@ -137,12 +137,12 @@ Runs on server roles: `full`.
 | Argument | Value | Default | Description |
 |---|---|---|---|
 | `domain=<url>` | Text. |  | Required for a website. Its domain. |
-| `name=<text>` | Text. |  | Required unless propertyId= is given. Names the new Property. |
-| `propertyId=<id>` | An existing Property's id. |  | Add the Profile to this existing Property instead of creating one. |
-| `streamType=<web\|app>` | One of `web`, `app`. | `web` | What the Profile observes. |
-| `appId=<id>` | Text. |  | Required for an app. Its bundle ID or package name. |
+| `name=<text>` | Text. |  | Required unless property-id= is given. Names the new Property. |
+| `property-id=<id>` | An existing Property's id. |  | Add the Profile to this existing Property instead of creating one. |
+| `stream-type=<web\|app>` | One of `web`, `app`. | `web` | What the Profile observes. |
+| `app-id=<id>` | Text. |  | Required for an app. Its bundle ID or package name. |
 | `description=<text>` | Text. |  | A description. |
-| `site_family=<text>` | Text. |  | A family name to group it under. |
+| `site-family=<text>` | Text. |  | A family name to group it under. |
 
 ### app-password-create
 
@@ -219,11 +219,11 @@ Runs on server roles: `full`.
 
 | Argument | Value | Default | Description |
 |---|---|---|---|
-| `user_id=<name>` | Text. |  | A new installation: the admin account's user name. Required there. |
-| `email_address=<email>` | Text. |  | A new installation: the admin account's email address, used for password recovery. Required there. |
+| `user-id=<name>` | Text. |  | A new installation: the admin account's user name. Required there. |
+| `email-address=<email>` | Text. |  | A new installation: the admin account's email address, used for password recovery. Required there. |
 | `domain=<url>` | Text. |  | A new installation: the domain of the first website to track. Required there. |
 | `description=<text>` | Text. |  | A new installation: a description of the first website. |
-| `site_family=<text>` | Text. |  | A new installation: a family name to group the first website under. |
+| `site-family=<text>` | Text. |  | A new installation: a family name to group the first website under. |
 | `--password-stdin` | A switch. |  | A new installation: read the admin account's password from standard input, one line, at least 6 characters and at most 72 bytes, in place of a generated one. |
 | `web-group=<group>` | Text. |  | The group the web server runs as, which owa-data/logs/ is given. Default: the OWA directory's group. |
 | `--version=<x.y.z>` | Text. |  | An installed system: the release to install, fetched through the update host. |
@@ -252,7 +252,7 @@ Runs on server roles: `full`.
 
 | Argument | Value | Default | Description |
 |---|---|---|---|
-| `--listpending` | A switch. |  | List the modules with pending updates, and apply nothing. |
+| `--list-pending` | A switch. |  | List the modules with pending updates, and apply nothing. |
 | `apply=<module>.<sequence>` | Text. |  | Apply one update. |
 | `rollback=<module>.<sequence>` | Text. |  | Roll back one update. |
 | `--force` | A switch. |  | With apply=: apply out of sequence. |
@@ -369,7 +369,7 @@ Runs on server roles: `full`, `collector`.
 | Argument | Value | Default | Description |
 |---|---|---|---|
 | `seconds=<seconds>` | A number of seconds of at least 1. | `45` | Time budget in seconds. |
-| `--forward_only` | A switch. |  | Only forward the beacons the file queue kept to the tracker-ingest queue, without ingesting. For a collector, from cron. |
+| `--forward-only` | A switch. |  | Only forward the beacons the file queue kept to the tracker-ingest queue, without ingesting. For a collector, from cron. |
 | `--scheduled` | A switch. |  | Set by the scheduler. A scheduled run reports only when it did something. |
 
 ### fetch-exchange-rates
