@@ -50,6 +50,7 @@ When the landing URL carries no source, medium or campaign parameter, OWA reads 
 |---|---|---|
 | `gclid`, `gbraid`, `wbraid` | `google` | `cpc` |
 | `msclkid` | `bing` | `cpc` |
+| `ttclid` | `tiktok` | `cpc` |
 
 <!-- END GENERATED: click-ids -->
 

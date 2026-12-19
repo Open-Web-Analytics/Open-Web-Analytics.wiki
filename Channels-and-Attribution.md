@@ -80,13 +80,13 @@ The rules are tested in order, and the first rule that matches gives the channel
 | 2 | Cross-network | campaign contains `cross-network` |
 | 3 | Paid Shopping | (source is on the `shopping` site list **or** campaign matches `^(.*(([^a-df-z]\|^)shop\|shopping).*)$`) **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 4 | Paid Search | source is on the `search` site list **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
-| 5 | Paid Social | (source is on the `social` site list **or** source is `ig` **or** source starts with `ig_text_`) **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
+| 5 | Paid Social | (source is on the `social` site list **or** source is one of `ig`, `fb` **or** source starts with `ig_text_`) **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 6 | Paid Video | source is on the `video` site list **and** medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 7 | Display | medium is one of `display`, `banner`, `expandable`, `interstitial`, `cpm` |
 | 8 | Paid Other | medium matches `^(.*cp.*\|ppc\|retargeting\|paid.*)$` |
 | 9 | AI Agent | medium is one of `ai-agent`, `ai-assistant` **or** source is on the `ai` site list |
 | 10 | Organic Shopping | source is on the `shopping` site list **or** campaign matches `^(.*(([^a-df-z]\|^)shop\|shopping).*)$` |
-| 11 | Organic Social | (source is on the `social` site list **or** source is `ig` **or** source starts with `ig_text_`) **or** medium is one of `social`, `social-network`, `social-media`, `sm`, `social network`, `social media` |
+| 11 | Organic Social | (source is on the `social` site list **or** source is one of `ig`, `fb` **or** source starts with `ig_text_`) **or** medium is one of `social`, `social-network`, `social-media`, `sm`, `social network`, `social media` |
 | 12 | Organic Video | source is on the `video` site list **or** medium contains `video` |
 | 13 | Organic Search | source is on the `search` site list **or** medium is `organic` |
 | 14 | Referral | medium is one of `referral`, `app`, `link` |

@@ -244,8 +244,8 @@ Two values mean "no value" in a cube, and reports label them differently:
 | `attributed_ad` | The session's ad if it arrived with tags or a referrer, else the ad of the visitor's last non-direct visit within the Property's attribution lookback. | `attributed` | `session.tagged_ad`, `session.prior_touch_ad` | `VARCHAR(255)` | — |
 | `profile_name` | The name of the Observation Profile the event was collected for, as it was when its day was last built. | `copy` | `profile.name` | `VARCHAR(255)` | — |
 | `page_depth` | Which page of its session the event happened on: 1 for the landing page. | `page_depth` | — | `INT` | — |
-| `previous_page_path` | On a page view, the path of the page viewed before it in the session, or (entrance) on the first. | `previous_page` | — | `MEDIUMTEXT` | — |
-| `next_page_path` | On a page view, the path of the page viewed after it in the session, or (exit) on the last once the session has closed. | `next_page` | — | `MEDIUMTEXT` | — |
+| `previous_page_path` | The path of the page viewed before the page the event happened on, in the session, or (entrance) on the first page. | `previous_page` | — | `MEDIUMTEXT` | — |
+| `next_page_path` | The path of the page viewed after the page the event happened on, in the session, or (exit) on the last page once the session has closed. | `next_page` | — | `MEDIUMTEXT` | — |
 | `session_tagged_source` | The source the session's landing URL was tagged with, as collected, on every row of the session. | `copy` | `session.tagged_source` | `VARCHAR(255)` | — |
 | `session_tagged_medium` | The medium the session's landing URL was tagged with, as collected, on every row of the session. | `copy` | `session.tagged_medium` | `VARCHAR(64)` | — |
 | `session_tagged_campaign` | The campaign the session's landing URL was tagged with, as collected, on every row of the session. | `copy` | `session.tagged_campaign` | `VARCHAR(255)` | — |

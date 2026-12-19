@@ -161,7 +161,7 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 | `landingPagePlusQuery` | Landing Page + Query String | The path of the session's first page with its query string. | computed | `string` |
 | `landingPageQuery` | Landing Page Query | The query string of the session's first page. | `landing_page_query` | `string` |
 | `landingPageTitle` | Landing Page Title | The title of the session's first page. | `landing_page_title` | `string` |
-| `nextPagePath` | Next Page Path | On a page view, the path of the page viewed after it in the session, or (exit) on the last. Empty on the newest page of a session that is still open. | `next_page_path` | `string` |
+| `nextPagePath` | Next Page Path | The path of the page viewed after the page the event happened on, in the session, or (exit) on the last page. Empty on the newest page of a session that is still open. | `next_page_path` | `string` |
 | `pageDepth` | Page Depth | Which page of the session the event happened on: 1 for the landing page, 2 for the next, and so on. | `page_depth` | `integer` |
 | `pageLocation` | Page URL | The complete URL of the page, query string included. | `page_location` | `string` |
 | `pagePath` | Page Path | The path of the page, without its host or query string. | `page_path` | `string` |
@@ -169,7 +169,7 @@ The dimensions are grouped by family, the groups the table's dimension picker sh
 | `pageQuery` | Page Query | The query string of the page, without its leading question mark. | `page_query` | `string` |
 | `pageReferrer` | Page Referrer | The page the user arrived from. | `referer_url` | `string` |
 | `pageTitle` | Page Title | The title of the page as it was at the time of the event. | `page_title` | `string` |
-| `previousPagePath` | Previous Page Path | On a page view, the path of the page viewed before it in the session, or (entrance) on the first. | `previous_page_path` | `string` |
+| `previousPagePath` | Previous Page Path | The path of the page viewed before the page the event happened on, in the session, or (entrance) on the first page. | `previous_page_path` | `string` |
 
 ### Device
 

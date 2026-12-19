@@ -42,6 +42,7 @@ A server missing a required one answers every request with HTTP 503 and writes o
 | `OWA_TRACKING_URL` | The public URL | Where browsers send beacons, such as a collector |
 | `OWA_ASSETS_URL` | The public URL followed by `public/` | Where the built files and tracking bundles are served from, such as a CDN |
 | `OWA_DEBUG` | Off | `true` writes [[debug lines to the error log\|Troubleshooting#debug-logging]], sends PHP's own errors there, and has the tracker log to the browser console |
+| `OWA_LOG_LEVEL` | `notice` | The lowest level written to the [[error log\|Troubleshooting#the-error-log]]: `info`, `notice`, `warning` or `error`. `info` adds each scheduled job's run. Debug lines need `OWA_DEBUG` |
 | `OWA_SCHEDULED_JOBS` | — | Retunes, adds or turns off [[scheduled jobs\|Scheduled-Jobs]] |
 | `OWA_SERVER_ROLE` | `full` | [[What this server serves\|Server-Roles]] |
 | `OWA_QUEUE_TRACKING_EVENTS` | Off | Queue every beacon for the scheduler instead of writing it as it arrives |

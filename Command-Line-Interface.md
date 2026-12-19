@@ -20,8 +20,22 @@ A command takes only the arguments its reference below lists. Given any other, i
 |---|---|
 | 0 | The command did what it was asked, or declined on purpose and said why. |
 | 1 | The command failed, this server's role does not run it, or schema updates are pending. |
-| 2 | The command line is wrong: no `cmd=`, a command that does not exist, an argument the command does not take, or a value it cannot read. Also a run as root without `--allow-root`. |
+| 2 | The command line is wrong: no `cmd=`, a command that does not exist, an argument the command does not take, or a value it cannot read. Also a run as root without `--allow-root`, or `--quiet` with `--verbose`. |
 | 75 | An automatic update is being installed: try again in a minute. `schedule-run` exits 0 instead, and says nothing. |
+
+## Output and the log
+
+A command prints its result to standard output. What it logs goes to the [[error log|Troubleshooting#the-error-log]] and, from the levels below, to standard error. Every command takes these switches. `version-info` prints its result even with `--quiet`.
+
+| Switch | Standard output | Standard error |
+|---|---|---|
+| None | The result | Warnings and errors. `core-update-schema` and `core-install` also show notices |
+| `--quiet` | Nothing | Errors |
+| `--verbose` | The result | Info and above. Debug too when `OWA_DEBUG` is true |
+
+The switches change what is shown, not what is written to the error log: [[`OWA_LOG_LEVEL`|Configuration#constants-you-may-want]] sets that.
+
+A `schedule-run` tick prints nothing unless a job fails or something is logged at warning or above, so cron mails only then. A job's result is kept for `schedule-status`.
 
 ## Commands you will use most
 
