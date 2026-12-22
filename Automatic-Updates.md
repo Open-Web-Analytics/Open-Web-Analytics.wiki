@@ -6,7 +6,7 @@ The **Updates** screen (**Settings → Server configuration → Updates**) shows
 
 | | |
 |---|---|
-| A release package | OWA installed from `owa_<version>_packaged.tar`. An OWA directory inside a version control checkout (a `.git`, `.svn`, `.hg` or `.bzr` in it or any directory above it) is never updated automatically: update it with that. The bell still announces each release |
+| A release package | OWA installed from `owa_<version>_packaged.tar`. An OWA directory inside a version control checkout (a `.git`, `.svn`, `.hg` or `.bzr` in it or any directory above it) is never updated automatically: update it with that. The bell still announces each release. If the checkout is in a directory above OWA and its repository ignores the OWA directory, such as a site kept in git with OWA in a git-ignored folder, define `OWA_AUTO_UPDATE_IGNORE_PARENT_VCS` as `true` in `owa-config.php` |
 | The cron entry | `cli.php cmd=schedule-run` every minute, as on [[Scheduled Jobs|Scheduled-Jobs]] |
 | The cron user can write OWA's code | [[Every file and every directory of it|File-System-Permissions#owas-code]], and room on the disk for the release's files |
 | A `full` server | Only a server whose [[role|Server-Roles]] is `full` updates itself. Update the others by hand |
@@ -177,6 +177,7 @@ The checks change nothing in the OWA directory, and the release is not skipped. 
 | An update in the release must be installed by hand | Downloaded, never installed automatically. A notice and an e-mail naming the update and the backup to take | Take the backup, then `php cli.php cmd=core-install --version=<x.y.z>` |
 | More than one `updates-*` directory in the data directory | Nothing is downloaded or installed | Delete all but one, or all of them: the next listing makes a new one |
 | `owa-update-lock.php`, an `updates-*` directory or its `last-failure.json` belongs to another user than the one the scheduler runs as, such as the web server's | Nothing is downloaded or installed: `core-update` and `core-install` fail naming the file and both users, and System Health shows it red | If no install is running, delete it |
+| A `.git`, `.svn`, `.hg` or `.bzr` in a directory above OWA | Announced in the bell only. `cmd=instance-info` and the Updates screen name the directory | If its repository ignores the OWA directory, define `OWA_AUTO_UPDATE_IGNORE_PARENT_VCS` as `true` in `owa-config.php`. A `.git` in the OWA directory itself still stops automatic updates |
 | A major release, with **Releases To Install** at patch and minor releases | Announced in the bell only | Set **Releases To Install** to patch, minor and major releases, or install it by hand, as on [[Updating\|Updating]] |
 | The release's `upgrades_from` is newer than the installed release | It waits, judged again every hour, and says: "OWA &lt;version> installs over &lt;upgrades_from> or later; OWA &lt;installed> is installed. Install &lt;upgrades_from> first." | Install that release first, by hand: `php cli.php cmd=core-install --version=<upgrades_from>` |
 | `OWA_AUTO_UPDATE_LEVEL` set to `patch`, or anything but `minor` or `major` | Every request is refused at boot, naming the constant | Set it to `minor` or `major` in `owa-config.php` |
